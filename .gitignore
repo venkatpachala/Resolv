@@ -22,3 +22,9 @@ cookies.txt
 web/.nitro/
 web/screenshots/
 artifacts/
+
+# Local environment variants and generated gate reports
+.env.*
+!.env.example
+!.env.*.example
+evaluation/reports/release_gate_*.json
