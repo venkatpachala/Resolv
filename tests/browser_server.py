@@ -8,7 +8,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-os.environ["DATABASE_URL"] = "sqlite:///" + (ROOT / "artifacts" / "browser-fixture.db").as_posix()
+fixture_port = int(os.getenv("BROWSER_FIXTURE_PORT", "8000"))
+fixture_db = "browser-fixture.db" if fixture_port == 8000 else f"browser-fixture-{fixture_port}.db"
+os.environ["DATABASE_URL"] = "sqlite:///" + (ROOT / "artifacts" / fixture_db).as_posix()
 os.environ["TOOLS_MODE"] = "mock"
 os.environ["APP_ENV"] = "test"
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
@@ -38,4 +40,4 @@ from gateway.main import app
 import uvicorn
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=fixture_port)

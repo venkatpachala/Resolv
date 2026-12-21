@@ -1,8 +1,9 @@
 name: product-integration
-on: [pull_request, workflow_dispatch]
+on: [pull_request, workflow_dispatch, workflow_call]
 jobs:
   postgres:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
@@ -24,6 +25,7 @@ jobs:
           POSTGRES_TEST_ADMIN_URL: postgresql+psycopg2://testadmin:integration-only@127.0.0.1:5432/d2c_test
   browser:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,6 +56,19 @@ jobs:
           uv run python tests/make_browser_pdf.py
           cd web
           node scripts/support-e2e.mjs
+      - name: Standalone production frontend journeys
+        env:
+          NITRO_PRESET: node_server
+        run: |
+          npm --prefix web run build
+          HOST=127.0.0.1 PORT=8081 D2C_API_ORIGIN=http://127.0.0.1:8000 \
+            node web/.output/server/index.mjs > artifacts/browser-production-web.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8081/enter >/dev/null && break
+            sleep 2
+          done
+          cd web
+          E2E_BASE_URL=http://127.0.0.1:8081 node scripts/support-e2e.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

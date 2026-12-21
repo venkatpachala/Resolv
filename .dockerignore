@@ -14,3 +14,7 @@ web/.vercel
 web/.nitro
 web/screenshots
 artifacts
+deployments/free/secrets
+deployments/production.env
+**/*.pem
+**/*.key
