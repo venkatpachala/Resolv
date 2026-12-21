@@ -1,5 +1,5 @@
 import { getRequest } from "@tanstack/react-start/server";
-import { d2cOrigin } from "./upstream.server";
+import { d2cOrigin, d2cTimeoutMs } from "./upstream.server";
 
 export class AgentError extends Error {
   status: number;
@@ -17,7 +17,7 @@ export async function agentFetch(path: string, init: RequestInit = {}): Promise<
   if (!headers.has("accept")) headers.set("accept", "application/json");
   let response: Response;
   try {
-    response = await fetch(`${d2cOrigin()}${path}`, { ...init, headers, signal: init.signal || AbortSignal.timeout(30000) });
+    response = await fetch(`${d2cOrigin()}${path}`, { ...init, headers, signal: init.signal || AbortSignal.timeout(d2cTimeoutMs()) });
   } catch {
     throw new AgentError(502, "The support service is temporarily unavailable. Please retry.");
   }

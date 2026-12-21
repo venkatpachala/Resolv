@@ -16,6 +16,13 @@ def validate_environment() -> None:
     if not production():
         return
     errors = []
+    if os.getenv("FREE_HOSTING") == "1":
+        if os.getenv("LLM_PROVIDER") != "ollama" or os.getenv("KNOWLEDGE_EMBEDDINGS", "none") != "none":
+            errors.append("free hosting requires local Ollama inference and no paid embedding API")
+        if any("cloud" in os.getenv(f"{role}_MODEL", "").lower() for role in ("SUPERVISOR", "PLANNER", "QA")):
+            errors.append("free hosting cannot use Ollama cloud models")
+        if os.getenv("LIVE_REFUNDS_ENABLED", "0") != "0" or os.getenv("TOOLS_MODE", "mock") != "mock":
+            errors.append("free hosting is a sandbox pilot; live merchant actions must remain disabled")
     if not os.getenv("DATABASE_URL", "").startswith(("postgres://", "postgresql")):
         errors.append("production requires PostgreSQL DATABASE_URL")
     if len(os.getenv("OPS_SESSION_SECRET", "")) < 32:

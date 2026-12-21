@@ -164,3 +164,6 @@ The frontend repository is maintained separately at
 https://github.com/venkatpachala/Fronte-end-D2C. `web/` is the matching integration
 snapshot used by the combined browser CI. Deploy the frontend with the same
 revision and `D2C_API_ORIGIN` pointing to the corresponding Python service.
+# Free hosting option
+
+For a single-VM pilot with the frontend, API, worker, PostgreSQL and local Ollama inference, follow [the free deployment guide](../deployments/free/README.md). It includes GitHub Actions deployment, HTTPS, restart policies and encrypted backups. This path requires an existing eligible free VM and does not guarantee uninterrupted availability.
