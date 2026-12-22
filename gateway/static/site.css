@@ -139,6 +139,11 @@ button.ghost, .button.ghost { background: transparent; color: var(--ink); border
 button:disabled, .button.disabled { background: #3a4158; color: #9aa3b8; cursor: not-allowed; }
 body.app button.ghost { color: var(--ink); }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.8rem 0; }
+button.small, .button.small { padding: 0.3rem 0.75rem; font-size: 0.84rem; }
+.field-label { margin: 0.9rem 0 0.2rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.65; }
+.compose { margin-top: 0.8rem; }
+.compose label { margin: 0 0 0.3rem; font-weight: 600; }
+.compose textarea { resize: vertical; min-height: 3.2rem; margin-bottom: 0.5rem; }
 
 .state-loading, .state-empty, .state-error {
   border-radius: 12px;

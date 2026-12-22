@@ -12,18 +12,25 @@
     <h2>Chat</h2>
     <div class="chat-log">
       {% if not turn %}
-      <p class="state-empty">Send a preset. The test widget key is used on the server.</p>
+      <p class="state-empty">Type a message or pick a preset. The test widget key is used on the server.</p>
       {% else %}
       <div class="bubble user">{{ turn.message }}</div>
       <div class="bubble">{{ turn.response }}</div>
       {% endif %}
     </div>
+    <form method="post" action="/app/sandbox/send" class="compose">
+      <label for="sandbox-message">Your message</label>
+      <textarea id="sandbox-message" name="message" rows="2" maxlength="1000" required placeholder="Type a customer question, e.g. How long do I have to report a damaged item?"></textarea>
+      <button type="submit" class="small">Send</button>
+    </form>
+    <p class="field-label">Presets</p>
     <div class="row-actions">
-      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="What is the return policy for damaged products?" /><button type="submit">1. Damaged policy</button></form>
-      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="My order #12345 is damaged. I want to return it." /><button type="submit">2. Damaged order</button></form>
-      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="Order 12345, phone 9999900000, refund 2500, photos uploaded." /><button type="submit">3. Hold ₹2500</button></form>
+      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="What is the return policy for damaged products?" /><button type="submit" class="small">1. Damaged policy</button></form>
+      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="My order #12345 is damaged. I want to return it." /><button type="submit" class="small">2. Damaged order</button></form>
+      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="Order 12345, phone 9999900000, refund 2500, photos uploaded." /><button type="submit" class="small">3. Hold ₹2500</button></form>
     </div>
-    <form method="post" action="/app/sandbox/run" style="margin-top:0.8rem"><button type="submit">Run pilot script</button></form>
+    <p class="field-label">Script</p>
+    <form method="post" action="/app/sandbox/run"><button type="submit" class="small ghost">Run pilot script</button></form>
     {% if steps %}
     <ul>
       {% for step in steps %}
