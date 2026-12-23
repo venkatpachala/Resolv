@@ -13,6 +13,14 @@
   .widgets .widget { height: 760px; }
   .widgets > div { display: grid; gap: var(--space-3); }
   .stack { display: grid; gap: var(--space-3); }
+  .else-row { display: grid; grid-template-columns: 400px 1fr; gap: 56px; align-items: start; }
+  .else-row > div { display: grid; gap: var(--space-3); }
+  .rules { display: grid; gap: var(--space-5); padding-top: 28px; max-width: 620px; }
+  .rules h3 { font-size: var(--t-h2); }
+  .rules ol { display: grid; gap: var(--space-4); padding-left: 20px; color: var(--ink-800); }
+  .rules li::marker { font: 500 13px var(--font-mono); color: var(--muted); }
+  .rules b { color: var(--ink); font-weight: 600; }
+  .rules i { font-style: normal; padding: 1px 8px; border: 1px dashed var(--ink-400); border-radius: var(--r-pill); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -35,7 +43,7 @@
   <header class="sheet-head">
     <span class="eyebrow">Components · Batch 3</span>
     <h1>Chat parts</h1>
-    <p>Everything a shopper sees in the widget, put together into three real moments: the first open, an answer with its sources, and a handoff to a person. The sample store is Juniper &amp; Co., which sells home goods.</p>
+    <p>Everything a shopper sees in the widget, put together into three real moments: the first open, an answer with follow-up questions, and a handoff to a person. The sample store is Juniper &amp; Co., which sells home goods.</p>
   </header>
   <section class="group">
     <h2>The widget</h2>
@@ -47,22 +55,45 @@
 <div style="flex:1"></div>
 <div class="notice"><svg class="icon"><use href="#i-user"/></svg><span>Prefer a person? <b>Talk to the team</b> any time, we reply by email within a day.</span></div>
 </div><div class="w-foot"><div class="chatbar"><textarea rows="1" placeholder="Ask a question…"></textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send" disabled><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div>
-      <div><span class="label-mono">2 · Answer with sources · long answer</span><div class="widget"><div class="w-head"><span class="avatar"><svg><use href="#mark"/></svg></span><div class="who"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Minimise"><svg class="icon"><use href="#i-min"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
+      <div><span class="label-mono">2 · Long answer · follow-ups</span><div class="widget"><div class="w-head"><span class="avatar"><svg><use href="#mark"/></svg></span><div class="who"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Minimise"><svg class="icon"><use href="#i-min"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
 <div class="msg from-shopper"><div class="bubble">My mug arrived chipped. Can I return it?</div></div>
 <div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>Sorry about that. Yes, damaged items can be returned for free within <strong>30 days of delivery</strong>.</p>
 <ul><li>Send a clear photo of the damage</li><li>We'll email a prepaid return label</li><li>Your refund goes back to the original payment within 5–7 business days</li></ul>
 <p>You don't need to send back the undamaged items from the same order.</p>
-<div class="sources"><button class="source is-open"><span class="n">1</span>Returns policy · Clause 4</button><button class="source"><span class="n">2</span>Refunds · Clause 2</button></div>
-<div class="clause"><div class="label-mono"><span>Source 1</span><span>Page 2</span></div><blockquote>Items that arrive damaged or defective may be returned free of charge within 30 days of delivery. Please include a photo of the damage with your request.</blockquote><div class="doc"><svg class="icon icon-sm"><use href="#i-file"/></svg>returns-policy.pdf · updated 12 Nov</div></div></div></div>
+</div></div>
+<div class="followups"><button class="chip">Start a return</button><button class="chip">Can I get a replacement?</button><button class="chip is-else">Something else</button></div>
+
 </div><div class="w-foot"><div class="chatbar"><textarea rows="1" placeholder="Ask a question…"></textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send" disabled><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div>
       <div><span class="label-mono">3 · Not covered → a person joins</span><div class="widget"><div class="w-head is-person"><span class="avatar person">M</span><div class="who"><b>Maya · Juniper &amp; Co.</b><span>Replying now</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Minimise"><svg class="icon"><use href="#i-min"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
 <div class="msg from-shopper"><div class="bubble">Can you engrave a name on the planter?</div></div>
-<div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>I couldn't find anything about engraving in Juniper &amp; Co.'s policies, so I won't guess.</p><p>A person from the team can answer this.</p><div class="chips"><button class="chip is-strong">Talk to a person</button><button class="chip">Ask something else</button></div></div></div>
+<div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>I couldn't find anything about engraving in Juniper &amp; Co.'s policies, so I won't guess.</p><p>A person from the team can answer this.</p></div></div>
+<div class="msg from-shopper"><div class="bubble">Talk to a person</div></div>
 <div class="notice is-done"><svg class="icon"><use href="#i-check"/></svg><span><b>Sent to the team.</b> We'll reply here, and by email to sam@example.com if you leave.</span></div>
 <div class="divider"><span><span class="avatar person">M</span>Maya joined the chat</span></div>
 <div class="msg from-person"><span class="avatar sm person">M</span><div style="display:grid;gap:6px;min-width:0"><span class="name">Maya · Juniper &amp; Co.</span><div class="bubble"><p>Hi Sam! We don't engrave yet, but our hand-painted name tags fit every planter. Want me to add one to your order?</p></div></div></div>
 </div><div class="w-foot"><div class="chatbar is-focus"><textarea rows="1" placeholder="Ask a question…">Yes please, the large one</textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div>
     </div>
+  </section>
+  <section class="group">
+    <h2>Something else, mid-chat</h2>
+    <p>What happens when a shopper has their answer and wants to move on to a new question without starting over.</p>
+    <div class="else-row"><div><span class="label-mono">4 · After tapping Something else</span><div class="widget"><div class="w-head"><span class="avatar"><svg><use href="#mark"/></svg></span><div class="who"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Minimise"><svg class="icon"><use href="#i-min"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
+<div class="msg from-shopper"><div class="bubble">My mug arrived chipped. Can I return it?</div></div>
+<div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>Sorry about that. Yes, damaged items can be returned for free within <strong>30 days of delivery</strong>. Send a photo of the damage and we'll email a prepaid label.</p></div></div>
+<div class="msg from-shopper"><div class="bubble">Something else</div></div>
+<div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>Sure. What else can I help with? Pick a topic or type your question.</p></div></div>
+<div class="followups"><button class="chip">Where is my order?</button><button class="chip">Shipping times and costs</button><button class="chip">Change or cancel an order</button><button class="chip">Talk to a person</button></div>
+</div><div class="w-foot"><div class="chatbar is-focus"><textarea rows="1" placeholder="Type your question…"></textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send" disabled><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div><div class="rules">
+  <h3>Asking something else, mid-chat</h3>
+  <ol>
+    <li><b>Every answer ends with a way forward.</b> Up to two follow-ups that fit the answer, plus <i>Something else</i>, which is dashed so it reads as a way out, not an answer.</li>
+    <li><b>Only the latest answer has chips.</b> When the shopper taps one or types, the old row disappears. The chat never fills up with stale buttons.</li>
+    <li><b>A tap becomes the shopper's message.</b> <i>Something else</i> shows on the right like they typed it, so the history reads naturally.</li>
+    <li><b>The bot hands back the menu.</b> It asks what else, shows the topics they haven't asked about yet, and always includes <i>Talk to a person</i>.</li>
+    <li><b>The message box is ready.</b> The cursor goes to the box with "Type your question…", so typing is as quick as tapping.</li>
+    <li><b>Typing always works.</b> Chips are a shortcut. A shopper can ignore them and type at any time, and that clears the row too.</li>
+  </ol>
+</div></div>
   </section>
   <section class="group">
     <h2>Single parts</h2>
