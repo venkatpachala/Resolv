@@ -116,3 +116,50 @@
 .phone .w-head { padding-top: var(--space-2); }
 .phone .w-foot { padding-bottom: var(--space-5); }
 .phone .chatbar textarea { font-size: 16px; } /* 16 px stops iOS zooming into the field */
+
+/* Photo waiting to send, above the message box */
+.attach-row { display: flex; gap: var(--space-2); padding: 0 0 var(--space-2); }
+.attach { position: relative; width: 64px; height: 64px; border-radius: var(--r-sm); background: var(--ink-100); border: 1px solid var(--line); overflow: hidden; }
+.attach::after, .photo::after { content: ""; position: absolute; inset: 30% 24% 18%; border-radius: 40% 40% var(--r-xs) var(--r-xs); background: var(--ink-200); }
+.attach .x { position: absolute; z-index: 1; top: 4px; right: 4px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; cursor: pointer; }
+.attach .x .icon { width: 12px; height: 12px; }
+.attach .bar { position: absolute; z-index: 1; left: 6px; right: 6px; bottom: 6px; height: 4px; border-radius: 2px; background: var(--paper); }
+.attach .bar i { display: block; width: 60%; height: 100%; border-radius: 2px; background: var(--ink); }
+.attach-note { align-self: center; font-size: 12.5px; color: var(--muted); }
+
+/* Photo the shopper sent */
+.sent-stack { display: grid; justify-items: end; gap: 6px; max-width: 82%; }
+.sent-stack .bubble { max-width: 100%; }
+.photo { position: relative; width: 180px; height: 136px; border-radius: 20px 20px 6px 20px; background: var(--ink-100); overflow: hidden; }
+
+/* Six-digit order code */
+.code-boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
+.code-boxes span { height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--paper); font: 500 20px/1 var(--font-mono); color: var(--ink); }
+.code-boxes span.is-cur { border-color: var(--ink); box-shadow: 0 0 0 3px var(--lime-200); }
+.code-boxes.is-wrong span { border-color: var(--ink); background: var(--ink-100); }
+.code-msg { display: flex; gap: var(--space-2); align-items: center; font-size: 12.5px; color: var(--ink-800); }
+.code-msg .icon { width: 16px; height: 16px; }
+
+/* Verified order summary */
+.order-card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--canvas); font-size: 13px; }
+.order-card .head { display: flex; justify-content: space-between; font: 600 14px/1.3 var(--font-sans); color: var(--ink); }
+.order-card .head span { font: 400 var(--t-label)/1.6 var(--font-mono); color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+.order-card .row { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--ink-600); }
+.order-card .row b { color: var(--ink); font-weight: 500; }
+.steps4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.steps4 i { height: 4px; border-radius: 2px; background: var(--ink-200); }
+.steps4 i.on { background: var(--ink); }
+
+/* Fine print under the greeting: AI and privacy disclosure */
+.greet .fine { margin-top: var(--space-3); font-size: 12px; line-height: 1.5; color: var(--muted); }
+.greet .fine a { color: var(--ink-800); }
+
+/* Phone number pad, shown while the code field has focus */
+.keypad { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: var(--space-2) var(--space-2) var(--space-6); background: var(--ink-200); }
+.keypad span { height: 46px; display: grid; place-items: center; border-radius: var(--r-xs); background: var(--paper); font: 400 22px/1 var(--font-sans); color: var(--ink); }
+.keypad span.is-blank { background: none; }
+
+/* Answer still streaming in */
+.caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--ink); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }

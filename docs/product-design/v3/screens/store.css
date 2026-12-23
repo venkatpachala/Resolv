@@ -1,0 +1,23 @@
+/* The sample brand's own store page (Juniper & Co.), used as the backdrop for every shopper screen.
+   It stands in for any Shopify theme, so it stays plain: the widget is the subject. */
+.stage-1280 { width: 1280px; height: 800px; position: relative; overflow: hidden; background: var(--paper); }
+.shop-bar { height: 36px; display: grid; place-items: center; background: var(--ink-100); font-size: 12.5px; color: var(--ink-800); }
+.shop-nav { height: 72px; display: flex; align-items: center; gap: var(--space-7); padding: 0 56px; border-bottom: 1px solid var(--line); }
+.shop-nav .shop-logo { font: 400 26px/1 var(--font-serif); color: var(--ink); letter-spacing: -0.01em; margin-right: auto; }
+.shop-nav a { font-size: 14px; color: var(--ink-800); text-decoration: none; }
+.shop-nav .icons { display: flex; gap: var(--space-4); margin-left: var(--space-5); color: var(--ink); }
+.shop-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 40px 56px; }
+.shop-hero h1 { font: 400 52px/1.08 var(--font-serif); color: var(--ink); letter-spacing: -0.02em; }
+.shop-hero p { margin-top: var(--space-4); font-size: 16px; color: var(--ink-600); max-width: 440px; line-height: 1.55; }
+.shop-hero .shop-cta { margin-top: var(--space-6); display: inline-flex; height: 48px; padding: 0 28px; align-items: center; border-radius: var(--r-pill); background: var(--ink); color: var(--paper); font: 600 14px/1 var(--font-button); }
+.shop-img { border-radius: var(--r-lg); background: var(--ink-100); position: relative; overflow: hidden; }
+.shop-img::after { content: ""; position: absolute; inset: 22% 26%; border-radius: 50% 50% var(--r-md) var(--r-md); background: var(--ink-200); }
+.shop-hero .shop-img { height: 300px; }
+.shop-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); padding: 0 56px; }
+.shop-card .shop-img { height: 150px; border-radius: var(--r-md); }
+.shop-card b { display: block; margin-top: var(--space-3); font: 500 14px/1.3 var(--font-sans); color: var(--ink); }
+.shop-card span { font-size: 13px; color: var(--ink-600); }
+/* Where the embedded widget sits: bottom right, 24 px in */
+.dock { position: absolute; right: 24px; bottom: 24px; display: flex; align-items: flex-end; gap: var(--space-3); }
+/* Phone screens: the widget fills the phone, on a plain canvas */
+.phone-stage { width: 600px; height: 880px; display: grid; place-items: center; background: var(--canvas); }
