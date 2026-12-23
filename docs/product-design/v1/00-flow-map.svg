@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="860" viewBox="0 0 1500 860">
+<rect x="0" y="0" width="1500" height="860" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="32" y="42" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Resolv — end-to-end flow map</text>
+<text x="32" y="66" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">Three users, one loop: the bot answers from policy, people handle what it cannot, the team keeps it healthy.</text>
+<rect x="24" y="100" width="1452" height="220" rx="16" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="44" y="128" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#6B7280" text-anchor="start">Shopper (brand's customer)</text>
+<rect x="24" y="360" width="1452" height="220" rx="16" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="44" y="388" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#6B7280" text-anchor="start">Brand owner (Shopify merchant)</text>
+<rect x="24" y="640" width="1452" height="190" rx="16" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="44" y="668" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#6B7280" text-anchor="start">Resolv team (dev + ops)</text>
+<rect x="50" y="150" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="50" y="150" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="66" y="176" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Brand website</text>
+<text x="66" y="194" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">launcher bubble</text>
+<rect x="240" y="150" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="240" y="150" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="256" y="176" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Greeting</text>
+<text x="256" y="194" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">3 suggested questions</text>
+<rect x="430" y="150" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="430" y="150" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="446" y="176" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Ask</text>
+<text x="446" y="194" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">type or tap</text>
+<rect x="620" y="150" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="620" y="150" width="5" height="62" rx="2" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="636" y="176" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Answer + Source</text>
+<text x="636" y="194" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">clause chip</text>
+<rect x="810" y="150" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="810" y="150" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="826" y="176" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Follow-up / done</text>
+<text x="826" y="194" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">same thread</text>
+<rect x="620" y="250" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="620" y="250" width="5" height="62" rx="2" fill="#F5A524" stroke="none" stroke-width="1"/>
+<text x="636" y="276" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Not in policy</text>
+<text x="636" y="294" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">honest line</text>
+<rect x="810" y="250" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="810" y="250" width="5" height="62" rx="2" fill="#F5A524" stroke="none" stroke-width="1"/>
+<text x="826" y="276" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Talk to a person</text>
+<text x="826" y="294" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">email + order no.</text>
+<rect x="1000" y="250" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="1000" y="250" width="5" height="62" rx="2" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="1016" y="276" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Reply arrives</text>
+<text x="1016" y="294" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">chat + email</text>
+<line x1="200" y1="181" x2="240" y2="181" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="240,181 231.9,184.9 231.9,177.1" fill="#6B7280"/>
+<line x1="390" y1="181" x2="430" y2="181" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="430,181 421.9,184.9 421.9,177.1" fill="#6B7280"/>
+<line x1="580" y1="181" x2="620" y2="181" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="620,181 611.9,184.9 611.9,177.1" fill="#6B7280"/>
+<line x1="770" y1="181" x2="810" y2="181" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="810,181 801.9,184.9 801.9,177.1" fill="#6B7280"/>
+<line x1="580" y1="196" x2="620" y2="270" stroke="#F5A524" stroke-width="1.6"/>
+<polygon points="620,270 612.7,264.7 619.6,261.0" fill="#F5A524"/>
+<text x="572" y="250" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#F5A524" text-anchor="middle">unsure</text>
+<line x1="770" y1="281" x2="810" y2="281" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="810,281 801.9,284.9 801.9,277.1" fill="#6B7280"/>
+<rect x="50" y="410" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="50" y="410" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="66" y="436" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Landing</text>
+<text x="66" y="454" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">Start free</text>
+<rect x="240" y="410" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="240" y="410" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="256" y="436" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Sign up</text>
+<text x="256" y="454" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">email, password, brand</text>
+<rect x="430" y="410" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="430" y="410" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="446" y="436" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Setup 1–4</text>
+<text x="446" y="454" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">brand · policies ·</text>
+<text x="446" y="468" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">test · install</text>
+<rect x="620" y="410" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="620" y="410" width="5" height="62" rx="2" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="636" y="436" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Go live</text>
+<text x="636" y="454" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">one switch</text>
+<rect x="810" y="410" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="810" y="410" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="826" y="436" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Home</text>
+<text x="826" y="454" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">what needs me today</text>
+<rect x="1000" y="410" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="1000" y="410" width="5" height="62" rx="2" fill="#F5A524" stroke="none" stroke-width="1"/>
+<text x="1016" y="436" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Inbox</text>
+<text x="1016" y="454" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">take over · reply ·</text>
+<text x="1016" y="468" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">resolve</text>
+<rect x="1000" y="510" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="1000" y="510" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="1016" y="536" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Knowledge</text>
+<text x="1016" y="554" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">fix gaps · versions</text>
+<rect x="810" y="510" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="810" y="510" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="826" y="536" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Settings</text>
+<text x="826" y="554" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">brand, widget,</text>
+<text x="826" y="568" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">connections</text>
+<line x1="200" y1="441" x2="240" y2="441" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="240,441 231.9,444.9 231.9,437.1" fill="#6B7280"/>
+<line x1="390" y1="441" x2="430" y2="441" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="430,441 421.9,444.9 421.9,437.1" fill="#6B7280"/>
+<line x1="580" y1="441" x2="620" y2="441" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="620,441 611.9,444.9 611.9,437.1" fill="#6B7280"/>
+<line x1="770" y1="441" x2="810" y2="441" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="810,441 801.9,444.9 801.9,437.1" fill="#6B7280"/>
+<line x1="960" y1="441" x2="1000" y2="441" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="1000,441 991.9,444.9 991.9,437.1" fill="#6B7280"/>
+<line x1="885" y1="472" x2="885" y2="510" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="885,510 881.1,501.9 888.9,501.9" fill="#6B7280"/>
+<line x1="1075" y1="472" x2="1075" y2="510" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="1075,510 1071.1,501.9 1078.9,501.9" fill="#6B7280"/>
+<text x="1120" y="495" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="middle">gap found</text>
+<line x1="960" y1="312" x2="1040" y2="410" stroke="#F5A524" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="1040,410 1031.8,406.2 1037.9,401.2" fill="#F5A524"/>
+<text x="948" y="372" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#F5A524" text-anchor="middle">handoff → Inbox</text>
+<line x1="1110" y1="410" x2="1080" y2="312" stroke="#30A46C" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="1080,312 1086.1,318.6 1078.6,320.9" fill="#30A46C"/>
+<text x="1170" y="360" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#30A46C" text-anchor="middle">owner reply</text>
+<line x1="1150" y1="541" x2="1240" y2="541" stroke="#3E8EDE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="1240" y1="541" x2="1240" y2="230" stroke="#3E8EDE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="1240" y1="230" x2="695" y2="230" stroke="#3E8EDE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<line x1="695" y1="230" x2="695" y2="213" stroke="#3E8EDE" stroke-width="1.6"/>
+<polygon points="695,213 698.9,221.1 691.1,221.1" fill="#3E8EDE"/>
+<text x="1250" y="400" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#3E8EDE" text-anchor="start">policies power</text>
+<text x="1250" y="416" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#3E8EDE" text-anchor="start">every answer</text>
+<rect x="50" y="690" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="50" y="690" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="66" y="716" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Local dev</text>
+<text x="66" y="734" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">pytest + evals</text>
+<rect x="240" y="690" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="240" y="690" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="256" y="716" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">PR → local-dev</text>
+<text x="256" y="734" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">tests + evidence</text>
+<rect x="430" y="690" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="430" y="690" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="446" y="716" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Ops · Health</text>
+<text x="446" y="734" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">db, worker, model</text>
+<rect x="620" y="690" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="620" y="690" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="636" y="716" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Ops · Brands</text>
+<text x="636" y="734" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">pause a brand</text>
+<rect x="810" y="690" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="810" y="690" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="826" y="716" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Ops · Trace</text>
+<text x="826" y="734" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">one request, end to</text>
+<text x="826" y="748" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">end</text>
+<rect x="1000" y="690" width="150" height="62" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="1000" y="690" width="5" height="62" rx="2" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="1016" y="716" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Ops · Quality</text>
+<text x="1016" y="734" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">eval scores, gaps</text>
+<line x1="200" y1="721" x2="240" y2="721" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="240,721 231.9,724.9 231.9,717.1" fill="#6B7280"/>
+<line x1="390" y1="721" x2="430" y2="721" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="430,721 421.9,724.9 421.9,717.1" fill="#6B7280"/>
+<line x1="580" y1="721" x2="620" y2="721" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="620,721 611.9,724.9 611.9,717.1" fill="#6B7280"/>
+<line x1="770" y1="721" x2="810" y2="721" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="810,721 801.9,724.9 801.9,717.1" fill="#6B7280"/>
+<line x1="960" y1="721" x2="1000" y2="721" stroke="#6B7280" stroke-width="1.6"/>
+<polygon points="1000,721 991.9,724.9 991.9,717.1" fill="#6B7280"/>
+<line x1="885" y1="572" x2="885" y2="690" stroke="#6B7280" stroke-width="1.6" stroke-dasharray="5 4"/>
+<polygon points="885,690 881.1,681.9 888.9,681.9" fill="#6B7280"/>
+<text x="895" y="640" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">any message can be traced</text>
+<rect x="1200" y="140" width="250" height="78" rx="8" fill="#30A46C18" stroke="#30A46C" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="1210" y="158" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#30A46C" text-anchor="start">Rule</text>
+<text x="1210" y="174" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Every path ends in an answer with a</text>
+<text x="1210" y="189" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">source or a person. Nothing</text>
+<text x="1210" y="204" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">dead-ends.</text>
+</svg>

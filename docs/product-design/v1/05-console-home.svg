@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="820" viewBox="0 0 1300 820">
+<rect x="0" y="0" width="1300" height="820" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="32" y="42" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Console — Home</text>
+<text x="32" y="66" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">Answers one question: what needs me today? Real numbers only; empty state when there is no data.</text>
+<rect x="40" y="90" width="1220" height="700" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="40" y="90" width="1220" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="41" y="108" width="1218" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="56" cy="105" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="70" cy="105" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="84" cy="105" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="110" y="97" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="120" y="109" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">app.resolv.ai/home</text>
+<rect x="56" y="132" width="190" height="640" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="74" y="166" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#0F0F0F" text-anchor="start">resolv</text>
+<circle cx="142" cy="162" r="3.5" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<rect x="66" y="194" width="170" height="30" rx="15" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<rect x="78" y="203" width="12" height="12" rx="3" fill="none" stroke="#0F0F0F" stroke-width="1"/>
+<text x="100" y="214" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="start">Home</text>
+<rect x="78" y="241" width="12" height="12" rx="3" fill="none" stroke="#6B7280" stroke-width="1"/>
+<text x="100" y="252" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">Inbox</text>
+<rect x="202" y="239" width="24" height="16" rx="8" fill="#F5A524" stroke="none" stroke-width="1"/>
+<text x="214" y="251" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="78" y="279" width="12" height="12" rx="3" fill="none" stroke="#6B7280" stroke-width="1"/>
+<text x="100" y="290" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">Knowledge</text>
+<rect x="78" y="317" width="12" height="12" rx="3" fill="none" stroke="#6B7280" stroke-width="1"/>
+<text x="100" y="328" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">Test</text>
+<rect x="78" y="355" width="12" height="12" rx="3" fill="none" stroke="#6B7280" stroke-width="1"/>
+<text x="100" y="366" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">Install</text>
+<rect x="78" y="393" width="12" height="12" rx="3" fill="none" stroke="#6B7280" stroke-width="1"/>
+<text x="100" y="404" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">Settings</text>
+<text x="74" y="702" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">Help &amp; docs</text>
+<circle cx="86" cy="742" r="13" fill="#E5E7EB" stroke="none" stroke-width="1"/>
+<text x="106" y="738" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0F0F0F" text-anchor="start">Brand owner</text>
+<text x="106" y="752" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">owner@brand.com</text>
+<text x="270" y="170" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Good morning, Mamaearth</text>
+<rect x="270" y="184" width="52" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="280" cy="194" r="3.5" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="288" y="198" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Live</text>
+<rect x="1110" y="150" width="120" height="30" rx="15.0" fill="#FFFFFF" stroke="#0F0F0F" stroke-width="1"/>
+<text x="1170.0" y="169.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">Pause bot</text>
+<rect x="270" y="220" width="560" height="230" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DFF4FB"/></linearGradient></defs>
+<rect x="271" y="221" width="558" height="228" rx="14" fill="url(#g)" stroke="none" stroke-width="1"/>
+<text x="294" y="252" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Answered by Resolv today</text>
+<text x="294" y="330" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#0F0F0F" text-anchor="start">86%</text>
+<text x="294" y="368" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="500" fill="#6B7280" text-anchor="start">43 of 50 conversations · 7 need you</text>
+<rect x="294" y="395" width="130" height="30" rx="15.0" fill="#2BB6E6" stroke="#2BB6E6" stroke-width="1"/>
+<text x="359.0" y="414.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open Inbox</text>
+<rect x="850" y="220" width="400" height="230" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="870" y="252" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Policy coverage</text>
+<circle cx="950" cy="345" r="54" fill="none" stroke="#E5E7EB" stroke-width="14"/>
+<circle cx="950" cy="345" r="54" fill="none" stroke="#DCF58F" stroke-width="14" stroke-dasharray="282 340" transform="rotate(-90 950 345)"/>
+<text x="950" y="352" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#0F0F0F" text-anchor="middle">5/6</text>
+<text x="1030" y="320" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#F5A524" text-anchor="start">Missing: Exchange</text>
+<text x="1030" y="342" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">12 unanswered questions</text>
+<rect x="1030" y="362" width="150" height="28" rx="14.0" fill="#FFFFFF" stroke="#0F0F0F" stroke-width="1"/>
+<text x="1105.0" y="380.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">Fix in Knowledge</text>
+<text x="270" y="488" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F0F0F" text-anchor="start">Needs you</text>
+<rect x="270" y="504" width="310" height="120" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="280" y="514" width="290" height="22" rx="6" fill="#F5A52422" stroke="none" stroke-width="1"/>
+<text x="290" y="529" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#F5A524" text-anchor="start">Needs you</text>
+<text x="286" y="560" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Gift card return?</text>
+<text x="286" y="582" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">Not in policy · 4 min ago</text>
+<rect x="466" y="590" width="100" height="26" rx="13.0" fill="#0F0F0F" stroke="#0F0F0F" stroke-width="1"/>
+<text x="516.0" y="607.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open</text>
+<rect x="600" y="504" width="310" height="120" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="610" y="514" width="290" height="22" rx="6" fill="#F5A52422" stroke="none" stroke-width="1"/>
+<text x="620" y="529" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#F5A524" text-anchor="start">Needs you</text>
+<text x="616" y="560" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Refund for order #1042</text>
+<text x="616" y="582" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">Refund request · 12 min ago</text>
+<rect x="796" y="590" width="100" height="26" rx="13.0" fill="#0F0F0F" stroke="#0F0F0F" stroke-width="1"/>
+<text x="846.0" y="607.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open</text>
+<rect x="930" y="504" width="310" height="120" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="940" y="514" width="290" height="22" rx="6" fill="#F5A52422" stroke="none" stroke-width="1"/>
+<text x="950" y="529" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#F5A524" text-anchor="start">Needs you</text>
+<text x="946" y="560" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Asked for a person</text>
+<text x="946" y="582" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">Handoff · 25 min ago</text>
+<rect x="1126" y="590" width="100" height="26" rx="13.0" fill="#0F0F0F" stroke="#0F0F0F" stroke-width="1"/>
+<text x="1176.0" y="607.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open</text>
+<rect x="270" y="650" width="500" height="62" rx="8" fill="#3E8EDE18" stroke="#3E8EDE" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="280" y="668" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#3E8EDE" text-anchor="start">Empty state</text>
+<text x="280" y="684" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">No conversations yet → 'Share your store link to start' + Check installation.</text>
+<text x="280" y="699" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Setup checklist card shows here until all 4 steps are done.</text>
+</svg>

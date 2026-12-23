@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<rect x="0" y="0" width="1500" height="900" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="32" y="42" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Resolv team — Ops console (internal only)</text>
+<text x="32" y="66" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">Behind the ops password, never linked from the owner console. Health, brands, one-request trace, quality.</text>
+<circle cx="51" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="51" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="70" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Health</text>
+<rect x="40" y="120" width="700" height="330" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="40" y="120" width="700" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="41" y="138" width="698" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="56" cy="135" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="70" cy="135" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="84" cy="135" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="110" y="127" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="120" y="139" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">ops.resolv.ai/health</text>
+<rect x="60" y="170" width="208" height="112" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="76" y="200" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Database</text>
+<text x="76" y="240" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">ok</text>
+<circle cx="246" cy="194" r="6" fill="#30A46C" stroke="none" stroke-width="1"/>
+<rect x="284" y="170" width="208" height="112" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="300" y="200" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Worker</text>
+<text x="300" y="240" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">ok</text>
+<circle cx="470" cy="194" r="6" fill="#30A46C" stroke="none" stroke-width="1"/>
+<rect x="508" y="170" width="208" height="112" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="524" y="200" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Model provider</text>
+<text x="524" y="240" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">ok · 1.6 s p50</text>
+<circle cx="694" cy="194" r="6" fill="#30A46C" stroke="none" stroke-width="1"/>
+<rect x="60" y="300" width="208" height="112" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="76" y="330" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Queue depth</text>
+<text x="76" y="370" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">0</text>
+<circle cx="246" cy="324" r="6" fill="#30A46C" stroke="none" stroke-width="1"/>
+<rect x="284" y="300" width="208" height="112" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="300" y="330" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Error rate (1h)</text>
+<text x="300" y="370" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">0.4%</text>
+<circle cx="470" cy="324" r="6" fill="#F5A524" stroke="none" stroke-width="1"/>
+<circle cx="791" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="791" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="810" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Brands</text>
+<rect x="780" y="120" width="680" height="330" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="780" y="120" width="680" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="781" y="138" width="678" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="796" cy="135" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="810" cy="135" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="824" cy="135" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="850" y="127" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="860" y="139" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">ops.resolv.ai/brands</text>
+<text x="800" y="180" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6B7280" text-anchor="start">Brand</text>
+<text x="980" y="180" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6B7280" text-anchor="start">Status</text>
+<text x="1100" y="180" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6B7280" text-anchor="start">Docs</text>
+<text x="1180" y="180" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6B7280" text-anchor="start">Convos (24h)</text>
+<text x="1320" y="180" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6B7280" text-anchor="start"></text>
+<line x1="796" y1="198" x2="1444" y2="198" stroke="#E5E7EB" stroke-width="1"/>
+<text x="800" y="222" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F0F0F" text-anchor="start">mamaearth</text>
+<rect x="980" y="208" width="52" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="990" cy="218" r="3.5" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="998" y="222" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Live</text>
+<text x="1100" y="222" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">3</text>
+<text x="1180" y="222" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">50</text>
+<rect x="1320" y="206" width="90" height="26" rx="13.0" fill="#FFFFFF" stroke="#E5484D" stroke-width="1"/>
+<text x="1365.0" y="223.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#E5484D" text-anchor="middle">Pause</text>
+<line x1="796" y1="254" x2="1444" y2="254" stroke="#E5E7EB" stroke-width="1"/>
+<text x="800" y="278" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F0F0F" text-anchor="start">boat</text>
+<rect x="980" y="264" width="85" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="990" cy="274" r="3.5" fill="#3E8EDE" stroke="none" stroke-width="1"/>
+<text x="998" y="278" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Setup 2/4</text>
+<text x="1100" y="278" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">3</text>
+<text x="1180" y="278" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">50</text>
+<rect x="1320" y="262" width="90" height="26" rx="13.0" fill="#FFFFFF" stroke="#E5484D" stroke-width="1"/>
+<text x="1365.0" y="279.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#E5484D" text-anchor="middle">Pause</text>
+<line x1="796" y1="310" x2="1444" y2="310" stroke="#E5E7EB" stroke-width="1"/>
+<text x="800" y="334" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#0F0F0F" text-anchor="start">allbirds</text>
+<rect x="980" y="320" width="65" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="990" cy="330" r="3.5" fill="#F5A524" stroke="none" stroke-width="1"/>
+<text x="998" y="334" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Paused</text>
+<text x="1100" y="334" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">3</text>
+<text x="1180" y="334" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">50</text>
+<rect x="1320" y="318" width="90" height="26" rx="13.0" fill="#FFFFFF" stroke="#0F0F0F" stroke-width="1"/>
+<text x="1365.0" y="335.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">Resume</text>
+<rect x="800" y="380" width="640" height="46" rx="8" fill="#F5A52418" stroke="#F5A524" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="810" y="398" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#F5A524" text-anchor="start">Error / rollback</text>
+<text x="810" y="414" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Pause = kill switch: widget shows 'Support offline' + email instantly. Confirm before pausing.</text>
+<circle cx="51" cy="490" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="51" y="494.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="70" y="495" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Trace one request</text>
+<rect x="40" y="510" width="700" height="360" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="40" y="510" width="700" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="41" y="528" width="698" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="56" cy="525" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="70" cy="525" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="84" cy="525" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="110" y="517" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="120" y="529" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">ops.resolv.ai/trace?id=…</text>
+<rect x="60" y="552" width="660" height="32" rx="8" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="72" y="573" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">request id / case id / brand</text>
+<circle cx="80" cy="618" r="7" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<line x1="80" y1="625" x2="80" y2="661" stroke="#E5E7EB" stroke-width="2"/>
+<text x="100" y="616" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">gateway</text>
+<text x="100" y="634" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">POST /v1/chat · brand mamaearth</text>
+<text x="700" y="622" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="end">2 ms</text>
+<circle cx="80" cy="668" r="7" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<line x1="80" y1="675" x2="80" y2="711" stroke="#E5E7EB" stroke-width="2"/>
+<text x="100" y="666" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">supervisor</text>
+<text x="100" y="684" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">intent policy_query</text>
+<text x="700" y="672" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="end">2.2 s</text>
+<circle cx="80" cy="718" r="7" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<line x1="80" y1="725" x2="80" y2="761" stroke="#E5E7EB" stroke-width="2"/>
+<text x="100" y="716" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">retrieval</text>
+<text x="100" y="734" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">3 chunks · top Shipping §2</text>
+<text x="700" y="722" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="end">6 ms</text>
+<circle cx="80" cy="768" r="7" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<line x1="80" y1="775" x2="80" y2="811" stroke="#E5E7EB" stroke-width="2"/>
+<text x="100" y="766" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">qa</text>
+<text x="100" y="784" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">answer + 1 citation</text>
+<text x="700" y="772" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="end">1.4 s</text>
+<circle cx="80" cy="818" r="7" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<text x="100" y="816" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">saved</text>
+<text x="100" y="834" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">case 505459…</text>
+<text x="700" y="822" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="end">8 ms</text>
+<circle cx="791" cy="490" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="791" y="494.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="810" y="495" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Quality</text>
+<rect x="780" y="510" width="680" height="360" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="780" y="510" width="680" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="781" y="528" width="678" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="796" cy="525" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="810" cy="525" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="824" cy="525" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="850" y="517" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="860" y="529" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">ops.resolv.ai/quality</text>
+<rect x="800" y="552" width="308" height="124" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="816" y="582" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Direct questions · top 4</text>
+<text x="816" y="634" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#0F0F0F" text-anchor="start">94%</text>
+<circle cx="1086" cy="576" r="6" fill="#30A46C" stroke="none" stroke-width="1"/>
+<rect x="1124" y="552" width="308" height="124" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1140" y="582" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Paraphrases · top 4</text>
+<text x="1140" y="634" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#0F0F0F" text-anchor="start">27%</text>
+<circle cx="1410" cy="576" r="6" fill="#E5484D" stroke="none" stroke-width="1"/>
+<rect x="800" y="692" width="308" height="124" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="816" y="722" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">False evidence (unanswerable)</text>
+<text x="816" y="774" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#0F0F0F" text-anchor="start">38%</text>
+<circle cx="1086" cy="716" r="6" fill="#E5484D" stroke="none" stroke-width="1"/>
+<rect x="1124" y="692" width="308" height="124" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1140" y="722" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#6B7280" text-anchor="start">Known gaps (xfail tests)</text>
+<text x="1140" y="774" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#0F0F0F" text-anchor="start">23</text>
+<circle cx="1410" cy="716" r="6" fill="#F5A524" stroke="none" stroke-width="1"/>
+<text x="800" y="850" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">Latest eval run on the reference brand · baseline 22 Dec 2026</text>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640">
+<rect x="0" y="0" width="1500" height="640" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="32" y="42" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Account — sign up, log in, reset</text>
+<text x="32" y="66" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">Ask only what setup needs. Errors are inline and never wipe what was typed.</text>
+<circle cx="51" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="51" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="70" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Sign up</text>
+<rect x="40" y="120" width="420" height="480" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="40" y="120" width="420" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="41" y="138" width="418" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="56" cy="135" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="70" cy="135" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="84" cy="135" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="110" y="127" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="120" y="139" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">app.resolv.ai/sign-up</text>
+<rect x="100" y="170" width="300" height="380" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="551" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="551" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="570" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Log in</text>
+<rect x="540" y="120" width="420" height="480" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="540" y="120" width="420" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="541" y="138" width="418" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="556" cy="135" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="570" cy="135" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="584" cy="135" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="610" y="127" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="620" y="139" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">app.resolv.ai/log-in</text>
+<rect x="600" y="170" width="300" height="380" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="1051" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="1051" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="1070" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Forgot password</text>
+<rect x="1040" y="120" width="420" height="480" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="1040" y="120" width="420" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="1041" y="138" width="418" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="1056" cy="135" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="1070" cy="135" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="1084" cy="135" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="1110" y="127" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="1120" y="139" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">app.resolv.ai/forgot-password</text>
+<rect x="1100" y="170" width="300" height="380" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="120" y="210" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F0F0F" text-anchor="start">Create your account</text>
+<text x="120" y="240" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Brand name</text>
+<rect x="120" y="246" width="260" height="32" rx="6" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="130" y="266.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Mamaearth</text>
+<text x="120" y="300" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Work email</text>
+<rect x="120" y="306" width="260" height="32" rx="6" fill="#FFFFFF" stroke="#E5484D" stroke-width="1"/>
+<text x="130" y="326.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">owner@brand.com</text>
+<text x="120" y="352" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#E5484D" text-anchor="start">Email already used — Log in instead?</text>
+<text x="120" y="372" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Password</text>
+<rect x="120" y="378" width="260" height="32" rx="6" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="130" y="398.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">••••••••</text>
+<rect x="120" y="432" width="260" height="30" rx="15.0" fill="#0F0F0F" stroke="#0F0F0F" stroke-width="1"/>
+<text x="250.0" y="451.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Create account</text>
+<text x="120" y="488" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">Have an account? Log in</text>
+<text x="620" y="210" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F0F0F" text-anchor="start">Welcome back</text>
+<text x="620" y="240" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Email</text>
+<rect x="620" y="246" width="260" height="32" rx="6" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="630" y="266.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">owner@brand.com</text>
+<text x="620" y="300" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Password</text>
+<rect x="620" y="306" width="260" height="32" rx="6" fill="#FFFFFF" stroke="#E5484D" stroke-width="1"/>
+<text x="630" y="326.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">••••••••</text>
+<text x="620" y="352" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#E5484D" text-anchor="start">Email or password is incorrect</text>
+<rect x="620" y="372" width="260" height="30" rx="15.0" fill="#0F0F0F" stroke="#0F0F0F" stroke-width="1"/>
+<text x="750.0" y="391.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Log in</text>
+<text x="620" y="428" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">Forgot password?</text>
+<rect x="600" y="450" width="300" height="62" rx="8" fill="#F5A52418" stroke="#F5A524" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="610" y="468" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#F5A524" text-anchor="start">Error / rollback</text>
+<text x="610" y="484" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">After 5 failed tries: wait 1 minute. After</text>
+<text x="610" y="499" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">login you return to the page you were on.</text>
+<text x="1120" y="210" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F0F0F" text-anchor="start">Reset password</text>
+<text x="1120" y="240" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Email</text>
+<rect x="1120" y="246" width="260" height="32" rx="6" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="1130" y="266.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">owner@brand.com</text>
+<rect x="1120" y="300" width="260" height="30" rx="15.0" fill="#0F0F0F" stroke="#0F0F0F" stroke-width="1"/>
+<text x="1250.0" y="319.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Send reset link</text>
+<rect x="1120" y="350" width="260" height="70" rx="14" fill="#30A46C14" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1132" y="374" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">If an account exists for this email,</text>
+<text x="1132" y="389" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">we sent a link. Check your inbox.</text>
+</svg>
