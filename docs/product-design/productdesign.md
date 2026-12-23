@@ -6,7 +6,9 @@ It is a design plan, not a description of what exists today. [Section 8](#8-page
 
 - **Scope:** one brand, policy questions (returns, refunds, shipping, cancellation, exchange), local development first.
 - **Out of scope for v1:** real refund execution, order-status lookups, many-brand operations.
-- **Wireframes:** low fidelity, in [`wireframes/`](wireframes/). The text in them is example content, and none of the numbers are real measurements except on the Quality screen.
+- **Wireframes, two sets:**
+  - [`v1/`](v1/): one detailed wireframe per area, with example content. None of the numbers are real measurements except on the Quality screen. These are the pictures in sections 2 to 7.
+  - [`v2/`](v2/): one bare structural frame per step, split into a folder for each user and flow, with the clicked button ringed and numbered. See [Step-by-step wireframes](#step-by-step-wireframes-v2).
 
 ---
 
@@ -39,7 +41,7 @@ Support agents invited by the owner later are a role inside the owner account. T
 
 ### End-to-end flow
 
-![End-to-end flow map](wireframes/00-flow-map.svg)
+![End-to-end flow map](v1/00-flow-map.png)
 
 Every path ends in either an answer with a source or a person. Policies feed every answer. Anything the bot cannot answer reaches the owner's Inbox, and the owner's reply returns to the shopper.
 
@@ -110,7 +112,7 @@ AI support inbox designs on Dribbble, such as the Assistio inbox and content-set
 
 ## 4. Landing page
 
-![Landing page wireframe](wireframes/02-landing.svg)
+![Landing page wireframe](v1/02-landing.png)
 
 | Section | Purpose |
 |---|---|
@@ -128,7 +130,7 @@ A logo strip of customers is only added once there are real customers.
 
 ## 5. Shopper flow: the chat widget
 
-![Shopper widget states](wireframes/01-shopper-widget.svg)
+![Shopper widget states](v1/01-shopper-widget.png)
 
 ```
 Launcher → Greeting → Ask → Answer + source → Follow-up or done
@@ -154,7 +156,7 @@ Launcher → Greeting → Ask → Answer + source → Follow-up or done
 
 ### 6.1 Account
 
-![Sign up, log in and reset](wireframes/03-account.svg)
+![Sign up, log in and reset](v1/03-account.png)
 
 | Page | Actions | Errors |
 |---|---|---|
@@ -164,7 +166,7 @@ Launcher → Greeting → Ask → Answer + source → Follow-up or done
 
 ### 6.2 Setup wizard
 
-![Setup wizard](wireframes/04-setup-wizard.svg)
+![Setup wizard](v1/04-setup-wizard.png)
 
 Shown once after sign up, with a progress bar. Progress is saved, so the owner can leave and return.
 
@@ -178,7 +180,7 @@ Shown once after sign up, with a progress bar. Progress is saved, so the owner c
 
 ### 6.3 Home
 
-![Console home](wireframes/05-console-home.svg)
+![Console home](v1/05-console-home.png)
 
 Home answers one question: *what needs me today?*
 
@@ -190,7 +192,7 @@ Home answers one question: *what needs me today?*
 
 ### 6.4 Inbox
 
-![Console inbox](wireframes/06-console-inbox.svg)
+![Console inbox](v1/06-console-inbox.png)
 
 | Area | Actions | Errors |
 |---|---|---|
@@ -204,7 +206,7 @@ Home answers one question: *what needs me today?*
 
 ### 6.5 Knowledge
 
-![Console knowledge](wireframes/07-console-knowledge.svg)
+![Console knowledge](v1/07-console-knowledge.png)
 
 | Area | Actions | Errors and rollback |
 |---|---|---|
@@ -216,14 +218,14 @@ Home answers one question: *what needs me today?*
 
 ### 6.6 Test and Install
 
-![Console test and install](wireframes/08-console-test-install.svg)
+![Console test and install](v1/08-console-test-install.png)
 
 - **Test** never reaches real shoppers and is never counted on Home or in the Inbox. **New conversation** clears any earlier case state. Suggested questions come from the owner's own policy.
 - **Install** gives the snippet, the Shopify steps and **Check installation**, which reports the exact URL it checked. If the widget is not found it lists the usual causes.
 
 ### 6.7 Settings
 
-![Console settings](wireframes/09-console-settings.svg)
+![Console settings](v1/09-console-settings.png)
 
 | Section | Actions | Guards |
 |---|---|---|
@@ -239,7 +241,7 @@ Stripe appears under Connections only when real refunds are switched on.
 
 ## 7. Resolv team flow: Ops console
 
-![Ops console](wireframes/10-ops-console.svg)
+![Ops console](v1/10-ops-console.png)
 
 Internal only, behind the ops password, never linked from the owner console.
 
@@ -617,13 +619,140 @@ Every phase ships as small pull requests, one logical change each, with tests an
 
 ---
 
+## Step-by-step wireframes (v2)
+
+The [`v2/`](v2/) folder breaks every flow into one bare frame per step, in the style of a structural wireframe: navy outlines, crossed boxes for images, generic names for regions (Top Navigation, Input, Primary Button, Dialog, Toast) and no real copy. The exact labels are in [section 8](#8-page-specification-structure-buttons-and-messages).
+
+How to read them:
+
+- Each step is its own PNG, named in order (`01-…`, `02-…`).
+- The element clicked to reach the next step is ringed in blue and carries the step number.
+- A dimmed background with a box on top is a dialog. A dark bar at the bottom right is a toast; its right-hand word is the toast's action, such as Undo.
+- Each flow folder also has `_flow.png`, which lays all its steps out in order with arrows. Those overviews are shown below.
+
+```
+v2/
+  1-shopper/
+    1.1-ask-and-answer/        5 steps + _flow.png
+    1.2-handoff/               4 steps + _flow.png
+    1.3-errors/                2 steps + _flow.png
+  2-brand-owner/
+    2.1-sign-up/               4 steps + _flow.png
+    2.2-log-in-and-reset/      5 steps + _flow.png
+    2.3-setup-wizard/          9 steps + _flow.png
+    2.4-daily-inbox/           6 steps + _flow.png
+    2.5-knowledge/             9 steps + _flow.png
+    2.6-test/                  4 steps + _flow.png
+    2.7-install/               4 steps + _flow.png
+    2.8-settings/              8 steps + _flow.png
+    2.9-pause-and-resume/      4 steps + _flow.png
+  3-resolv-team/
+    3.1-ops/                   7 steps + _flow.png
+    3.2-dev-loop/              4 steps + _flow.png
+```
+
+### Shopper
+
+#### 1.1 Ask and get an answer
+
+Launcher → greeting → type and send → answer with source → clause opens. [5 step frames](v2/1-shopper/1.1-ask-and-answer/)
+
+![Ask and get an answer flow](v2/1-shopper/1.1-ask-and-answer/_flow.png)
+
+#### 1.2 Hand off to a person
+
+Not in policy → Talk to a person → contact form → sent → team reply. [4 step frames](v2/1-shopper/1.2-handoff/)
+
+![Hand off to a person flow](v2/1-shopper/1.2-handoff/_flow.png)
+
+#### 1.3 Errors and offline
+
+Retry after a failure; offline notice when the brand pauses the bot. [2 step frames](v2/1-shopper/1.3-errors/)
+
+![Errors and offline flow](v2/1-shopper/1.3-errors/_flow.png)
+
+### Brand owner
+
+#### 2.1 Sign up
+
+Landing → sign-up form → inline error → setup opens. [4 step frames](v2/2-brand-owner/2.1-sign-up/)
+
+![Sign up flow](v2/2-brand-owner/2.1-sign-up/_flow.png)
+
+#### 2.2 Log in and reset password
+
+Log in → forgot password → link sent → new password → console. [5 step frames](v2/2-brand-owner/2.2-log-in-and-reset/)
+
+![Log in and reset password flow](v2/2-brand-owner/2.2-log-in-and-reset/_flow.png)
+
+#### 2.3 Setup wizard to go live
+
+Brand → choose input → paste and check → fill the gap → test → install → detected → confirm go live → live. [9 step frames](v2/2-brand-owner/2.3-setup-wizard/)
+
+![Setup wizard to go live flow](v2/2-brand-owner/2.3-setup-wizard/_flow.png)
+
+#### 2.4 Daily work in the Inbox
+
+Home → pick a conversation → take over → reply → resolve → undo available. [6 step frames](v2/2-brand-owner/2.4-daily-inbox/)
+
+![Daily work in the Inbox flow](v2/2-brand-owner/2.4-daily-inbox/_flow.png)
+
+#### 2.5 Manage knowledge
+
+Add policy → processing → version history → restore → unanswered → add answer → delete → undo. [9 step frames](v2/2-brand-owner/2.5-knowledge/)
+
+![Manage knowledge flow](v2/2-brand-owner/2.5-knowledge/_flow.png)
+
+#### 2.6 Test answers
+
+New conversation → suggested question → answer with source → retrieved text. [4 step frames](v2/2-brand-owner/2.6-test/)
+
+![Test answers flow](v2/2-brand-owner/2.6-test/_flow.png)
+
+#### 2.7 Install the widget
+
+Copy snippet → check → not detected checklist → detected. [4 step frames](v2/2-brand-owner/2.7-install/)
+
+![Install the widget flow](v2/2-brand-owner/2.7-install/_flow.png)
+
+#### 2.8 Settings
+
+Save widget → connect store → disconnect → delete brand. [8 step frames](v2/2-brand-owner/2.8-settings/)
+
+![Settings flow](v2/2-brand-owner/2.8-settings/_flow.png)
+
+#### 2.9 Pause and resume the bot
+
+Pause → confirm → paused banner → resume. [4 step frames](v2/2-brand-owner/2.9-pause-and-resume/)
+
+![Pause and resume the bot flow](v2/2-brand-owner/2.9-pause-and-resume/_flow.png)
+
+### Resolv team
+
+#### 3.1 Ops console
+
+Ops log in → health → brands → pause → trace search → timeline → quality. [7 step frames](v2/3-resolv-team/3.1-ops/)
+
+![Ops console flow](v2/3-resolv-team/3.1-ops/_flow.png)
+
+#### 3.2 Development loop
+
+Start services → tests → evals → pull request. [4 step frames](v2/3-resolv-team/3.2-dev-loop/)
+
+![Development loop flow](v2/3-resolv-team/3.2-dev-loop/_flow.png)
+
+---
+
 ## Updating the wireframes
 
-The wireframes are SVG files produced by [`wireframes/generate.py`](wireframes/generate.py). Edit the script and run it from the repository root:
+Both sets are generated by a script, so change the script and run it again rather than editing the pictures.
 
-```
-python docs/product-design/wireframes/generate.py docs/product-design/wireframes
-```
+| Set | Script | Command, from the repository root |
+|---|---|---|
+| v1 | [`v1/generate.py`](v1/generate.py) | `python docs/product-design/v1/generate.py docs/product-design/v1` (writes SVG) |
+| v2 | [`v2/generate.py`](v2/generate.py) | `python docs/product-design/v2/generate.py docs/product-design/v2 --png` |
+
+The v2 `--png` option renders with Microsoft Edge in headless mode, so it works on Windows. Without `--png` it writes SVG files, which open in any browser. Generate into a folder outside OneDrive and copy the result in: OneDrive syncing Edge's temporary files slows rendering down a lot.
 
 ## Sources
 
