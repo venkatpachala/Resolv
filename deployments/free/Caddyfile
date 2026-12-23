@@ -1,0 +1,23 @@
+{
+    email {$ACME_EMAIL}
+}
+
+{$APP_HOST} {
+    encode zstd gzip
+    request_body {
+        max_size 10MB
+    }
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+    @health path /health /ready
+    handle @health {
+        reverse_proxy api:8000
+    }
+    handle {
+        reverse_proxy frontend:8080 {
+            header_up X-Forwarded-For {remote_host}
+        }
+    }
+}

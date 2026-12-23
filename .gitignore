@@ -22,3 +22,16 @@ cookies.txt
 web/.nitro/
 web/screenshots/
 artifacts/
+deployments/free/secrets/
+deployments/production.env
+*.db-journal
+
+# Windows alternate-data-stream junk
+*:Zone.Identifier
+
+# Extra local BM25 dumps. The checked-in rag/bm25_corpus.pkl stays tracked.
+rag/bm25_corpus_*.pkl
+
+# Local benchmark dumps. Historical reports already in git stay tracked.
+evaluation/reports/rag_benchmark_*.json
+evaluation/reports/release_gate_*.json

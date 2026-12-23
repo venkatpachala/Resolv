@@ -1,0 +1,9 @@
+[Unit]
+Description=Check D2C process readiness
+ConditionPathExists=/opt/d2c/current
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/d2c/current/deployments/free/watchdog.sh
+TimeoutStartSec=60

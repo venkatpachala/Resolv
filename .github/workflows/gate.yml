@@ -26,7 +26,8 @@ jobs:
           TOOLS_MODE: mock
 
   goldens:
-    if: github.event_name == 'schedule'
+    # Real provider evaluations are billable and require an explicit opt-in.
+    if: github.event_name == 'schedule' && vars.PAID_EVALS_ENABLED == 'true' && github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

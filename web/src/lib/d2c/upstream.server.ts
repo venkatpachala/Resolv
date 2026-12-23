@@ -4,6 +4,11 @@ export function d2cOrigin(): string {
   return (process.env.D2C_API_ORIGIN || "http://127.0.0.1:8000").replace(/\/$/, "");
 }
 
+export function d2cTimeoutMs(): number {
+  const value = Number(process.env.D2C_API_TIMEOUT_MS || "60000");
+  return Number.isFinite(value) && value >= 1000 && value <= 85000 ? value : 60000;
+}
+
 export function shouldProxy(method: string, path: string): boolean {
   if (path.startsWith("/v1/") || path.startsWith("/interactions/")) return true;
   if (method === "GET" && (path === "/health" || path === "/metrics" || path === "/widget.js" || path === "/openapi.json")) {
@@ -36,7 +41,7 @@ export async function proxyToD2c(request: Request): Promise<Response> {
   const body = method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer();
   let upstream: Response;
   try {
-    upstream = await fetch(target, { method, headers, body, redirect: "manual", signal: AbortSignal.timeout(60000) });
+    upstream = await fetch(target, { method, headers, body, redirect: "manual", signal: AbortSignal.timeout(d2cTimeoutMs()) });
   } catch {
     return Response.json(
       { detail: "The support service is temporarily unavailable. Please retry." },

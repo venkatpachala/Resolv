@@ -1,0 +1,9 @@
+*.sh text eol=lf
+*.Dockerfile text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.pkl binary
+*.db binary
