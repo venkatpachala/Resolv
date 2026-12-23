@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1520" viewBox="0 0 1200 1520">
+<rect x="0" y="0" width="1200" height="1520" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="32" y="42" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Landing page — resolv.ai</text>
+<text x="32" y="66" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">Calm, white, oversized type, one lime highlight, pill buttons. Inspired by invisibletech.ai's design language, not its content.</text>
+<rect x="40" y="90" width="1120" height="1400" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="40" y="90" width="1120" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="41" y="108" width="1118" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="56" cy="105" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="70" cy="105" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="84" cy="105" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="110" y="97" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="120" y="109" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">resolv.ai</text>
+<text x="80" y="160" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="800" fill="#0F0F0F" text-anchor="start">resolv</text>
+<circle cx="150" cy="155" r="4" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<text x="560" y="160" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">How it works</text>
+<text x="680" y="160" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">Product</text>
+<text x="800" y="160" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">FAQ</text>
+<text x="920" y="160" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="start">Log in</text>
+<rect x="990" y="140" width="120" height="30" rx="15.0" fill="#DCF58F" stroke="#DCF58F" stroke-width="1"/>
+<text x="1050.0" y="159.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">Start free</text>
+<text x="80" y="260" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="52" font-weight="600" fill="#0F0F0F" text-anchor="start">Policy answers your</text>
+<text x="80" y="320" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="52" font-weight="600" fill="#0F0F0F" text-anchor="start">shoppers can trust.</text>
+<text x="80" y="360" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#6B7280" text-anchor="start">Resolv reads your store's return, refund and shipping</text>
+<text x="80" y="383" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#6B7280" text-anchor="start">policies and answers shoppers 24/7 — with the source</text>
+<text x="80" y="406" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#6B7280" text-anchor="start">shown, and a person when it isn't sure.</text>
+<rect x="80" y="430" width="130" height="40" rx="20.0" fill="#DCF58F" stroke="#DCF58F" stroke-width="1"/>
+<text x="145.0" y="454.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">Start free</text>
+<rect x="225" y="430" width="130" height="40" rx="20.0" fill="#FFFFFF" stroke="#0F0F0F" stroke-width="1"/>
+<text x="290.0" y="454.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">See it live</text>
+<rect x="720" y="210" width="400" height="300" rx="14" fill="#F4F5F7" stroke="#E5E7EB" stroke-width="1"/>
+<text x="740" y="240" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6B7280" text-anchor="start">Live demo widget</text>
+<rect x="880" y="256" width="220" height="29" rx="12" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="890" y="274" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="start">Can I return an opened serum?</text>
+<rect x="740" y="300" width="300" height="44" rx="12" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="750" y="318" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Opened or used products can't be returned</text>
+<text x="750" y="333" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">unless they arrived damaged.</text>
+<rect x="740" y="350" width="197" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="750" cy="360" r="3.5" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="758" y="364" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Source · Returns policy §4</text>
+<text x="80" y="580" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#0F0F0F" text-anchor="start">How it works</text>
+<rect x="80" y="610" width="320" height="130" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="102" y="650" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F0F0F" text-anchor="start">1  Connect</text>
+<text x="102" y="680" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">Paste or import your Shopify</text>
+<text x="102" y="698" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">policies.</text>
+<rect x="430" y="610" width="320" height="130" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="452" y="650" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F0F0F" text-anchor="start">2  Review</text>
+<text x="452" y="680" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">See what's covered and fill the gaps.</text>
+<rect x="780" y="610" width="320" height="130" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="802" y="650" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F0F0F" text-anchor="start">3  Go live</text>
+<text x="802" y="680" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">One snippet. One switch.</text>
+<text x="80" y="810" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#0F0F0F" text-anchor="start">Building blocks, not a black box</text>
+<rect x="80" y="840" width="244" height="170" rx="0" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="100" y="860" width="34" height="34" rx="17" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="100" y="924" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F0F0F" text-anchor="start">Knowledge</text>
+<text x="100" y="950" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Versioned policies with</text>
+<text x="100" y="967" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">coverage check</text>
+<rect x="342" y="840" width="244" height="170" rx="0" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="362" y="860" width="34" height="34" rx="17" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="362" y="924" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F0F0F" text-anchor="start">Grounded answers</text>
+<text x="362" y="950" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Every answer cites its clause</text>
+<rect x="604" y="840" width="244" height="170" rx="0" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="624" y="860" width="34" height="34" rx="17" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="624" y="924" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F0F0F" text-anchor="start">Human handoff</text>
+<text x="624" y="950" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Unsure? It routes to you</text>
+<rect x="866" y="840" width="244" height="170" rx="0" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="886" y="860" width="34" height="34" rx="17" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="886" y="924" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F0F0F" text-anchor="start">Inbox</text>
+<text x="886" y="950" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">Take over, reply, resolve</text>
+<rect x="80" y="1050" width="1040" height="150" rx="0" fill="#E6F1FF" stroke="none" stroke-width="1"/>
+<text x="110" y="1100" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#0F0F0F" text-anchor="start">It never invents a policy.</text>
+<text x="110" y="1130" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">If your documents don't say it, Resolv says so and hands the shopper to you</text>
+<text x="110" y="1150" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#6B7280" text-anchor="start">— with the conversation and order number attached.</text>
+<text x="80" y="1250" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#0F0F0F" text-anchor="start">FAQ</text>
+<line x1="80" y1="1270" x2="1120" y2="1270" stroke="#E5E7EB" stroke-width="1"/>
+<text x="80" y="1298" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#0F0F0F" text-anchor="start">Do I need a PDF?  No — paste text or import from your store.</text>
+<text x="1110" y="1298" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#6B7280" text-anchor="end">+</text>
+<line x1="80" y1="1314" x2="1120" y2="1314" stroke="#E5E7EB" stroke-width="1"/>
+<text x="80" y="1342" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#0F0F0F" text-anchor="start">What if my policy is incomplete?</text>
+<text x="1110" y="1342" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#6B7280" text-anchor="end">+</text>
+<line x1="80" y1="1358" x2="1120" y2="1358" stroke="#E5E7EB" stroke-width="1"/>
+<text x="80" y="1386" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#0F0F0F" text-anchor="start">Can I turn it off instantly?</text>
+<text x="1110" y="1386" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#6B7280" text-anchor="end">+</text>
+<rect x="80" y="1410" width="1040" height="60" rx="0" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="110" y="1447" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#FFFFFF" text-anchor="start">Your shoppers deserve straight answers.</text>
+<rect x="960" y="1425" width="130" height="30" rx="15.0" fill="#DCF58F" stroke="#DCF58F" stroke-width="1"/>
+<text x="1025.0" y="1444.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">Start free</text>
+</svg>
