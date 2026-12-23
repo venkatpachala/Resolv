@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resolv · Foundations</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink-2); font: 400 var(--t-body)/1.5 var(--font-sans); }
+  .wrap { max-width: 1152px; margin: 0 auto; padding: 0 var(--space-7); }
+  .eyebrow { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); display: flex; gap: var(--space-2); align-items: center; }
+  .eyebrow::before { content: ""; width: 8px; height: 8px; background: var(--lime); border: 1px solid var(--ink); }
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; color: var(--ink); letter-spacing: -0.01em; }
+  h1 { font-size: var(--t-display); line-height: 1.05; letter-spacing: -0.02em; }
+  h2 { font-size: var(--t-h1); line-height: 1.15; }
+  h3 { font-size: var(--t-h3); }
+  .lede { font-size: 18px; color: var(--muted); max-width: 560px; }
+  header.top { display: flex; justify-content: space-between; align-items: center; padding: var(--space-6) 0; }
+  .hero { padding: 72px 0 64px; display: grid; gap: var(--space-5); }
+  section { padding: 56px 0; border-top: 1px solid var(--line); display: grid; gap: var(--space-7); }
+  .head { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--space-8); align-items: end; }
+  .head p { color: var(--muted); }
+
+  .lockup { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+  .lockup svg { width: 28px; height: 28px; }
+  .word { font: 700 24px/1 var(--font-button); letter-spacing: -0.045em; }
+
+  .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-3); }
+  .sw { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--paper); }
+  .sw i { display: block; height: 112px; border-bottom: 1px solid var(--line); }
+  .sw div { padding: var(--space-3); display: grid; gap: 2px; }
+  .sw b { font: 500 var(--t-small)/1.3 var(--font-sans); color: var(--ink); }
+  .sw span, .hex { font: 400 var(--t-label)/1.4 var(--font-mono); color: var(--muted); }
+  .sw small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+
+  .badges { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+  .badge { font: 500 var(--t-small)/1 var(--font-sans); padding: 7px 12px; border-radius: var(--r-pill); display: inline-flex; align-items: center; gap: 6px; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .amber { background: var(--tint-amber); color: var(--on-tint-amber); }
+  .red { background: var(--tint-red); color: var(--on-tint-red); }
+  .green { background: var(--tint-green); color: var(--on-tint-green); }
+  .blue { background: var(--tint-blue); color: var(--on-tint-blue); }
+
+  .type { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+  .row { display: grid; grid-template-columns: 220px 1fr; gap: var(--space-6); padding: var(--space-6); align-items: baseline; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row .meta { display: grid; gap: 4px; }
+  .row .meta b { font: 500 var(--t-small)/1 var(--font-sans); color: var(--ink); }
+  .row .meta span { font: 400 var(--t-label)/1.4 var(--font-mono); color: var(--muted); }
+  .s-serif { font: 400 44px/1.1 var(--font-serif); color: var(--ink); letter-spacing: -0.02em; }
+  .s-sans { font: 400 17px/1.5 var(--font-sans); color: var(--ink-2); max-width: 620px; }
+  .s-btn { display: flex; gap: var(--space-3); }
+  .pill { font: 600 14px/1 var(--font-button); padding: 13px 18px; border-radius: var(--r-pill); }
+  .pill.sky { background: var(--sky); color: var(--paper); }
+  .pill.ink { background: var(--ink); color: var(--paper); }
+  .pill.out { border: 1px solid var(--line); color: var(--ink); }
+  .s-mono { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+  .shape { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+  .shape div { height: 132px; background: var(--canvas); border: 1px solid var(--line); display: flex; align-items: flex-end; padding: var(--space-4); font: 400 var(--t-label)/1.3 var(--font-mono); color: var(--muted); }
+  .elev { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); background: var(--canvas); padding: var(--space-7); border-radius: var(--r-xl); }
+  .elev div { height: 120px; background: var(--paper); border-radius: var(--r-lg); padding: var(--space-4); font: 400 var(--t-label)/1.3 var(--font-mono); color: var(--muted); display: flex; align-items: flex-end; }
+
+  .logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .logo { border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--canvas); padding: var(--space-5); display: grid; gap: var(--space-4); }
+  .logo .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .tile { height: 132px; border-radius: var(--r-lg); display: grid; place-items: center; }
+  .tile svg { width: 56px; height: 56px; }
+  .tile.light { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+  .tile.dark { background: var(--ink); color: var(--paper); }
+  .tile.dark .accent { fill: var(--lime); }
+  .accent { fill: var(--lime); }
+  .logo .bar { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--space-4); display: flex; align-items: center; justify-content: space-between; }
+  .small { display: flex; gap: 8px; align-items: center; color: var(--ink); }
+  .small svg { width: 16px; height: 16px; }
+  .small .fav { width: 24px; height: 24px; border-radius: 6px; background: var(--ink); color: var(--paper); display: grid; place-items: center; }
+  .small .fav svg { width: 14px; height: 14px; }
+  .logo p { font-size: var(--t-small); color: var(--muted); padding: 0 var(--space-1); }
+  .logo h3 { padding: 0 var(--space-1); display: flex; justify-content: space-between; align-items: baseline; }
+  .logo h3 span { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: 1.5px; color: var(--muted); }
+
+  .motion { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+  .motion div { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--space-4); display: grid; gap: 6px; }
+  .motion b { font: 500 var(--t-small)/1.3 var(--font-sans); color: var(--ink); }
+  .motion span { font-size: 13px; color: var(--muted); }
+  footer { padding: var(--space-7) 0 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-small); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- A · Monogram: a geometric R, bowl and leg in one solid shape -->
+    <symbol id="mark-a" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M6 4h12a8.25 8.25 0 0 1 3.7 15.62L27.5 28h-7.3l-4.9-7.8H12V28H6Zm6 5.4v5.6h5.6a2.8 2.8 0 0 0 0-5.6Z"/></symbol>
+    <!-- B · Resolved: a speech bubble with a check cut through it -->
+    <symbol id="mark-b" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z"/></symbol>
+    <!-- C · Two sides: two leaves that meet, the shopper and the brand closing the loop -->
+    <symbol id="mark-c" viewBox="0 0 32 32"><path fill="currentColor" d="M4 4h9.5C20.4 4 26 9.6 26 16.5V16H16.5C9.6 16 4 10.4 4 3.5Z"/><path fill="currentColor" d="M28 28h-9.5C11.6 28 6 22.4 6 15.5V16h9.5C22.4 16 28 21.6 28 28.5Z" opacity=".55"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <span class="lockup"><svg><use href="#mark-a"/></svg><span class="word">resolv</span></span>
+    <span class="eyebrow">Foundations · v3</span>
+  </header>
+
+  <div class="hero">
+    <span class="eyebrow">Design system</span>
+    <h1>One calm look,<br>wherever Resolv shows up.</h1>
+    <p class="lede">The colours, type, shapes and motion every Resolv screen is built from. Change a value here and every component follows.</p>
+  </div>
+
+  <section>
+    <div class="head"><div><span class="eyebrow">Colour</span><h2>Five brand colours,<br>two quiet greys.</h2></div><p>Ink carries the words. Lime is the one highlight. Sky marks the primary action in the console. Canvas and paper hold everything else.</p></div>
+    <div class="swatches">
+      <div class="sw"><i style="background:var(--ink)"></i><div><b>Ink</b><span class="hex">#0F0F0F</span><small>Text, logo, send button</small></div></div>
+      <div class="sw"><i style="background:var(--lime)"></i><div><b>Lime</b><span class="hex">#DCF58F</span><small>The one highlight</small></div></div>
+      <div class="sw"><i style="background:var(--sky)"></i><div><b>Sky</b><span class="hex">#2BB6E6</span><small>Primary action</small></div></div>
+      <div class="sw"><i style="background:var(--canvas)"></i><div><b>Canvas</b><span class="hex">#F4F5F7</span><small>Console, shopper bubbles</small></div></div>
+      <div class="sw"><i style="background:var(--paper)"></i><div><b>Paper</b><span class="hex">#FFFFFF</span><small>Cards, widget</small></div></div>
+      <div class="sw"><i style="background:var(--line)"></i><div><b>Line</b><span class="hex">#E5E7EB</span><small>Borders, dividers</small></div></div>
+      <div class="sw"><i style="background:var(--muted)"></i><div><b>Muted</b><span class="hex">#5F656F</span><small>Secondary text</small></div></div>
+    </div>
+    <div class="badges">
+      <span class="badge amber">Needs you</span><span class="badge red">Failed</span><span class="badge green">Resolved</span><span class="badge blue">Bot handled</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><div><span class="eyebrow">Type</span><h2>A serif to speak,<br>a sans to work.</h2></div><p>Lora gives headings a human voice. Inter does the reading. Manrope sets every button. IBM Plex Mono labels the small print.</p></div>
+    <div class="type">
+      <div class="row"><div class="meta"><b>Lora · Regular</b><span>Headings · 56 / 40 / 28 / 20</span></div><div class="s-serif">Answers your customers can trust.</div></div>
+      <div class="row"><div class="meta"><b>Inter · Regular</b><span>Body · 15 / 13</span></div><div class="s-sans">Damaged items can be returned within 7 days of delivery. Send a clear photo of the damage and we'll arrange a free pickup.</div></div>
+      <div class="row"><div class="meta"><b>Manrope · Semibold</b><span>Buttons · 14</span></div><div class="s-btn"><span class="pill sky">Save changes</span><span class="pill ink">Send</span><span class="pill out">Talk to a person</span></div></div>
+      <div class="row"><div class="meta"><b>IBM Plex Mono · Medium</b><span>Labels · 11 · tracked</span></div><div class="s-mono">Source · Returns policy · Clause 3</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><div><span class="eyebrow">Shape</span><h2>Soft corners,<br>low shadows.</h2></div><p>Buttons and chips are pills. Corners grow with the size of the surface. Shadows only lift what floats.</p></div>
+    <div class="shape">
+      <div style="border-radius:var(--r-sm)">r-sm · 8 · inputs</div>
+      <div style="border-radius:var(--r-md)">r-md · 20 · cards</div>
+      <div style="border-radius:var(--r-lg)">r-lg · 24 · panels, widget</div>
+      <div style="border-radius:var(--r-xl)">r-xl · 36 · feature blocks</div>
+    </div>
+    <div class="elev">
+      <div style="border:1px solid var(--line)">flat · border only</div>
+      <div style="box-shadow:var(--shadow-1)">shadow-1 · cards on hover</div>
+      <div style="box-shadow:var(--shadow-2)">shadow-2 · widget, dialogs</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><div><span class="eyebrow">Logo</span><h2>Pick the mark.</h2></div><p>Three solid marks in ink, each with the lowercase wordmark. Shown on paper, on ink, and at favicon size. One gets chosen; the other two are dropped.</p></div>
+    <div class="logos">
+      <div class="logo">
+        <h3>Monogram <span>A</span></h3>
+        <div class="tiles"><div class="tile light"><svg><use href="#mark-a"/></svg></div><div class="tile dark"><svg><use href="#mark-a"/></svg></div></div>
+        <div class="bar"><span class="lockup"><svg><use href="#mark-a"/></svg><span class="word">resolv</span></span><span class="small"><svg><use href="#mark-a"/></svg><span class="fav"><svg><use href="#mark-a"/></svg></span></span></div>
+        <p>A geometric R. Reads as the name at any size; the most "company logo" of the three.</p>
+      </div>
+      <div class="logo">
+        <h3>Resolved <span>B</span></h3>
+        <div class="tiles"><div class="tile light"><svg><use href="#mark-b"/></svg></div><div class="tile dark"><svg><use href="#mark-b"/></svg></div></div>
+        <div class="bar"><span class="lockup"><svg><use href="#mark-b"/></svg><span class="word">resolv</span></span><span class="small"><svg><use href="#mark-b"/></svg><span class="fav"><svg><use href="#mark-b"/></svg></span></span></div>
+        <p>A chat bubble with a check cut through. Says what the product does; doubles as the widget launcher.</p>
+      </div>
+      <div class="logo">
+        <h3>Two sides <span>C</span></h3>
+        <div class="tiles"><div class="tile light"><svg><use href="#mark-c"/></svg></div><div class="tile dark"><svg><use href="#mark-c"/></svg></div></div>
+        <div class="bar"><span class="lockup"><svg><use href="#mark-c"/></svg><span class="word">resolv</span></span><span class="small"><svg><use href="#mark-c"/></svg><span class="fav"><svg><use href="#mark-c"/></svg></span></span></div>
+        <p>Two leaves that meet: the shopper and the brand closing the loop. The most abstract, the most ownable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><div><span class="eyebrow">Motion</span><h2>Movement that<br>tells you something.</h2></div><p>Every animation answers a question: did it work, is it loading, what changed. All of it switches off when reduce motion is on.</p></div>
+    <div class="motion">
+      <div><b>Lift · 150 ms</b><span>Cards rise 2 px on hover</span></div>
+      <div><b>Press · 150 ms</b><span>Buttons shrink to 98%</span></div>
+      <div><b>Arrive · 250 ms</b><span>Messages fade and rise 8 px</span></div>
+      <div><b>Wait</b><span>Typing dots and skeletons, never spinners on a blank page</span></div>
+    </div>
+  </section>
+
+  <footer><span>Resolv · v3 foundations</span><span>tokens.css is the only source of values</span></footer>
+</div>
+</body>
+</html>

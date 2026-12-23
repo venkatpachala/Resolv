@@ -1,0 +1,55 @@
+/* Resolv v3 design tokens. The only file where raw values live. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;500&family=Manrope:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
+
+:root {
+  /* palette (v1) */
+  --ink: #0F0F0F;
+  --lime: #DCF58F;
+  --sky: #2BB6E6;
+  --canvas: #F4F5F7;
+  --paper: #FFFFFF;
+  --line: #E5E7EB;
+  --muted: #5F656F;
+  --faint: #9CA3AF;
+  --ink-2: #2B2E34;        /* body text, slightly softer than ink */
+  --sky-press: #1E9CC8;
+  --lime-press: #CBE776;
+
+  /* status tints: background / text on it */
+  --tint-amber: #FEF3C7;  --on-tint-amber: #92400E;
+  --tint-red: #FEE2E2;    --on-tint-red: #991B1B;
+  --tint-green: #DCFCE7;  --on-tint-green: #166534;
+  --tint-blue: #E6F1FF;   --on-tint-blue: #1E40AF;
+
+  --scrim: #0F0F0F66;
+  --focus: #2BB6E680;
+
+  /* type */
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-button: "Manrope", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --t-display: 56px; --t-h1: 40px; --t-h2: 28px; --t-h3: 20px;
+  --t-body: 15px; --t-small: 13px; --t-label: 11px;
+
+  /* spacing (4 px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 48px;
+
+  /* radius */
+  --r-xs: 6px; --r-sm: 8px; --r-md: 20px; --r-lg: 24px; --r-xl: 36px; --r-pill: 999px;
+
+  /* elevation */
+  --shadow-1: 0 1px 2px #0F0F0F0F, 0 4px 12px #0F0F0F0A;
+  --shadow-2: 0 12px 32px -6px #0F0F0F24;
+
+  /* motion */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; }
+}
