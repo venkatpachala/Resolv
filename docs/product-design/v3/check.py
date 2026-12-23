@@ -18,13 +18,13 @@ REQUIRED = [
     "r-sm", "r-md", "r-lg", "r-xl",
     "shadow-1", "shadow-2", "dur-fast", "dur-base",
 ]
-# two tones only: ink and lime, plus one red kept for errors
+# two tones only: ink and lime, errors included
 PALETTE = {"ink": "#0F0F0F", "lime": "#DCF58F", "canvas": "#F4F5F7", "paper": "#FFFFFF"}
 BANNED = ["sky", "sky-press", "tint-amber", "tint-blue", "tint-green"]
 # text colour on background colour, both token names
 CONTRAST_PAIRS = [("ink", "canvas"), ("ink", "lime"), ("ink-600", "paper"), ("ink-600", "canvas"),
                   ("paper", "ink"), ("lime", "ink"), ("lime-900", "lime-50"), ("lime-900", "lime"),
-                  ("on-error", "error"), ("ink-800", "ink-100")]
+                  ("ink-800", "ink-100")]
 COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
 
 

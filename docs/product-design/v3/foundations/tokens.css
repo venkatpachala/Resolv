@@ -23,8 +23,8 @@
   --muted: var(--ink-600);
   --focus: var(--ink);
 
-  /* the one colour outside the two tones: errors only */
-  --error: #FDE8E8;  --on-error: #9B1C1C;
+  /* errors stay in the two tones: grey fill, dark text, plus an icon or outline */
+  --error: var(--ink-200);  --on-error: var(--ink);
 
   --scrim: #0F0F0F66;
 
