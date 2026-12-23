@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760">
+<rect x="0" y="0" width="1500" height="760" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="32" y="42" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Shopper — chat widget states</text>
+<text x="32" y="66" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">On the brand's own website. Brand colour, logo and greeting come from Settings → Brand &amp; widget.</text>
+<circle cx="51" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="51" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="70" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Greeting</text>
+<rect x="40" y="120" width="280" height="520" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1.4"/>
+<rect x="40" y="120" width="280" height="52" rx="18" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<rect x="40" y="154" width="280" height="18" rx="0" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<circle cx="66" cy="146" r="12" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="86" y="143" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="start">Mamaearth Support</text>
+<text x="86" y="158" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#BFC3C9" text-anchor="start">Usually replies instantly</text>
+<text x="298" y="150" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#FFFFFF" text-anchor="middle">×</text>
+<rect x="52" y="590" width="210" height="36" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="66" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Type your question…</text>
+<circle cx="286" cy="608" r="17" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<text x="286" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">➤</text>
+<circle cx="411" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="411" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="430" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Answer with source</text>
+<rect x="400" y="120" width="280" height="520" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1.4"/>
+<rect x="400" y="120" width="280" height="52" rx="18" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<rect x="400" y="154" width="280" height="18" rx="0" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<circle cx="426" cy="146" r="12" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="446" y="143" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="start">Mamaearth Support</text>
+<text x="446" y="158" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#BFC3C9" text-anchor="start">Usually replies instantly</text>
+<text x="658" y="150" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#FFFFFF" text-anchor="middle">×</text>
+<rect x="412" y="590" width="210" height="36" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="426" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Type your question…</text>
+<circle cx="646" cy="608" r="17" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<text x="646" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">➤</text>
+<circle cx="771" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="771" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="790" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Not covered → handoff</text>
+<rect x="760" y="120" width="280" height="520" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1.4"/>
+<rect x="760" y="120" width="280" height="52" rx="18" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<rect x="760" y="154" width="280" height="18" rx="0" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<circle cx="786" cy="146" r="12" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="806" y="143" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="start">Mamaearth Support</text>
+<text x="806" y="158" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#BFC3C9" text-anchor="start">Usually replies instantly</text>
+<text x="1018" y="150" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#FFFFFF" text-anchor="middle">×</text>
+<rect x="772" y="590" width="210" height="36" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="786" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Type your question…</text>
+<circle cx="1006" cy="608" r="17" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<text x="1006" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">➤</text>
+<circle cx="1131" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="1131" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1150" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Error / paused</text>
+<rect x="1120" y="120" width="280" height="520" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1.4"/>
+<rect x="1120" y="120" width="280" height="52" rx="18" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<rect x="1120" y="154" width="280" height="18" rx="0" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<circle cx="1146" cy="146" r="12" fill="#DCF58F" stroke="none" stroke-width="1"/>
+<text x="1166" y="143" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="start">Mamaearth Support</text>
+<text x="1166" y="158" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#BFC3C9" text-anchor="start">Usually replies instantly</text>
+<text x="1378" y="150" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="400" fill="#FFFFFF" text-anchor="middle">×</text>
+<rect x="1132" y="590" width="210" height="36" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="1146" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Type your question…</text>
+<circle cx="1366" cy="608" r="17" fill="#2BB6E6" stroke="none" stroke-width="1"/>
+<text x="1366" y="613" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">➤</text>
+<rect x="52" y="190" width="220" height="59" rx="12" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="62" y="208" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Hi! I can help with returns,</text>
+<text x="62" y="223" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">refunds, shipping and</text>
+<text x="62" y="238" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">cancellations.</text>
+<rect x="52" y="263" width="236" height="30" rx="15" fill="#FFFFFF" stroke="#2BB6E6" stroke-width="1"/>
+<text x="64" y="282" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">How long do I have to report damage?</text>
+<rect x="52" y="301" width="236" height="30" rx="15" fill="#FFFFFF" stroke="#2BB6E6" stroke-width="1"/>
+<text x="64" y="320" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">Can I return an opened product?</text>
+<rect x="52" y="339" width="236" height="30" rx="15" fill="#FFFFFF" stroke="#2BB6E6" stroke-width="1"/>
+<text x="64" y="358" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">How are COD refunds paid?</text>
+<text x="52" y="570" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">Tap a question or type your own</text>
+<rect x="520" y="190" width="150" height="59" rx="12" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="530" y="208" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="start">My parcel arrived</text>
+<text x="530" y="223" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="start">damaged. How long do</text>
+<text x="530" y="238" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="start">I have?</text>
+<rect x="412" y="261" width="236" height="59" rx="12" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="422" y="279" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">You need to report damage within 2</text>
+<text x="422" y="294" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">days of delivery, with clear photos</text>
+<text x="422" y="309" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">of the product and packaging.</text>
+<rect x="412" y="328" width="197" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="422" cy="338" r="3.5" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="430" y="342" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Source · Refund policy, §2</text>
+<rect x="412" y="360" width="236" height="96" rx="14" fill="#F4F5F7" stroke="#E5E7EB" stroke-width="1"/>
+<text x="424" y="380" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#0F0F0F" text-anchor="start">Refund policy · §2 Damaged items</text>
+<text x="424" y="398" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">“Damage must be reported within 2 days</text>
+<text x="424" y="412" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">of delivery with photographs…”</text>
+<text x="412" y="476" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#6B7280" text-anchor="start">Was this helpful?  👍  👎</text>
+<rect x="880" y="190" width="150" height="44" rx="12" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="890" y="208" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="start">Can I return a gift</text>
+<text x="890" y="223" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="start">card?</text>
+<rect x="772" y="246" width="236" height="59" rx="12" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="782" y="264" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Our policy doesn't cover gift</text>
+<text x="782" y="279" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">cards, so I won't guess. A person</text>
+<text x="782" y="294" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">from the team can answer this.</text>
+<rect x="772" y="315" width="150" height="30" rx="15.0" fill="#2BB6E6" stroke="#2BB6E6" stroke-width="1"/>
+<text x="847.0" y="334.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Talk to a person</text>
+<rect x="772" y="357" width="236" height="168" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<text x="784" y="379" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Email</text>
+<rect x="784" y="385" width="212" height="32" rx="6" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="794" y="405.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">you@example.com</text>
+<text x="784" y="441" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#6B7280" text-anchor="start">Order number (optional)</text>
+<rect x="784" y="447" width="212" height="32" rx="6" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="794" y="467.0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#6B7280" text-anchor="start">#1001</text>
+<rect x="784" y="501" width="212" height="30" rx="15.0" fill="#0F0F0F" stroke="#0F0F0F" stroke-width="1"/>
+<text x="890.0" y="520.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Send to team</text>
+<rect x="772" y="650" width="260" height="78" rx="8" fill="#F5A52418" stroke="#F5A524" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="782" y="668" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#F5A524" text-anchor="start">Error / rollback</text>
+<text x="782" y="684" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Invalid email: inline error, message</text>
+<text x="782" y="699" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">kept. Reply arrives in this chat and</text>
+<text x="782" y="714" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">by email.</text>
+<rect x="1132" y="190" width="236" height="44" rx="12" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="1142" y="208" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Something went wrong on our side.</text>
+<text x="1142" y="223" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Your message is saved.</text>
+<rect x="1132" y="244" width="90" height="30" rx="15.0" fill="#2BB6E6" stroke="#2BB6E6" stroke-width="1"/>
+<text x="1177.0" y="263.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Retry</text>
+<text x="1232" y="264" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="500" fill="#6B7280" text-anchor="start">or email support@brand.com</text>
+<line x1="1132" y1="304" x2="1388" y2="304" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1132" y="332" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F0F0F" text-anchor="start">When the brand pauses the bot:</text>
+<rect x="1132" y="344" width="256" height="110" rx="14" fill="#F4F5F7" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1146" y="370" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Support is offline right now</text>
+<text x="1146" y="390" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">Email support@brand.com — we reply within</text>
+<text x="1146" y="404" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">24 hours (Mon–Sat, 10–7).</text>
+<rect x="1120" y="650" width="300" height="62" rx="8" fill="#F5A52418" stroke="#F5A524" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="1130" y="668" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#F5A524" text-anchor="start">Error / rollback</text>
+<text x="1130" y="684" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Never a blank or broken chat. Enter sends,</text>
+<text x="1130" y="699" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Shift+Enter = new line, max 1000 chars.</text>
+</svg>

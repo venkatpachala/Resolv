@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760">
+<rect x="0" y="0" width="1500" height="760" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<text x="32" y="42" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#0F0F0F" text-anchor="start">Console — Test and Install</text>
+<text x="32" y="66" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start">Test never touches real customers or Inbox numbers. Install confirms the widget is really on the site.</text>
+<circle cx="51" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="51" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="70" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Test</text>
+<rect x="40" y="120" width="690" height="600" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="40" y="120" width="690" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="41" y="138" width="688" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="56" cy="135" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="70" cy="135" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="84" cy="135" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="110" y="127" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="120" y="139" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">app.resolv.ai/test</text>
+<rect x="56" y="162" width="658" height="30" rx="8" fill="#3E8EDE18" stroke="none" stroke-width="1"/>
+<text x="70" y="182" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#3E8EDE" text-anchor="start">Test mode — conversations here are not shown to customers or counted.</text>
+<rect x="570" y="204" width="140" height="28" rx="14.0" fill="#FFFFFF" stroke="#0F0F0F" stroke-width="1"/>
+<text x="640.0" y="222.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">New conversation</text>
+<rect x="56" y="244" width="420" height="460" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="250" y="262" width="210" height="29" rx="12" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="260" y="280" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#FFFFFF" text-anchor="start">How much is shipping on Rs 300?</text>
+<rect x="70" y="303" width="330" height="44" rx="12" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="80" y="321" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Orders below Rs 499 have a Rs 30 shipping fee.</text>
+<text x="80" y="336" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Orders of Rs 499 and above ship free.</text>
+<rect x="70" y="355" width="158" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="80" cy="365" r="3.5" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="88" y="369" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Source · Shipping §2</text>
+<rect x="70" y="650" width="392" height="36" rx="18" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<text x="86" y="673" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">Type a test question…  (Enter to send)</text>
+<text x="496" y="262" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#0F0F0F" text-anchor="start">Suggested from your policy</text>
+<rect x="496" y="276" width="210" height="30" rx="15" fill="#FFFFFF" stroke="#2BB6E6" stroke-width="1"/>
+<text x="510" y="295" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">Damaged on arrival?</text>
+<rect x="496" y="314" width="210" height="30" rx="15" fill="#FFFFFF" stroke="#2BB6E6" stroke-width="1"/>
+<text x="510" y="333" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">Opened product return?</text>
+<rect x="496" y="352" width="210" height="30" rx="15" fill="#FFFFFF" stroke="#2BB6E6" stroke-width="1"/>
+<text x="510" y="371" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">COD refund?</text>
+<rect x="496" y="390" width="210" height="30" rx="15" fill="#FFFFFF" stroke="#2BB6E6" stroke-width="1"/>
+<text x="510" y="409" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#2BB6E6" text-anchor="start">Cancel after dispatch?</text>
+<rect x="496" y="450" width="210" height="78" rx="8" fill="#F5A52418" stroke="#F5A524" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="506" y="468" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#F5A524" text-anchor="start">Error / rollback</text>
+<text x="506" y="484" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Model error: shown inline with</text>
+<text x="506" y="499" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Retry. Reset clears old case</text>
+<text x="506" y="514" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">state.</text>
+<circle cx="781" cy="100" r="11" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="781" y="104.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="800" y="105" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#0F0F0F" text-anchor="start">Install</text>
+<rect x="770" y="120" width="690" height="600" rx="12" fill="#F4F5F7" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="770" y="120" width="690" height="30" rx="12" fill="#FFFFFF" stroke="#C9CDD3" stroke-width="1"/>
+<rect x="771" y="138" width="688" height="12" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1"/>
+<circle cx="786" cy="135" r="4.5" fill="#FF5F57" stroke="none" stroke-width="1"/>
+<circle cx="800" cy="135" r="4.5" fill="#FEBC2E" stroke="none" stroke-width="1"/>
+<circle cx="814" cy="135" r="4.5" fill="#28C840" stroke="none" stroke-width="1"/>
+<rect x="840" y="127" width="320" height="16" rx="8" fill="#F4F5F7" stroke="none" stroke-width="1"/>
+<text x="850" y="139" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#6B7280" text-anchor="start">app.resolv.ai/install</text>
+<text x="800" y="180" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0F0F0F" text-anchor="start">Add Resolv to your store</text>
+<rect x="800" y="200" width="630" height="64" rx="8" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="814" y="238" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#DCF58F" text-anchor="start">&lt;script src="https://app.resolv.ai/widget.js?tenant=mamaearth"&gt;&lt;/script&gt;</text>
+<rect x="1340" y="274" width="90" height="26" rx="13.0" fill="#FFFFFF" stroke="#0F0F0F" stroke-width="1"/>
+<text x="1385.0" y="291.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#0F0F0F" text-anchor="middle">Copy</text>
+<text x="800" y="330" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#0F0F0F" text-anchor="start">Shopify steps</text>
+<text x="800" y="356" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">1.  Online Store → Themes → ⋯ → Edit code</text>
+<text x="800" y="380" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">2.  Open theme.liquid, paste before &lt;/body&gt;</text>
+<text x="800" y="404" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="500" fill="#6B7280" text-anchor="start">3.  Save, then Check installation</text>
+<rect x="800" y="440" width="170" height="30" rx="15.0" fill="#2BB6E6" stroke="#2BB6E6" stroke-width="1"/>
+<text x="885.0" y="459.5" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Check installation</text>
+<rect x="990" y="445" width="184" height="20" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1"/>
+<circle cx="1000" cy="455" r="3.5" fill="#30A46C" stroke="none" stroke-width="1"/>
+<text x="1008" y="459" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="500" fill="#0F0F0F" text-anchor="start">Detected on mamaearth.in</text>
+<rect x="800" y="500" width="300" height="190" rx="14" fill="#F4F5F7" stroke="#E5E7EB" stroke-width="1"/>
+<text x="816" y="526" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#6B7280" text-anchor="start">Widget preview</text>
+<circle cx="1060" cy="650" r="22" fill="#0F0F0F" stroke="none" stroke-width="1"/>
+<text x="1060" y="655" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#DCF58F" text-anchor="middle">?</text>
+<rect x="1120" y="500" width="310" height="62" rx="8" fill="#F5A52418" stroke="#F5A524" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="1130" y="518" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="10" font-weight="700" fill="#F5A524" text-anchor="start">Error / rollback</text>
+<text x="1130" y="534" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">Not detected: snippet saved? theme published?</text>
+<text x="1130" y="549" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#0F0F0F" text-anchor="start">cache cleared? Show the exact URL we checked.</text>
+</svg>
