@@ -1,0 +1,39 @@
+/* Page glue for the brand owner screens. Everything visible comes from components/; this only sizes the frame. */
+.stage-1440 { width: 1440px; height: 900px; position: relative; overflow: hidden; background: var(--canvas); }
+.stage-1440 .console { height: 900px; min-height: 0; }
+.stage-1440 .side { height: 900px; }
+.stage-1440 .main { overflow: hidden; }
+.stage-1440 .scrim, .stage-1440 .toast-stack { position: absolute; }
+.stage-1440 .auth { height: 900px; min-height: 0; }
+.stage-1440 .scrim.is-side { place-items: stretch end; padding: 0; }
+.stage-1440 .scrim.is-side .drawer { height: 900px; }
+/* Setup wizard: one wide card on the canvas */
+.wiz { height: 900px; display: grid; place-items: start center; padding: 40px 40px 0; }
+.wiz > .card { width: 960px; padding: var(--space-7); gap: var(--space-6); }
+.wiz .body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+.wiz .body.is-one { grid-template-columns: minmax(0, 1fr); }
+.wiz .intro { display: grid; gap: var(--space-2); }
+.wiz .intro h2 { font-size: var(--t-h1); }
+.wiz .intro p { color: var(--muted); }
+.wiz .fields { display: grid; gap: var(--space-4); }
+.wiz .fields.two { grid-template-columns: 1fr 1fr; }
+/* Small helpers for laying out stacks inside pages */
+.stack-4 { display: grid; gap: var(--space-4); align-content: start; }
+.pop { position: absolute; z-index: 40; }
+.note-line { display: flex; gap: var(--space-2); align-items: center; font-size: 13px; color: var(--muted); }
+.note-line .icon { width: 16px; height: 16px; }
+/* Keep the wizard inside 900 px: shorter paste boxes, tighter card */
+.wiz { padding-top: 28px; }
+.wiz > .card { padding: var(--space-6) var(--space-7); gap: var(--space-5); }
+.wiz .intro h2 { font-size: 34px; }
+.wiz textarea.control { min-height: 72px; height: 72px; }
+/* The unsaved-changes bar floats at the bottom of the page, as in the product */
+.stage-1440 .savebar { position: absolute; bottom: 28px; left: calc(248px + 50%); transform: translateX(-50%); margin-left: -124px; z-index: 30; }
+.checklist { list-style: none; padding: 0; margin: 0; display: grid; border: 1px solid var(--line); border-radius: var(--r-md); }
+.checklist li { display: flex; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+.checklist li:last-child { border-bottom: 0; }
+.checklist small { display: block; color: var(--muted); font-size: 12.5px; }
+.checklist .mk { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.checklist .mk .icon { width: 14px; height: 14px; }
+.checklist .is-ok .mk { background: var(--lime); color: var(--lime-900); }
+.checklist .is-miss .mk { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
