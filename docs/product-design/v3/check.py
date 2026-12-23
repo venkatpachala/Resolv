@@ -11,20 +11,20 @@ ROOT = Path(__file__).resolve().parent
 TOKENS = ROOT / "foundations" / "tokens.css"
 
 REQUIRED = [
-    "ink", "lime", "sky", "canvas", "paper", "line", "muted",
-    "tint-amber", "tint-red", "tint-green", "tint-blue",
-    "on-tint-amber", "on-tint-red", "on-tint-green", "on-tint-blue",
+    "ink", "ink-800", "ink-600", "ink-400", "ink-200", "ink-100", "canvas", "paper",
+    "lime", "lime-50", "lime-200", "lime-600", "lime-900",
+    "line", "muted", "error", "on-error",
     "font-serif", "font-sans", "font-button", "font-mono",
     "r-sm", "r-md", "r-lg", "r-xl",
     "shadow-1", "shadow-2", "dur-fast", "dur-base",
 ]
-PALETTE = {"ink": "#0F0F0F", "lime": "#DCF58F", "sky": "#2BB6E6",
-           "canvas": "#F4F5F7", "paper": "#FFFFFF"}
+# two tones only: ink and lime, plus one red kept for errors
+PALETTE = {"ink": "#0F0F0F", "lime": "#DCF58F", "canvas": "#F4F5F7", "paper": "#FFFFFF"}
+BANNED = ["sky", "sky-press", "tint-amber", "tint-blue", "tint-green"]
 # text colour on background colour, both token names
-CONTRAST_PAIRS = [("ink", "canvas"), ("ink", "lime"), ("muted", "paper"),
-                  ("paper", "ink"), ("on-tint-amber", "tint-amber"),
-                  ("on-tint-red", "tint-red"), ("on-tint-green", "tint-green"),
-                  ("on-tint-blue", "tint-blue")]
+CONTRAST_PAIRS = [("ink", "canvas"), ("ink", "lime"), ("ink-600", "paper"), ("ink-600", "canvas"),
+                  ("paper", "ink"), ("lime", "ink"), ("lime-900", "lime-50"), ("lime-900", "lime"),
+                  ("on-error", "error"), ("ink-800", "ink-100")]
 COLOUR_LITERAL = re.compile(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(")
 
 
@@ -52,6 +52,7 @@ def main() -> int:
         return 1
     t = tokens()
     errors += [f"missing token --{n}" for n in REQUIRED if n not in t]
+    errors += [f"--{n} must not exist (two-tone palette)" for n in BANNED if n in t]
     errors += [f"--{k} is {t.get(k)}, spec says {v}" for k, v in PALETTE.items()
                if t.get(k, "").upper() != v]
     for fg, bg in CONTRAST_PAIRS:

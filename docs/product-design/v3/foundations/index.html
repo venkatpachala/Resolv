@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="tokens.css">
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { background: var(--paper); color: var(--ink-2); font: 400 var(--t-body)/1.5 var(--font-sans); }
+  body { background: var(--paper); color: var(--ink-800); font: 400 var(--t-body)/1.5 var(--font-sans); }
   .wrap { max-width: 1152px; margin: 0 auto; padding: 0 var(--space-7); }
   .eyebrow { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); display: flex; gap: var(--space-2); align-items: center; }
   .eyebrow::before { content: ""; width: 8px; height: 8px; background: var(--lime); border: 1px solid var(--ink); }
@@ -25,7 +25,10 @@
   .lockup svg { width: 28px; height: 28px; }
   .word { font: 700 24px/1 var(--font-button); letter-spacing: -0.045em; }
 
-  .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-3); }
+  .ramp { display: grid; gap: var(--space-3); }
+  .ramp h3 { font-size: var(--t-h3); }
+  .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--space-3); }
+  .swatches.lime5 { grid-template-columns: repeat(8, 1fr); }
   .sw { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--paper); }
   .sw i { display: block; height: 112px; border-bottom: 1px solid var(--line); }
   .sw div { padding: var(--space-3); display: grid; gap: 2px; }
@@ -36,10 +39,10 @@
   .badges { display: flex; gap: var(--space-3); flex-wrap: wrap; }
   .badge { font: 500 var(--t-small)/1 var(--font-sans); padding: 7px 12px; border-radius: var(--r-pill); display: inline-flex; align-items: center; gap: 6px; }
   .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .amber { background: var(--tint-amber); color: var(--on-tint-amber); }
-  .red { background: var(--tint-red); color: var(--on-tint-red); }
-  .green { background: var(--tint-green); color: var(--on-tint-green); }
-  .blue { background: var(--tint-blue); color: var(--on-tint-blue); }
+  .b-ink { background: var(--ink); color: var(--paper); }
+  .b-lime { background: var(--lime); color: var(--lime-900); }
+  .b-soft { background: var(--ink-100); color: var(--ink-800); }
+  .b-error { background: var(--error); color: var(--on-error); }
 
   .type { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
   .row { display: grid; grid-template-columns: 220px 1fr; gap: var(--space-6); padding: var(--space-6); align-items: baseline; }
@@ -48,10 +51,10 @@
   .row .meta b { font: 500 var(--t-small)/1 var(--font-sans); color: var(--ink); }
   .row .meta span { font: 400 var(--t-label)/1.4 var(--font-mono); color: var(--muted); }
   .s-serif { font: 400 44px/1.1 var(--font-serif); color: var(--ink); letter-spacing: -0.02em; }
-  .s-sans { font: 400 17px/1.5 var(--font-sans); color: var(--ink-2); max-width: 620px; }
+  .s-sans { font: 400 17px/1.5 var(--font-sans); color: var(--ink-800); max-width: 620px; }
   .s-btn { display: flex; gap: var(--space-3); }
   .pill { font: 600 14px/1 var(--font-button); padding: 13px 18px; border-radius: var(--r-pill); }
-  .pill.sky { background: var(--sky); color: var(--paper); }
+  .pill.lime { background: var(--lime); color: var(--lime-900); }
   .pill.ink { background: var(--ink); color: var(--paper); }
   .pill.out { border: 1px solid var(--line); color: var(--ink); }
   .s-mono { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
@@ -62,6 +65,14 @@
   .elev div { height: 120px; background: var(--paper); border-radius: var(--r-lg); padding: var(--space-4); font: 400 var(--t-label)/1.3 var(--font-mono); color: var(--muted); display: flex; align-items: flex-end; }
 
   .logos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .logos .tile { height: 220px; border-radius: var(--r-xl); }
+  .logos .tile svg { width: 88px; height: 88px; }
+  .tile.limebg { background: var(--lime); color: var(--ink); }
+  .uses { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+  .uses .bar { height: 88px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 var(--space-5); display: flex; align-items: center; justify-content: space-between; }
+  .cap { font: 500 var(--t-label)/1 var(--font-mono); letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .launcher { width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--lime); display: grid; place-items: center; box-shadow: var(--shadow-2); }
+  .launcher svg { width: 28px; height: 28px; }
   .logo { border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--canvas); padding: var(--space-5); display: grid; gap: var(--space-4); }
   .logo .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
   .tile { height: 132px; border-radius: var(--r-lg); display: grid; place-items: center; }
@@ -89,18 +100,13 @@
 <body>
 <svg width="0" height="0" style="position:absolute">
   <defs>
-    <!-- A · Monogram: a geometric R, bowl and leg in one solid shape -->
-    <symbol id="mark-a" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M6 4h12a8.25 8.25 0 0 1 3.7 15.62L27.5 28h-7.3l-4.9-7.8H12V28H6Zm6 5.4v5.6h5.6a2.8 2.8 0 0 0 0-5.6Z"/></symbol>
-    <!-- B · Resolved: a speech bubble with a check cut through it -->
     <symbol id="mark-b" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z"/></symbol>
-    <!-- C · Two sides: two leaves that meet, the shopper and the brand closing the loop -->
-    <symbol id="mark-c" viewBox="0 0 32 32"><path fill="currentColor" d="M4 4h9.5C20.4 4 26 9.6 26 16.5V16H16.5C9.6 16 4 10.4 4 3.5Z"/><path fill="currentColor" d="M28 28h-9.5C11.6 28 6 22.4 6 15.5V16h9.5C22.4 16 28 21.6 28 28.5Z" opacity=".55"/></symbol>
   </defs>
 </svg>
 
 <div class="wrap">
   <header class="top">
-    <span class="lockup"><svg><use href="#mark-a"/></svg><span class="word">resolv</span></span>
+    <span class="lockup"><svg><use href="#mark-b"/></svg><span class="word">resolv</span></span>
     <span class="eyebrow">Foundations · v3</span>
   </header>
 
@@ -111,19 +117,12 @@
   </div>
 
   <section>
-    <div class="head"><div><span class="eyebrow">Colour</span><h2>Five brand colours,<br>two quiet greys.</h2></div><p>Ink carries the words. Lime is the one highlight. Sky marks the primary action in the console. Canvas and paper hold everything else.</p></div>
-    <div class="swatches">
-      <div class="sw"><i style="background:var(--ink)"></i><div><b>Ink</b><span class="hex">#0F0F0F</span><small>Text, logo, send button</small></div></div>
-      <div class="sw"><i style="background:var(--lime)"></i><div><b>Lime</b><span class="hex">#DCF58F</span><small>The one highlight</small></div></div>
-      <div class="sw"><i style="background:var(--sky)"></i><div><b>Sky</b><span class="hex">#2BB6E6</span><small>Primary action</small></div></div>
-      <div class="sw"><i style="background:var(--canvas)"></i><div><b>Canvas</b><span class="hex">#F4F5F7</span><small>Console, shopper bubbles</small></div></div>
-      <div class="sw"><i style="background:var(--paper)"></i><div><b>Paper</b><span class="hex">#FFFFFF</span><small>Cards, widget</small></div></div>
-      <div class="sw"><i style="background:var(--line)"></i><div><b>Line</b><span class="hex">#E5E7EB</span><small>Borders, dividers</small></div></div>
-      <div class="sw"><i style="background:var(--muted)"></i><div><b>Muted</b><span class="hex">#5F656F</span><small>Secondary text</small></div></div>
-    </div>
-    <div class="badges">
-      <span class="badge amber">Needs you</span><span class="badge red">Failed</span><span class="badge green">Resolved</span><span class="badge blue">Bot handled</span>
-    </div>
+    <div class="head"><div><span class="eyebrow">Colour</span><h2>Two tones,<br>many shades.</h2></div><p>Ink carries the words and the main actions. Lime is the highlight: what to press, what is selected, what went well. Every other colour is a shade of one of the two.</p></div>
+    <div class="ramp"><h3>Ink</h3><div class="swatches"><div class="sw"><i style="background:var(--ink)"></i><div><b>Ink</b><span class="hex">#0F0F0F</span><small>Headings, logo, primary button</small></div></div><div class="sw"><i style="background:var(--ink-800)"></i><div><b>Ink 800</b><span class="hex">#2B2B2B</span><small>Body text</small></div></div><div class="sw"><i style="background:var(--ink-600)"></i><div><b>Ink 600</b><span class="hex">#5C5C5C</span><small>Secondary text</small></div></div><div class="sw"><i style="background:var(--ink-400)"></i><div><b>Ink 400</b><span class="hex">#9A9A9A</span><small>Placeholders, disabled</small></div></div><div class="sw"><i style="background:var(--ink-200)"></i><div><b>Ink 200</b><span class="hex">#E3E3E3</span><small>Borders, dividers</small></div></div><div class="sw"><i style="background:var(--ink-100)"></i><div><b>Ink 100</b><span class="hex">#EDEDED</span><small>Shopper bubbles, hover</small></div></div><div class="sw"><i style="background:var(--canvas)"></i><div><b>Canvas</b><span class="hex">#F4F5F7</span><small>Console background</small></div></div><div class="sw"><i style="background:var(--paper)"></i><div><b>Paper</b><span class="hex">#FFFFFF</span><small>Cards, widget</small></div></div></div></div>
+    <div class="ramp"><h3>Lime</h3><div class="swatches lime5"><div class="sw"><i style="background:var(--lime-900)"></i><div><b>Lime 900</b><span class="hex">#3F4D0F</span><small>Text on lime</small></div></div><div class="sw"><i style="background:var(--lime-600)"></i><div><b>Lime 600</b><span class="hex">#B9D85C</span><small>Lime pressed</small></div></div><div class="sw"><i style="background:var(--lime)"></i><div><b>Lime</b><span class="hex">#DCF58F</span><small>The highlight, send</small></div></div><div class="sw"><i style="background:var(--lime-200)"></i><div><b>Lime 200</b><span class="hex">#EAF9BF</span><small>Selected, chips</small></div></div><div class="sw"><i style="background:var(--lime-50)"></i><div><b>Lime 50</b><span class="hex">#F6FCE3</span><small>Soft highlight fill</small></div></div></div></div>
+    <div class="ramp"><h3>Status</h3><div class="badges">
+      <span class="badge b-ink">Needs you</span><span class="badge b-lime">Resolved</span><span class="badge b-soft">Bot handled</span><span class="badge b-error">Failed</span>
+    </div><small style="color:var(--muted)">Red appears only for errors and failures, so it always means something went wrong.</small></div>
   </section>
 
   <section>
@@ -131,7 +130,7 @@
     <div class="type">
       <div class="row"><div class="meta"><b>Lora · Regular</b><span>Headings · 56 / 40 / 28 / 20</span></div><div class="s-serif">Answers your customers can trust.</div></div>
       <div class="row"><div class="meta"><b>Inter · Regular</b><span>Body · 15 / 13</span></div><div class="s-sans">Damaged items can be returned within 7 days of delivery. Send a clear photo of the damage and we'll arrange a free pickup.</div></div>
-      <div class="row"><div class="meta"><b>Manrope · Semibold</b><span>Buttons · 14</span></div><div class="s-btn"><span class="pill sky">Save changes</span><span class="pill ink">Send</span><span class="pill out">Talk to a person</span></div></div>
+      <div class="row"><div class="meta"><b>Manrope · Semibold</b><span>Buttons · 14</span></div><div class="s-btn"><span class="pill ink">Save changes</span><span class="pill lime">Send</span><span class="pill out">Talk to a person</span></div></div>
       <div class="row"><div class="meta"><b>IBM Plex Mono · Medium</b><span>Labels · 11 · tracked</span></div><div class="s-mono">Source · Returns policy · Clause 3</div></div>
     </div>
   </section>
@@ -152,26 +151,16 @@
   </section>
 
   <section>
-    <div class="head"><div><span class="eyebrow">Logo</span><h2>Pick the mark.</h2></div><p>Three solid marks in ink, each with the lowercase wordmark. Shown on paper, on ink, and at favicon size. One gets chosen; the other two are dropped.</p></div>
+    <div class="head"><div><span class="eyebrow">Logo</span><h2>The mark.</h2></div><p>A chat bubble with a check cut through it: a question that got resolved. It is the logo, the favicon and the widget launcher on a store page.</p></div>
     <div class="logos">
-      <div class="logo">
-        <h3>Monogram <span>A</span></h3>
-        <div class="tiles"><div class="tile light"><svg><use href="#mark-a"/></svg></div><div class="tile dark"><svg><use href="#mark-a"/></svg></div></div>
-        <div class="bar"><span class="lockup"><svg><use href="#mark-a"/></svg><span class="word">resolv</span></span><span class="small"><svg><use href="#mark-a"/></svg><span class="fav"><svg><use href="#mark-a"/></svg></span></span></div>
-        <p>A geometric R. Reads as the name at any size; the most "company logo" of the three.</p>
-      </div>
-      <div class="logo">
-        <h3>Resolved <span>B</span></h3>
-        <div class="tiles"><div class="tile light"><svg><use href="#mark-b"/></svg></div><div class="tile dark"><svg><use href="#mark-b"/></svg></div></div>
-        <div class="bar"><span class="lockup"><svg><use href="#mark-b"/></svg><span class="word">resolv</span></span><span class="small"><svg><use href="#mark-b"/></svg><span class="fav"><svg><use href="#mark-b"/></svg></span></span></div>
-        <p>A chat bubble with a check cut through. Says what the product does; doubles as the widget launcher.</p>
-      </div>
-      <div class="logo">
-        <h3>Two sides <span>C</span></h3>
-        <div class="tiles"><div class="tile light"><svg><use href="#mark-c"/></svg></div><div class="tile dark"><svg><use href="#mark-c"/></svg></div></div>
-        <div class="bar"><span class="lockup"><svg><use href="#mark-c"/></svg><span class="word">resolv</span></span><span class="small"><svg><use href="#mark-c"/></svg><span class="fav"><svg><use href="#mark-c"/></svg></span></span></div>
-        <p>Two leaves that meet: the shopper and the brand closing the loop. The most abstract, the most ownable.</p>
-      </div>
+      <div class="tile light"><svg><use href="#mark-b"/></svg></div>
+      <div class="tile dark"><svg><use href="#mark-b"/></svg></div>
+      <div class="tile limebg"><svg><use href="#mark-b"/></svg></div>
+    </div>
+    <div class="uses">
+      <div class="bar"><span class="lockup"><svg><use href="#mark-b"/></svg><span class="word">resolv</span></span><span class="cap">Wordmark</span></div>
+      <div class="bar"><span class="small"><svg><use href="#mark-b"/></svg><span class="fav"><svg><use href="#mark-b"/></svg></span></span><span class="cap">Favicon 16 / 24</span></div>
+      <div class="bar"><span class="launcher"><svg><use href="#mark-b"/></svg></span><span class="cap">Widget launcher</span></div>
     </div>
   </section>
 

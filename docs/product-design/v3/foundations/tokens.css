@@ -2,27 +2,31 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;500&family=Manrope:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
 :root {
-  /* palette (v1) */
-  --ink: #0F0F0F;
-  --lime: #DCF58F;
-  --sky: #2BB6E6;
-  --canvas: #F4F5F7;
-  --paper: #FFFFFF;
-  --line: #E5E7EB;
-  --muted: #5F656F;
-  --faint: #9CA3AF;
-  --ink-2: #2B2E34;        /* body text, slightly softer than ink */
-  --sky-press: #1E9CC8;
-  --lime-press: #CBE776;
+  /* palette: two tones, ink and lime, in shades */
+  --ink: #0F0F0F;          /* headings, logo, primary button */
+  --ink-800: #2B2B2B;      /* body text */
+  --ink-600: #5C5C5C;      /* secondary text */
+  --ink-400: #9A9A9A;      /* placeholders, disabled */
+  --ink-200: #E3E3E3;      /* borders */
+  --ink-100: #EDEDED;      /* shopper bubbles, hover fills */
+  --canvas: #F4F5F7;       /* console background */
+  --paper: #FFFFFF;        /* cards, widget */
 
-  /* status tints: background / text on it */
-  --tint-amber: #FEF3C7;  --on-tint-amber: #92400E;
-  --tint-red: #FEE2E2;    --on-tint-red: #991B1B;
-  --tint-green: #DCFCE7;  --on-tint-green: #166534;
-  --tint-blue: #E6F1FF;   --on-tint-blue: #1E40AF;
+  --lime-50: #F6FCE3;      /* soft highlight fill */
+  --lime-200: #EAF9BF;     /* selected rows, chips */
+  --lime: #DCF58F;         /* the highlight */
+  --lime-600: #B9D85C;     /* lime pressed */
+  --lime-900: #3F4D0F;     /* text on lime */
+
+  /* roles */
+  --line: var(--ink-200);
+  --muted: var(--ink-600);
+  --focus: var(--ink);
+
+  /* the one colour outside the two tones: errors only */
+  --error: #FDE8E8;  --on-error: #9B1C1C;
 
   --scrim: #0F0F0F66;
-  --focus: #2BB6E680;
 
   /* type */
   --font-serif: "Lora", Georgia, "Times New Roman", serif;
