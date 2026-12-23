@@ -1,3 +1,5 @@
+**Live landing page:** https://resolv-landing-xi.vercel.app
+
 <h1 align="center">D2C Customer AI Support Agent </h1>
 
 <p align="center">
