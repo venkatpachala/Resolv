@@ -63,10 +63,17 @@ def main() -> int:
     for f in ROOT.rglob("*"):
         if f.suffix not in {".css", ".html"} or f == TOKENS or "png" in f.parts:
             continue
-        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            # hex values shown as documentation text are marked class="hex"
-            if COLOUR_LITERAL.search(line) and 'class="hex"' not in line:
-                errors.append(f"colour literal in {f.relative_to(ROOT)}:{n}")
+        text = f.read_text(encoding="utf-8")
+        if f.suffix == ".html":
+            # only styling counts: <style> blocks, style="" and fill/stroke attributes; page text like "#1042" is content
+            styled = re.findall(r"<style[^>]*>(.*?)</style>|style=\"([^\"]*)\"|(?:fill|stroke)=\"([^\"]*)\"", text, re.S)
+            chunks = ["".join(g) for g in styled]
+        else:
+            chunks = [text]
+        for chunk in chunks:
+            if COLOUR_LITERAL.search(chunk):
+                errors.append(f"colour literal in {f.relative_to(ROOT)}: {COLOUR_LITERAL.search(chunk)[0]}")
+        for n, line in enumerate(text.splitlines(), 1):
             if "@keyframes" in line and "reduced-motion" not in f.read_text(encoding="utf-8"):
                 errors.append(f"{f.relative_to(ROOT)} animates without a reduced-motion rule")
                 break

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resolv · Component gallery</title>
+<link rel="stylesheet" href="../foundations/tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="cards.css">
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .tile { display: grid; gap: var(--space-3); text-decoration: none; color: inherit; }
+  .tile .card { padding: 0; overflow: hidden; }
+  .tile img { width: 100%; height: 280px; object-fit: cover; object-position: top; }
+  .tile .meta { display: grid; gap: 4px; padding: 0 var(--space-1); }
+  .tile b { font: 400 var(--t-h3)/1.2 var(--font-serif); color: var(--ink); }
+  .tile span { font-size: 13.5px; color: var(--muted); }
+  .files { font: 400 12px/1.6 var(--font-mono); color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="sheet-head"><span class="eyebrow">Resolv · v3</span><h1>Component gallery</h1><p>Every reusable part, in four sheets. Screens are built only from these files, with values only from tokens.css.</p></header>
+  <div class="tiles">
+    <a class="tile" href="../foundations/index.html"><div class="card is-link"><img src="../png/foundations.png" alt="Foundations sheet"></div><div class="meta"><b>1 · Foundations</b><span>Two-tone colour, type, shape, logo, motion</span><span class="files">foundations/tokens.css · tokens.json</span></div></a>
+    <a class="tile" href="actions-inputs.html"><div class="card is-link"><img src="../png/actions-inputs.png" alt="Actions and inputs sheet"></div><div class="meta"><b>2 · Actions and inputs</b><span>Buttons in every state, fields, chat bar, choices, file drop</span><span class="files">base.css · actions.css · inputs.css</span></div></a>
+    <a class="tile" href="chat.html"><div class="card is-link"><img src="../png/chat.png" alt="Chat parts sheet"></div><div class="meta"><b>3 · Chat parts</b><span>The shopper widget, follow-ups, handoff, errors</span><span class="files">chat.css</span></div></a>
+    <a class="tile" href="cards-feedback-layout.html"><div class="card is-link"><img src="../png/cards-feedback-layout.png" alt="Cards, feedback and layout sheet"></div><div class="meta"><b>4 · Cards, feedback and layout</b><span>Console frame, lists, badges, banners, toasts, dialogs</span><span class="files">cards.css · feedback.css · layout.css</span></div></a>
+  </div>
+</main>
+</body>
+</html>
