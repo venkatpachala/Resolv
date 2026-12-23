@@ -30,7 +30,7 @@ select.control { appearance: none; padding-right: 40px; background-image: none; 
 .chatbar { display: flex; align-items: flex-end; gap: var(--space-2); padding: 6px 6px 6px var(--space-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
 .chatbar:focus-within, .chatbar.is-focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--lime-200); }
 .chatbar textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: none; padding: 9px 0; height: 40px; max-height: 120px; line-height: 22px; color: var(--ink); }
-.chatbar textarea::placeholder { color: var(--ink-400); }
+.chatbar textarea::placeholder { color: var(--ink-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chatbar .send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--ink); color: var(--lime); display: grid; place-items: center; flex: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
 .chatbar .send:hover { transform: translateY(-1px); }
 .chatbar .send:active { transform: scale(.94); }

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resolv · Chat parts</title>
+<link rel="stylesheet" href="../foundations/tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="actions.css">
+<link rel="stylesheet" href="inputs.css">
+<link rel="stylesheet" href="chat.css">
+<style>
+  .widgets { display: grid; grid-template-columns: repeat(3, 400px); justify-content: space-between; gap: var(--space-5); }
+  .widgets .widget { height: 760px; }
+  .widgets > div { display: grid; gap: var(--space-3); }
+  .stack { display: grid; gap: var(--space-3); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="mark" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.1-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/></symbol>
+<symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 18.4 21H7V10l4-8a3 3 0 0 1 3 3.9Z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-2-2.3l1.4-7A2 2 0 0 1 5.6 3H17v11l-4 8a3 3 0 0 1-3-3.9Z"/></symbol>
+</defs></svg>
+<main class="sheet">
+  <header class="sheet-head">
+    <span class="eyebrow">Components · Batch 3</span>
+    <h1>Chat parts</h1>
+    <p>Everything a shopper sees in the widget, put together into three real moments: the first open, an answer with its sources, and a handoff to a person. The sample store is Juniper &amp; Co., which sells home goods.</p>
+  </header>
+  <section class="group">
+    <h2>The widget</h2>
+    <p>400 px wide on desktop, full screen on phones. Shopper messages sit right in grey. Bot answers sit left with no bubble, so long answers read like a page. A person's replies get a soft lime bubble, so you always know who is talking.</p>
+    <div class="widgets">
+      <div><span class="label-mono">1 · First open</span><div class="widget"><div class="w-head"><span class="avatar"><svg><use href="#mark"/></svg></span><div class="who"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Minimise"><svg class="icon"><use href="#i-min"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
+<div class="greet"><h3>Hi, how can we help?</h3><p>Ask anything about your order, returns or shipping. Answers come straight from Juniper &amp; Co.'s policies.</p></div>
+<div class="chips stacked"><button class="chip">Where is my order? <svg class="icon icon-sm"><use href="#i-arrow"/></svg></button><button class="chip">Return or exchange an item <svg class="icon icon-sm"><use href="#i-arrow"/></svg></button><button class="chip">Something arrived damaged <svg class="icon icon-sm"><use href="#i-arrow"/></svg></button><button class="chip">Shipping times and costs <svg class="icon icon-sm"><use href="#i-arrow"/></svg></button></div>
+<div style="flex:1"></div>
+<div class="notice"><svg class="icon"><use href="#i-user"/></svg><span>Prefer a person? <b>Talk to the team</b> any time, we reply by email within a day.</span></div>
+</div><div class="w-foot"><div class="chatbar"><textarea rows="1" placeholder="Ask a question…"></textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send" disabled><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div>
+      <div><span class="label-mono">2 · Answer with sources · long answer</span><div class="widget"><div class="w-head"><span class="avatar"><svg><use href="#mark"/></svg></span><div class="who"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Minimise"><svg class="icon"><use href="#i-min"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
+<div class="msg from-shopper"><div class="bubble">My mug arrived chipped. Can I return it?</div></div>
+<div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>Sorry about that. Yes, damaged items can be returned for free within <strong>30 days of delivery</strong>.</p>
+<ul><li>Send a clear photo of the damage</li><li>We'll email a prepaid return label</li><li>Your refund goes back to the original payment within 5–7 business days</li></ul>
+<p>You don't need to send back the undamaged items from the same order.</p>
+<div class="sources"><button class="source is-open"><span class="n">1</span>Returns policy · Clause 4</button><button class="source"><span class="n">2</span>Refunds · Clause 2</button></div>
+<div class="clause"><div class="label-mono"><span>Source 1</span><span>Page 2</span></div><blockquote>Items that arrive damaged or defective may be returned free of charge within 30 days of delivery. Please include a photo of the damage with your request.</blockquote><div class="doc"><svg class="icon icon-sm"><use href="#i-file"/></svg>returns-policy.pdf · updated 12 Nov</div></div></div></div>
+</div><div class="w-foot"><div class="chatbar"><textarea rows="1" placeholder="Ask a question…"></textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send" disabled><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div>
+      <div><span class="label-mono">3 · Not covered → a person joins</span><div class="widget"><div class="w-head is-person"><span class="avatar person">M</span><div class="who"><b>Maya · Juniper &amp; Co.</b><span>Replying now</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Minimise"><svg class="icon"><use href="#i-min"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
+<div class="msg from-shopper"><div class="bubble">Can you engrave a name on the planter?</div></div>
+<div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>I couldn't find anything about engraving in Juniper &amp; Co.'s policies, so I won't guess.</p><p>A person from the team can answer this.</p><div class="chips"><button class="chip is-strong">Talk to a person</button><button class="chip">Ask something else</button></div></div></div>
+<div class="notice is-done"><svg class="icon"><use href="#i-check"/></svg><span><b>Sent to the team.</b> We'll reply here, and by email to sam@example.com if you leave.</span></div>
+<div class="divider"><span><span class="avatar person">M</span>Maya joined the chat</span></div>
+<div class="msg from-person"><span class="avatar sm person">M</span><div style="display:grid;gap:6px;min-width:0"><span class="name">Maya · Juniper &amp; Co.</span><div class="bubble"><p>Hi Sam! We don't engrave yet, but our hand-painted name tags fit every planter. Want me to add one to your order?</p></div></div></div>
+</div><div class="w-foot"><div class="chatbar is-focus"><textarea rows="1" placeholder="Ask a question…">Yes please, the large one</textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div>
+    </div>
+  </section>
+  <section class="group">
+    <h2>Single parts</h2>
+    <p>The pieces that only show up some of the time.</p>
+    
+<div class="cols" style="grid-template-columns:repeat(3,1fr);align-items:start">
+  <div class="stack"><span class="label-mono">Launcher · on the store page</span><div class="panel" style="display:flex;gap:var(--space-4);align-items:flex-end;justify-content:flex-end"><div class="nudge">Questions about returns? Ask here.</div><button class="launcher" aria-label="Open chat"><svg><use href="#mark"/></svg><span class="dot">1</span></button></div></div>
+  <div class="stack"><span class="label-mono">Handoff form · inside the chat</span><div class="inline-form"><div class="field"><label class="field-label">Your email</label><input class="control" value="sam@example.com"><span class="field-msg">So the team can reply if you close this.</span></div><div class="btn-row"><button class="btn btn-primary btn-sm">Send to the team</button><button class="btn btn-ghost btn-sm">Back</button></div></div></div>
+  <div class="stack"><span class="label-mono">Message failed to send</span><div class="panel" style="display:grid;gap:var(--space-3);background:var(--paper);border:1px solid var(--line)"><div class="msg from-shopper is-failed"><div class="bubble">Is the large planter back in stock?</div></div><div class="failed-row">Not sent. <button class="btn btn-link">Try again</button></div></div></div>
+  <div class="stack"><span class="label-mono">Offline · connection lost</span><div class="notice"><svg class="icon"><use href="#i-wifi"/></svg><span><b>You're offline.</b> Your message is saved and sends when you're back.</span></div></div>
+  <div class="stack"><span class="label-mono">Answer couldn't load</span><div class="notice"><svg class="icon"><use href="#i-retry"/></svg><span><b>That took too long.</b> <button class="btn btn-link">Try again</button> or <button class="btn btn-link">talk to a person</button>.</span></div></div>
+  <div class="stack"><span class="label-mono">Bot is writing</span><div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="typing"><i></i><i></i><i></i></div></div><span class="label-mono">Chat resolved</span><div class="divider"><span><svg class="icon icon-sm"><use href="#i-check"/></svg>Maya marked this as resolved</span></div><div class="rate"><span>How did we do?</span><div class="btn-row"><button class="btn btn-outline btn-icon btn-sm" aria-label="Good"><svg class="icon icon-sm"><use href="#i-up"/></svg></button><button class="btn btn-outline btn-icon btn-sm" aria-label="Bad"><svg class="icon icon-sm"><use href="#i-down"/></svg></button></div></div></div>
+</div>
+  </section>
+</main>
+</body>
+</html>
