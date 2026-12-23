@@ -45,3 +45,13 @@
   .nav a .count { position: absolute; margin: -18px -22px 0 0; }
 }
 @media (max-width: 720px) { .grid-3, .grid-2, .split { grid-template-columns: 1fr; } .main { padding: var(--space-5) var(--space-4); } }
+
+/* Collapsed sidebar (also used by the gallery to show the narrow state at any width) */
+.side.is-collapsed { width: 72px; padding: var(--space-5) 12px; align-items: center; height: 560px; position: static; border: 1px solid var(--line); border-radius: var(--r-md); }
+.side.is-collapsed .brand { padding: 0; }
+.side.is-collapsed .store-dot .avatar { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--lime); color: var(--lime-900); font-size: 12px; }
+.side.is-collapsed .nav a { width: 44px; height: 44px; padding: 0; justify-content: center; position: relative; }
+.side.is-collapsed .nav a .count { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; font-size: 10px; line-height: 18px; padding: 0 4px; margin: 0; }
+.side.is-collapsed .side-foot { justify-items: center; }
+.side.is-collapsed .side-foot .help { width: 44px; padding: 0; justify-content: center; }
+.side.is-collapsed .me { padding: 0; }

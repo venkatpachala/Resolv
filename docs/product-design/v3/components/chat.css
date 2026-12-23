@@ -97,3 +97,22 @@
 .rate .btn-row { gap: 6px; }
 
 @media (prefers-reduced-motion: reduce) { .msg, .followups { animation: none; } .typing i { animation: none; opacity: .6; } }
+
+/* Offline or paused: no composer, the brand's contact details instead */
+.offline-card { display: grid; gap: var(--space-3); padding: var(--space-5); border-radius: var(--r-md); background: var(--canvas); border: 1px solid var(--line); }
+.offline-card h4 { font: 400 22px/1.2 var(--font-serif); color: var(--ink); }
+.offline-card p { font-size: 14px; color: var(--ink-800); }
+.offline-card .contact { display: grid; gap: var(--space-2); font-size: 14px; color: var(--ink); }
+.offline-card .contact span { display: flex; gap: var(--space-2); align-items: center; }
+.offline-card .contact .icon { width: 16px; height: 16px; color: var(--ink-600); }
+.w-foot.is-offline { padding-top: var(--space-2); }
+
+/* Phone: the widget fills the screen */
+.phone { width: 390px; height: 800px; border-radius: 48px; padding: 12px; background: var(--ink); box-shadow: var(--shadow-2); }
+.phone .screen { width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+.phone .status { height: 44px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; font: 600 14px/1 var(--font-sans); color: var(--ink); }
+.phone .status i { width: 64px; height: 6px; border-radius: var(--r-pill); background: var(--ink-200); }
+.phone .widget { width: 100%; height: auto; flex: 1; border-radius: 0; box-shadow: none; }
+.phone .w-head { padding-top: var(--space-2); }
+.phone .w-foot { padding-bottom: var(--space-5); }
+.phone .chatbar textarea { font-size: 16px; } /* 16 px stops iOS zooming into the field */

@@ -120,3 +120,12 @@
 
 @media (prefers-reduced-motion: reduce) { .savebar { animation: none; } }
 @media (max-width: 900px) { .inbox, .settings, .srow { grid-template-columns: 1fr; } }
+
+/* Test page: retrieved text behind an answer */
+.retrieved { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--r-md); background: var(--paper); border: 1px solid var(--line); }
+.retrieved .head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.chunk { display: grid; gap: 6px; padding: var(--space-3) var(--space-4); border-radius: var(--r-sm); background: var(--canvas); border-left: 3px solid var(--ink-200); font-size: 13.5px; line-height: 1.55; color: var(--ink-800); }
+.chunk.is-used { border-left-color: var(--lime-600); background: var(--lime-50); }
+.chunk .meta { display: flex; justify-content: space-between; gap: var(--space-3); font: 500 var(--t-label)/1.3 var(--font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.chunk .meta b { color: var(--ink); font-weight: 600; }
+.test-wrap { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: var(--space-5); align-items: start; }

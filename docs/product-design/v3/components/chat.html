@@ -33,6 +33,7 @@
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
 <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.1-1.6M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 11 5"/></symbol>
 <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
@@ -43,7 +44,7 @@
   <header class="sheet-head">
     <span class="eyebrow">Components · Batch 3</span>
     <h1>Chat parts</h1>
-    <p>Everything a shopper sees in the widget, put together into three real moments: the first open, an answer with follow-up questions, and a handoff to a person. The sample store is Juniper &amp; Co., which sells home goods.</p>
+    <p>Everything a shopper sees in the widget, put together into real moments: the first open, an answer with follow-up questions, and a handoff to a person. The sample store is Juniper &amp; Co., which sells home goods.</p>
   </header>
   <section class="group">
     <h2>The widget</h2>
@@ -96,12 +97,24 @@
 </div></div>
   </section>
   <section class="group">
+    <h2>Offline and on a phone</h2>
+    <p>When the bot is paused or support is offline there's no message box, only the brand's email and hours. On phones the widget fills the screen, and the message box text is 16 px so the phone doesn't zoom in.</p>
+    <div class="else-row" style="grid-template-columns:400px 390px;justify-content:start"><div><span class="label-mono">5 · Offline or paused</span><div class="widget"><div class="w-head is-person"><span class="avatar"><svg><use href="#mark"/></svg></span><div class="who"><b>Juniper &amp; Co.</b><span>Offline right now</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
+<div class="greet"><h3>Support is offline right now</h3><p>Our team will get back to you by email.</p></div>
+<div class="offline-card"><h4>Reach Juniper &amp; Co.</h4><div class="contact"><span><svg class="icon"><use href="#i-mail"/></svg>care@juniperandco.com</span><span><svg class="icon"><use href="#i-clock"/></svg>Mon–Sat, 10:00–19:00</span></div><a class="btn btn-primary btn-sm" style="justify-self:start" href="#">Email the team</a></div>
+<div style="flex:1"></div></div><div class="w-foot is-offline"><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div><div><span class="label-mono">6 · Phone · full screen</span><div class="phone"><div class="screen"><div class="status"><span>9:41</span><i></i><span>●●●</span></div><div class="widget"><div class="w-head"><span class="avatar"><svg><use href="#mark"/></svg></span><div class="who"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></div><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="w-body">
+<div class="msg from-shopper"><div class="bubble">My mug arrived chipped. Can I return it?</div></div>
+<div class="msg from-bot"><span class="avatar sm"><svg><use href="#mark"/></svg></span><div class="bubble"><p>Sorry about that. Yes, damaged items can be returned for free within <strong>30 days of delivery</strong>.</p><ul><li>Send a clear photo of the damage</li><li>We'll email a prepaid return label</li></ul></div></div>
+<div class="followups"><button class="chip">Start a return</button><button class="chip">Can I get a replacement?</button><button class="chip is-else">Something else</button></div>
+</div><div class="w-foot"><div class="chatbar"><textarea rows="1" placeholder="Type your question…"></textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" disabled aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div><a class="powered" href="#"><span>Powered by</span><svg><use href="#mark"/></svg><b>resolv</b></a></div></div></div></div></div></div>
+  </section>
+  <section class="group">
     <h2>Single parts</h2>
     <p>The pieces that only show up some of the time.</p>
     
 <div class="cols" style="grid-template-columns:repeat(3,1fr);align-items:start">
   <div class="stack"><span class="label-mono">Launcher · on the store page</span><div class="panel" style="display:flex;gap:var(--space-4);align-items:flex-end;justify-content:flex-end"><div class="nudge">Questions about returns? Ask here.</div><button class="launcher" aria-label="Open chat"><svg><use href="#mark"/></svg><span class="dot">1</span></button></div></div>
-  <div class="stack"><span class="label-mono">Handoff form · inside the chat</span><div class="inline-form"><div class="field"><label class="field-label">Your email</label><input class="control" value="sam@example.com"><span class="field-msg">So the team can reply if you close this.</span></div><div class="btn-row"><button class="btn btn-primary btn-sm">Send to the team</button><button class="btn btn-ghost btn-sm">Back</button></div></div></div>
+  <div class="stack"><span class="label-mono">Handoff form · inside the chat</span><div class="inline-form"><div class="field"><label class="field-label">Your email</label><input class="control" value="sam@example.com"><span class="field-msg">So the team can reply if you close this.</span></div><div class="field"><label class="field-label">Order number <span class="opt">Optional</span></label><input class="control" placeholder="#1048"></div><div class="btn-row"><button class="btn btn-primary btn-sm">Send to the team</button><button class="btn btn-ghost btn-sm">Back</button></div></div></div>
   <div class="stack"><span class="label-mono">Message failed to send</span><div class="panel" style="display:grid;gap:var(--space-3);background:var(--paper);border:1px solid var(--line)"><div class="msg from-shopper is-failed"><div class="bubble">Is the large planter back in stock?</div></div><div class="failed-row">Not sent. <button class="btn btn-link">Try again</button></div></div></div>
   <div class="stack"><span class="label-mono">Offline · connection lost</span><div class="notice"><svg class="icon"><use href="#i-wifi"/></svg><span><b>You're offline.</b> Your message is saved and sends when you're back.</span></div></div>
   <div class="stack"><span class="label-mono">Answer couldn't load</span><div class="notice"><svg class="icon"><use href="#i-retry"/></svg><span><b>That took too long.</b> <button class="btn btn-link">Try again</button> or <button class="btn btn-link">talk to a person</button>.</span></div></div>
