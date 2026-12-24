@@ -73,7 +73,9 @@ class TenantRetriever:
         sparse = BM25Index(docs).search(query, k=max(k, final_k * 3))
         if vector_by_id:
             from langchain_openai import OpenAIEmbeddings
-            query_vector = OpenAIEmbeddings(model="text-embedding-3-small", request_timeout=15, max_retries=1).embed_query(query)
+            from observability.external import timed_external
+            with timed_external("openai", "embeddings.embed_query", model="text-embedding-3-small"):
+                query_vector = OpenAIEmbeddings(model="text-embedding-3-small", request_timeout=15, max_retries=1).embed_query(query)
             def cosine(doc: Document) -> float:
                 vector = vector_by_id.get(doc.metadata["chunk_id"], [])
                 denom = math.sqrt(sum(x*x for x in vector) * sum(x*x for x in query_vector))

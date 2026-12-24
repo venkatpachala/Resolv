@@ -17,6 +17,7 @@ os.environ["TOOLS_MODE"] = "mock"
 os.environ["KNOWLEDGE_EMBEDDINGS"] = "none"
 os.environ["PINECONE_API_KEY"] = ""
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
+os.environ["SENTRY_DSN"] = ""  # tests must never post errors to the developer's real Sentry project
 os.environ.setdefault("OPS_SESSION_SECRET", "test-session-secret-that-is-at-least-32-characters")
 os.environ["LLM_PROVIDER"] = "openai"
 os.environ["SUPERVISOR_MODEL"] = "gpt-4o-mini"

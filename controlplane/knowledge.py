@@ -117,7 +117,10 @@ def store_pdf(
         if __import__("os").getenv("KNOWLEDGE_EMBEDDINGS", "none") == "openai":
             from langchain_openai import OpenAIEmbeddings
             embeddings = OpenAIEmbeddings(model="text-embedding-3-small", request_timeout=30, max_retries=1)
-            vectors = embeddings.embed_documents([item["page_content"] for item in serialized])
+            from observability.external import timed_external
+            with timed_external("openai", "embeddings.embed_documents", model="text-embedding-3-small") as call:
+                vectors = embeddings.embed_documents([item["page_content"] for item in serialized])
+                call.note(items=len(serialized))
             for item, vector in zip(serialized, vectors):
                 item["embedding"] = vector
         status = "ingested"

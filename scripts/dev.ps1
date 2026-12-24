@@ -48,6 +48,10 @@ if (-not $NoSeed) {
     if ($LASTEXITCODE -ne 0) { throw "seeding failed" }
 }
 
+# Both services append their JSON log lines here, so one chat message can be followed:
+#   uv run python -m observability.trace
+$env:LOG_FILE = Join-Path $root "logs\dev.log"
+
 function Start-Service-Window($name, $command) {
     $p = Start-Process powershell -PassThru -WorkingDirectory $root `
         -ArgumentList "-NoExit", "-Command", "`$Host.UI.RawUI.WindowTitle='resolv $name'; $command"

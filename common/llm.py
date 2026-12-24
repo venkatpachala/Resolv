@@ -13,7 +13,9 @@ def _client(role: str, temperature: float):
     if not 64 <= max_tokens <= 4096:
         raise ValueError("LLM_MAX_OUTPUT_TOKENS must be between 64 and 4096")
     if provider == "ollama":
-        return ChatOllama(model=os.getenv(f"{role}_MODEL", os.getenv("OLLAMA_MODEL", "qwen2.5:3b")),
+        local_model = os.getenv(f"{role}_MODEL", os.getenv("OLLAMA_MODEL", "qwen2.5:3b"))
+        from observability.models import ModelMetrics
+        return ChatOllama(model=local_model, callbacks=[ModelMetrics(local_model, provider="ollama")],
             base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
             temperature=temperature, num_predict=max_tokens,
             num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "4096")), client_kwargs={"timeout": timeout})

@@ -6,6 +6,7 @@ from threading import Event, Thread
 import uuid
 from sqlalchemy import select
 from controlplane.settings import validate_environment
+from observability.sentry import init_sentry
 from controlplane.outbox import drain
 from db.models import TenantAccountRow, WorkerHeartbeatRow, RateLimitBucketRow
 from db.session import SessionLocal, ensure_schema
@@ -16,6 +17,7 @@ def main():
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     validate_environment()
+    init_sentry()  # does nothing unless SENTRY_DSN is set
     ensure_schema()
     from tools.bootstrap import register_default_tools
     register_default_tools()
