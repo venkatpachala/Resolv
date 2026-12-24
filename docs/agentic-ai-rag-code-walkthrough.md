@@ -36,7 +36,7 @@ The graph is a bounded directed flow for each turn. It has no verifier-to-planne
 | 14 | [agents/qa.py](../agents/qa.py), [security/output_guard.py](../security/output_guard.py) | Grounded answer prompt and output checks |
 | 15 | [controlplane/knowledge.py](../controlplane/knowledge.py), [rag/chunking.py](../rag/chunking.py), [rag/ingestion.py](../rag/ingestion.py) | PDF ingestion and chunk metadata |
 | 16 | [rag/managed.py](../rag/managed.py), [rag/hybrid.py](../rag/hybrid.py) | Current uploaded-knowledge retrieval |
-| 17 | [rag/retrieval.py](../rag/retrieval.py), [rag/reranker.py](../rag/reranker.py), [rag/ingest.py](../rag/ingest.py) | Legacy Pinecone pipeline and optional model reranking |
+| 17 | [rag/retrieval.py](../rag/retrieval.py), [rag/reranker.py](../rag/reranker.py) | Legacy Pinecone pipeline and optional model reranking |
 | 18 | [common/llm.py](../common/llm.py), [observability/models.py](../observability/models.py), [evaluation/rag/metrics.py](../evaluation/rag/metrics.py) | Provider configuration, telemetry, evaluation |
 
 The actual FastAPI app is `gateway.main:app`, also used by the Dockerfile. Root `main.py` only prints a greeting. The README's `main:app` launch command is stale.
@@ -223,7 +223,7 @@ query
 
 The legacy class defaults to `k=8`, `final_k=4`; it overfetches at least `max(k, final_k * 3, 8)` candidates. Its reranker previews the first 500 normalized characters per document and asks an OpenAI chat model for candidate indices in relevance order. Invalid/missing indices fall back to original order.
 
-`rag/ingest.py` is the older CLI ingestion route: canonical tenant PDF -> same chunking/normalization -> per-tenant BM25 pickle -> optional Pinecone upsert. It does not populate the managed SQL knowledge collection.
+The old CLI ingestion route (`rag/ingest.py`, with its Pinecone setup scripts) was removed in Phase 0 Part 7. Ingestion now goes only through `controlplane/knowledge.py` and `rag/ingestion.py`, which fill the managed SQL knowledge collection.
 
 Saving a BM25 pickle does not load it into a retriever. `AdvancedRAGRetriever.bm25_index` starts as `None`, and the managed wrapper's fallback does not call `load_bm25_documents()`. Evaluation scripts explicitly load the corpus, so benchmark hybrid behavior does not establish that the legacy chat fallback is hybrid.
 
