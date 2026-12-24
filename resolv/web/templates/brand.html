@@ -1,0 +1,16 @@
+{% extends "_console.html" %}
+{% block settings %}
+<form class="form card" method="post" action="/app/brand">
+  <div class="card-title">Brand details</div>
+  {% for key, label, kind, hint in [("name", "Brand name", "text", "Shown to shoppers in the chat."),
+                                     ("website", "Store website", "url", "Starting https://"),
+                                     ("logo_url", "Logo address (optional)", "url", "An image address starting https://")] %}
+  <div class="field{{ ' is-error' if fields and key in fields }}">
+    <label class="field-label" for="{{ key }}">{{ label }}</label>
+    <input class="control" id="{{ key }}" name="{{ key }}" type="{{ kind }}" value="{{ brand[key] if brand and brand[key] else '' }}">
+    <span class="field-msg">{{ fields[key] if fields and key in fields else hint }}</span>
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary" type="submit">Save</button>
+</form>
+{% endblock %}

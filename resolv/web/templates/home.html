@@ -1,0 +1,18 @@
+{% extends "_console.html" %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">{{ brand.name }}</span><h1>Home</h1></div></div>
+{% if notice == "password-updated" %}<div class="banner is-setup flash"><span class="text">Password updated.</span></div>{% endif %}
+{% if notice == "brand-saved" %}<div class="banner is-setup flash"><span class="text">Brand details saved.</span></div>{% endif %}
+{% set todo = steps | rejectattr("done") | rejectattr("optional") | list %}
+<div class="card">
+  <div class="card-title">{% if todo %}Finish setting up{% else %}Setup is done{% endif %}</div>
+  <ol class="checklist">
+  {% for step in steps %}
+    <li class="{{ 'is-ok' if step.done }}"><span class="mk">{{ '✓' if step.done else loop.index }}</span>
+      <div style="flex:1"><b>{{ step.label }}</b></div>
+      {% if not step.done %}<a class="btn btn-outline btn-sm" href="{{ step.href }}">{{ 'Start' if loop.first else 'Open' }}</a>{% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% include "_head.html" %}
+<div class="console">
+<aside class="side">
+  <a class="brand" href="/app"><svg width="28" height="28"><use href="#mark"/></svg><b>resolv</b></a>
+  <nav class="nav">
+    <a href="/app" class="{{ 'is-active' if section == 'home' }}"><span>Home</span></a>
+    <a href="/app/inbox"><span>Inbox</span></a>
+    <a href="/app/knowledge"><span>Knowledge</span></a>
+    <a href="/app/sandbox"><span>Test</span></a>
+    <a href="/app/install"><span>Install</span></a>
+    <a href="/app/brand" class="{{ 'is-active' if section in ('brand', 'connections', 'account') }}"><span>Settings</span></a>
+  </nav>
+  <div class="side-foot">
+    <form method="post" action="/logout"><button class="btn btn-ghost btn-sm" type="submit">Log out</button></form>
+  </div>
+</aside>
+<main class="main">
+{% if section in ('brand', 'connections', 'account') %}
+<div class="page-head"><div class="t"><span class="eyebrow">Your brand</span><h1>Settings</h1></div></div>
+<div class="settings">
+<nav class="subnav">
+  <a class="{{ 'is-active' if section == 'brand' }}" href="/app/brand">Brand</a>
+  <a class="{{ 'is-active' if section == 'connections' }}" href="/app/connections">Connections</a>
+  <a class="{{ 'is-active' if section == 'account' }}" href="/app/account">Account</a>
+</nav>
+<div style="display:grid;gap:var(--space-4)">
+{% if error %}<div class="banner" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
+{% block settings %}{% endblock %}
+</div></div>
+{% else %}
+{% block main %}{% endblock %}
+{% endif %}
+</main>
+</div>
+</body></html>

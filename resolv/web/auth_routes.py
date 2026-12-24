@@ -1,0 +1,219 @@
+"""A1 sign up, A2 log in (password and Google), A3 forgot/reset, A5 log out."""
+from __future__ import annotations
+
+import hmac
+import secrets
+from datetime import datetime, timedelta
+
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse, RedirectResponse
+
+from db.session import SessionLocal
+from resolv import config
+from resolv.auth import accounts, edge, limits, reset, sessions
+from resolv.auth.tokens import digest
+from resolv.models import OAuthStateRow
+from resolv.web.common import (auth_event, body, clear_session, render, reply, safe_next, set_session,
+                               wants_json)
+
+router = APIRouter()
+STATE_SECONDS = 10 * 60
+INVALID = "Invalid email or password"
+
+
+def _signed_in(request: Request):
+    return sessions.read(request.cookies.get(config.SESSION_COOKIE))
+
+
+def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200):
+    token = sessions.start(owner_row.id, owner_row.tenant_id)
+    target = safe_next(next_path)
+    response = (JSONResponse({"ok": True, "next": target}, status_code=status_json) if wants_json(request)
+                else RedirectResponse(target, status_code=303))
+    return set_session(response, request, token)
+
+
+# ---- A2 log in ----------------------------------------------------------------------------
+
+@router.get("/login")
+def login_page(request: Request, next: str = ""):
+    if _signed_in(request):
+        return RedirectResponse(safe_next(next), status_code=303)
+    return render(request, "login.html", next=safe_next(next) if next else "")
+
+
+@router.post("/login")
+async def login(request: Request):
+    data = await body(request)
+    email, password, next_path = data.get("email", ""), data.get("password", ""), data.get("next", "")
+    context = {"email": email, "next": next_path}
+    if not edge.turnstile_passes(data.get("cf-turnstile-response", ""), edge.client_ip(request)):
+        return reply(request, status=400, detail="Please complete the check and try again", template="login.html", **context)
+    if limits.login_locked(email):
+        auth_event(request, "login", "locked")
+        return reply(request, status=429, detail=limits.LOCKED_MESSAGE, template="login.html", **context)
+    row = accounts.check_password(email, password)
+    if row is None:
+        limits.note_login_failure(email)
+        auth_event(request, "login", "failed")
+        return reply(request, status=401, detail=INVALID, template="login.html", **context)
+    limits.note_login_success(email)
+    auth_event(request, "login", "ok")
+    return _land(request, row, next_path)
+
+
+# ---- A1 sign up ---------------------------------------------------------------------------
+
+@router.get("/signup")
+def signup_page(request: Request):
+    if _signed_in(request):
+        return RedirectResponse("/app", status_code=303)
+    return render(request, "signup.html")
+
+
+@router.post("/signup")
+async def signup(request: Request):
+    data = await body(request)
+    context = {"email": data.get("email", ""), "brand": data.get("brand", "")}
+    ip = edge.client_ip(request)
+    if not edge.turnstile_passes(data.get("cf-turnstile-response", ""), ip):
+        return reply(request, status=400, detail="Please complete the check and try again", template="signup.html", **context)
+    if not limits.take_signup_slot(ip):
+        auth_event(request, "signup", "limited")
+        return reply(request, status=429, detail="Too many sign-ups from this network. Try again later.",
+                     template="signup.html", **context)
+    try:
+        row = accounts.create(data.get("email", ""), data.get("password", ""), data.get("brand", ""))
+    except ValueError as exc:
+        auth_event(request, "signup", "refused")
+        return reply(request, status=400, detail=str(exc), template="signup.html", **context)
+    auth_event(request, "signup", "ok", method="password")
+    return _land(request, row, "/app/brand", status_json=201)
+
+
+# ---- A5 log out ---------------------------------------------------------------------------
+
+@router.post("/logout")
+def logout(request: Request):
+    sessions.end(request.cookies.get(config.SESSION_COOKIE))
+    auth_event(request, "logout", "ok")
+    response = JSONResponse({"ok": True}) if wants_json(request) else RedirectResponse("/login?signed_out=1", status_code=303)
+    return clear_session(response)
+
+
+# ---- A3 forgot and reset ------------------------------------------------------------------
+
+SENT = "If that email has an account, we've sent a link to reset the password. It works for one hour."
+
+
+@router.get("/forgot-password")
+def forgot_page(request: Request):
+    return render(request, "forgot.html")
+
+
+@router.post("/forgot-password")
+async def forgot(request: Request):
+    data = await body(request)
+    ip = edge.client_ip(request)
+    if not edge.turnstile_passes(data.get("cf-turnstile-response", ""), ip):
+        return reply(request, status=400, detail="Please complete the check and try again", template="forgot.html")
+    if limits.take_slot("reset-ip", ip, 20, 3600) and limits.take_slot("reset-email", data.get("email", ""), 5, 3600):
+        reset.request_reset(data.get("email", ""), config.public_url(request))
+    auth_event(request, "reset", "requested")
+    if wants_json(request):
+        return JSONResponse({"ok": True, "detail": SENT})
+    return render(request, "forgot.html", sent=SENT)
+
+
+@router.get("/reset-password")
+def reset_page(request: Request, token: str = ""):
+    try:
+        reset.token_owner(token)
+    except ValueError as exc:
+        return render(request, "reset.html", status_code=400, expired=str(exc))
+    return render(request, "reset.html", token=token)
+
+
+@router.post("/reset-password")
+async def reset_password(request: Request):
+    data = await body(request)
+    token, password = data.get("token", ""), data.get("password", "")
+    if "confirm" in data and data["confirm"] != password:
+        return reply(request, status=400, detail="The passwords don't match", template="reset.html", token=token)
+    try:
+        owner_id = reset.complete(token, password)
+    except ValueError as exc:
+        auth_event(request, "reset", "refused")
+        expired = "expired" in str(exc)
+        return reply(request, status=400, detail=str(exc), template="reset.html",
+                     token="" if expired else token, expired=str(exc) if expired else "")
+    auth_event(request, "reset", "ok")
+    row = accounts.get(owner_id)
+    response = _land(request, row, "/app?notice=password-updated")
+    return response
+
+
+# ---- A1/A2 with Google --------------------------------------------------------------------
+
+def _redirect_uri(request: Request) -> str:
+    return config.public_url(request) + "/auth/google/callback"
+
+
+@router.get("/auth/google/start")
+def google_start(request: Request, next: str = ""):
+    if not config.google_configured():
+        return reply(request, status=404, detail="Google sign-in is not set up", template="error.html")
+    from resolv.auth import google
+
+    state, nonce, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(24), secrets.token_urlsafe(48)
+    with SessionLocal() as db:
+        db.add(OAuthStateRow(id=digest(state), provider="google", nonce=nonce, verifier=verifier,
+                             next_path=safe_next(next) if next else ""))
+        db.commit()
+    response = RedirectResponse(google.authorize_url(redirect_uri=_redirect_uri(request), state=state,
+                                                     nonce=nonce, verifier=verifier), status_code=303)
+    response.set_cookie(config.STATE_COOKIE, state, httponly=True, samesite="lax", path="/auth",
+                        secure=config.cookie_secure(request), max_age=STATE_SECONDS)
+    return response
+
+
+def _take_state(state: str, provider: str, *, tenant_id: str = "", shop: str = ""):
+    """The state row if it is genuine, unused, fresh and for this provider (and tenant/shop); else None."""
+    with SessionLocal() as db:
+        row = db.get(OAuthStateRow, digest(state or ""))
+        if (row is None or row.used_at is not None or row.provider != provider
+                or row.created_at + timedelta(seconds=STATE_SECONDS) <= datetime.utcnow()
+                or (tenant_id and row.tenant_id != tenant_id) or (shop and row.shop != shop)):
+            return None
+        row.used_at = datetime.utcnow()
+        db.commit()
+        db.refresh(row)
+        db.expunge(row)
+        return row
+
+
+@router.get("/auth/google/callback")
+def google_callback(request: Request, state: str = "", code: str = "", error: str = ""):
+    from resolv.auth import google
+
+    cookie_state = request.cookies.get(config.STATE_COOKIE, "")
+    if error or not state or not code or not hmac.compare_digest(cookie_state, state):
+        auth_event(request, "google", "bad_state")
+        return reply(request, status=400, detail="That sign-in link is no longer valid. Try again.", template="error.html")
+    row = _take_state(state, "google")
+    if row is None:
+        return reply(request, status=400, detail="That sign-in link is no longer valid. Try again.", template="error.html")
+    try:
+        claims = google.check_claims(google.exchange_code(code, row.verifier, _redirect_uri(request)),
+                                     client_id=config.env("GOOGLE_CLIENT_ID"), nonce=row.nonce)
+    except ValueError as exc:
+        auth_event(request, "google", "refused")
+        return reply(request, status=403, detail=f"Google sign-in failed: {exc}", template="error.html")
+    owner = accounts.find(claims["email"])
+    first = owner is None
+    if first:
+        owner = accounts.create_without_password(claims["email"], claims.get("name") or "")
+    auth_event(request, "google", "ok", first=first)
+    response = _land(request, owner, row.next_path or ("/app/brand" if first else "/app"))
+    response.delete_cookie(config.STATE_COOKIE, path="/auth")
+    return response

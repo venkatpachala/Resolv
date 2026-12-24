@@ -1,0 +1,16 @@
+{% extends "_auth.html" %}
+{% block card %}
+<h1>Reset your password</h1>
+{% if sent %}<div class="sent"><p class="lede">{{ sent }}</p></div>
+<p class="alt"><a class="btn-link" href="/login">Back to log in</a></p>
+{% else %}
+<p class="lede">We'll email you a link to set a new one.</p>
+<form class="form" method="post" action="/forgot-password">
+  <div class="field"><label class="field-label" for="email">Email</label>
+    <input class="control" id="email" name="email" type="email" autocomplete="email" required></div>
+  {% include "_turnstile.html" %}
+  <button class="btn btn-primary btn-block" type="submit">Send the link</button>
+</form>
+<p class="alt"><a class="btn-link" href="/login">Back to log in</a></p>
+{% endif %}
+{% endblock %}

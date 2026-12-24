@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Resolv{% endblock %}</title>
+{% for sheet in ["tokens", "base", "actions", "inputs", "cards", "feedback", "layout", "setup", "workspace", "owner"] %}
+<link rel="stylesheet" href="/_resolv/static/css/{{ sheet }}.css">{% endfor %}
+{% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
+<style>html,body{min-height:100%}.auth,.console{min-height:100vh}.flash{margin-bottom:var(--space-4)}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z"/></symbol></svg>

@@ -1,0 +1,18 @@
+{% extends "_auth.html" %}
+{% block card %}
+{% if expired %}
+<h1>This link has expired</h1>
+<p class="lede">Reset links work once, for one hour.</p>
+<a class="btn btn-primary btn-block" href="/forgot-password">Send a new link</a>
+{% else %}
+<h1>Set a new password</h1>
+<form class="form" method="post" action="/reset-password">
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="field"><label class="field-label" for="password">New password</label>
+    <input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+  <div class="field"><label class="field-label" for="confirm">Type it again</label>
+    <input class="control" id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required></div>
+  <button class="btn btn-primary btn-block" type="submit">Save password</button>
+</form>
+{% endif %}
+{% endblock %}

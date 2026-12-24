@@ -1,0 +1,14 @@
+{% extends "_console.html" %}
+{% block settings %}
+{% if notice == "password-updated" %}<div class="banner is-setup"><span class="text">Password updated. Other devices were logged out.</span></div>{% endif %}
+<div class="card"><div class="card-title">Account</div><p>{{ email }}</p></div>
+<form class="form card" method="post" action="/app/account/password">
+  <div class="card-title">Change password</div>
+  <div class="field"><label class="field-label" for="current">Current password</label>
+    <input class="control" id="current" name="current" type="password" autocomplete="current-password" required></div>
+  <div class="field"><label class="field-label" for="new">New password</label>
+    <input class="control" id="new" name="new" type="password" minlength="8" autocomplete="new-password" required></div>
+  <button class="btn btn-primary" type="submit">Update password</button>
+  <a class="btn-link" href="/forgot-password">Signed up with Google? Set a password here</a>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "_auth.html" %}
+{% block card %}
+<h1>Log in</h1>
+{% if request.query_params.get("signed_out") %}<p class="lede">You're logged out.</p>{% endif %}
+{% if request.query_params.get("next") and not error %}<p class="lede">Log in again to carry on where you were.</p>{% endif %}
+{% include "_google.html" %}
+<form class="form" method="post" action="/login">
+  <input type="hidden" name="next" value="{{ next or '' }}">
+  <div class="field"><label class="field-label" for="email">Email</label>
+    <input class="control" id="email" name="email" type="email" autocomplete="email" required value="{{ email or '' }}"></div>
+  <div class="field"><label class="field-label" for="password">Password</label>
+    <div class="pw"><input class="control" id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <a class="btn-link" href="/forgot-password">Forgot password?</a></div>
+  {% include "_turnstile.html" %}
+  <button class="btn btn-primary btn-block" type="submit">Log in</button>
+</form>
+<p class="alt">New to Resolv? <a class="btn-link" href="/signup">Start free</a></p>
+{% endblock %}

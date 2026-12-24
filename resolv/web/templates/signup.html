@@ -1,0 +1,18 @@
+{% extends "_auth.html" %}
+{% block card %}
+<h1>Start free</h1>
+<p class="lede">Set up answers from your own policies in about ten minutes.</p>
+{% include "_google.html" %}
+<form class="form" method="post" action="/signup">
+  <div class="field"><label class="field-label" for="brand">Brand name</label>
+    <input class="control" id="brand" name="brand" type="text" autocomplete="organization" value="{{ brand or '' }}"></div>
+  <div class="field"><label class="field-label" for="email">Work email</label>
+    <input class="control" id="email" name="email" type="email" autocomplete="email" required value="{{ email or '' }}"></div>
+  <div class="field"><label class="field-label" for="password">Password</label>
+    <div class="pw"><input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="rules-list"><span>8 or more characters</span></div></div>
+  {% include "_turnstile.html" %}
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+<p class="alt">Have an account? <a class="btn-link" href="/login">Log in</a></p>
+{% endblock %}
