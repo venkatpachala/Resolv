@@ -101,6 +101,23 @@ Ticked = built and passing on `PRITAM.EXE/local-dev`: 120 Phase 1 tests on SQLit
 Real accounts are checked on `PRITAM.EXE/main-test` (Supabase; see `docs/setup/staging-real-accounts.md` on that branch): a Google OAuth client, a Turnstile
 widget, a Shopify Dev Dashboard app and a tunnel for its https callback, an SMTP sender.
 
+## Staging on real accounts (PRITAM.EXE/main-test)
+
+| Done | What | Where | Tests |
+|---|---|---|---|
+| ☑ | Supabase setup also creates the `resolv_*` tables and the brand-profile tenant lock | `scripts/supabase_setup.py` | `tests/scripts/test_supabase_setup.py` |
+| ☑ | Production-mode start only checks the schema, never changes it (the `d2c_app` login can't) | `resolv/app.py` `check_schema` | `tests/phase1/test_staging_start.py` |
+| ☑ | `/metrics` lists `auth_events_total` from the first scrape, not after the first event | `resolv/app.py` | `test_watch_metrics.py` |
+| ☑ | Settings merge (`.env`, staging defaults, `.env.staging`), `init`, account checks, `serve` | `scripts/staging.py`, `scripts/staging.ps1`, `.env.staging.example` | `tests/scripts/test_staging.py` |
+| ☑ | Staging errors reach Sentry as **staging**, not production | `observability/sentry.py` (`SENTRY_ENVIRONMENT`) | `tests/observability/test_sentry_setup.py` |
+| ☐ | Live run on the real accounts (you) | `docs/setup/staging-real-accounts.md` | `tests/staging` with `STAGING=1` |
+
+Built and passing: 456 tests on SQLite, and Phase 1 + scripts + Sentry (169) on Postgres. The live
+suite was dry-run in-process against the production-mode app, where all 8 checks pass. That dry run
+found two things, both fixed: production mode needs `SHOPIFY_API_VERSION` named, and the sign-in
+counter was missing from `/metrics` until the first event. The last row is ticked after the guide's
+green flag holds on your accounts.
+
 ## Frontend pattern
 
 - **Phase 1 pages are server-rendered** by the new app (Jinja templates in `resolv/web/templates`)

@@ -21,6 +21,14 @@ def test_with_a_dsn_the_safe_options_are_used():
     assert options["before_send"] is scrub_event
 
 
+def test_staging_runs_in_production_mode_but_reports_as_staging():
+    base = {"SENTRY_DSN": "https://key@o1.ingest.sentry.io/1", "APP_ENV": "production"}
+    options = sentry_options({**base, "SENTRY_ENVIRONMENT": "Staging"})
+    assert options["environment"] == "staging"
+    assert options["traces_sample_rate"] == 1.0  # every staging trace, so a test run can be followed
+    assert sentry_options({**base, "SENTRY_ENVIRONMENT": "  "})["environment"] == "production"
+
+
 def test_production_samples_fewer_traces_and_an_override_wins():
     base = {"SENTRY_DSN": "https://key@o1.ingest.sentry.io/1"}
     assert sentry_options({**base, "APP_ENV": "production"})["traces_sample_rate"] == 0.1

@@ -2,6 +2,7 @@
 
     SENTRY_DSN=...                    turn it on (blank or missing means nothing happens)
     APP_ENV=production                labels events; production samples 10% of traces, others 100%
+    SENTRY_ENVIRONMENT=staging        optional label instead of APP_ENV (staging runs in production mode)
     SENTRY_TRACES_SAMPLE_RATE=0.25    optional override, a number from 0 to 1
 """
 from __future__ import annotations
@@ -48,7 +49,7 @@ def sentry_options(env: Mapping[str, str]) -> Optional[dict]:
     dsn = (env.get("SENTRY_DSN") or "").strip()
     if not dsn:
         return None
-    environment = (env.get("APP_ENV") or "development").lower()
+    environment = ((env.get("SENTRY_ENVIRONMENT") or "").strip() or env.get("APP_ENV") or "development").lower()
     rate = 0.1 if environment == "production" else 1.0
     try:
         override = float(env.get("SENTRY_TRACES_SAMPLE_RATE", ""))

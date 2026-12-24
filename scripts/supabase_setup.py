@@ -102,7 +102,12 @@ def main() -> int:
     print("1/5 pgvector on")
 
     init_db()
-    print("2/5 tables, migration and tenant row-level security in place")
+    from resolv.models import create_tables, missing_schema
+
+    create_tables()  # the new product's resolv_* tables and their tenant policy
+    if missing_schema():
+        raise SystemExit(f"new tables not in place: {missing_schema()}")
+    print("2/5 tables (legacy and resolv_*), migration and tenant row-level security in place")
 
     with engine.begin() as conn:
         for statement in LOCKDOWN_SQL:
@@ -131,6 +136,8 @@ def main() -> int:
         superuser, bypass = conn.execute(text(
             "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")).one()
         hidden = conn.execute(text("SELECT COUNT(*) FROM cases")).scalar()
+        hidden += conn.execute(text("SELECT COUNT(*) FROM resolv_brand_profiles")).scalar()
+        conn.execute(text("SELECT COUNT(*) FROM resolv_owner_sessions"))  # granted, no tenant lock
     app_engine.dispose()
     if superuser or bypass or hidden:
         raise SystemExit("app login check failed: it can bypass row-level security")

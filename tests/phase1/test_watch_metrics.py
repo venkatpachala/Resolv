@@ -68,3 +68,16 @@ def test_in_production_metrics_need_the_token(client, monkeypatch):
     assert client.get("/metrics").status_code == 401
     ok = client.get("/metrics", headers={"authorization": "Bearer test-metrics-token"})
     assert ok.status_code == 200 and "auth_events_total" in ok.text
+
+
+def test_a_fresh_server_lists_the_counter_before_any_sign_in():
+    """Dashboards and alerts need the series from the first scrape, not after the first event."""
+    import subprocess
+    import sys
+
+    script = ("from fastapi.testclient import TestClient\n"
+              "from resolv.app import app\n"
+              "print(TestClient(app).get('/metrics').text)\n")
+    out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr[-2000:]
+    assert "# TYPE auth_events_total counter" in out.stdout

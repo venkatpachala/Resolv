@@ -19,7 +19,7 @@ from gateway.main import app as legacy_app
 from gateway.main import lifespan as legacy_lifespan
 from identity.owner_session import COOKIE_NAME as LEGACY_COOKIE, issue_owner_token
 from observability.logging import log_event, new_request_id
-from resolv import config
+from resolv import config, metrics  # noqa: F401  (registers auth_events_total, so /metrics shows it from start)
 from resolv.auth import sessions
 from resolv.models import create_tables
 from resolv.web import app_routes, auth_routes
@@ -28,15 +28,33 @@ from resolv.web.common import login_redirect, render, wants_json
 STATIC = Path(__file__).resolve().parent / "web" / "static"
 
 
+def check_schema() -> None:
+    """Development creates the new tables. Production (and staging, which runs in production mode)
+    never changes the schema at start-up: the app login can't, by design. It only checks."""
+    from controlplane.settings import production
+    from resolv.models import missing_schema
+
+    if not production():
+        create_tables()
+        return
+    missing = missing_schema()
+    if missing:
+        raise RuntimeError("database setup is not finished (" + ", ".join(missing) + "). "
+                           "Run: uv run --env-file .env python scripts/supabase_setup.py")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with legacy_lifespan(legacy_app):  # legacy start-up checks and schema
-        create_tables()
+        check_schema()
         yield
 
 
 app = FastAPI(title="Resolv", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-create_tables()  # also when imported without start-up (tests, scripts)
+from controlplane.settings import production as _production  # noqa: E402
+
+if not _production():
+    create_tables()  # also when imported without start-up (tests, scripts)
 
 
 def _is_app_path(path: str) -> bool:
