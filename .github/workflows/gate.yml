@@ -24,6 +24,10 @@ jobs:
       - run: uv run python -m evaluation.release_gate
         env:
           TOOLS_MODE: mock
+      - name: refund scenarios, step by step (approve, reject, approve twice)
+        run: uv run python -m evaluation.run_scenarios
+        env:
+          TOOLS_MODE: mock
 
   goldens:
     # Real provider evaluations are billable and require an explicit opt-in.

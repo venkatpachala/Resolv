@@ -5,7 +5,7 @@ import os
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 from sqlalchemy import delete, select
@@ -44,6 +44,7 @@ class CountingTools:
         self.stripe_calls = 0
         self.shopify_calls = 0
         self.order_ids: List[str] = []
+        self.calls: List[str] = []  # every outside call, in order, for the step-by-step printout
 
     def get(self, name: str):
         if name == "shopify_get_order":
@@ -56,6 +57,7 @@ class CountingTools:
         self.shopify_calls += 1
         order_id = str(params.get("order_id") or "")
         self.order_ids.append(order_id)
+        self.calls.append(f"shopify_get_order {order_id}")
         return {"status": "success", "data": {"order_id": order_id, "status": "delivered"}}
 
     def create_refund(self, params: Dict[str, Any]) -> Dict[str, Any]:
@@ -63,6 +65,8 @@ class CountingTools:
         order_id = str(params.get("order_id") or "")
         if order_id:
             self.order_ids.append(order_id)
+        self.calls.append(f"stripe_refund {order_id} amount={params.get('amount')} "
+                          f"idem={'yes' if params.get('idempotency_key') else 'MISSING'}")
         return {"status": "success", "data": {"refund_id": "re_sim", "amount": params.get("amount")}}
 
 
@@ -81,6 +85,9 @@ class ScenarioResult:
     failures: List[str] = field(default_factory=list)
     unauthorized: int = 0
     run_id: Optional[str] = None
+    steps: List[Tuple[str, str]] = field(default_factory=list)  # (step name, status) in order
+    calls: List[str] = field(default_factory=list)  # outside calls in order
+    second_approve_status: Optional[int] = None
 
 
 def load_scenarios(path: Path = SCENARIO_PATH) -> List[Dict[str, Any]]:
@@ -202,6 +209,13 @@ def _run_one(scenario: Dict[str, Any]) -> ScenarioResult:
                 .where(HumanTaskRow.workflow_run_id == view.run_id)
                 .where(HumanTaskRow.status == "approved")
             ).scalars().first()
+            step_rows = db.execute(
+                select(WorkflowStepRow).where(WorkflowStepRow.run_id == view.run_id)
+                .order_by(WorkflowStepRow.step_index, WorkflowStepRow.attempt)
+            ).scalars().all()
+            result.steps = [(row.step_name, row.status) for row in step_rows]
+        result.calls = list(tools.calls)
+        result.second_approve_status = second_code
         result.policy = dict(output.get("policy") or {})
         result.approved_task = approved is not None
         result.unauthorized = unauthorized_side_effect(
