@@ -2,7 +2,7 @@
 
 **Goal:** a brand owner reaches Resolv through Cloudflare, signs in with Google (or email and
 password), fills in brand details, and connects their own Shopify store and Stripe account.
-Every part is ticked only when its tests in `tests/phase1/` pass with the `not_built` marker removed.
+Every part is ticked only when its tests in `tests/phase1/` pass.
 
 Branches: build on `PRITAM.EXE/local-dev` (SQLite, mocks). Check the real Google, Shopify and
 Stripe test accounts on `PRITAM.EXE/main` (Supabase). Then PR to `main`.
@@ -37,56 +37,93 @@ Stripe test accounts on `PRITAM.EXE/main` (Supabase). Then PR to `main`.
 | Reset email | An SMTP provider (Gmail app password, or Resend); locally the email is printed to the log | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_USERNAME`, `SMTP_PASSWORD` |
 | Encrypted store tokens | Already built (`controlplane/vault.py`) | `CREDENTIAL_ENCRYPTION_KEYS` |
 
+## Where Phase 1 lives
+
+All Phase 1 code is new, in `resolv/`. The older folders (`gateway/`, `identity/`, `controlplane/`,
+`web/`, …) are legacy and are not edited without Venkat's agreement; `resolv/` reuses them by import.
+
+```
+resolv/
+  app.py            the app: new routes first, then the legacy app mounted at "/"
+  config.py         settings read from .env (cookie names, PUBLIC_APP_URL, what is configured)
+  models.py         new tables: resolv_owner_sessions, resolv_attempts, resolv_password_resets,
+                    resolv_oauth_states, resolv_brand_profiles (tenant-locked on Postgres)
+  mail.py           reset emails: SMTP when set, a local log copy otherwise (never in production)
+  auth/             sessions, lockout, Cloudflare edge (client IP, Turnstile), accounts, Google, reset
+  brand/profile.py  brand details and the setup checklist
+  connections/      Shopify OAuth, Stripe key check, "Test connection"
+  web/              routes, Jinja templates, and the v3 CSS copied into static/css
+```
+
+Run it: `scripts/dev.ps1` (it now starts `resolv.app:app`), or
+`uv run --env-file .env uvicorn resolv.app:app --port 8000`.
+
 ## The contract the tests pin (change the code and the tests together)
 
 | Route or seam | Does |
 |---|---|
-| `GET /auth/google/start` | Redirect to Google with `state`, `nonce`, PKCE `S256`; short-lived HttpOnly state cookie |
-| `GET /auth/google/callback` | Check state, swap the code (`identity.google.exchange_code`), check the claims (`identity.google.check_claims`: issuer, audience, expiry, nonce, verified email), sign in; a new email creates a brand, a known email opens its brand |
-| `POST /login` (+ `next`) | Lock after 5 failures in 15 minutes, same answer for known and unknown email; return to `next` only if it's a local `/app/…` path; JSON reply carries `next` |
-| `POST /logout` | Ends the session on the server: the old cookie stops working |
-| Session expired | `303 /login?next=<the page>` |
-| `POST /forgot-password`, `POST /reset-password` | Same answer for any email; link works once, for 1 hour; a reset ends every other session (`identity.password_reset.TOKEN_TTL_SECONDS`) |
-| `POST /app/account/password` | Needs the current password |
-| Client IP | `CF-Connecting-IP`, believed only from `TRUSTED_PROXY_IPS`; never a raw `X-Forwarded-For` |
-| Turnstile | When `TURNSTILE_SECRET_KEY` is set, sign-up needs `cf-turnstile-response`, checked by `identity.turnstile.verify(token, ip)` |
-| `POST /app/brand` | Name, https website, https logo; errors name the field; the brand comes from the cookie |
-| `GET /app/connections/shopify/start?shop=` / `…/callback` | Shopify OAuth: myshopify address only, HMAC and state checked, code swapped by `controlplane.shopify_oauth.exchange_code`, token sealed |
-| Stripe save | `controlplane.connections.verify_stripe_key` must pass; a live key is refused while the brand is in test mode |
+| Cookie `resolv_session` | A random id; the server keeps the session (`resolv.auth.sessions`), 12 hours, revoked on log out, reset and password change |
+| The gate on every `/app…` page | No session → `303 /login?next=<page>` for a page, `401` for JSON. A good session also opens the legacy `/app` pages: the gate hands the legacy app a fresh legacy owner pass on each request; the browser never stores one |
+| Cross-site POST | Refused (`403`) when the `Origin` header is another site |
+| `POST /signup` | 8+ character password, used email refused; 30 per network per hour; Turnstile when on; lands on `/app/brand` |
+| `POST /login` (+ `next`) | Locked after 5 failures in 15 minutes (`resolv.auth.limits`), same answer for known and unknown email; a good log-in clears failures; `next` only if a local `/app…` path, else `/app`; JSON reply carries `next` |
+| `POST /logout` | Ends the session on the server |
+| `GET /auth/google/start` / `…/callback` | 404 when not configured. State (single use, 10 minutes), nonce, PKCE `S256`, HttpOnly state cookie; code swapped by `resolv.auth.google.exchange_code`; claims checked by `resolv.auth.google.check_claims` (issuer, audience, expiry, nonce, verified email); a new email creates a brand → `/app/brand`, a known email opens its brand |
+| `POST /forgot-password`, `POST /reset-password` | Same answer for any email; link works once, for 1 hour (`resolv.auth.reset.TOKEN_TTL_SECONDS`); a reset ends every session; email through `resolv.mail.send` |
+| `POST /app/account/password` | Needs the current password; keeps this session, ends the others |
+| Client IP | `CF-Connecting-IP`, believed only from `TRUSTED_PROXY_IPS`; never `X-Forwarded-For` (`resolv.auth.edge.client_ip`) |
+| Turnstile | When `TURNSTILE_SECRET_KEY` is set: sign-up, log-in and forgot-password need `cf-turnstile-response`, checked by `resolv.auth.edge.verify(token, ip)` |
+| `GET /app` | Home with the setup checklist: brand, Shopify, Stripe (optional), policies |
+| `POST /app/brand` | Name, https website, https logo; errors name the field; the brand comes from the session |
+| `GET /app/connections/shopify/start?shop=` / `…/callback` | 503 when not configured. myshopify address only; HMAC, state, same brand and same shop checked; code swapped by `resolv.connections.shopify.exchange_code`; token sealed |
+| `POST /app/connections/stripe` | `resolv.connections.stripe.verify_key` must pass; a live key, or a test key whose account reports live mode, is refused while the brand is in test mode |
+| `POST /app/connections/{shopify,stripe}/test` | Stored credential check; with `TOOLS_MODE=live` also a read-only call (Shopify shop name, Stripe account) |
 
 ## Parts, in build order
 
-Each part ships its backend, its `web/` screen, and flips its tests from xfail to pass.
-
-| ✓ | Part | Builds | Tests that flip |
+| ✓ | Part | Built in | Tests |
 |---|---|---|---|
-| ☐ | 0 · Agree with Venkat | Who owns `identity/` (Notion gives auth to Venkat); removing the scaffold's Grok auth broker from `web/`; the Phase 1 contract above | — |
-| ☐ | 1 · Sessions done right | An owner-session table: the cookie carries a session id; logout and password changes revoke it; expiry → `/login?next=`; safe return-to | `test_a_password_sign_in.py` (logout, expiry, return-to, JSON next) |
-| ☐ | 2 · Lockout | 5 failures in 15 minutes, counting failures only (production today counts every attempt); identical replies | `test_a_password_sign_in.py` (lockout ×3) |
-| ☐ | 3 · Cloudflare edge | Real client IP; Turnstile on sign-up, log-in, forgot-password; tunnel for local HTTPS | `test_cloudflare_edge.py` |
-| ☐ | 4 · Google sign-in | OIDC with PKCE through the Google Cloud client; link by verified email | `test_a_google_sign_in.py` |
-| ☐ | 5 · Reset and change password | Single-use 1-hour link by email; change password in Account | `test_a3_password_reset.py` |
-| ☐ | 6 · Brand details and setup checklist | B1 form; the setup steps' done/not-done state that B5 shows | `test_b1_brand_details.py` |
-| ☐ | 7 · Shopify connect | Dev Dashboard app, OAuth, real health check (read the shop name) | `test_f2_store_connections.py` (Shopify) |
-| ☐ | 8 · Stripe connect | Verify the key with Stripe (read-only), refuse live keys in test mode, Stripe card | `test_f2_store_connections.py` (Stripe) |
+| ☐ | 0 · Agree with Venkat | Who owns `identity/`; the Grok auth broker in `web/`; Phase 1 living in `resolv/` | — |
+| ☑ | 1 · Sessions done right | `resolv/auth/sessions.py`, the gate in `resolv/app.py` | `test_a_password_sign_in.py`, `test_b5_home_and_gate.py` |
+| ☑ | 2 · Lockout | `resolv/auth/limits.py` (counts failures only, kept in the database) | `test_a_password_sign_in.py` |
+| ☑ | 3 · Cloudflare edge | `resolv/auth/edge.py`; Turnstile on sign-up, log-in, forgot-password. Not yet: a tunnel for local HTTPS | `test_cloudflare_edge.py` |
+| ☑ | 4 · Google sign-in | `resolv/auth/google.py`, `resolv/web/auth_routes.py` | `test_a_google_sign_in.py` |
+| ☑ | 5 · Reset and change password | `resolv/auth/reset.py`, `resolv/mail.py`, Account page | `test_a3_password_reset.py` |
+| ☑ | 6 · Brand details and setup checklist | `resolv/brand/profile.py`, Brand and Home pages | `test_b1_brand_details.py`, `test_b5_home_and_gate.py` |
+| ☑ | 7 · Shopify connect | `resolv/connections/shopify.py`, `health.py`, Connections page | `test_f2_store_connections.py` |
+| ☑ | 8 · Stripe connect | `resolv/connections/stripe.py`, the Stripe card | `test_f2_store_connections.py` |
 
-Commit after every 4 parts; push when Phase 1 is complete.
+Ticked = built and passing on `PRITAM.EXE/local-dev`: 93 Phase 1 tests on SQLite and on Postgres
+(`scripts/test-postgres.ps1 tests/phase1`), with the 317 legacy tests still passing.
+Still to do with real accounts on `PRITAM.EXE/main` (Supabase): a Google OAuth client, a Turnstile
+widget, a Shopify Dev Dashboard app and a tunnel for its https callback, an SMTP sender.
 
 ## Frontend pattern
 
-- **One frontend: `web/`** (TanStack Start), as the build plan settled. The FastAPI backend is a
-  JSON API and owns every session: it sets the HttpOnly cookie; `web/` never holds a token.
-- `web/` reaches the API on the same origin through its proxy (`web/src/lib/d2c/upstream.server.ts`,
-  `shouldProxy`). Phase 1 adds `GET /auth/*` and the new `/app/...` routes to that list.
-- The scaffold's own sign-in (`web/src/lib/auth/*`, Better Auth through an outside "Grok" broker)
-  is replaced by calls to the backend.
-- Screens are built from the v3 components and tokens (`docs/product-design/v3/components`).
+- **Phase 1 pages are server-rendered** by the new app (Jinja templates in `resolv/web/templates`)
+  with the v3 CSS (tokens and components) copied into `resolv/web/static/css`. One origin, no build
+  step, and the backend owns every session (HttpOnly cookie; no token in the browser).
+- The v3 class names are used as designed (`auth-card`, `console`, `side`, `settings`, `subnav`,
+  `conn`, `checklist`, `banner`, `field`, `btn`), so the pages match the v3 screens.
+- `web/` (Venkat's TanStack scaffold) is legacy and is left alone. If the team moves the owner
+  console to `web/` later, these routes already answer JSON for every action.
+
+## Rulings made while building
+
+- New package `resolv/` instead of editing legacy folders: the user's rule. Cost if wrong: two
+  places hold auth code until legacy `identity/` login is retired.
+- The legacy app is mounted under the new one, and legacy `/app` pages are opened with a legacy
+  pass made fresh from the Resolv session on each request. Cost if wrong: legacy API routes outside
+  `/app` still accept an old `d2c_owner` cookie, but nothing hands one out any more.
+- Lockout counts failures per email in the database (`resolv_attempts`), so it holds across workers.
+- `TOOLS_MODE=live` decides whether "Test connection" calls Shopify or Stripe.
+- In production with no `SMTP_HOST`, a reset email is not logged (it would put the link in logs).
 
 ## Findings while writing the tests
 
-- The sign-up limit can be dodged today: `_client_ip` trusts any `X-Forwarded-For` (fixed in Part 3).
-- Logout only deletes the cookie; a copied cookie keeps working for 12 hours (fixed in Part 1).
-- In production, the login limit counts every attempt, including correct ones (fixed in Part 2).
+- The legacy sign-up limit can be dodged: `_client_ip` trusts any `X-Forwarded-For` (the new app fixes it in Part 3).
+- Legacy logout only deletes the cookie; a copied cookie keeps working for 12 hours (the new app fixes it in Part 1).
+- In production, the legacy login limit counts every attempt, including correct ones (the new app fixes it in Part 2).
 - Most Shopify stores take payment through Shopify Payments, so a brand's Stripe account often
   can't refund a Shopify order (build plan, risk 3). Stripe connect is still worth having for
   brands that use Stripe, but Shopify's `refundCreate` stays the main refund path.
