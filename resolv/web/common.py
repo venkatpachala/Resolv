@@ -79,5 +79,9 @@ def clear_session(response):
 
 
 def auth_event(request: Request, kind: str, outcome: str, **data) -> None:
+    """One sign-in event: a log line (follow it with the request id) and the auth_events_total counter."""
+    from resolv.metrics import count
+
     log_event("auth_event", getattr(request.state, "request_id", ""), node="auth",
               data={"kind": kind, "outcome": outcome, **data})
+    count(kind, outcome)

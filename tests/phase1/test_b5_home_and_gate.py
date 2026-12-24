@@ -17,9 +17,37 @@ def test_checklist_ticks_brand_details_once_saved(signed_in, owner):
     from resolv.brand.profile import checklist
 
     before = {step["key"]: step["done"] for step in checklist(owner["tenant_id"])}
-    signed_in.post("/app/brand", json={"name": "Done Co", "website": "https://done.example"})
+    signed_in.post("/app/brand", json={"name": "Done Co", "website": "done.example", "support_email": "care@done.example"})
     after = {step["key"]: step["done"] for step in checklist(owner["tenant_id"])}
     assert before["brand"] is False and after["brand"] is True
+
+
+def test_brand_details_are_not_ticked_without_a_support_email(owner):
+    from resolv.brand.profile import checklist
+    from resolv.models import BrandProfileRow
+    from db.session import SessionLocal
+    from controlplane.tenant_context import use_tenant
+
+    with use_tenant(owner["tenant_id"]), SessionLocal() as db:
+        db.merge(BrandProfileRow(tenant_id=owner["tenant_id"], website="https://old.example"))
+        db.commit()
+    assert {s["key"]: s["done"] for s in checklist(owner["tenant_id"])}["brand"] is False
+
+
+def test_checklist_ticks_shopify_stripe_and_policies_when_they_exist(owner):
+    from controlplane.connections import save_connection
+    from controlplane.knowledge import store_pdf
+    from controlplane.tenant_context import use_tenant
+    from pathlib import Path
+    from resolv.brand.profile import checklist
+
+    pdf = sorted(Path("evaluation/knowledge/policies").glob("*.pdf"))[0]
+    with use_tenant(owner["tenant_id"]):
+        save_connection(owner["tenant_id"], "shopify", shop_domain="tick-test.myshopify.com", token="shpat_tick_0001")
+        save_connection(owner["tenant_id"], "stripe", shop_domain="", token="sk_test_tick_0001")
+        store_pdf(owner["tenant_id"], pdf.name, pdf.read_bytes())
+    done = {s["key"]: s["done"] for s in checklist(owner["tenant_id"])}
+    assert done["shopify"] and done["stripe"] and done["policies"]
 
 
 def test_signed_out_html_pages_go_to_log_in_and_json_calls_get_401(client):
@@ -63,7 +91,7 @@ def test_a_cross_site_post_is_refused(signed_in):
 
 
 def test_a_same_site_post_is_allowed(signed_in):
-    response = signed_in.post("/app/brand", json={"name": "Same Site", "website": "https://s.example"},
+    response = signed_in.post("/app/brand", json={"name": "Same Site", "website": "s.example", "support_email": "care@s.example"},
                               headers={"origin": "http://testserver"})
     assert response.status_code == 200
 

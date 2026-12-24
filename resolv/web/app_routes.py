@@ -39,19 +39,34 @@ def home(request: Request, notice: str = ""):
 
 @router.get("/brand")
 def brand_page(request: Request):
-    return render(request, "brand.html", section="brand", brand=profile.load(_owner(request).tenant_id))
+    return render(request, "brand.html", section="brand", brand=profile.load(_owner(request).tenant_id),
+                  swatches=profile.SWATCHES)
 
 
 @router.post("/brand")
 async def brand_save(request: Request):
-    data = await body(request)
     tenant = _owner(request).tenant_id  # never from the body
+    logo, logo_size = None, None
+    if "application/json" in (request.headers.get("content-type") or "").lower():
+        data = await body(request)
+    else:
+        form = await request.form()
+        data = {key: value for key, value in form.items() if isinstance(value, str)}
+        upload = form.get("logo")
+        if upload is not None and not isinstance(upload, str) and upload.filename:
+            content = await upload.read(profile.LOGO_MAX_BYTES + 1)
+            logo, logo_size = (upload.filename, content), getattr(upload, "size", None)
     try:
-        saved = profile.save(tenant, data.get("name", ""), data.get("website", ""), data.get("logo_url", ""))
+        saved = profile.save(tenant, data.get("name", ""), data.get("website", ""), data.get("support_email", ""),
+                             data.get("support_hours", ""), data.get("colour", ""), logo=logo,
+                             remove_logo=str(data.get("remove_logo", "")).lower() in {"1", "true", "on"},
+                             logo_size=logo_size)
     except profile.FieldErrors as exc:
+        current = profile.load(tenant)
+        typed = {**current, **{k: v for k, v in data.items() if isinstance(v, str)}}
         return reply(request, status=400, detail=str(exc), template="brand.html", section="brand",
-                     fields=exc.fields, brand=data)
-    return _done(request, "/app?notice=brand-saved", {"brand": saved})
+                     fields=exc.fields, brand=typed, swatches=profile.SWATCHES)
+    return _done(request, "/app?notice=brand-saved", {"brand": {k: v for k, v in saved.items() if k != "logo_size"}})
 
 
 # ---- F2 Shopify and the Stripe card ----------------------------------------------------------

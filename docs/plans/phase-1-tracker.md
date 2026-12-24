@@ -74,7 +74,9 @@ Run it: `scripts/dev.ps1` (it now starts `resolv.app:app`), or
 | Client IP | `CF-Connecting-IP`, believed only from `TRUSTED_PROXY_IPS`; never `X-Forwarded-For` (`resolv.auth.edge.client_ip`) |
 | Turnstile | When `TURNSTILE_SECRET_KEY` is set: sign-up, log-in and forgot-password need `cf-turnstile-response`, checked by `resolv.auth.edge.verify(token, ip)` |
 | `GET /app` | Home with the setup checklist: brand, Shopify, Stripe (optional), policies |
-| `POST /app/brand` | Name, https website, https logo; errors name the field; the brand comes from the session |
+| `POST /app/brand` | Brand name (required, ≤128), website (required; `mybrand.com` is accepted and stored as `https://mybrand.com`), support email (required), support hours (optional, ≤80), logo upload (PNG, JPG or SVG up to 1 MB, checked by its bytes; SVG with script refused), brand colour (swatch or hex, default `#0F0F0F`). Errors name the field and the form keeps what was typed; the brand comes from the session |
+| `GET /brand/{brand id}/logo` | The logo, public (the widget shows it); `nosniff` and a sandbox CSP so an SVG can never run script |
+| `GET /metrics` | `auth_events_total{event, outcome}` for signup, login, lockout (started, refused), reset, logout, google, password_change, shopify_connect, stripe_connect, bot_check. Token-protected in production (`METRICS_TOKEN`) |
 | `GET /app/connections/shopify/start?shop=` / `…/callback` | 503 when not configured. myshopify address only; HMAC, state, same brand and same shop checked; code swapped by `resolv.connections.shopify.exchange_code`; token sealed |
 | `POST /app/connections/stripe` | `resolv.connections.stripe.verify_key` must pass; a live key, or a test key whose account reports live mode, is refused while the brand is in test mode |
 | `POST /app/connections/{shopify,stripe}/test` | Stored credential check; with `TOOLS_MODE=live` also a read-only call (Shopify shop name, Stripe account) |
@@ -83,19 +85,20 @@ Run it: `scripts/dev.ps1` (it now starts `resolv.app:app`), or
 
 | ✓ | Part | Built in | Tests |
 |---|---|---|---|
-| ☐ | 0 · Agree with Venkat | Who owns `identity/`; the Grok auth broker in `web/`; Phase 1 living in `resolv/` | — |
+| ☑ | 0 · Agree with Venkat | Settled 2026-12-24: Preetam's decisions stand without Venkat's sign-off | — |
 | ☑ | 1 · Sessions done right | `resolv/auth/sessions.py`, the gate in `resolv/app.py` | `test_a_password_sign_in.py`, `test_b5_home_and_gate.py` |
 | ☑ | 2 · Lockout | `resolv/auth/limits.py` (counts failures only, kept in the database) | `test_a_password_sign_in.py` |
 | ☑ | 3 · Cloudflare edge | `resolv/auth/edge.py`; Turnstile on sign-up, log-in, forgot-password. Not yet: a tunnel for local HTTPS | `test_cloudflare_edge.py` |
 | ☑ | 4 · Google sign-in | `resolv/auth/google.py`, `resolv/web/auth_routes.py` | `test_a_google_sign_in.py` |
 | ☑ | 5 · Reset and change password | `resolv/auth/reset.py`, `resolv/mail.py`, Account page | `test_a3_password_reset.py` |
-| ☑ | 6 · Brand details and setup checklist | `resolv/brand/profile.py`, Brand and Home pages | `test_b1_brand_details.py`, `test_b5_home_and_gate.py` |
+| ☑ | 6 · Brand details and setup checklist | `resolv/brand/profile.py`, Brand and Home pages: every field of the design's brand step | `test_b1_brand_details.py`, `test_b5_home_and_gate.py` |
+| ☑ | 9 · Watch | `resolv/metrics.py`: `auth_events_total` on `/metrics` | `test_watch_metrics.py` |
 | ☑ | 7 · Shopify connect | `resolv/connections/shopify.py`, `health.py`, Connections page | `test_f2_store_connections.py` |
 | ☑ | 8 · Stripe connect | `resolv/connections/stripe.py`, the Stripe card | `test_f2_store_connections.py` |
 
-Ticked = built and passing on `PRITAM.EXE/local-dev`: 93 Phase 1 tests on SQLite and on Postgres
+Ticked = built and passing on `PRITAM.EXE/local-dev`: 120 Phase 1 tests on SQLite and on Postgres
 (`scripts/test-postgres.ps1 tests/phase1`), with the 317 legacy tests still passing.
-Still to do with real accounts on `PRITAM.EXE/main` (Supabase): a Google OAuth client, a Turnstile
+Real accounts are checked on `PRITAM.EXE/main-test` (Supabase; see `docs/setup/staging-real-accounts.md` on that branch): a Google OAuth client, a Turnstile
 widget, a Shopify Dev Dashboard app and a tunnel for its https callback, an SMTP sender.
 
 ## Frontend pattern

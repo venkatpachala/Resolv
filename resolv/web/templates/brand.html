@@ -1,16 +1,68 @@
 {% extends "_console.html" %}
-{% block settings %}
-<form class="form card" method="post" action="/app/brand">
-  <div class="card-title">Brand details</div>
-  {% for key, label, kind, hint in [("name", "Brand name", "text", "Shown to shoppers in the chat."),
-                                     ("website", "Store website", "url", "Starting https://"),
-                                     ("logo_url", "Logo address (optional)", "url", "An image address starting https://")] %}
+{% macro field(key, label, kind="text", hint="", optional=False, placeholder="", attrs="") %}
   <div class="field{{ ' is-error' if fields and key in fields }}">
-    <label class="field-label" for="{{ key }}">{{ label }}</label>
-    <input class="control" id="{{ key }}" name="{{ key }}" type="{{ kind }}" value="{{ brand[key] if brand and brand[key] else '' }}">
-    <span class="field-msg">{{ fields[key] if fields and key in fields else hint }}</span>
+    <label class="field-label" for="{{ key }}">{{ label }}{% if optional %} <span class="opt">(optional)</span>{% endif %}</label>
+    <input class="control" id="{{ key }}" name="{{ key }}" type="{{ kind }}" placeholder="{{ placeholder }}"
+           value="{{ brand[key] if brand and brand[key] else '' }}" {{ attrs }}>
+    {% if (fields and key in fields) or hint %}<span class="field-msg">{{ fields[key] if fields and key in fields else hint }}</span>{% endif %}
   </div>
-  {% endfor %}
-  <button class="btn btn-primary" type="submit">Save</button>
+{% endmacro %}
+{% block settings %}
+<form class="form card" method="post" action="/app/brand" enctype="multipart/form-data">
+  <div class="card-title">Brand details</div>
+  <p class="field-msg">Shoppers see this in the chat, and handoff emails use your support address.</p>
+  <div class="fields two" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);align-items:start">
+    {{ field("name", "Brand name", attrs='required maxlength="128" autocomplete="organization"') }}
+    {{ field("website", "Website", placeholder="mybrand.com", attrs='required') }}
+    {{ field("support_email", "Support email", "email", "Used in handoff messages and alerts", placeholder="care@mybrand.com", attrs='required') }}
+    {{ field("support_hours", "Support hours", optional=True, placeholder="Mon–Sat, 10:00–19:00", attrs='maxlength="80"') }}
+  </div>
+
+  <div class="field{{ ' is-error' if fields and 'logo' in fields }}">
+    <span class="field-label">Logo <span class="opt">(optional)</span></span>
+    <div class="logo-up">
+      {% if brand and brand.logo %}
+        <img class="preview has-logo" src="{{ brand.logo }}" alt="" style="object-fit:contain;background:var(--paper)">
+      {% else %}
+        <span class="preview">{{ (brand.name[:1] if brand and brand.name else "+") }}</span>
+      {% endif %}
+      <div class="txt">
+        {% if brand and brand.logo_name %}<span style="color:var(--ink)">{{ brand.logo_name }} · {% if brand.logo_size < 1024 %}under 1 KB{% else %}{{ (brand.logo_size / 1024) | round | int }} KB{% endif %}</span>{% endif %}
+        <label class="btn btn-outline btn-sm" style="justify-self:start">{{ 'Replace' if brand and brand.logo else 'Upload logo' }}
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml" hidden></label>
+        <span>PNG, JPG or SVG, up to 1 MB</span>
+        {% if brand and brand.logo %}<label><input type="checkbox" name="remove_logo" value="1"> Remove the logo</label>{% endif %}
+      </div>
+    </div>
+    {% if fields and 'logo' in fields %}<span class="field-msg">{{ fields['logo'] }}</span>{% endif %}
+  </div>
+
+  <div class="field{{ ' is-error' if fields and 'colour' in fields }}">
+    <label class="field-label" for="colour">Brand colour</label>
+    <div class="swatch-row">
+      {% set current = (brand.colour if brand and brand.colour else '#0F0F0F') | upper %}
+      {% for label, hex in swatches %}
+        <button type="button" class="swatch{{ ' is-active' if hex == current }}" style="background:{{ hex }}"
+                aria-label="{{ label }}" data-hex="{{ hex }}"></button>
+      {% endfor %}
+      <input class="control hex-field" id="colour" name="colour" value="{{ current.lstrip('#') }}" maxlength="7" pattern="#?[0-9A-Fa-f]{6}">
+    </div>
+    <span class="field-msg">{{ fields['colour'] if fields and 'colour' in fields else 'Used for the launcher and your replies in the chat.' }}</span>
+  </div>
+
+  <button class="btn btn-primary" type="submit" style="justify-self:start">Save</button>
 </form>
+<script>
+document.querySelectorAll(".swatch[data-hex]").forEach(function (sw) {
+  sw.addEventListener("click", function () {
+    document.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("is-active"); });
+    sw.classList.add("is-active");
+    document.getElementById("colour").value = sw.dataset.hex.slice(1);
+  });
+});
+document.querySelector('input[name="logo"]').addEventListener("change", function (e) {
+  var f = e.target.files[0]; if (!f) return;
+  var label = e.target.parentElement; label.firstChild.textContent = f.name + " ";
+});
+</script>
 {% endblock %}

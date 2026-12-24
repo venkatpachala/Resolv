@@ -48,14 +48,17 @@ async def login(request: Request):
     email, password, next_path = data.get("email", ""), data.get("password", ""), data.get("next", "")
     context = {"email": email, "next": next_path}
     if not edge.turnstile_passes(data.get("cf-turnstile-response", ""), edge.client_ip(request)):
+        auth_event(request, "bot_check", "refused")
         return reply(request, status=400, detail="Please complete the check and try again", template="login.html", **context)
     if limits.login_locked(email):
-        auth_event(request, "login", "locked")
+        auth_event(request, "lockout", "refused")
         return reply(request, status=429, detail=limits.LOCKED_MESSAGE, template="login.html", **context)
     row = accounts.check_password(email, password)
     if row is None:
         limits.note_login_failure(email)
         auth_event(request, "login", "failed")
+        if limits.login_locked(email):
+            auth_event(request, "lockout", "started")
         return reply(request, status=401, detail=INVALID, template="login.html", **context)
     limits.note_login_success(email)
     auth_event(request, "login", "ok")
@@ -77,6 +80,7 @@ async def signup(request: Request):
     context = {"email": data.get("email", ""), "brand": data.get("brand", "")}
     ip = edge.client_ip(request)
     if not edge.turnstile_passes(data.get("cf-turnstile-response", ""), ip):
+        auth_event(request, "bot_check", "refused")
         return reply(request, status=400, detail="Please complete the check and try again", template="signup.html", **context)
     if not limits.take_signup_slot(ip):
         auth_event(request, "signup", "limited")
@@ -116,6 +120,7 @@ async def forgot(request: Request):
     data = await body(request)
     ip = edge.client_ip(request)
     if not edge.turnstile_passes(data.get("cf-turnstile-response", ""), ip):
+        auth_event(request, "bot_check", "refused")
         return reply(request, status=400, detail="Please complete the check and try again", template="forgot.html")
     if limits.take_slot("reset-ip", ip, 20, 3600) and limits.take_slot("reset-email", data.get("email", ""), 5, 3600):
         reset.request_reset(data.get("email", ""), config.public_url(request))
@@ -217,3 +222,23 @@ def google_callback(request: Request, state: str = "", code: str = "", error: st
     response = _land(request, owner, row.next_path or ("/app/brand" if first else "/app"))
     response.delete_cookie(config.STATE_COOKIE, path="/auth")
     return response
+
+
+# ---- the brand's logo, public (the shopper widget shows it) -----------------------------------
+
+@router.get("/brand/{tenant_id}/logo")
+def brand_logo(tenant_id: str):
+    from fastapi.responses import Response
+
+    from resolv.brand.profile import logo_file
+
+    found = logo_file(tenant_id) if len(tenant_id) <= 64 else None
+    if found is None:
+        return Response(status_code=404)
+    kind, data = found
+    return Response(data, media_type=kind, headers={
+        "Cache-Control": "public, max-age=300",
+        "X-Content-Type-Options": "nosniff",
+        # an SVG opened on its own can never run script or load anything
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    })
