@@ -9,7 +9,9 @@ import pytest
 from pathlib import Path
 
 _database_dir = tempfile.TemporaryDirectory(prefix="d2c-tests-", ignore_cleanup_errors=True)
-os.environ["DATABASE_URL"] = "sqlite:///" + (Path(_database_dir.name) / "tests.db").as_posix()
+from tests.db_target import resolve_test_database_url
+
+os.environ["DATABASE_URL"] = resolve_test_database_url(os.environ, Path(_database_dir.name))
 os.environ["ALLOW_LEGACY_ACTOR_HEADERS"] = "1"
 os.environ["TOOLS_MODE"] = "mock"
 os.environ["KNOWLEDGE_EMBEDDINGS"] = "none"

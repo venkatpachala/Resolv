@@ -1,10 +1,18 @@
 """scripts/seed_pilot.py builds a ready-to-test brand: owner login plus the three real policy PDFs."""
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# seed_pilot is SQLite-only by design (see test_seed_refuses_a_non_sqlite_database), so the
+# tests that actually seed are skipped when the whole suite runs on PostgreSQL.
+sqlite_only = pytest.mark.skipif(
+    bool(os.environ.get("TEST_DATABASE_URL")),
+    reason="seed_pilot refuses anything but a local SQLite file",
+)
 
 
 def _load():
@@ -14,6 +22,7 @@ def _load():
     return module
 
 
+@sqlite_only
 def test_seed_creates_a_brand_the_owner_can_log_into_with_all_three_policies():
     seed = _load()
     result = seed.seed(email="seed-one@example.com", password="dev-pass-123")
@@ -28,6 +37,7 @@ def test_seed_creates_a_brand_the_owner_can_log_into_with_all_three_policies():
     assert result["created"] is True
 
 
+@sqlite_only
 def test_seed_twice_changes_nothing():
     seed = _load()
     first = seed.seed(email="seed-two@example.com", password="dev-pass-123")
@@ -39,6 +49,7 @@ def test_seed_twice_changes_nothing():
     assert len(list_documents(first["tenant_id"])) == 3
 
 
+@sqlite_only
 def test_seeded_policies_are_searchable_for_that_brand_only():
     seed = _load()
     mine = seed.seed(email="seed-three@example.com", password="dev-pass-123")["tenant_id"]
@@ -57,3 +68,9 @@ def test_seed_refuses_a_database_that_is_not_local_sqlite():
     with pytest.raises(RuntimeError, match="local SQLite"):
         seed.seed(email="seed-five@example.com", password="dev-pass-123",
                   database_url="postgresql://user:pw@prod.example.com/db")
+
+
+def test_seed_refuses_a_non_sqlite_database():
+    seed = _load()
+    with pytest.raises(RuntimeError, match="SQLite"):
+        seed.seed(email="never-created@example.com", database_url="postgresql+psycopg2://u:p@127.0.0.1:5432/prod")
