@@ -177,14 +177,19 @@ Secrets live in Render and in your untracked `.env`, never in git. `.env.example
 
 ## 5. Three environments
 
+Each environment is one branch with one database. Every developer has their own copy of the first two: their own `<NAME>/local-dev` with SQLite, and their own `<NAME>/main` connected to their own Supabase project.
+
 | | Local | Staging | Production |
 |---|---|---|---|
-| Server | Your laptop | Render `resolv-staging` | Render `resolv` |
-| Database | SQLite; Postgres in Docker before each PR | Postgres + pgvector, test data | Postgres + pgvector, backups |
-| Shopify | `TOOLS_MODE=mock`, or `live` against **your Shopify development store** | Live against the development store | Live, real brand |
-| Payments | Mock, or Stripe **test** keys; Shopify dev store with the **Bogus Gateway** | Same | Real, refunds behind the brand switch and ops approval |
+| Branch | `PRITAM.EXE/local-dev` | `PRITAM.EXE/main` | `main` on venkatpachala/Resolv |
+| What it's for | Writing code and committing; the unit tests, scenarios and evals | Testing with the **real API accounts** (test modes) before anything goes to production | The product brands use, pushed only when everything is settled |
+| Database | SQLite (`DATABASE_URL`); Postgres in Docker before each PR | **Supabase** project `resolv` (`SUPABASE_DATABASE_URL`, app login `d2c_app`) | Postgres + pgvector, backups (Supabase, settled with Venkat) |
+| Shopify | `TOOLS_MODE=mock` | Live against **your Shopify development store** | Live, real brand |
+| Payments | Mock | Stripe **test** keys; Shopify dev store with the **Bogus Gateway** | Real, refunds behind the brand switch and ops approval |
 | Email | Printed to the log | Real provider, to your test inbox | Real provider, the brand's domain |
-| Deploys | You | Automatic on merge to `main` | Venkat, from a tagged release |
+| Deploys | You | You, from `PRITAM.EXE/main` | Venkat, from a tagged release |
+
+Code moves one way: `local-dev` → `PRITAM.EXE/main` (real-API testing) → a PR to `main`.
 
 **A Shopify development store** is free from the Partner Dashboard. Turn on the **Bogus Gateway** to place fake orders with fake cards and then refund them for real through `refundCreate`. That's your safe playground for the whole refund path.
 
