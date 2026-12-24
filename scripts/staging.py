@@ -2,6 +2,7 @@
 
     uv run python scripts/staging.py init     create .env.staging from .env.staging.example
     uv run python scripts/staging.py check    every account, by name only: no key is printed
+    uv run python scripts/staging.py set-url https://x.trycloudflare.com   new tunnel address
     uv run python scripts/staging.py serve    the app on 127.0.0.1:8000 with the staging settings
 
 Settings come from .env, then the staging defaults below, then .env.staging (git-ignored), each
@@ -269,10 +270,51 @@ def init(root: Path = ROOT) -> str:
     return ".env.staging created; fill in the empty names (docs/setup/staging-real-accounts.md)"
 
 
+def register_list(public: str) -> str:
+    public = public.rstrip("/")
+    return ("Register this address (it changes with every quick tunnel):\n"
+            f"  Google  Authorized redirect URI : {public}{GOOGLE_CALLBACK}\n"
+            f"  Shopify App URL                 : {public}/app/connections\n"
+            f"  Shopify Allowed redirection URL : {public}{SHOPIFY_CALLBACK}")
+
+
+def set_public_url(url: str, root: Path = ROOT) -> str:
+    """Point PUBLIC_APP_URL in .env.staging at a new tunnel address; every other line stays."""
+    url = url.strip().rstrip("/")
+    if not url.startswith("https://"):
+        raise ValueError("the public address must be https")
+    target = root / ".env.staging"
+    lines = target.read_text(encoding="utf-8").splitlines() if target.exists() else []
+    found = False
+    for i, line in enumerate(lines):
+        if line.split("=", 1)[0].strip() == "PUBLIC_APP_URL":
+            lines[i], found = f"PUBLIC_APP_URL={url}", True
+    if not found:
+        lines.append(f"PUBLIC_APP_URL={url}")
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return f"PUBLIC_APP_URL set to {url}\n" + register_list(url)
+
+
+def tunnel_url(log: Path) -> str:
+    """The quick tunnel's address, from cloudflared's log, or '' until it has one."""
+    import re
+
+    if not log.is_file():
+        return ""
+    found = re.findall(r"https://(?!api\.)[a-z0-9-]+\.trycloudflare\.com", log.read_text(encoding="utf-8", errors="replace"))
+    return found[-1] if found else ""
+
+
 def main(argv: list[str]) -> int:
     command = argv[1] if len(argv) > 1 else "check"
     if command == "init":
         print(init())
+        return 0
+    if command == "set-url" and len(argv) > 2:
+        print(set_public_url(argv[2]))
+        return 0
+    if command == "tunnel-url" and len(argv) > 2:
+        print(tunnel_url(Path(argv[2])))
         return 0
     env = staging_env()
     if command == "check":

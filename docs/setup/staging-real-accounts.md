@@ -44,9 +44,16 @@ for each account, and never prints a key.
 
 Install it with `winget install --id Cloudflare.cloudflared`.
 
-- **Quick tunnel** (no domain needed, new address every run): `.\scripts\staging.ps1 -Tunnel`.
-  Copy the `https://….trycloudflare.com` address from the tunnel window into `PUBLIC_APP_URL`.
-  Then update the Google and Shopify redirect URLs below and restart. You repeat this on every run.
+- **Quick tunnel** (no domain needed; this is the default): `.\scripts\staging.ps1 -Tunnel` starts
+  cloudflared first. It reads the new `https://….trycloudflare.com` address from the tunnel log,
+  writes it to `PUBLIC_APP_URL` in `.env.staging`, then checks and starts the app. The address
+  changes every time the tunnel starts, so the script prints the three URLs to paste each session:
+  - Google, Authorized redirect URI: `<address>/auth/google/callback`
+  - Shopify, App URL: `<address>/app/connections`
+  - Shopify, Allowed redirection URL: `<address>/app/connections/shopify/callback`
+
+  To set an address by hand: `uv run python scripts/staging.py set-url <address>`, then `-Stop` and start
+  again (the app reads its settings when it starts).
 - **Named tunnel** (fixed address, needs a domain on Cloudflare): do this once:
   ```powershell
   cloudflared tunnel login
@@ -74,7 +81,9 @@ the tunnel.
 ## 5. Cloudflare Turnstile (the bot check on sign up, log in and forgot password)
 
 1. In the Cloudflare dashboard, open **Turnstile**, then **Add widget**. Set the hostname to your
-   tunnel host, the mode to Managed.
+   tunnel host, the mode to Managed. With quick tunnels, enter `trycloudflare.com`: a widget's
+   hostname also covers its subdomains, so you don't update it each session. If Cloudflare refuses
+   that hostname, use the test keys below.
 2. Put the keys into `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
 
 With real keys, a script cannot pass the check, so the scripted sign-up test skips itself and you
@@ -110,7 +119,7 @@ In production mode, a reset link is never written to the log.
 
 ```powershell
 .\scripts\staging.ps1 -Check     # every line ok (public url may warn until the tunnel is up)
-.\scripts\staging.ps1 -Tunnel    # app window + tunnel window
+.\scripts\staging.ps1 -Tunnel    # tunnel first, its address saved, then the app; paste the 3 printed URLs
 $env:STAGING=1; uv run pytest tests/staging -v
 .\scripts\staging.ps1 -Stop
 ```

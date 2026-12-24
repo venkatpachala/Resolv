@@ -265,3 +265,35 @@ def test_init_creates_env_staging_with_fresh_secrets_and_never_overwrites(tmp_pa
     (tmp_path / ".env.staging").unlink()
     s.init(tmp_path)
     assert s.parse_env_file(tmp_path / ".env.staging")["METRICS_TOKEN"] != made["METRICS_TOKEN"]
+
+
+def test_set_public_url_rewrites_only_that_line_and_lists_what_to_register(tmp_path):
+    s = _load()
+    (tmp_path / ".env.staging").write_text(
+        "# keep me\nPUBLIC_APP_URL=https://old.trycloudflare.com\nMETRICS_TOKEN=keep-this-value\n", encoding="utf-8")
+    message = s.set_public_url("https://new-words-here.trycloudflare.com/", tmp_path)
+    text = (tmp_path / ".env.staging").read_text(encoding="utf-8")
+    assert "PUBLIC_APP_URL=https://new-words-here.trycloudflare.com\n" in text
+    assert "# keep me" in text and "METRICS_TOKEN=keep-this-value" in text and "old." not in text
+    for path in (s.GOOGLE_CALLBACK, "/app/connections", s.SHOPIFY_CALLBACK):
+        assert "https://new-words-here.trycloudflare.com" + path in message
+
+
+def test_set_public_url_adds_the_line_when_missing_and_refuses_plain_http(tmp_path):
+    s = _load()
+    (tmp_path / ".env.staging").write_text("METRICS_TOKEN=x", encoding="utf-8")
+    s.set_public_url("https://a.trycloudflare.com", tmp_path)
+    assert s.parse_env_file(tmp_path / ".env.staging") == {"METRICS_TOKEN": "x",
+                                                           "PUBLIC_APP_URL": "https://a.trycloudflare.com"}
+    with pytest.raises(ValueError):
+        s.set_public_url("http://a.trycloudflare.com", tmp_path)
+
+
+def test_tunnel_address_is_found_in_the_cloudflared_log(tmp_path):
+    s = _load()
+    log = tmp_path / "tunnel.log"
+    assert s.tunnel_url(log) == ""
+    log.write_text('2026-12-24T10:00:00Z INF Requesting new quick Tunnel on trycloudflare.com...\n'
+                   '2026-12-24T10:00:02Z INF |  https://bright-lake-sample-words.trycloudflare.com  |\n',
+                   encoding="utf-8")
+    assert s.tunnel_url(log) == "https://bright-lake-sample-words.trycloudflare.com"

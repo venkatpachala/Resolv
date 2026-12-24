@@ -43,3 +43,6 @@ rag/bm25_corpus.pkl
 
 # Staging-only settings and real test-mode keys (scripts/staging.ps1 loads them on top of .env)
 .env.staging
+
+# Local run logs (dev.log, staging.log, tunnel.log)
+logs/
