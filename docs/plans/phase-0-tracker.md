@@ -18,6 +18,13 @@ Rule: a part is ticked only when its "done when" has been seen working. After ev
 | ✅ | 6 · API checklist and scenario runner | `docs/api-calls.md` and 3 refund scenarios that print PASS per step | Runner prints PASS for approve, reject, approve twice, in CI | done: the 10-case refund matrix already existed (S006 approve, S010 reject, S009 approve twice are three of them), so I added `evaluation/run_scenarios.py` to print each step, outside call and check, `docs/api-calls.md` (8 tools plus 8 other outside services, with 5 gaps), and a step in `gate.yml`. Breaking S009 on purpose made it exit 1 and name the check |
 | ✅ | 7 · Cleanup | Old data removed; leftover code files removed | Tests still pass after the delete | done: old data (`2a9e041`), then 4 dead scripts (`rag/ingest.py`, `ingest_test.py`, `ingest_zepto_full.py`, `setup_pinecone.py`). The plan also listed `ops/index.html`, `widget/index.html` and `frontend/voice.html`, but the ops console, the shopper widget and the voice server all serve them, so they stay. Suite after: 285 passed, 26 xfailed |
 
+## Deployed database: Supabase (added 2026-12-24)
+
+- Project `resolv` (Mumbai, ap-south-1, free plan). Local dev and tests stay on SQLite.
+- `scripts/supabase_setup.py` (tests: `tests/scripts/test_supabase_setup.py`) turns on pgvector, builds the 36 tables and tenant row-level security, removes Supabase's web API roles (`anon`, `authenticated`) from every table, and creates the app login `d2c_app` (not a superuser, cannot bypass row-level security). It writes `SUPABASE_DATABASE_URL` into `.env`; no password is printed, and the role password is hashed before it leaves this machine.
+- Checked on Supabase: `d2c_app` sees brand A's row only as brand A (0 rows as brand B or with no brand), a cross-brand insert is refused, 0 web API grants, 26 of 36 tables under row-level security (the other 10 are lookup tables: api_keys, owner_accounts, tenants, …), pgvector 0.8.2, Supabase security advisor: 0 issues.
+- Not done yet: pointing the deployed API and worker at `SUPABASE_DATABASE_URL` (the hosting setup is Venkat's area).
+
 ## Side findings (not Phase 0 work, but pinned)
 - New brands escalate every returns or refund question (`0 >= 0` in `orchestration/escalation_policy.py:103`). Pinned as 3 strict xfails in `tests/orchestration/test_new_brand_policy_questions.py`. Waits on Venkat.
 - Old `tenants/zepto` and `tenants/otherbrand` are still test fixtures for the refund rule tests. Replace with a neutral test brand later.
