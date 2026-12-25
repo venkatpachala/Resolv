@@ -22,6 +22,7 @@ from observability.logging import log_event, new_request_id
 from resolv import config, inline_worker, metrics  # noqa: F401  (metrics registers auth_events_total)
 from resolv.auth import sessions
 from resolv.models import create_tables
+from resolv.proxy import BehindProxy
 from resolv.web import app_routes, auth_routes
 from resolv.web.common import login_redirect, render, wants_json
 
@@ -172,3 +173,4 @@ def landing(request: Request):
     return HTMLResponse(page, headers={"cache-control": "no-store"})
 
 app.mount("/", legacy_app)  # everything the new app doesn't define: widget, API, older pages
+app.add_middleware(BehindProxy)  # added last, so it runs first: every check below sees the visitor

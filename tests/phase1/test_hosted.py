@@ -1,10 +1,50 @@
-"""Running on a host with no separate worker (Render free)."""
+"""Running behind a hosting proxy with no separate worker (Render free)."""
 import time
 
 from fastapi.testclient import TestClient
 
 from resolv import inline_worker
 from resolv.app import app
+from resolv.auth.limits import SIGNUP_LIMIT
+
+
+def _signup(client, i, headers):
+    return client.post("/signup", json={"email": f"h{i}@example.com", "password": "password-123", "brand": "B"},
+                       headers=headers)
+
+
+def test_with_no_client_ip_header_setting_it_is_ignored(client, monkeypatch):
+    monkeypatch.delenv("CLIENT_IP_HEADER", raising=False)
+    codes = [_signup(client, i, {"cf-connecting-ip": f"203.0.113.{i}"}).status_code for i in range(SIGNUP_LIMIT + 1)]
+    assert codes[-1] == 429
+
+
+def test_the_proxy_header_is_each_visitors_address(client, monkeypatch):
+    monkeypatch.setenv("CLIENT_IP_HEADER", "cf-connecting-ip")
+    same = [_signup(client, i, {"cf-connecting-ip": "203.0.113.7", "x-forwarded-for": f"198.51.100.{i}"}).status_code
+            for i in range(SIGNUP_LIMIT + 1)]
+    assert same[-1] == 429
+    assert _signup(client, 99, {"cf-connecting-ip": "203.0.113.8"}).status_code != 429
+
+
+def test_every_route_sees_the_address_and_https(monkeypatch):
+    monkeypatch.setenv("CLIENT_IP_HEADER", "cf-connecting-ip")
+    seen = {}
+
+    async def inner(scope, receive, send):
+        seen.update(client=scope["client"][0], scheme=scope["scheme"])
+
+    import asyncio
+
+    from resolv.proxy import BehindProxy
+
+    scope = {"type": "http", "client": ("10.1.2.3", 1), "scheme": "http",
+             "headers": [(b"cf-connecting-ip", b"203.0.113.9"), (b"x-forwarded-proto", b"https")]}
+    asyncio.run(BehindProxy(inner)(scope, None, None))
+    assert seen == {"client": "203.0.113.9", "scheme": "https"}
+    bad = dict(scope, client=("10.1.2.3", 1), headers=[(b"cf-connecting-ip", b"not-an-address")])
+    asyncio.run(BehindProxy(inner)(bad, None, None))
+    assert seen["client"] == "10.1.2.3"
 
 
 def test_the_worker_runs_inside_the_web_app_when_asked(monkeypatch):
