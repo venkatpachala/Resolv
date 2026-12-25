@@ -89,4 +89,9 @@
   .gr-switch i { position: relative; width: 44px; height: 26px; border-radius: var(--r-pill); background: var(--ink-400); overflow: hidden; }
   .gr-switch i::before { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: var(--on, 0); }
   .gr-switch s { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); }
+  /* Brand controls: the preview wears three brands in turn (motion.js swaps them) */
+  .minis[data-look="ink"] :is(.av, .swatch) { background: var(--ink); color: var(--lime); }
+  .minis[data-look="olive"] :is(.av, .swatch) { background: var(--lime-900); color: var(--lime-50); }
+  .minis:is([data-look="ink"], [data-look="olive"]) .av svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .minis[data-look="olive"] .wmini .bar i { background: var(--lime-900); }
 }

@@ -194,6 +194,50 @@
     });
   }
 
+  // Brand controls: logo, colour, greeting and quick replies change together, in the settings and the chat
+  const minis = document.querySelector(".minis");
+  if (minis && window.gsap && window.ScrollTrigger) {
+    const [settings, widget] = [minis.querySelector(".setcard"), minis.querySelector(".wmini")];
+    const brandRow = settings.querySelector(".row");
+    const brandName = brandRow.lastChild;
+    const parts = {
+      logo: widget.querySelector(".hd use"),
+      name: widget.querySelector(".hd b"),
+      greeting: widget.querySelector("h4"),
+      settingsReplies: [...settings.querySelectorAll(".chip")],
+      chatReplies: [...widget.querySelectorAll(".chip")],
+    };
+    const looks = [
+      { look: "", logo: "#mark", name: parts.name.textContent, greeting: parts.greeting.textContent, replies: parts.chatReplies.map(chip => chip.textContent) },
+      { look: "ink", logo: "#i-store", name: "Fern & Field", greeting: "Hello from Fern & Field. How can we help?", replies: ["Delivery days", "Exchange a pot", "Damaged plant"] },
+      { look: "olive", logo: "#i-spark", name: "Oat Supply", greeting: "Hey, Oat Supply here. Ask us anything.", replies: ["Refund status", "Change a size", "Track my order"] },
+    ];
+    const fading = [brandRow, ...parts.settingsReplies, widget.querySelector(".av"), parts.name, parts.greeting, ...parts.chatReplies];
+    settings.style.minHeight = `${settings.offsetHeight}px`;
+    const wear = ({ look, logo, name, greeting, replies }) => {
+      minis.dataset.look = look;
+      parts.logo.setAttribute("href", logo);
+      brandName.textContent = parts.name.textContent = name;
+      parts.greeting.textContent = greeting;
+      replies.forEach((reply, i) => { parts.settingsReplies[i].textContent = parts.chatReplies[i].textContent = reply; });
+    };
+    let current = 0;
+    const change = next => {
+      if (next === current) return;
+      current = next;
+      gsap.killTweensOf(fading);
+      gsap.timeline()
+        .to(fading, { opacity: 0, y: -6, duration: .18, ease: "power1.in" })
+        .add(() => wear(looks[current]))
+        .set(fading, { y: 8 })
+        .to(fading, { opacity: 1, y: 0, duration: .35, stagger: .03, ease: "power2.out" });
+    };
+    ScrollTrigger.create({
+      trigger: minis, start: "top 62%", end: "bottom 38%",
+      onUpdate: ({ progress }) => change(Math.min(looks.length - 1, Math.floor(progress * looks.length))),
+    });
+  }
+
   // Dashboard numbers count up once, the first time the panel is on screen. The page already holds the
   // real numbers, so without this script they simply stay put.
   const dash = document.querySelector(".dash");
