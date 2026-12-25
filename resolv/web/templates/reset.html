@@ -9,10 +9,12 @@
 <form class="form" method="post" action="/reset-password">
   <input type="hidden" name="token" value="{{ token }}">
   <div class="field"><label class="field-label" for="password">New password</label>
-    <input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
+    <input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required data-meter>
+    <div class="rules-list"><span>8 or more characters</span></div></div>
   <div class="field"><label class="field-label" for="confirm">Type it again</label>
     <input class="control" id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required></div>
   <button class="btn btn-primary btn-block" type="submit">Save password</button>
 </form>
+<script src="/_resolv/static/js/password-meter.js" defer></script>
 {% endif %}
 {% endblock %}

@@ -13,7 +13,7 @@
     <input class="control" id="email" name="email" type="email" autocomplete="email" required value="{{ email or '' }}" aria-describedby="email-msg">
     <span class="field-msg" id="email-msg"{% if not fields.email %} hidden{% endif %}><span>{{ fields.email or '' }}{% if fields.email == "This email already has an account." %} <a class="btn-link" href="/login">Log in instead?</a>{% endif %}</span></span></div>
   <div class="field{% if fields.password %} is-error{% endif %}"><label class="field-label" for="password">Password</label>
-    <div class="pw"><input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required aria-describedby="password-msg">
+    <div class="pw"><input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required aria-describedby="password-msg" data-meter>
       <button class="show" type="button" aria-controls="password" hidden>Show</button></div>
     <div class="rules-list"{% if fields.password %} hidden{% endif %}><span>8 or more characters</span></div>
     <span class="field-msg" id="password-msg"{% if not fields.password %} hidden{% endif %}>{{ fields.password or '' }}</span></div>
@@ -21,5 +21,6 @@
   <button class="btn btn-primary btn-block" type="submit" data-busy="Creating account…">Create account</button>
 </form>
 <p class="alt">Have an account? <a class="btn-link" href="/login">Log in</a></p>
+<script src="/_resolv/static/js/password-meter.js" defer></script>
 <script src="/_resolv/static/js/signup.js" defer></script>
 {% endblock %}
