@@ -1,0 +1,48 @@
+{
+  "_about": "Live-path knowledge eval. Brands are summaries of public policy pages compiled for testing (see policies/). 'gold' = any of these phrases must appear in a retrieved chunk. kind: direct = uses the policy's own words; paraphrase = different words, same meaning; unanswerable = policy is silent, system should not present evidence.",
+  "brands": {
+    "mamaearth": "policies/mamaearth-refund-policy.pdf",
+    "boat": "policies/boat-return-policy.pdf",
+    "allbirds": "policies/allbirds-returns-policy.pdf"
+  },
+  "questions": [
+    {"id": "mama-01", "brand": "mamaearth", "kind": "direct", "q": "How long do I have to report a damaged product?", "gold": ["raise the request within 2 days of delivery", "reported more than 2 days after delivery"]},
+    {"id": "mama-02", "brand": "mamaearth", "kind": "direct", "q": "I received the wrong product. How many days do I have to raise a return request?", "gold": ["wrong or expired product, raise a return or replacement request within 7 days of delivery"]},
+    {"id": "mama-03", "brand": "mamaearth", "kind": "direct", "q": "Can I return an opened or used product?", "gold": ["opened, used or altered products"]},
+    {"id": "mama-04", "brand": "mamaearth", "kind": "direct", "q": "What do I need to provide for a refund on a Cash on Delivery order?", "gold": ["must provide bank details"]},
+    {"id": "mama-05", "brand": "mamaearth", "kind": "direct", "q": "How many days does a refund take for prepaid orders?", "gold": ["within 7 business working days"]},
+    {"id": "mama-06", "brand": "mamaearth", "kind": "direct", "q": "Until when can I cancel my order?", "gold": ["only until the order status is ready to ship"]},
+    {"id": "mama-07", "brand": "mamaearth", "kind": "direct", "q": "How long does Mamaearth take to review a return request?", "gold": ["takes 2 working days to review"]},
+    {"id": "mama-08", "brand": "mamaearth", "kind": "direct", "q": "What if reverse pickup is not available at my location?", "gold": ["ship the product yourself with any reliable courier"]},
+    {"id": "mama-09", "brand": "mamaearth", "kind": "direct", "q": "Can I return only part of my order?", "gold": ["partial returns are allowed"]},
+    {"id": "mama-10", "brand": "mamaearth", "kind": "paraphrase", "q": "My parcel came smashed. What can I do and how fast?", "gold": ["raise the request within 2 days of delivery"]},
+    {"id": "mama-11", "brand": "mamaearth", "kind": "paraphrase", "q": "The cream I got is past its expiry date.", "gold": ["wrong or expired product, raise a return or replacement request within 7 days of delivery", "expired product delivered"]},
+    {"id": "mama-12", "brand": "mamaearth", "kind": "paraphrase", "q": "When do I get my money back after sending the item back?", "gold": ["refund is initiated only after the product passes quality control", "refund is issued after the warehouse receives the product"]},
+    {"id": "mama-13", "brand": "mamaearth", "kind": "paraphrase", "q": "Where does the money go if I paid by card?", "gold": ["bank account, credit or debit card"]},
+    {"id": "mama-14", "brand": "mamaearth", "kind": "paraphrase", "q": "If I post it myself who covers my courier costs?", "gold": ["courier charges are reimbursed to a paytm wallet"]},
+    {"id": "mama-15", "brand": "mamaearth", "kind": "paraphrase", "q": "How soon will the courier collect the parcel after I ask for a return?", "gold": ["couriers collect within 5 to 7 business days"]},
+    {"id": "mama-U1", "brand": "mamaearth", "kind": "unanswerable", "q": "Do you ship internationally to Canada?", "gold": []},
+    {"id": "mama-U2", "brand": "mamaearth", "kind": "unanswerable", "q": "What is the warranty period on your products?", "gold": []},
+    {"id": "mama-U3", "brand": "mamaearth", "kind": "unanswerable", "q": "Do you have a loyalty points programme?", "gold": []},
+    {"id": "mama-U4", "brand": "mamaearth", "kind": "unanswerable", "q": "Can I change my delivery address after placing the order?", "gold": []},
+
+    {"id": "boat-01", "brand": "boat", "kind": "direct", "q": "How long do I have to report a defective or damaged product?", "gold": ["report it within 24 hours of receipt", "reported within 24 hours of receipt"]},
+    {"id": "boat-02", "brand": "boat", "kind": "direct", "q": "My product is not functioning properly. What replacement can I get?", "gold": ["fresh-box replacement is offered within 7 days of delivery"]},
+    {"id": "boat-03", "brand": "boat", "kind": "direct", "q": "How much is shipping on an order below Rs 499?", "gold": ["rs 30 on orders below rs 499"]},
+    {"id": "boat-04", "brand": "boat", "kind": "direct", "q": "Can I cancel my order after shipping has started?", "gold": ["cancellation is not accepted once the order has been communicated"]},
+    {"id": "boat-05", "brand": "boat", "kind": "direct", "q": "The tracker says delivered but I did not receive it.", "gold": ["within 24 hours or the request cannot be processed"]},
+    {"id": "boat-06", "brand": "boat", "kind": "paraphrase", "q": "My earphones died after a power surge. Will boAt replace them?", "gold": ["damage from an electrical surge"]},
+    {"id": "boat-07", "brand": "boat", "kind": "paraphrase", "q": "I just do not like how it sounds. Can I swap it?", "gold": ["dislikes for its look or sound quality"]},
+    {"id": "boat-08", "brand": "boat", "kind": "paraphrase", "q": "What happens if my order never arrives?", "gold": ["undelivered or returned to origin, the customer receives a full refund"]},
+    {"id": "boat-U1", "brand": "boat", "kind": "unanswerable", "q": "Do you offer EMI or no-cost instalments?", "gold": []},
+    {"id": "boat-U2", "brand": "boat", "kind": "unanswerable", "q": "What is the warranty period for neckbands?", "gold": []},
+
+    {"id": "all-01", "brand": "allbirds", "kind": "direct", "q": "How many days do I have to return my shoes?", "gold": ["within 15 days of the delivery date"]},
+    {"id": "all-02", "brand": "allbirds", "kind": "direct", "q": "Who pays for return shipping?", "gold": ["customers pay return shipping"]},
+    {"id": "all-03", "brand": "allbirds", "kind": "direct", "q": "Can I return shoes I have already worn?", "gold": ["unworn and unwashed"]},
+    {"id": "all-04", "brand": "allbirds", "kind": "paraphrase", "q": "I bought from the UK site. Can I send it back from the US?", "gold": ["only possible in the country of purchase"]},
+    {"id": "all-05", "brand": "allbirds", "kind": "paraphrase", "q": "Where does my refund go?", "gold": ["refunds go only to the original form of payment"]},
+    {"id": "all-U1", "brand": "allbirds", "kind": "unanswerable", "q": "Do you offer a student discount?", "gold": []},
+    {"id": "all-U2", "brand": "allbirds", "kind": "unanswerable", "q": "How do I recycle my old shoes?", "gold": []}
+  ]
+}
