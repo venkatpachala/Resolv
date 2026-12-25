@@ -4,7 +4,7 @@
   "use strict";
   var style = document.createElement("style");
   style.textContent =
-    ".logout-ask{border:0;border-radius:16px;padding:24px;width:min(400px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.22);color:#0F0F0F;background:#fff;font-family:Inter,system-ui,sans-serif}" +
+    ".logout-ask{margin:auto;border:0;border-radius:16px;padding:24px;width:min(400px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.22);color:#0F0F0F;background:#fff;font-family:Inter,system-ui,sans-serif}" +
     ".logout-ask::backdrop{background:rgba(15,15,15,.45)}" +
     ".logout-ask h3{margin:0 0 8px;font-size:20px;line-height:1.3}" +
     ".logout-ask p{margin:0 0 20px;font-size:14px;color:#55585E}" +
