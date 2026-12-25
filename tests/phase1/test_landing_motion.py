@@ -34,7 +34,7 @@ def test_the_app_serves_every_motion_file(client):
 
 
 def test_the_vercel_build_copies_every_file_the_page_loads():
-    build = json.loads(_text(DESIGN / "vercel.json"))["buildCommand"]
+    build = _text(DESIGN / "build.sh")
     for asset in _assets(_text(DESIGN / "index.html")):
         assert asset in build.split(), asset
 
@@ -75,7 +75,7 @@ def test_the_guardrail_stepper_repeats_the_four_cards_and_stays_off_without_scri
 
 
 def test_the_vercel_build_ships_the_fonts():
-    build = json.loads(_text(DESIGN / "vercel.json"))["buildCommand"]
+    build = _text(DESIGN / "build.sh")
     assert "cp ../../foundations/fonts/* public/fonts/" in build
     ours, design = STATIC / "css/fonts", ROOT / "docs/product-design/v3/foundations/fonts"
     assert {f.name for f in ours.iterdir()} == {f.name for f in design.iterdir()} != set()
@@ -89,5 +89,10 @@ def test_the_photos_are_small_shipped_and_in_both_copies(client):
         photo = client.get(f"/_resolv/static/img/{name}")
         assert photo.status_code == 200 and photo.content == (DESIGN / "img" / name).read_bytes(), name
         assert len(photo.content) < 60_000, name
-    assert "cp img/* public/img/" in json.loads(_text(DESIGN / "vercel.json"))["buildCommand"]
+    assert "cp img/* public/img/" in _text(DESIGN / "build.sh")
     assert "not real customers" in page  # the people are AI-made, and the page says so
+
+
+def test_vercel_accepts_the_build_command():
+    command = json.loads(_text(DESIGN / "vercel.json"))["buildCommand"]
+    assert command == "sh build.sh" and len(command) <= 256  # Vercel refuses longer ones

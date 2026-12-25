@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "mkdir -p public/fonts public/img && cp img/* public/img/ && cp ../../foundations/fonts/* public/fonts/ && cp index.html landing.css motion.css motion.js gsap.min.js ScrollTrigger.min.js ../../foundations/tokens.css ../../components/base.css public/ && sed -i 's#../../foundations/##g; s#../../components/##' public/index.html",
+  "buildCommand": "sh build.sh",
   "outputDirectory": "public",
   "redirects": [
     {
