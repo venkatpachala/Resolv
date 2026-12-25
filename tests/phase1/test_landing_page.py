@@ -11,7 +11,7 @@ def test_the_front_page_is_the_v3_landing_page(client):
 
 def test_every_stylesheet_the_landing_page_asks_for_is_served(client):
     sheets = re.findall(r'<link rel="stylesheet" href="([^"]+)"', client.get("/").text)
-    assert len(sheets) == 3
+    assert len(sheets) == 4
     for href in sheets:
         assert href.startswith("/_resolv/static/") and client.get(href).status_code == 200, href
 

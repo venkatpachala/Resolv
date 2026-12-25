@@ -1,0 +1,49 @@
+"""The landing page's motion files: same in both copies, served by the app, and shipped by the Vercel build."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DESIGN = ROOT / "docs/product-design/v3/screens/landing"
+STATIC = ROOT / "resolv/web/static"
+MOTION = {"motion.css": "css", "motion.js": "js", "gsap.min.js": "js", "ScrollTrigger.min.js": "js"}
+
+
+def _text(path):
+    return path.read_text(encoding="utf-8")
+
+
+def _assets(page):
+    return re.findall(r'<(?:link rel="stylesheet" href|script defer src)="([^"]+)"', page)
+
+
+def test_both_copies_of_the_page_are_the_same_apart_from_file_paths():
+    def plain(page):
+        return re.sub(r'(href|src)="[^"]*/([\w.]+\.(?:css|js))"', r'\1="\2"', page)
+
+    assert plain(_text(DESIGN / "index.html")) == plain(_text(STATIC / "landing.html"))
+    for name, folder in {**MOTION, "landing.css": "css"}.items():
+        assert _text(DESIGN / name) == _text(STATIC / folder / name), name
+
+
+def test_the_app_serves_every_motion_file(client):
+    assets = _assets(client.get("/").text)
+    assert {a.rsplit("/", 1)[1] for a in assets} >= set(MOTION)
+    for asset in assets:
+        assert client.get(asset).status_code == 200, asset
+
+
+def test_the_vercel_build_copies_every_file_the_page_loads():
+    build = json.loads(_text(DESIGN / "vercel.json"))["buildCommand"]
+    for asset in _assets(_text(DESIGN / "index.html")):
+        assert asset in build.split(), asset
+
+
+def test_all_motion_is_off_when_the_visitor_asks_for_less():
+    css = re.sub(r"/\*.*?\*/", "", _text(DESIGN / "motion.css"), flags=re.S).strip()
+    assert css.startswith("@media (prefers-reduced-motion: no-preference) {") and css.count("@media (prefers") == 1
+    depth = 0
+    for i, ch in enumerate(css):  # the one block wraps the whole file
+        depth += (ch == "{") - (ch == "}")
+        assert depth > 0 or i in range(css.index("{")) or i == len(css) - 1
+    assert 'matchMedia("(prefers-reduced-motion: reduce)").matches) return;' in _text(DESIGN / "motion.js")

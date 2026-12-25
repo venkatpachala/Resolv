@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "mkdir -p public && cp index.html landing.css ../../foundations/tokens.css ../../components/base.css public/ && sed -i 's#../../foundations/##; s#../../components/##' public/index.html",
+  "buildCommand": "mkdir -p public && cp index.html landing.css motion.css motion.js gsap.min.js ScrollTrigger.min.js ../../foundations/tokens.css ../../components/base.css public/ && sed -i 's#../../foundations/##; s#../../components/##' public/index.html",
   "outputDirectory": "public",
   "redirects": [
     {

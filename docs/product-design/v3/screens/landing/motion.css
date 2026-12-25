@@ -1,0 +1,4 @@
+/* Landing page motion. Only transform, opacity and filter move, and nothing here applies when the
+   visitor's device asks for less motion. Same file in resolv/web/static/css. */
+@media (prefers-reduced-motion: no-preference) {
+}
