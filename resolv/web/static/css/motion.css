@@ -59,4 +59,6 @@
   .case .tick { display: flex; align-items: center; gap: 6px; color: var(--lime-900); }
   .case .tick .icon { width: 14px; height: 14px; }
   .fly { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; }
+  /* Policy sheet: the lines an answer comes from light up as it is written (motion.js drives --lit) */
+  .policy .is-used::before { transform: scaleX(var(--lit, 1)); transform-origin: left; }
 }

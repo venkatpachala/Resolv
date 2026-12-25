@@ -62,3 +62,9 @@ def test_the_chat_story_stays_off_and_silent_unless_the_script_turns_it_on(clien
     assert ".story { display: none; }" in _text(DESIGN / "landing.css")
     for words in ("Order help, verified", "Photos for damaged items"):
         assert page.index(words) < page.index('class="story"'), words
+
+
+def test_the_policy_sheet_shows_its_used_lines_without_any_script(client):
+    page = client.get("/").text
+    assert page.count('<li class="is-used">') == 3
+    assert ".policy .is-used::before {" in _text(DESIGN / "landing.css")

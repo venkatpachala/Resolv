@@ -169,8 +169,16 @@ a { color: inherit; text-decoration: none; }
 .wide h3 span { display: block; }
 .wide .txt p { margin-top: 12px; font-size: 16px; line-height: 1.45; color: var(--muted); }
 .wide .shot { border-radius: 31px; border: 1px solid var(--line); background: var(--paper); padding: 24px; display: grid; align-content: start; gap: 28px; }
-.wide ul { padding-left: 20px; display: grid; gap: 4px; }
-.wide ul b { font-weight: 600; }
+.done { list-style: none; padding: 0; display: grid; gap: 8px; }
+.done li { display: flex; gap: 10px; }
+.done .icon { flex: none; width: 18px; height: 18px; padding: 3px; border-radius: 50%; background: var(--lime); color: var(--ink); stroke-width: 3; }
+.policy { display: grid; gap: 10px; max-width: 440px; padding: 18px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); font-size: 14px; line-height: 20px; }
+.policy > b { font: 400 18px/1.3 var(--font-serif); color: var(--ink); }
+.policy ul { list-style: none; padding: 0; display: grid; gap: 4px; margin: 0 -8px; }
+.policy li { position: relative; padding: 4px 8px; border-radius: 8px; overflow: hidden; color: var(--muted); }
+.policy .is-used { color: var(--ink); isolation: isolate; }
+.policy .is-used::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--lime-200); }
+.done b { font-weight: 600; }
 
 /* Dark band */
 .band { position: relative; overflow: hidden; background: var(--ink); color: var(--paper); height: 810px; display: flex; align-items: flex-end; padding-bottom: 120px; }

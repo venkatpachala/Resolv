@@ -7,21 +7,23 @@
   addEventListener("scroll", frost, { passive: true });
   frost();
 
+  // Wraps every word under a node in <span class="w">, keeping the spaces between them
+  const splitWords = node => [...node.childNodes].forEach(child => {
+    if (child.nodeType !== Node.TEXT_NODE) return splitWords(child);
+    child.replaceWith(...child.textContent.split(/(\s+)/).filter(Boolean).map(part => {
+      if (!part.trim()) return part;
+      const word = document.createElement("span");
+      word.className = "w";
+      word.textContent = part;
+      return word;
+    }));
+  });
+
   // Statement: each word darkens as you scroll, then the line draws under "honest when they can't be".
   // Wide screens hold the statement still meanwhile; smaller ones play it as the heading scrolls by.
   const say = document.querySelector(".say");
   if (say && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    const splitWords = node => [...node.childNodes].forEach(child => {
-      if (child.nodeType !== Node.TEXT_NODE) return splitWords(child);
-      child.replaceWith(...child.textContent.split(/(\s+)/).filter(Boolean).map(part => {
-        if (!part.trim()) return part;
-        const word = document.createElement("span");
-        word.className = "w";
-        word.textContent = part;
-        return word;
-      }));
-    });
     const heading = say.querySelector("h2");
     heading.querySelectorAll(":scope > span").forEach(splitWords);
     say.classList.add("is-live");
@@ -112,6 +114,41 @@
       fill(photoStep, 10, end);
       gsap.set(fly, { opacity: 0 });
       return () => story.classList.remove("is-pinned");
+    });
+  }
+
+  // Policy sheet: the answer writes itself, and each policy line it relies on lights up as it is used
+  const sheet = document.querySelector(".policy");
+  if (sheet && window.gsap && window.ScrollTrigger) {
+    const answer = sheet.closest(".wide").querySelector(".shot");
+    const used = sheet.querySelectorAll(".is-used");
+    const [yes, how] = answer.querySelectorAll(".bub-bot > p");
+    const steps = [...answer.querySelectorAll(".done li")];
+    [yes, how, ...steps.map(step => step.querySelector("span"))].forEach(splitWords);
+    const write = (tl, el, when) => tl.fromTo(el.querySelectorAll(".w"), { opacity: 0 }, { opacity: 1, duration: .3, stagger: .08 }, when);
+    const light = (tl, line, when) => tl.fromTo(line, { "--lit": 0 }, { "--lit": 1, duration: 1 }, when);
+    const writeAll = (tl, lit) => {
+      tl.from(answer.querySelector(".bub-me"), { opacity: 0, y: 20, duration: .8 }, 0);
+      if (lit) light(tl, used[0], .8);
+      write(tl, yes, 1.2);
+      write(tl, how, 3.2);
+      steps.forEach((step, i) => {
+        const when = 3.8 + i * 1.5;
+        if (lit && i) light(tl, used[i], when - .3);
+        write(tl, step, when);
+        tl.from(step.querySelector(".icon"), { scale: 0, duration: .5, ease: "back.out(2)" }, when + .7);
+      });
+      tl.from(answer.querySelectorAll(".chip"), { opacity: 0, y: 10, duration: .5, stagger: .2 }, 8.4);
+    };
+    const timeline = scrollTrigger => gsap.timeline({ defaults: { ease: "power1.out" }, scrollTrigger: { scrub: .4, ...scrollTrigger } });
+    const sideBySide = "(min-width: 1101px)";
+    gsap.matchMedia().add(sideBySide, () => {
+      writeAll(timeline({ trigger: answer, start: "top 58%", end: "top 11%" }), true);
+    });
+    gsap.matchMedia().add(`not all and ${sideBySide}`, () => { // stacked: the sheet first, then the answer
+      const tl = timeline({ trigger: sheet, start: "top 75%", end: "bottom 60%" });
+      used.forEach((line, i) => light(tl, line, i));
+      writeAll(timeline({ trigger: answer, start: "top 78%", end: "bottom 78%" }), false);
     });
   }
 
