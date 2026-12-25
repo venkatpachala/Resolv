@@ -19,7 +19,8 @@ os.environ["PINECONE_API_KEY"] = ""
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
 os.environ["SENTRY_DSN"] = ""  # tests must never post errors to the developer's real Sentry project
 # Sign-in providers come from the developer's .env; tests that need one set it themselves.
-for _name in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"):
+for _name in ("TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET",
+              "SMTP_HOST", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM"):
     os.environ[_name] = ""
 os.environ.setdefault("OPS_SESSION_SECRET", "test-session-secret-that-is-at-least-32-characters")
 os.environ["LLM_PROVIDER"] = "openai"
