@@ -20,6 +20,8 @@ a { color: inherit; text-decoration: none; }
 .pill-lime:hover { background: var(--lime-600); }
 .pill-paper { background: var(--paper); color: var(--ink); }
 .pill-paper:hover { background: var(--lime); }
+.pill-console { background: var(--paper); color: var(--ink); border: 1px solid var(--ink-400); }
+.pill-console:hover { background: var(--ink-100); }
 .pill-ink { background: var(--ink); color: var(--paper); }
 .pill-ink:hover { background: var(--lime); color: var(--ink); }
 .pill-glass { background: color-mix(in srgb, var(--paper) 12%, transparent); color: var(--paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 40%, transparent); backdrop-filter: blur(calc(11 * var(--u))); }
@@ -417,7 +419,7 @@ a { color: inherit; text-decoration: none; }
   .foot .links ul { gap: 0; }
 }
 @media (max-width: 480px) {
-  .top .end .login { display: none; } /* it is in the menu */
+  .top .end .login, .top .end .pill-console { display: none; } /* they are in the menu */
 }
 @media (min-width: 1101px) {
   :root { --u: clamp(1px, min(100vw / 1440, 100vh / 820), 1.5px); }

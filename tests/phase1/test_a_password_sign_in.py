@@ -126,9 +126,13 @@ def test_json_log_in_tells_the_web_app_where_to_go(client, owner):
     assert response.json()["next"] == "/app/knowledge"
 
 
-def test_a_signed_in_owner_opening_log_in_goes_straight_to_the_app(signed_in):
-    response = signed_in.get("/login", follow_redirects=False)
-    assert response.status_code == 303 and response.headers["location"] == "/app"
+def test_a_signed_in_owner_opening_log_in_is_not_bounced_into_the_app(signed_in, owner):
+    """A redirect here would trap the browser's Back button in the console."""
+    for path, console in (("/login", "/app"), ("/login?next=/app/knowledge", "/app/knowledge"),
+                          ("/login?next=https://evil.example", "/app")):
+        page = signed_in.get(path, follow_redirects=False)
+        assert page.status_code == 200 and owner["email"] in page.text, path
+        assert f'href="{console}">Open console</a>' in page.text and 'href="/"' in page.text, path
 
 
 def test_attempts_older_than_a_day_are_cleared(client, owner):

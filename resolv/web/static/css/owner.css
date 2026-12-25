@@ -55,3 +55,12 @@
   .nav a span, .side-foot .btn span { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .side-foot .btn { width: 48px; height: 48px; padding: 0; }
 }
+/* Sign-in cards: never wider than the phone */
+.auth { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 480px) { .auth { padding-inline: var(--space-3); } .auth-card { padding: var(--space-6) var(--space-5); } }
+/* The way back to the website, on every sign-in page */
+.back-site { position: absolute; z-index: 1; left: var(--space-5); top: var(--space-4); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: var(--r-pill); font: 500 14px/1 var(--font-sans); color: var(--ink); text-decoration: none; }
+.back-site:hover { background: var(--ink-100); }
+@media (max-width: 480px) { .back-site { left: var(--space-2); top: var(--space-2); } .auth { padding-top: 64px; } }
+.side-foot .btn { justify-content: flex-start; }
+@media (max-width: 1024px) { .side-foot .btn { justify-content: center; } }

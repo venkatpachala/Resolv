@@ -2,8 +2,8 @@
 // for a moment, then opens the console.
 (function () {
   "use strict";
-  var link = document.querySelector("[data-console]");
-  if (!link) return;
+  var links = document.querySelectorAll("[data-console]");  // header and phone menu
+  if (!links.length) return;
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var style = document.createElement("style");
@@ -18,7 +18,7 @@
   document.head.appendChild(style);
 
   var timer, screen;
-  link.addEventListener("click", function (event) {
+  links.forEach(function (link) { link.addEventListener("click", function (event) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;  // new tab
     event.preventDefault();
     if (screen) return;
@@ -31,7 +31,7 @@
       '<path class="tick" d="M11 15.4l3.6 3.6 7-7"/></svg><b>Opening your console</b>';
     document.body.appendChild(screen);
     timer = setTimeout(function () { window.location.assign(link.href); }, calm ? 600 : 1500);
-  });
+  }); });
   // Coming back with the browser's Back button must not leave the loading screen up.
   window.addEventListener("pageshow", function () {
     clearTimeout(timer);

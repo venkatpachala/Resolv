@@ -1,5 +1,6 @@
 {% include "_head.html" %}
-<div class="auth"><div class="auth-card">
+<div class="auth"><a class="back-site" href="/"><span aria-hidden="true">←</span> Back to website</a>
+<div class="auth-card">
 <a class="brand" href="/" aria-label="Resolv home" style="color:inherit;text-decoration:none"><svg width="28" height="28"><use href="#mark"/></svg><b>Resolv</b></a>
 {% block error %}{% if error %}<div class="banner flash" role="alert"><span class="text">{{ error }}</span></div>{% endif %}{% endblock %}
 {% block card %}{% endblock %}

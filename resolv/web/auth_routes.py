@@ -42,6 +42,13 @@ def _signed_in(request: Request):
     return sessions.read(request.cookies.get(config.SESSION_COOKIE))
 
 
+def _already(request: Request, current, console: str = "/app"):
+    """You're logged in: open the console, make another account, or switch."""
+    row = accounts.get(current.owner_id)
+    return render(request, "already.html", console=console,
+                  email=row.email if row else "another account")
+
+
 def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200, welcome: str = "signin"):
     token = sessions.start(owner_row.id, owner_row.tenant_id)
     target = safe_next(next_path)
@@ -57,8 +64,9 @@ def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200
 
 @router.get("/login")
 def login_page(request: Request, next: str = ""):
-    if _signed_in(request):
-        return RedirectResponse(safe_next(next), status_code=303)
+    current = _signed_in(request)
+    if current:  # a page, not a jump: the browser's Back button must not bounce into the console again
+        return _already(request, current, safe_next(next))
     if request.cookies.get(config.SESSION_COOKIE):
         # a session cookie that no longer works: expired, or revoked by a password change elsewhere
         back = "/login" + (f"?next={quote(safe_next(next), safe='')}" if next else "")
@@ -98,8 +106,9 @@ async def login(request: Request):
 
 @router.get("/signup")
 def signup_page(request: Request):
-    if _signed_in(request):
-        return RedirectResponse("/app", status_code=303)
+    current = _signed_in(request)
+    if current:
+        return _already(request, current)
     return render(request, "signup.html")
 
 
@@ -139,10 +148,12 @@ async def signup(request: Request):
 # ---- A5 log out ---------------------------------------------------------------------------
 
 @router.post("/logout")
-def logout(request: Request):
+async def logout(request: Request):
+    after = (await body(request)).get("next", "")
+    target = after if after in {"/signup", "/login"} else "/login?signed_out=1"
     sessions.end(request.cookies.get(config.SESSION_COOKIE))
     auth_event(request, "logout", "ok")
-    response = JSONResponse({"ok": True}) if wants_json(request) else RedirectResponse("/login?signed_out=1", status_code=303)
+    response = JSONResponse({"ok": True}) if wants_json(request) else RedirectResponse(target, status_code=303)
     return clear_session(response)
 
 

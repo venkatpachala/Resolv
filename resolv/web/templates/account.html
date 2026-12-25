@@ -1,7 +1,8 @@
 {% extends "_console.html" %}
 {% block settings %}
 {% if notice == "password-updated" %}<div class="banner is-setup"><span class="text">Password updated. Other devices were logged out.</span></div>{% endif %}
-<div class="card"><div class="card-title">Account</div><p>{{ email }}</p></div>
+<div class="card"><div class="card-title">Account</div><p>{{ email }}</p>
+  <div><a class="btn btn-outline btn-sm" href="/signup">Create another account</a></div></div>
 <form class="form card" method="post" action="/app/account/password">
   <div class="card-title">Change password</div>
   <div class="field"><label class="field-label" for="current">Current password</label>

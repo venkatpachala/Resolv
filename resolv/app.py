@@ -128,6 +128,9 @@ async def gate(request: Request, call_next):
         if request.state.owner is None:
             request.state.owner = _owner_or_none(request)
         return render(request, "error.html", status_code=404, code=404)
+    if _is_app_path(request.url.path) or request.url.path in {"/login", "/signup"}:
+        # Back after logging in or out asks us again, so it never shows a stale or private page
+        response.headers.setdefault("cache-control", "no-store")
     if _is_app_path(request.url.path) or request.url.path in {"/login", "/signup", "/logout"}:
         log_event("request", request.state.request_id, node="resolv",
                   data={"path": request.url.path, "status": response.status_code,
@@ -168,8 +171,11 @@ def landing(request: Request):
     if _owner_or_none(request) is None:
         return FileResponse(STATIC / "landing.html")
     page = (STATIC / "landing.html").read_text(encoding="utf-8")
-    start_free = '<a class="pill pill-lime" href="/signup">Start free</a>'
-    page = page.replace(start_free, start_free + '\n      <a class="pill pill-paper" href="/app" data-console>Console</a>', 1)
+    # Signed in: Console becomes the clear button and "Log in" goes away. "Start free" stays, so another
+    # account can be made (/signup asks first).
+    page = page.replace('<a class="login" href="/app">Console</a>\n      <a class="login" href="/login">Log in</a>',
+                        '<a class="pill pill-console" href="/app" data-console>Console</a>', 1)
+    page = page.replace('<a href="/app">Console</a><a href="/login">Log in</a>', '<a href="/app" data-console>Console</a>', 1)
     page = page.replace("</body>", '<script src="/_resolv/static/js/console.js"></script>\n</body>', 1)
     return HTMLResponse(page, headers={"cache-control": "no-store"})
 

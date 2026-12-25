@@ -15,6 +15,11 @@
       "permanent": false
     },
     {
+      "source": "/app",
+      "destination": "https://resolv-staging-qlq5.onrender.com/app",
+      "permanent": false
+    },
+    {
       "source": "/console",
       "destination": "https://resolv-staging-qlq5.onrender.com/app",
       "permanent": false

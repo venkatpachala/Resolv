@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block theme %}app{% endblock %}
 {% block nav %}
+<a href="/">← Back to website</a>
+<a href="/app">Home</a>
 <a href="/app/inbox" {% if section == "inbox" %}aria-current="page"{% endif %}>Inbox</a>
 <a href="/app/approvals" {% if section == "approvals" %}aria-current="page"{% endif %}>Approvals</a>
 <a href="/app/sandbox" {% if section == "sandbox" %}aria-current="page"{% endif %}>Sandbox</a>
