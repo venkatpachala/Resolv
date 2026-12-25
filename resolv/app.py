@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
@@ -171,6 +171,10 @@ def landing(request: Request):
     page = page.replace(start_free, start_free + '\n      <a class="pill pill-paper" href="/app" data-console>Console</a>', 1)
     page = page.replace("</body>", '<script src="/_resolv/static/js/console.js"></script>\n</body>', 1)
     return HTMLResponse(page, headers={"cache-control": "no-store"})
+
+@app.head("/health", include_in_schema=False)
+async def health_head():  # uptime monitors send HEAD; GET /health (below, legacy) also checks the database
+    return Response()
 
 app.mount("/", legacy_app)  # everything the new app doesn't define: widget, API, older pages
 app.add_middleware(BehindProxy)  # added last, so it runs first: every check below sees the visitor
