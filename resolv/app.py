@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
@@ -93,4 +93,11 @@ async def server_error(request: Request, exc: Exception):
 app.mount("/_resolv/static", StaticFiles(directory=str(STATIC)), name="resolv-static")
 app.include_router(auth_routes.router)
 app.include_router(app_routes.router)
+
+
+@app.get("/", include_in_schema=False)
+def landing():
+    """The public front page (v3 design). A copy of docs/product-design/v3/screens/landing."""
+    return FileResponse(STATIC / "landing.html")
+
 app.mount("/", legacy_app)  # everything the new app doesn't define: widget, API, older pages
