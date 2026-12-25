@@ -32,6 +32,7 @@
   dialog.querySelector("[data-no]").addEventListener("click", function () { dialog.close(); });
   dialog.querySelector("[data-yes]").addEventListener("click", function () {
     dialog.close();
+    if (window.resolvClearDrafts) window.resolvClearDrafts();
     if (waiting) waiting.submit();  // submit() skips the listener above
   });
 })();

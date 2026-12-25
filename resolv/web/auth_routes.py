@@ -4,6 +4,7 @@ from __future__ import annotations
 import hmac
 import secrets
 from datetime import datetime, timedelta
+from urllib.parse import quote
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -56,6 +57,10 @@ def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200
 def login_page(request: Request, next: str = ""):
     if _signed_in(request):
         return RedirectResponse(safe_next(next), status_code=303)
+    if request.cookies.get(config.SESSION_COOKIE):
+        # a session cookie that no longer works: expired, or revoked by a password change elsewhere
+        back = "/login" + (f"?next={quote(safe_next(next), safe='')}" if next else "")
+        return clear_session(render(request, "expired.html", back=back))
     return render(request, "login.html", next=safe_next(next) if next else "")
 
 

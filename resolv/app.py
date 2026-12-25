@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import time
 from contextlib import asynccontextmanager
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
@@ -51,6 +51,13 @@ def _cross_site(request: Request) -> bool:
     return urlsplit(origin).netloc not in allowed
 
 
+def _log_in_again(request: Request) -> RedirectResponse:
+    """Back to the page the form was on (only one of ours), by way of log in."""
+    page = urlsplit(request.headers.get("referer") or "")
+    target = page.path if _is_app_path(page.path) else "/app"
+    return RedirectResponse("/login?next=" + quote(target, safe=""), status_code=303)
+
+
 def _with_legacy_pass(request: Request, tenant_id: str) -> None:
     kept = [(k, v) for k, v in request.scope["headers"] if k != b"cookie"]
     cookies = [part.strip() for part in (request.headers.get("cookie") or "").split(";") if part.strip()]
@@ -71,6 +78,8 @@ async def gate(request: Request, call_next):
         if owner is None:
             if request.method == "GET" and not wants_json(request):
                 return login_redirect(request)
+            if not wants_json(request) and "text/html" in (request.headers.get("accept") or ""):
+                return _log_in_again(request)  # a form sent after the session ended
             return JSONResponse({"detail": "Sign in again"}, status_code=401)
         request.state.owner = owner
         _with_legacy_pass(request, owner.tenant_id)
