@@ -28,4 +28,35 @@
   .say.is-pinned .split { flex-direction: column; gap: 28px; }
   .say.is-pinned h2 { font-size: clamp(56px, 5.6vw, 76px); line-height: 1.16; letter-spacing: -.02em; }
   .say.is-pinned .split p { flex: none; max-width: 620px; padding: 0; }
+  /* Chat story: one chat plays both cards' stories while it stays pinned for three screens. The cards
+     stay in the page for screen readers. */
+  .story.is-pinned { display: block; height: 400vh; }
+  .duo:has(+ .story.is-pinned) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .story-in { position: sticky; top: 0; height: 100vh; padding-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 56px; align-items: center; }
+  .story-steps { display: grid; gap: 40px; }
+  .st { display: grid; gap: 10px; }
+  .st .bar { height: 2px; margin-bottom: 10px; background: var(--ink-200); overflow: hidden; }
+  .st .bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+  .st b { font: 400 28px/1.25 var(--font-serif); color: var(--ink); }
+  .st > span:last-child { font-size: 16px; line-height: 1.45; color: var(--muted); }
+  .story-stage { position: relative; height: min(620px, calc(100vh - 112px)); border-radius: var(--r-xl); overflow: hidden; background: linear-gradient(150deg, var(--lime-50), var(--lime-200) 60%, var(--lime)); }
+  .talk { position: absolute; left: 28px; top: 32px; bottom: 32px; width: 350px; display: flex; flex-direction: column; }
+  .talk-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .talk-run { position: absolute; inset: 0 0 auto; display: grid; gap: 20px; padding: 18px 16px; }
+  .talk-run .m { display: grid; gap: 12px; }
+  .talk-run .bub-me.m { display: block; }
+  .talk-run .code6 { gap: 6px; }
+  .talk-run .code6 i { position: relative; flex: 1; width: auto; min-width: 0; height: 50px; }
+  .code6 u, .code6 s { position: absolute; inset: -1px; border-radius: 12px; opacity: 0; }
+  .code6 u { background: var(--lime-200); }
+  .code6 s { box-shadow: inset 0 0 0 2px var(--ink); }
+  .code6 b { position: relative; font-weight: 400; }
+  .talk-run .ph, .fly .ph { width: 180px; height: 126px; }
+  .case { position: absolute; right: 28px; top: 50%; width: 214px; margin-top: -170px; display: grid; gap: 8px; padding: 16px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-2); font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .case > b { font: 400 22px/1.25 var(--font-serif); color: var(--ink); }
+  .case .lbl { font-size: 12px; }
+  .case .slot { height: 126px; margin-top: 6px; border-radius: 16px; border: 1px dashed var(--ink-400); background: var(--canvas); }
+  .case .tick { display: flex; align-items: center; gap: 6px; color: var(--lime-900); }
+  .case .tick .icon { width: 14px; height: 14px; }
+  .fly { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; }
 }

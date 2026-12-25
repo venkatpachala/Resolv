@@ -54,3 +54,11 @@ def test_the_statement_is_complete_without_any_script(client):
     assert '<span>Answers that are right,</span><span>and <u>honest when they can\'t be</u></span>' in page
     assert "is-live" not in page and "is-pinned" not in page  # only motion.js adds these
     assert ".split h2 u {" in _text(DESIGN / "landing.css")  # the line is there with motion off too
+
+
+def test_the_chat_story_stays_off_and_silent_unless_the_script_turns_it_on(client):
+    page = client.get("/").text
+    assert '<div class="story" aria-hidden="true">' in page  # the two cards above it carry the same words
+    assert ".story { display: none; }" in _text(DESIGN / "landing.css")
+    for words in ("Order help, verified", "Photos for damaged items"):
+        assert page.index(words) < page.index('class="story"'), words

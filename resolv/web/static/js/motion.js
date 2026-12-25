@@ -45,6 +45,67 @@
     });
   }
 
+  // Chat story: the order code types itself in, the order opens, then the photo flies onto the team's case.
+  const story = document.querySelector(".story");
+  if (story && window.gsap && window.ScrollTrigger) {
+    gsap.matchMedia().add("(min-width: 1101px) and (min-height: 640px)", () => {
+      story.classList.add("is-pinned");
+      const all = selector => [...story.querySelectorAll(selector)];
+      const [stage, talk, view, run, teamCase, slot, fly, tick] =
+        [".story-stage", ".talk", ".talk-view", ".talk-run", ".case", ".slot", ".fly", ".tick"].map(s => story.querySelector(s));
+      const [asked, code, order, photo, thanks] = all(".m");
+      const picture = photo.querySelector(".ph");
+      const [helpStep, photoStep] = all(".st");
+
+      // Layout position inside the stage, before any transform
+      const at = el => {
+        let x = 0, y = 0;
+        for (let e = el; e && e !== stage; e = e.offsetParent) { x += e.offsetLeft + e.clientLeft; y += e.offsetTop + e.clientTop; }
+        return { x, y };
+      };
+      const centred = () => (stage.offsetWidth - talk.offsetWidth) / 2 - talk.offsetLeft;
+      const follow = message => () => Math.min(0, view.clientHeight - (message.offsetTop + message.offsetHeight) - 18);
+
+      const tl = gsap.timeline({
+        defaults: { duration: 1, ease: "power2.out" },
+        scrollTrigger: { trigger: story, start: "top 35%", end: "bottom bottom", scrub: .4, invalidateOnRefresh: true },
+      });
+      const say = (message, when) => tl
+        .fromTo(message, { opacity: 0, y: 24 }, { opacity: 1, y: 0 }, when)
+        .to(run, { y: follow(message) }, "<");
+
+      tl.set(talk, { x: centred }, 0);
+      say(asked, .2);
+      say(code, 1.8);
+      all(".code6 i").forEach((cell, i) => {
+        const [digit, ring, when] = [cell.querySelector("b"), cell.querySelector("s"), 3.2 + i * .6];
+        tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: .1 }, when)
+          .fromTo(digit, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .3 }, when + .2)
+          .to(ring, { opacity: 0, duration: .1 }, when + .6);
+      });
+      tl.fromTo(all(".code6 u"), { opacity: 0 }, { opacity: 1, duration: .4, stagger: .08 }, 7);
+      say(order, 7.8);
+      tl.to(helpStep, { opacity: .35 }, 10).fromTo(photoStep, { opacity: .35 }, { opacity: 1 }, 10);
+      say(photo, 10.2);
+      tl.to(talk, { x: 0, ease: "power2.inOut", duration: 1.4 }, 11.6)
+        .fromTo(teamCase, { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 1.4 }, 12)
+        .set(fly, { opacity: 1 }, 13.6)
+        .fromTo(fly,
+          { x: () => at(picture).x, y: () => at(picture).y + follow(photo)(), scale: 1 },
+          { x: () => at(slot).x - 1, scale: () => slot.offsetWidth / picture.offsetWidth, duration: 1.8, ease: "power1.inOut", immediateRender: false }, 13.6)
+        .to(fly, { y: () => at(slot).y - 1, duration: 1.8, ease: "back.inOut(1.4)" }, 13.6)
+        .fromTo(tick, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: .6 }, 15.4);
+      say(thanks, 15.8);
+      tl.to({}, { duration: 1.4 }); // a moment to read it before the page moves on
+      const end = tl.duration();
+      const fill = (step, from, to) => tl.fromTo(step.querySelector(".bar i"), { scaleX: 0 }, { scaleX: 1, duration: to - from, ease: "none" }, from);
+      fill(helpStep, 0, 10);
+      fill(photoStep, 10, end);
+      gsap.set(fly, { opacity: 0 });
+      return () => story.classList.remove("is-pinned");
+    });
+  }
+
   // Dashboard numbers count up once, the first time the panel is on screen. The page already holds the
   // real numbers, so without this script they simply stay put.
   const dash = document.querySelector(".dash");
