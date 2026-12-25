@@ -17,4 +17,15 @@
     .pill:hover { transform: translateY(-3px); }
     .pill:active { transform: scale(.98); }
   }
+  /* Statement: words darken with the scroll, then a line draws under the promise. motion.js splits the
+     words and adds is-live; is-pinned (wide screens only) holds the statement still while that happens. */
+  .say.is-live u { border-color: transparent; }
+  .say .w { position: relative; display: inline-block; }
+  .say u .w::after { content: ""; position: absolute; left: 0; right: -.27em; bottom: -2px; height: 3px; background: var(--lime-600); transform: scaleX(var(--draw, 0)); transform-origin: left; }
+  .say u .w:last-child::after { right: 0; }
+  .say.is-pinned { height: 220vh; margin-top: -72px; }
+  .say.is-pinned .say-in { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+  .say.is-pinned .split { flex-direction: column; gap: 28px; }
+  .say.is-pinned h2 { font-size: clamp(56px, 5.6vw, 76px); line-height: 1.16; letter-spacing: -.02em; }
+  .say.is-pinned .split p { flex: none; max-width: 620px; padding: 0; }
 }

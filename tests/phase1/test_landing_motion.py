@@ -47,3 +47,10 @@ def test_all_motion_is_off_when_the_visitor_asks_for_less():
         depth += (ch == "{") - (ch == "}")
         assert depth > 0 or i in range(css.index("{")) or i == len(css) - 1
     assert 'matchMedia("(prefers-reduced-motion: reduce)").matches) return;' in _text(DESIGN / "motion.js")
+
+
+def test_the_statement_is_complete_without_any_script(client):
+    page = client.get("/").text
+    assert '<span>Answers that are right,</span><span>and <u>honest when they can\'t be</u></span>' in page
+    assert "is-live" not in page and "is-pinned" not in page  # only motion.js adds these
+    assert ".split h2 u {" in _text(DESIGN / "landing.css")  # the line is there with motion off too

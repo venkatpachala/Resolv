@@ -90,7 +90,8 @@ a { color: inherit; text-decoration: none; }
 .over { font: 400 14px/1.4 var(--font-sans); letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .split { display: flex; justify-content: space-between; align-items: stretch; gap: 32px; }
 .split h2 { font: 400 48px/1.2 var(--font-serif); color: var(--ink); white-space: nowrap; }
-.split h2 span { display: block; }
+.split h2 > span { display: block; }
+.split h2 u { text-decoration: none; border-bottom: 3px solid var(--lime-600); }
 .split p { flex: 0 1 540px; min-width: 0; padding: 23px 0; font-size: 18px; line-height: 1.45; color: var(--muted); }
 
 /* Stage: one dark panel, three chats that take turns */
