@@ -19,7 +19,7 @@ from gateway.main import app as legacy_app
 from gateway.main import lifespan as legacy_lifespan
 from identity.owner_session import COOKIE_NAME as LEGACY_COOKIE, issue_owner_token
 from observability.logging import log_event, new_request_id
-from resolv import config, metrics  # noqa: F401  (registers auth_events_total, so /metrics shows it from start)
+from resolv import config, inline_worker, metrics  # noqa: F401  (metrics registers auth_events_total)
 from resolv.auth import sessions
 from resolv.models import create_tables
 from resolv.web import app_routes, auth_routes
@@ -47,7 +47,12 @@ def check_schema() -> None:
 async def lifespan(app: FastAPI):
     async with legacy_lifespan(legacy_app):  # legacy start-up checks and schema
         check_schema()
-        yield
+        if config.env("RUN_WORKER_IN_WEB") == "1":  # hosts with no separate worker process
+            inline_worker.start()
+        try:
+            yield
+        finally:
+            inline_worker.stop()
 
 
 app = FastAPI(title="Resolv", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
