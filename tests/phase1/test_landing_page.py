@@ -20,3 +20,14 @@ def test_a_signed_in_owner_who_clicks_start_free_goes_to_the_console(signed_in):
     assert signed_in.get("/").status_code == 200
     started = signed_in.get("/signup", follow_redirects=False)
     assert started.status_code == 303 and started.headers["location"] == "/app"
+
+
+def test_every_link_on_the_landing_page_opens(client):
+    page = client.get("/").text
+    links = set(re.findall(r'<a [^>]*href="([^"]+)"', page))
+    assert {"/signup", "/login", "#how"} <= links
+    for link in links - {"#"}:
+        if link.startswith("#"):
+            assert f'id="{link[1:]}"' in page, link
+        else:
+            assert client.get(link).status_code == 200, link
