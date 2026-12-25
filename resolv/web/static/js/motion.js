@@ -48,7 +48,16 @@
   // Chat story: the order code types itself in, the order opens, then the photo flies onto the team's case.
   const story = document.querySelector(".story");
   if (story && window.gsap && window.ScrollTrigger) {
-    gsap.matchMedia().add("(min-width: 1101px) and (min-height: 640px)", () => {
+    const roomy = "(min-width: 1101px) and (min-height: 640px)";
+    // Smaller screens: no pinning. Each card plays its own part as it scrolls by.
+    gsap.matchMedia().add(`not all and ${roomy}`, () => {
+      document.querySelectorAll(".duo .shot").forEach(shot => {
+        gsap.timeline({ defaults: { duration: 1, ease: "power2.out" }, scrollTrigger: { trigger: shot, start: "top 80%", end: "bottom 75%", scrub: .4 } })
+          .from(shot.children, { opacity: 0, y: 24, stagger: .7 })
+          .from(shot.querySelectorAll(".code6 i, .thumbs i"), { opacity: 0, scale: .6, duration: .5, stagger: .3 }, 1.6);
+      });
+    });
+    gsap.matchMedia().add(roomy, () => {
       story.classList.add("is-pinned");
       const all = selector => [...story.querySelectorAll(selector)];
       const [stage, talk, view, run, teamCase, slot, fly, tick] =
