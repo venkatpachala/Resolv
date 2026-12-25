@@ -1,0 +1,48 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "mkdir -p public && cp index.html landing.css ../../foundations/tokens.css ../../components/base.css public/ && sed -i 's#../../foundations/##; s#../../components/##' public/index.html",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/signup",
+      "destination": "https://resolv-staging-qlq5.onrender.com/signup",
+      "permanent": false
+    },
+    {
+      "source": "/login",
+      "destination": "https://resolv-staging-qlq5.onrender.com/login",
+      "permanent": false
+    },
+    {
+      "source": "/console",
+      "destination": "https://resolv-staging-qlq5.onrender.com/app",
+      "permanent": false
+    },
+    {
+      "source": "/docs",
+      "destination": "https://resolv-staging-qlq5.onrender.com/docs",
+      "permanent": false
+    },
+    {
+      "source": "/privacy",
+      "destination": "https://resolv-staging-qlq5.onrender.com/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/status",
+      "destination": "https://resolv-staging-qlq5.onrender.com/status",
+      "permanent": false
+    },
+    {
+      "source": "/support",
+      "destination": "https://resolv-staging-qlq5.onrender.com/support",
+      "permanent": false
+    },
+    {
+      "source": "/terms",
+      "destination": "https://resolv-staging-qlq5.onrender.com/terms",
+      "permanent": false
+    }
+  ]
+}
