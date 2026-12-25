@@ -1,0 +1,124 @@
+name: ${D2C_PROJECT:-d2c_free}
+
+x-app: &app
+  image: d2c-api:${D2C_RELEASE:?set an immutable release identifier}
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  init: true
+  env_file: ${D2C_CONFIG_DIR:?set the host configuration directory}/app.env
+  security_opt: [no-new-privileges:true]
+  logging: &logging
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: ${D2C_CONFIG_DIR}/database.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../init-postgres.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U d2c_migrator -d d2c]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    mem_limit: 1g
+    logging: *logging
+  migrate:
+    image: d2c-api:${D2C_RELEASE}
+    env_file: ${D2C_CONFIG_DIR}/migration.env
+    command: [python, -m, db.migrate]
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+    logging: *logging
+  ollama:
+    profiles: [inference]
+    image: ollama/ollama:0.40.6
+    restart: unless-stopped
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_MAX_QUEUE: "2"
+      OLLAMA_KEEP_ALIVE: 15m
+    volumes: [ollama_data:/root/.ollama]
+    mem_limit: 6g
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+    logging: *logging
+  model-init:
+    profiles: [inference]
+    image: ollama/ollama:0.40.6
+    environment: {OLLAMA_HOST: "http://ollama:11434"}
+    command: [pull, "qwen2.5:3b"]
+    restart: "no"
+    depends_on:
+      ollama: {condition: service_healthy}
+    logging: *logging
+  worker:
+    <<: *app
+    command: [python, -m, controlplane.worker]
+    mem_limit: 1g
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      model-init: {condition: service_completed_successfully, required: false}
+  api:
+    <<: *app
+    mem_limit: 1g
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      worker: {condition: service_started}
+      model-init: {condition: service_completed_successfully, required: false}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 40s
+  frontend:
+    image: d2c-web:${D2C_RELEASE}
+    build:
+      context: ../..
+      dockerfile: deployments/free/frontend.Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      D2C_API_ORIGIN: http://api:8000
+      D2C_API_TIMEOUT_MS: "85000"
+      HOST: 0.0.0.0
+      PORT: "8080"
+    mem_limit: 512m
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/enter').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      retries: 6
+    logging: *logging
+  edge:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    env_file: ${D2C_CONFIG_DIR}/edge.env
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend: {condition: service_healthy}
+    logging: *logging
+
+volumes:
+  postgres_data:
+  ollama_data:
+  caddy_data:
+  caddy_config:

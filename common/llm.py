@@ -9,10 +9,14 @@ def _client(role: str, temperature: float):
     configured = os.getenv(f"{role}_MODEL", "")
     provider = os.getenv("LLM_PROVIDER", "ollama" if ":" in configured or "qwen" in configured.lower() else "openai").lower()
     timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "20"))
+    max_tokens = int(os.getenv("LLM_MAX_OUTPUT_TOKENS", "600"))
+    if not 64 <= max_tokens <= 4096:
+        raise ValueError("LLM_MAX_OUTPUT_TOKENS must be between 64 and 4096")
     if provider == "ollama":
         return ChatOllama(model=os.getenv(f"{role}_MODEL", os.getenv("OLLAMA_MODEL", "qwen2.5:3b")),
             base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
-            temperature=temperature, num_predict=600, client_kwargs={"timeout": timeout})
+            temperature=temperature, num_predict=max_tokens,
+            num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "4096")), client_kwargs={"timeout": timeout})
     if provider != "openai":
         raise ValueError("LLM_PROVIDER must be openai or ollama")
     model = os.getenv(f"{role}_MODEL", os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
@@ -21,7 +25,7 @@ def _client(role: str, temperature: float):
         raise ValueError(f"{role}_MODEL is not an OpenAI model; select LLM_PROVIDER=ollama")
     return ChatOpenAI(model=model, temperature=temperature, timeout=timeout,
                       api_key=os.getenv("OPENAI_API_KEY") or "unconfigured",
-                      callbacks=[ModelMetrics(model)], max_retries=1, max_tokens=600)
+                      callbacks=[ModelMetrics(model)], max_retries=1, max_tokens=max_tokens)
 
 
 def get_supervisor_llm(temperature: float = 0.0):
