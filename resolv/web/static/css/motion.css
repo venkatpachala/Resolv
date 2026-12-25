@@ -1,4 +1,10 @@
 /* Landing page motion. Only transform, opacity and filter move, and nothing here applies when the
    visitor's device asks for less motion. Same file in resolv/web/static/css. */
 @media (prefers-reduced-motion: no-preference) {
+  /* Headline: each line rises out of a soft blur, one after the other */
+  .hero h1 .line-in { animation-name: rise-blur; animation-duration: 1100ms; animation-delay: calc(var(--i) * 180ms + 60ms); }
+  @keyframes rise-blur {
+    from { opacity: 0; transform: translateY(28px); filter: blur(14px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
 }
