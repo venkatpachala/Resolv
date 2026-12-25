@@ -5,12 +5,14 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from db.session import SessionLocal
+from observability.logging import get_logger
 from resolv import mail
 from resolv.auth import accounts, sessions
 from resolv.auth.tokens import digest, new_token
 from resolv.models import PasswordResetRow
 
 TOKEN_TTL_SECONDS = 60 * 60
+logger = get_logger("resolv.reset")
 
 
 def request_reset(email: str, base_url: str) -> None:
@@ -23,9 +25,13 @@ def request_reset(email: str, base_url: str) -> None:
         db.add(PasswordResetRow(id=digest(token), owner_id=row.id))
         db.commit()
     link = f"{base_url}/reset-password?token={token}"
-    mail.send(row.email, "Reset your Resolv password",
-              f"Someone asked to reset the password for {row.email}.\n\nSet a new one here (works once, for "
-              f"one hour):\n{link}\n\nIf it wasn't you, ignore this email; your password stays the same.")
+    try:
+        mail.send(row.email, "Reset your Resolv password",
+                  f"Someone asked to reset the password for {row.email}.\n\nSet a new one here (works once, for "
+                  f"one hour):\n{link}\n\nIf it wasn't you, ignore this email; your password stays the same.")
+    except Exception as exc:  # the caller must not learn that this account exists
+        # only the kind of failure: mail errors can carry the address, and the message carries the link
+        logger.error("password reset email failed: %s %s", type(exc).__name__, getattr(exc, "smtp_code", ""))
 
 
 def token_owner(token: str) -> str:

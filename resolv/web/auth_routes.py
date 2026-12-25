@@ -6,6 +6,8 @@ import secrets
 from datetime import datetime, timedelta
 from urllib.parse import quote
 
+from starlette.background import BackgroundTask
+
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
@@ -162,11 +164,16 @@ async def forgot(request: Request):
         auth_event(request, "bot_check", "refused")
         return reply(request, status=400, detail="Please complete the check and try again", template="forgot.html")
     if limits.take_slot("reset-ip", ip, 20, 3600) and limits.take_slot("reset-email", data.get("email", ""), 5, 3600):
-        reset.request_reset(data.get("email", ""), config.public_url(request))
+        # sent after the reply, so an account's email takes no longer to answer than an unknown one
+        later = BackgroundTask(reset.request_reset, data.get("email", ""), config.public_url(request))
+    else:
+        later = None
     auth_event(request, "reset", "requested")
     if wants_json(request):
-        return JSONResponse({"ok": True, "detail": SENT})
-    return render(request, "forgot.html", sent=True, sent_to=data.get("email", "").strip())
+        return JSONResponse({"ok": True, "detail": SENT}, background=later)
+    page = render(request, "forgot.html", sent=True, sent_to=data.get("email", "").strip())
+    page.background = later
+    return page
 
 
 @router.get("/reset-password")
