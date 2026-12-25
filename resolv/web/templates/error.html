@@ -1,7 +1,4 @@
-{% include "_head.html" %}
-<div class="err-page" style="padding:var(--space-8);text-align:center">
-<span class="brand"><svg width="28" height="28"><use href="#mark"/></svg><b>resolv</b></span>
-<h1>{% if status_code == 404 %}Page not found{% else %}Something went wrong{% endif %}</h1>
-<p class="lede">{{ error or "That didn't work." }}</p>
-<p><a class="btn btn-primary" href="/app">Go to Home</a></p>
-</div></body></html>
+{% extends "_console.html" if owner else "_auth.html" %}
+{% block error %}{% endblock %}
+{% block card %}{% include "_error_body.html" %}{% endblock %}
+{% block main %}<div class="card" style="margin-top:80px">{% include "_error_body.html" %}</div>{% endblock %}
