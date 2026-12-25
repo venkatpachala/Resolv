@@ -21,8 +21,8 @@ def test_sign_up_lands_on_brand_details_with_a_session(client):
 
 
 def test_sign_up_refuses_a_short_password_and_a_used_email(client, owner):
-    short = client.post("/signup", json={"email": f"s-{uuid.uuid4().hex[:8]}@brand.test", "password": "short"})
-    taken = client.post("/signup", json={"email": owner["email"], "password": "correct-horse-battery"})
+    short = client.post("/signup", json={"email": f"s-{uuid.uuid4().hex[:8]}@brand.test", "password": "short", "brand": "Phase One Co"})
+    taken = client.post("/signup", json={"email": owner["email"], "password": "correct-horse-battery", "brand": "Phase One Co"})
     assert short.status_code == taken.status_code == 400
     assert SESSION_COOKIE not in short.cookies and SESSION_COOKIE not in taken.cookies
 
@@ -37,7 +37,7 @@ def test_wrong_password_and_unknown_email_get_the_same_answer(client, owner):
 
 def test_the_session_cookie_is_http_only_and_same_site_lax(client):
     created = client.post("/signup", data={"email": f"c-{uuid.uuid4().hex[:8]}@brand.test",
-                                           "password": "correct-horse-battery"}, follow_redirects=False)
+                                           "password": "correct-horse-battery", "brand": "Phase One Co"}, follow_redirects=False)
     header = created.headers["set-cookie"].lower()
     assert f"{SESSION_COOKIE}=" in header and "httponly" in header and "samesite=lax" in header
 
@@ -77,7 +77,7 @@ def test_locking_one_account_does_not_lock_another(client, owner):
     for _ in range(5):
         _login(client, owner["email"], "wrong-password-x")
     other = f"other-{uuid.uuid4().hex[:8]}@brand.test"
-    assert client.post("/signup", data={"email": other, "password": "correct-horse-battery"},
+    assert client.post("/signup", data={"email": other, "password": "correct-horse-battery", "brand": "Phase One Co"},
                        follow_redirects=False).status_code == 303
     client.cookies.clear()
     assert _login(client, owner["email"], owner["password"]).status_code == 429

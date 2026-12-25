@@ -20,7 +20,7 @@ def _login(client, email, password):
 def test_sign_up_log_in_and_log_out_are_counted(client):
     before = {k: _value(client, *k) for k in [("signup", "ok"), ("login", "ok"), ("logout", "ok")]}
     email = f"m-{uuid.uuid4().hex[:8]}@brand.test"
-    client.post("/signup", json={"email": email, "password": "correct-horse-battery"})
+    client.post("/signup", json={"email": email, "password": "correct-horse-battery", "brand": "Phase One Co"})
     client.post("/logout")
     _login(client, email, "correct-horse-battery")
     for key, was in before.items():
@@ -52,7 +52,7 @@ def test_reset_requests_and_resets_are_counted(client, owner, monkeypatch):
 def test_a_refused_bot_check_is_counted(client, monkeypatch):
     monkeypatch.setenv("TURNSTILE_SECRET_KEY", "test-only-turnstile-secret")
     before = _value(client, "bot_check", "refused")
-    client.post("/signup", json={"email": f"b-{uuid.uuid4().hex[:8]}@brand.test", "password": "correct-horse-battery"})
+    client.post("/signup", json={"email": f"b-{uuid.uuid4().hex[:8]}@brand.test", "password": "correct-horse-battery", "brand": "Phase One Co"})
     assert _value(client, "bot_check", "refused") == before + 1
 
 

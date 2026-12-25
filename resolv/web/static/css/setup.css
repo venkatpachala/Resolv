@@ -130,3 +130,6 @@
 .success p { color: var(--muted); max-width: 400px; }
 
 @media (prefers-reduced-motion: reduce) { .success .burst { animation: none; } }
+
+/* display:flex on .banner and .field-msg would otherwise beat the hidden attribute. */
+.auth [hidden] { display: none; }

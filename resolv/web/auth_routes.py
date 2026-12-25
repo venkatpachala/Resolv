@@ -9,6 +9,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from db.session import SessionLocal
+from observability.logging import log_event
 from resolv import config
 from resolv.auth import accounts, edge, limits, reset, sessions
 from resolv.auth.tokens import digest
@@ -19,6 +20,19 @@ from resolv.web.common import (auth_event, body, clear_session, render, reply, s
 router = APIRouter()
 STATE_SECONDS = 10 * 60
 INVALID = "Invalid email or password"
+SERVER_ERROR = "We couldn't create your account. Try again."
+
+
+def _report(request: Request, exc: Exception) -> None:
+    """Tell us what broke without writing the form (and the owner's email) into the log."""
+    log_event("signup_error", getattr(request.state, "request_id", ""), node="auth",
+              data={"type": type(exc).__name__})
+    try:
+        import sentry_sdk
+
+        sentry_sdk.capture_exception(exc)  # scrubbed by observability.sentry
+    except Exception:
+        pass
 
 
 def _signed_in(request: Request):
@@ -86,11 +100,23 @@ async def signup(request: Request):
         auth_event(request, "signup", "limited")
         return reply(request, status=429, detail="Too many sign-ups from this network. Try again later.",
                      template="signup.html", **context)
-    try:
-        row = accounts.create(data.get("email", ""), data.get("password", ""), data.get("brand", ""))
-    except ValueError as exc:
+    email, password, brand = data.get("email", ""), data.get("password", ""), data.get("brand", "").strip()
+    fields = accounts.sign_up_errors(email, password, brand)
+    row = None
+    if not fields:
+        try:
+            row = accounts.create(email, password, brand)
+        except ValueError as exc:  # taken between the check and the insert
+            fields = {"email": str(exc)}
+        except Exception as exc:
+            _report(request, exc)
+            auth_event(request, "signup", "failed")
+            return reply(request, status=500, detail=SERVER_ERROR, template="signup.html", **context)
+    if fields:
         auth_event(request, "signup", "refused")
-        return reply(request, status=400, detail=str(exc), template="signup.html", **context)
+        if wants_json(request):
+            return reply(request, status=400, detail=" ".join(fields.values()), fields=fields)
+        return render(request, "signup.html", status_code=400, fields=fields, **context)
     auth_event(request, "signup", "ok", method="password")
     return _land(request, row, "/app/brand", status_json=201)
 
