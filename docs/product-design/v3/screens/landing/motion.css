@@ -12,4 +12,9 @@
   .top.is-scrolled.is-light { background: color-mix(in srgb, var(--paper) 68%, transparent); }
   /* Topic strip: hold still while someone is reading it */
   .belt:hover .run { animation-play-state: paused; }
+  /* Buttons lift under the pointer and settle when pressed */
+  @media (hover: hover) {
+    .pill:hover { transform: translateY(-3px); }
+    .pill:active { transform: scale(.98); }
+  }
 }
