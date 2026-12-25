@@ -38,9 +38,9 @@ def home(request: Request, notice: str = ""):
 # ---- B1 brand -------------------------------------------------------------------------------
 
 @router.get("/brand")
-def brand_page(request: Request):
+def brand_page(request: Request, notice: str = ""):
     return render(request, "brand.html", section="brand", brand=profile.load(_owner(request).tenant_id),
-                  swatches=profile.SWATCHES)
+                  swatches=profile.SWATCHES, notice=notice)
 
 
 @router.post("/brand")
@@ -66,7 +66,7 @@ async def brand_save(request: Request):
         typed = {**current, **{k: v for k, v in data.items() if isinstance(v, str)}}
         return reply(request, status=400, detail=str(exc), template="brand.html", section="brand",
                      fields=exc.fields, brand=typed, swatches=profile.SWATCHES)
-    return _done(request, "/app?notice=brand-saved", {"brand": {k: v for k, v in saved.items() if k != "logo_size"}})
+    return _done(request, "/app/brand?notice=brand-saved", {"brand": {k: v for k, v in saved.items() if k != "logo_size"}})
 
 
 # ---- F2 Shopify and the Stripe card ----------------------------------------------------------

@@ -2,7 +2,6 @@
 {% block main %}
 <div class="page-head"><div class="t"><span class="eyebrow">{{ brand.name }}</span><h1>Home</h1></div></div>
 {% if notice == "password-updated" %}<div class="banner is-setup flash"><span class="text">Password updated.</span></div>{% endif %}
-{% if notice == "brand-saved" %}<div class="banner is-setup flash"><span class="text">Brand details saved.</span></div>{% endif %}
 {% set todo = steps | rejectattr("done") | rejectattr("optional") | list %}
 <div class="card">
   <div class="card-title">{% if todo %}Finish setting up{% else %}Setup is done{% endif %}</div>

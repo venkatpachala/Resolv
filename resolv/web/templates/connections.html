@@ -12,8 +12,8 @@
     <form method="post" action="/app/connections/shopify/disconnect" onsubmit="return confirm('Disconnect Shopify? Order checks stop until you connect again.')">
       <button class="btn btn-outline btn-sm" type="submit">Disconnect</button></form>
   {% elif shopify_on %}
-    <form method="get" action="/app/connections/shopify/start" style="display:flex;gap:var(--space-2)">
-      <input class="control" name="shop" placeholder="your-store.myshopify.com" required>
+    <form method="get" action="/app/connections/shopify/start" class="conn-form">
+      <label class="conn-field"><span class="field-label">Store address</span><input class="control" name="shop" placeholder="your-store.myshopify.com" required></label>
       <button class="btn btn-primary btn-sm" type="submit">Connect</button></form>
   {% else %}<span class="badge badge-needs">Not set up on this server</span>{% endif %}
   </div>
@@ -28,8 +28,8 @@
     <button class="btn btn-outline btn-sm" type="button" data-test="stripe">Test</button>
     <form method="post" action="/app/connections/stripe/disconnect"><button class="btn btn-outline btn-sm" type="submit">Disconnect</button></form>
   {% else %}
-    <form method="post" action="/app/connections/stripe" style="display:flex;gap:var(--space-2)">
-      <input class="control" name="key" type="password" placeholder="sk_test_… or rk_test_…" autocomplete="off" required>
+    <form method="post" action="/app/connections/stripe" class="conn-form">
+      <label class="conn-field"><span class="field-label">Stripe test key</span><input class="control" name="key" type="password" placeholder="sk_test_… or rk_test_…" autocomplete="off" required></label>
       <button class="btn btn-primary btn-sm" type="submit">Connect</button></form>
   {% endif %}
   </div>

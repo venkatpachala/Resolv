@@ -37,3 +37,21 @@
 .checklist .mk .icon { width: 14px; height: 14px; }
 .checklist .is-ok .mk { background: var(--lime); color: var(--lime-900); }
 .checklist .is-miss .mk { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+/* Settings forms */
+.brand-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+.conn-form { display: flex; gap: var(--space-2); align-items: flex-end; }
+.conn-field { display: grid; gap: 6px; }
+@media (max-width: 720px) {
+  .brand-fields { grid-template-columns: minmax(0, 1fr); }
+  .conn { grid-template-columns: 44px minmax(0, 1fr); }
+  .conn .acts { grid-column: 1 / -1; flex-wrap: wrap; }
+  .conn-form { width: 100%; }
+  .conn-field { flex: 1; min-width: 0; }
+}
+/* Narrow menu: icons only, and the words stay for screen readers */
+@media (max-width: 1024px) {
+  .side { padding-inline: 12px; }
+  .nav a { width: 48px; height: 48px; }
+  .nav a span, .side-foot .btn span { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .side-foot .btn { width: 48px; height: 48px; padding: 0; }
+}

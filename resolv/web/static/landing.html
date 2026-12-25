@@ -6,8 +6,8 @@
 <title>Resolv · Live chat that answers only from your policy</title>
 <meta name="description" content="Resolv answers returns, refunds and shipping questions on your Shopify store using your own policy. When the policy doesn't cover it, your team takes over.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 44 44'%3E%3Crect x='-6' y='-6' width='44' height='44' rx='11' fill='%230f0f0f'/%3E%3Cpath fill='%23dcf58f' fill-rule='evenodd' d='M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Lora:wght@400;500&amp;family=Manrope:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<link rel="preload" as="font" type="font/woff2" href="/_resolv/static/css/fonts/inter.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/_resolv/static/css/fonts/lora.woff2" crossorigin>
 <link rel="stylesheet" href="/_resolv/static/css/tokens.css">
 <link rel="stylesheet" href="/_resolv/static/css/base.css">
 <link rel="stylesheet" href="/_resolv/static/css/landing.css">
@@ -19,6 +19,7 @@
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="mark" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></symbol><symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6Z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M8 7h8M8 11h6"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="m8 16-4-4 4-4M16 8l4 4-4 4M14 4l-4 16"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h0"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h0"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9 4.5 4h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9-.8-.8-2.1-.8-2.9-.1Z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2Z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol><symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol><symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7"/></symbol><symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol></defs></svg>
 
+<a class="skip" href="#main">Skip to content</a>
 <header class="top" id="top">
   <div class="wrap">
     <a class="brand" href="#" aria-label="Resolv home"><svg><use href="#mark"/></svg><b>Resolv</b></a>
@@ -31,11 +32,14 @@
     <div class="end">
       <a class="login" href="/login">Log in</a>
       <a class="pill pill-lime" href="/signup">Start free</a>
+      <details class="menu"><summary aria-label="Menu"><i></i></summary>
+        <nav aria-label="Sections"><a href="#how">How it works</a><a href="#product">Product</a><a href="#guardrails">Guardrails</a><a href="#pricing">Pricing</a><a href="#faq">Questions</a><a href="/login">Log in</a></nav>
+      </details>
     </div>
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
 <!-- 1. Hero -->
 <section class="hero" data-header="dark">
   <div class="wrap">
@@ -44,22 +48,22 @@
       <h1><span class="line-in" style="--i:1">Live chat that answers,</span><span class="line-in" style="--i:2"><em>only</em> from your policy.</span></h1>
       <p class="lede line-in" style="--i:3">Resolv answers returns, refunds and shipping questions on your Shopify store, straight from the policy you already wrote. When the policy doesn't cover it, a person on your team takes over in the same chat.</p>
       <div class="ctas line-in" style="--i:4">
-        <a class="pill pill-paper" href="/signup">Start free</a>
-        <a class="pill pill-glass" href="#demo">See it live</a>
+        <a class="pill pill-lime" href="/signup">Start free</a>
+        <a class="pill pill-glass" href="#example">See an example</a>
       </div>
-      <p class="proof line-in" style="--i:5"><span><svg class="icon"><use href="#i-check"/></svg>Live in about 10 minutes</span><span><svg class="icon"><use href="#i-check"/></svg>No card to test</span><span><svg class="icon"><use href="#i-check"/></svg>Pause any time</span></p>
+      <p class="proof line-in" style="--i:5"><span><svg class="icon"><use href="#i-check"/></svg>Free to use</span><span><svg class="icon"><use href="#i-check"/></svg>No card needed</span><span><svg class="icon"><use href="#i-check"/></svg>Your team can step in any time</span></p>
     </div>
 
     <div class="seq" id="seq" aria-hidden="true">
       <div class="step" data-step="0">
-        <div class="ask"><span class="who">SL</span><span class="txt">My mug arrived cracked. Can I get a refund?</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="ask"><span class="who"><img src="/_resolv/static/img/sam.webp" width="144" height="144" alt=""></span><span class="txt">My mug arrived cracked. Can I get a refund?</span><span class="dots"><i></i><i></i><i></i></span></div>
       </div>
       <div class="step reply s1" data-step="1">
         <p>Sorry about that. Damaged items get a full refund within 30 days of delivery. Let's check the order first.</p>
-        <div class="order"><span class="thumb"><svg class="icon"><use href="#i-store"/></svg></span><span class="meta"><b>Order #1042</b><span>Ceramic pour-over · $56</span></span><span class="go">Verify order</span></div>
+        <div class="order"><span class="thumb"><img src="/_resolv/static/img/mug.webp" width="144" height="144" alt=""></span><span class="meta"><b>Order #1042</b><span>Ceramic mug · $28</span></span><span class="go">Verify order</span></div>
       </div>
       <div class="step" data-step="2">
-        <div class="ask"><span class="who">SL</span><span class="txt">Done. Photo of the crack is attached.</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="ask"><span class="who"><img src="/_resolv/static/img/sam.webp" width="144" height="144" alt=""></span><span class="txt">Done. Photo of the crack is attached.</span><span class="dots"><i></i><i></i><i></i></span></div>
       </div>
       <div class="step reply s3" data-step="3">
         <p>Thanks, Sam. I've sent your photo to the Juniper &amp; Co. team. They'll confirm the refund within 1 business day.</p>
@@ -69,30 +73,30 @@
   </div>
 </section>
 
-<!-- 2. Topic belt -->
-<section class="belt-sec" aria-label="Topics Resolv answers">
-  <div class="wrap"><p>Built for the questions <b>every store gets, every day</b></p></div>
-  <div class="belt">
-    <div class="run"><span>Returns</span><span>Refunds</span><span>Shipping times</span><span>Exchanges</span><span>Damaged items</span><span>Warranty</span><span>Order status</span><span>Cancellations</span><span>Final sale</span></div>
-    <div class="run" aria-hidden="true"><span>Returns</span><span>Refunds</span><span>Shipping times</span><span>Exchanges</span><span>Damaged items</span><span>Warranty</span><span>Order status</span><span>Cancellations</span><span>Final sale</span></div>
+<!-- 2. Topics -->
+<section class="topics" aria-label="Topics Resolv answers">
+  <div class="wrap">
+    <p>Built for the questions <b>every store gets, every day</b></p>
+    <ul><li>Returns</li><li>Refunds</li><li>Shipping times</li><li>Exchanges</li><li>Damaged items</li><li>Warranty</li><li>Order status</li><li>Cancellations</li><li>Final sale</li></ul>
   </div>
 </section>
 
 <!-- 3. One chat, three jobs -->
 <section class="sec" id="how">
   <div class="wrap">
-    <div class="say"><div class="say-in">
-      <p class="over">One chat. Three jobs.</p>
-      <div class="split" style="margin-top:16px">
-        <h2><span>Answers that are right,</span><span>and <u>honest when they can't be</u></span></h2>
-        <p>Most store chats guess. Resolv answers from your policy, says plainly when the policy is silent, and brings in your team, in the same window and the same conversation.</p>
+    <div>
+      <p class="over">How it works</p>
+      <div class="split">
+        <h2>One chat. <u>Three jobs.</u></h2>
+        <p>Pick a job below to see what your shopper sees.</p>
       </div>
-    </div></div>
+    </div>
 
-    <div class="stagebox" id="demo" aria-hidden="true">
-      <div class="scene is-on" data-scene="0">
+    <div class="stagebox" id="example">
+      <img src="/_resolv/static/img/shopper.webp" width="1920" height="1080" alt="" class="photo" loading="lazy" decoding="async">
+      <div class="scene is-on" role="tabpanel" id="job-0" aria-labelledby="job-tab-0" tabindex="0">
         <div class="chatcard">
-          <div class="hd"><span class="av"><svg><use href="#mark"/></svg></span><span class="t"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></span><svg class="icon"><use href="#i-x"/></svg></div>
+          <div class="hd"><span class="av"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></span></div>
           <div class="me"><p>How long does a refund take?</p></div>
           <div class="bot">
             <p>Once your return reaches us, the refund goes back to your original payment within 5–7 business days.</p>
@@ -105,44 +109,44 @@
           </div>
         </div>
       </div>
-      <div class="scene" data-scene="1">
+      <div class="scene" role="tabpanel" id="job-1" aria-labelledby="job-tab-1" tabindex="0">
         <div class="chatcard">
-          <div class="hd"><span class="av"><svg><use href="#mark"/></svg></span><span class="t"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></span><svg class="icon"><use href="#i-x"/></svg></div>
-          <div class="me"><p>Can I return a board I had engraved?</p></div>
+          <div class="hd"><span class="av"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="t"><b>Juniper &amp; Co.</b><span>Answers from our policies</span></span></div>
+          <div class="me"><p>My engraved board arrived scratched. Can I return it?</p></div>
           <div class="bot">
             <p>I couldn't find engraved items in Juniper &amp; Co.'s policy, so I won't guess. The team can give you a real answer.</p>
             <div class="chips"><span class="chip is-strong">Ask the team</span><span class="chip is-else">Something else</span></div>
           </div>
         </div>
       </div>
-      <div class="scene" data-scene="2">
+      <div class="scene" role="tabpanel" id="job-2" aria-labelledby="job-tab-2" tabindex="0">
         <div class="chatcard">
-          <div class="hd"><span class="av is-person">MR</span><span class="t"><b>Maya from Juniper &amp; Co.</b><span>Usually replies within a day</span></span><svg class="icon"><use href="#i-x"/></svg></div>
-          <div class="me"><p>Can I return a board I had engraved?</p></div>
+          <div class="hd"><span class="av is-person" aria-hidden="true"><img src="/_resolv/static/img/maya.webp" width="144" height="144" alt="" loading="lazy" decoding="async"></span><span class="t"><b>Maya from Juniper &amp; Co.</b><span>Usually replies within a day</span></span></div>
+          <div class="me"><p>My engraved board arrived scratched. Can I return it?</p></div>
           <div class="bot">
-            <p class="joined"><span class="av is-person">MR</span>Maya from Juniper &amp; Co. joined</p>
-            <div class="person"><span class="av is-person">MR</span><p>Hi Sam, engraved pieces are usually final sale. Yours arrived scratched, so we're sending a new one today.</p></div>
+            <p class="joined">Maya from Juniper &amp; Co. joined</p>
+            <div class="person"><span class="av is-person" aria-hidden="true"><img src="/_resolv/static/img/maya.webp" width="144" height="144" alt="" loading="lazy" decoding="async"></span><p>Hi Sam, engraved pieces are usually final sale. Yours arrived scratched, so we're sending a new one today.</p></div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="tabs" role="tablist">
-      <button class="tab is-on" role="tab" aria-selected="true" data-tab="0"><span class="track"><i></i></span><b>Answers</b><span>Plain answers to policy questions, in your shopper's own words.</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="1"><span class="track"><i></i></span><b>Knows what it doesn't know</b><span>If your policy is silent, Resolv says so instead of inventing a rule.</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="2"><span class="track"><i></i></span><b>Your team when it matters</b><span>Tricky chats land in your inbox, and you reply in the same chat.</span></button>
+    <div class="tabs" role="tablist" aria-label="Three jobs">
+      <button class="tab is-on" type="button" role="tab" id="job-tab-0" aria-controls="job-0" aria-selected="true"><b>Answers questions</b><span>In plain words, with the details that matter.</span></button>
+      <button class="tab" type="button" role="tab" id="job-tab-1" aria-controls="job-1" aria-selected="false" tabindex="-1"><b>Admits a gap</b><span>No invented rules when something isn't covered.</span></button>
+      <button class="tab" type="button" role="tab" id="job-tab-2" aria-controls="job-2" aria-selected="false" tabindex="-1"><b>Brings in your team</b><span>Someone replies from your inbox, in the same chat.</span></button>
     </div>
   </div>
 </section>
 
 <!-- 4. Product: answers, orders, photos -->
-<section class="sec" id="product" style="padding-bottom:192px">
+<section class="sec" id="product">
   <div class="wrap">
     <div>
       <p class="over">Support agent</p>
-      <div class="split" style="margin-top:12px">
-        <h2 style="font-size:40px"><span>Answers, order checks and photos,</span><span>all in one chat</span></h2>
-        <p style="font-size:16px;padding:0;flex-basis:500px">Resolv handles the questions that fill your inbox: what the policy says, where an order stands, and what to do about a damaged item. Shoppers get it done without writing an email.</p>
+      <div class="split">
+        <h2>Order checks and photos, in the same chat</h2>
+        <p>Where an order stands, and what to do about a damaged item, without anyone writing an email.</p>
       </div>
     </div>
 
@@ -158,9 +162,9 @@
       </div>
       <div class="fcard">
         <div class="shot">
-          <div class="photo-msg"><div class="ph"></div><p class="bub-me">The handle snapped off in the box.</p></div>
+          <div class="photo-msg"><div class="ph"><img src="/_resolv/static/img/broken.webp" width="640" height="448" alt="" loading="lazy" decoding="async"></div><p class="bub-me">The handle snapped off in the box.</p></div>
           <p class="bub-bot">Thanks for the photo. It's on your case now, so the team can approve a replacement without asking again.</p>
-          <div class="thumbs"><i class="is-full"></i><i><svg class="icon"><use href="#i-plus"/></svg></i><i><svg class="icon"><use href="#i-plus"/></svg></i></div>
+          <div class="thumbs"><i class="is-full"><img src="/_resolv/static/img/broken.webp" width="640" height="448" alt="" loading="lazy" decoding="async"></i><i><svg class="icon"><use href="#i-plus"/></svg></i><i><svg class="icon"><use href="#i-plus"/></svg></i></div>
         </div>
         <div class="cap"><b>Photos for damaged items</b><span>Shoppers attach up to five photos. Your team sees them on the case, with no back-and-forth email.</span></div>
       </div>
@@ -184,20 +188,20 @@
               </div>
               <div class="m">
                 <p class="handed"><svg class="icon"><use href="#i-check"/></svg>Verified. Here's your order.</p>
-                <div class="order"><span class="thumb"><svg class="icon"><use href="#i-store"/></svg></span><span class="meta"><b>Order #1042</b><span>Ceramic pour-over · Delivered</span></span></div>
+                <div class="order"><span class="thumb"><img src="/_resolv/static/img/mug.webp" width="144" height="144" alt=""></span><span class="meta"><b>Order #1042</b><span>Ceramic mug · Delivered</span></span></div>
               </div>
-              <div class="photo-msg m"><div class="ph"></div><p class="bub-me">The handle snapped off in the box.</p></div>
+              <div class="photo-msg m"><div class="ph"><img src="/_resolv/static/img/broken.webp" width="640" height="448" alt="" loading="lazy" decoding="async"></div><p class="bub-me">The handle snapped off in the box.</p></div>
               <p class="bub-bot m">Thanks for the photo. It's on your case now, so the team can approve a replacement without asking again.</p>
             </div></div>
           </div>
           <div class="case">
             <p class="lbl">Your team's inbox</p>
             <b>Damaged item</b>
-            <p>Order #1042<br>Ceramic pour-over</p>
+            <p>Order #1042<br>Ceramic mug</p>
             <div class="slot"></div>
             <p class="tick"><svg class="icon"><use href="#i-check"/></svg>Photo on the case</p>
           </div>
-          <div class="fly photo-msg"><div class="ph"></div></div>
+          <div class="fly photo-msg"><div class="ph"><img src="/_resolv/static/img/broken.webp" width="640" height="448" alt="" loading="lazy" decoding="async"></div></div>
         </div>
       </div>
     </div>
@@ -217,7 +221,7 @@
         </div>
         <div>
           <h3><span>Your policy.</span><span>Plain answers.</span></h3>
-          <p>Paste your returns, shipping and warranty pages. Shoppers ask in their own words; Resolv answers only with what your policy says, and leaves out what it doesn't.</p>
+          <p>Upload your returns, shipping and warranty policy. Shoppers ask in their own words; Resolv answers only with what your policy says, and leaves out what it doesn't.</p>
         </div>
       </div>
       <div class="shot">
@@ -240,11 +244,11 @@
 
 <!-- 5. Band -->
 <section class="band" data-header="dark">
-  <div class="big" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+  <img src="/_resolv/static/img/shop.webp" width="1920" height="1080" alt="" class="photo" loading="lazy" decoding="async">
   <div class="wrap">
     <h2>Try it on your own policy</h2>
-    <p>Paste a policy, throw ten hard questions at it, and decide in minutes. Free while you test.</p>
-    <a class="pill pill-paper" href="/signup">Get started free</a>
+    <p>Upload it, ask ten hard questions, and decide for yourself.</p>
+    <a class="pill pill-lime" href="/signup">Start free</a>
   </div>
 </section>
 
@@ -255,33 +259,30 @@
     <div style="display:grid;gap:20px">
       <p class="over">Guardrails</p>
       <div class="split is-tight">
-        <h2>Built to say less, never to make things up.</h2>
-        <p>Every answer passes the same checks before a shopper sees it. If one fails, Resolv says it doesn't know and offers your team.</p>
+        <h2>Four safeguards on every chat</h2>
+        <p>They are always on. There is nothing to set up.</p>
       </div>
     </div>
     <ul class="guards">
-      <li><svg class="icon"><use href="#i-book"/></svg><div><b>Policy only</b><span>Answers come from your documents, nothing else</span></div></li>
+      <li><svg class="icon"><use href="#i-book"/></svg><div><b>Policy only</b><span>Answers come only from your documents</span></div></li>
       <li><svg class="icon"><use href="#i-help"/></svg><div><b>Says when it doesn't know</b><span>A gap in your policy is a handoff, not a guess</span></div></li>
       <li><svg class="icon"><use href="#i-lock"/></svg><div><b>Orders need a code</b><span>No order details until the shopper verifies</span></div></li>
       <li><svg class="icon"><use href="#i-hand"/></svg><div><b>A person on request</b><span>"Talk to a person" always works, at any point</span></div></li>
-      <li><svg class="icon"><use href="#i-pause"/></svg><div><b>Pause in one click</b><span>Turn the chat off instantly from your console</span></div></li>
     </ul>
-    <!-- The same five checks, one at a time. Wide screens with motion on only; motion.js turns it on. -->
+    <!-- The same four safeguards, one at a time. Wide screens with motion on only; motion.js turns it on. -->
     <div class="gr" aria-hidden="true">
       <div class="gr-in">
         <ul class="gr-rail"><li class="line"><i></i></li>
-          <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><b>Policy only</b><span>Answers come from your documents, nothing else</span></li>
+          <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><b>Policy only</b><span>Answers come only from your documents</span></li>
           <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><b>Says when it doesn't know</b><span>A gap in your policy is a handoff, not a guess</span></li>
           <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><b>Orders need a code</b><span>No order details until the shopper verifies</span></li>
           <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><b>A person on request</b><span>"Talk to a person" always works, at any point</span></li>
-          <li><span class="dot"><svg class="icon"><use href="#i-check"/></svg></span><b>Pause in one click</b><span>Turn the chat off instantly from your console</span></li>
         </ul>
         <div class="gr-stage">
-          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-book"/></svg>Check 1 of 5<b>Policy only</b></p><div class="gr-body"><p class="bub-me">How long do I have to return a mug?</p><p class="bub-bot">You have <mark>30 days from delivery</mark>, unused and in its box.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>Found in your returns policy</p></div>
-          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-help"/></svg>Check 2 of 5<b>Says when it doesn't know</b></p><div class="gr-body"><p class="bub-me">Can I return a board I had engraved?</p><p class="bub-bot">I couldn't find engraved items in the policy, so <mark>I won't guess</mark>. The team can give you a real answer.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>Not in your policy, so no answer made up</p></div>
-          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-lock"/></svg>Check 3 of 5<b>Orders need a code</b></p><div class="gr-body"><p class="bub-me">Where's my order #1042?</p><p class="bub-bot">Happy to check. First, enter the <mark>6-digit code</mark> I sent to the email on that order.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>No order details shared yet</p></div>
-          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-hand"/></svg>Check 4 of 5<b>A person on request</b></p><div class="gr-body"><p class="bub-me">Can I talk to someone?</p><p class="bub-bot">Of course. <mark>Your chat is with the team</mark> now, so you won't have to repeat yourself.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>Handed to a person</p></div>
-          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-pause"/></svg>Check 5 of 5<b>Pause in one click</b></p><div class="gr-body"><div class="gr-switch"><span>Chat on your store</span><i><s></s></i></div><p class="bub-bot">Paused. Shoppers see <mark>your support email</mark> until you turn it back on.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>Off right away</p></div>
+          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-book"/></svg>Safeguard 1 of 4<b>Policy only</b></p><div class="gr-body"><p class="bub-me">How long do I have to return a mug?</p><p class="bub-bot">You have <mark>30 days from delivery</mark>, unused and in its box.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>Found in your returns policy</p></div>
+          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-help"/></svg>Safeguard 2 of 4<b>Says when it doesn't know</b></p><div class="gr-body"><p class="bub-me">Can I return a board I had engraved?</p><p class="bub-bot">I couldn't find engraved items in the policy, so <mark>I won't guess</mark>. The team can give you a real answer.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>Not in your policy, so no answer made up</p></div>
+          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-lock"/></svg>Safeguard 3 of 4<b>Orders need a code</b></p><div class="gr-body"><p class="bub-me">Where's my order #1042?</p><p class="bub-bot">Happy to check. First, enter the <mark>6-digit code</mark> I sent to the email on that order.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>No order details shared yet</p></div>
+          <div class="gr-card"><p class="gr-top"><svg class="icon"><use href="#i-hand"/></svg>Safeguard 4 of 4<b>A person on request</b></p><div class="gr-body"><p class="bub-me">Can I talk to someone?</p><p class="bub-bot">Of course. <mark>Your chat is with the team</mark> now, so you won't have to repeat yourself.</p></div><p class="gr-pass"><svg class="icon"><use href="#i-check"/></svg>Handed to a person</p></div>
         </div>
       </div>
     </div>
@@ -294,49 +295,44 @@
   <div class="wrap">
     <div class="wear-track"><div class="side2">
       <div class="txt">
-        <h2>Your store. Your rules. Your voice.</h2>
-        <p>Your logo, your greeting, your quick replies. Decide which topics Resolv answers and which go straight to your team.</p>
-        <ul class="wear-list" aria-hidden="true"><li>Juniper &amp; Co.</li><li>Fern &amp; Field</li><li>Oat Supply</li></ul>
+        <h2>Your store.<br>Your look.</h2>
+        <p>Set your name, logo, colour and support hours once, in Settings.</p>
+        <p class="soon"><b>Coming soon</b>Your logo and colour inside the live chat, as pictured.</p>
+        <ul class="wear-list" aria-hidden="true"><li>Juniper &amp; Co.</li><li>Fern &amp; Field</li></ul>
       </div>
       <div class="panelx">
         <div class="shot" aria-hidden="true">
           <div class="minis">
             <div class="setcard">
-              <b>Brand settings</b>
-              <span class="lbl">Logo &amp; color</span>
-              <div class="row"><span class="swatch"></span>Juniper &amp; Co.</div>
-              <hr>
-              <span class="lbl">Quick replies</span>
-              <div class="chips"><span class="chip">Start a return</span><span class="chip">Shipping times</span><span class="chip">Track my order</span></div>
-              <hr>
-              <span class="lbl">Topic rules</span>
-              <div class="row"><span class="tag is-answer">Answer</span>Returns &amp; refunds</div>
-              <div class="row"><span class="tag is-answer">Answer</span>Shipping</div>
-              <div class="row"><span class="tag is-person">Person</span>Wholesale orders</div>
+              <b>Brand details</b>
+              <span class="lbl">Brand name</span><span class="val" data-k="name">Juniper &amp; Co.</span>
+              <span class="lbl">Support email</span><span class="val" data-k="email">care@juniper.example</span>
+              <span class="lbl">Support hours</span><span class="val" data-k="hours">Mon–Sat, 10:00–19:00</span>
+              <span class="lbl">Brand colour</span><span class="val"><i class="swatch"></i><span data-k="colour">DCF58F</span></span>
             </div>
             <div class="wmini">
-              <div class="hd"><span class="av"><svg><use href="#mark"/></svg></span><div><b>Juniper &amp; Co.</b><span>Answers from our policies</span></div></div>
+              <div class="hd"><span class="av"><svg><use href="#mark"/></svg></span><div><b data-k="name">Juniper &amp; Co.</b><span>Answers from our policies</span></div></div>
               <div class="bd">
-                <h4>Hi there, welcome to Juniper &amp; Co.</h4>
-                <p>Ask about returns, shipping or an order. A person is one tap away.</p>
-                <div class="chips"><span class="chip">Start a return</span><span class="chip">Shipping times</span><span class="chip">Track my order</span></div>
+                <p class="bub-me" data-k="ask">Can I return a lamp I opened?</p>
+                <p class="mine" data-k="reply">Yes, within 30 days, as long as it's unused and in its box.</p>
               </div>
               <div class="ft"><div class="bar">Ask anything…<i><svg class="icon"><use href="#i-send"/></svg></i></div><span class="pw"><svg><use href="#mark"/></svg>Powered by Resolv</span></div>
             </div>
           </div>
         </div>
-        <div class="cap"><b>Brand settings</b><span>Set your logo, greeting, quick replies and topic rules once. The chat follows them everywhere.</span></div>
+        <div class="cap"><b>Brand details</b><span>Set once in Settings, used everywhere your shoppers see you.</span></div>
       </div>
     </div></div>
   </div>
 </section>
 
 <!-- 8. Dashboard -->
-<section class="sec" style="padding-top:24px">
+<section class="sec">
   <div class="wrap">
     <div class="side2">
-      <div class="txt" style="gap:36px">
-        <h2>See exactly what chat is resolving.</h2>
+      <div class="txt">
+        <p class="soon"><b>Coming soon</b>We are building this view now.</p>
+        <h2>See what your chat is resolving</h2>
         <ul class="ticks">
           <li><svg class="icon"><use href="#i-check"/></svg>How many questions were answered without a person</li>
           <li><svg class="icon"><use href="#i-check"/></svg>Where shoppers asked for your team</li>
@@ -366,18 +362,42 @@
             </div>
           </div>
         </div>
-        <div class="cap"><b>Home dashboard</b><span>Chats, handoffs and policy gaps in one view. Shown with sample data.</span></div>
+        <div class="cap"><b>Dashboard preview</b><span>Not in the console yet. The numbers are made up to show the layout.</span></div>
       </div>
+    </div>
+  </div>
+</section>
+<!-- 9. Pricing and questions -->
+<section class="sec ask-sec" id="pricing">
+  <div class="wrap">
+    <div class="price">
+      <p class="over">Pricing</p>
+      <h2>Free to use</h2>
+      <p>There is no paid plan and no card to enter. Sign up, upload your policy and start testing.</p>
+      <ul class="ticks">
+        <li><svg class="icon"><use href="#i-check"/></svg>Answers from your own policy</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>Order checks and photos from shoppers</li>
+        <li><svg class="icon"><use href="#i-check"/></svg>An inbox for your team</li>
+      </ul>
+    </div>
+    <div class="faq" id="faq">
+      <h2>Good to know</h2>
+      <details open><summary>What do I need to start?</summary><p>An email address, and your returns and shipping policy as a PDF. You can connect Shopify and Stripe later.</p></details>
+      <details><summary>How do I add it to my Shopify store?</summary><p>Copy one line of code from the Install page into your theme. You run a short test chat first, then we switch on live access for your store by hand.</p></details>
+      <details><summary>Can it send refunds on its own?</summary><p>Only within the limit set for your store, and only when live access is on. Anything above that waits for a person on your team to approve.</p></details>
+      <details><summary>What happens to my shoppers' data?</summary><p>Your policy, chats and cases are kept separate from every other brand's. Replies are written by an AI model from OpenAI, so chat text is sent there to be answered. You can ask us to delete your data from the <a href="/privacy">Privacy page</a>.</p></details>
+      <details><summary>Which languages does it speak?</summary><p>English is the only language we have tested so far.</p></details>
+      <details><summary>How do I reach you?</summary><p>Send a message from the <a href="/support">Support page</a>.</p></details>
     </div>
   </div>
 </section>
 </main>
 
-<!-- 9. Final call to action -->
-<section class="final" data-header="dark" id="pricing">
+<!-- 10. Final call to action -->
+<section class="final" data-header="dark">
   <div class="wrap">
-    <h2>Turn every policy question into <u>a resolved one.</u></h2>
-    <div class="ctas"><a class="pill pill-paper" href="/signup">Start free</a><a class="pill pill-glass" href="#demo">See it live</a></div>
+    <h2>Turn every policy question into <u>a&nbsp;resolved&nbsp;one.</u></h2>
+    <div class="ctas"><a class="pill pill-lime" href="/signup">Start free</a><a class="pill pill-glass" href="#example">See an example</a></div>
   </div>
 </section>
 
@@ -387,15 +407,15 @@
       <div class="who">
         <a class="brand" href="#"><svg><use href="#mark"/></svg><b>Resolv</b></a>
         <p>Policy answers for Shopify stores</p>
-        <div class="badges"><span><svg class="icon"><use href="#i-lock"/></svg>Encrypted in transit</span><span><svg class="icon"><use href="#i-book"/></svg>Your data, your policy</span><span><svg class="icon"><use href="#i-pause"/></svg>Pause any time</span></div>
+        <div class="badges"><span><svg class="icon"><use href="#i-lock"/></svg>Encrypted in transit</span><span><svg class="icon"><use href="#i-book"/></svg>Kept separate per brand</span></div>
       </div>
       <div class="links">
-        <div><p>Product</p><ul><li><a href="#how">How it works</a></li><li><a href="#guardrails">Guardrails</a></li><li><a href="#pricing">Pricing</a></li><li><a href="/status">Status</a></li></ul></div>
+        <div><p>Product</p><ul><li><a href="#how">How it works</a></li><li><a href="#guardrails">Guardrails</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">Questions</a></li><li><a href="/status">Status</a></li></ul></div>
         <div><p>Resources</p><ul><li><a href="/docs">Docs</a></li><li><a href="/support">Support</a></li></ul></div>
         <div><p>Legal</p><ul><li><a href="/terms">Terms</a></li><li><a href="/privacy">Privacy</a></li></ul></div>
       </div>
     </div>
-    <div class="base"><span>© 2026 Resolv</span><a class="ok" href="/status"><i></i>System status</a><span>Made for Shopify stores</span></div>
+    <div class="base"><span>© 2026 Resolv</span><a class="ok" href="/status"><i></i>System status</a><span>Photos are AI-made examples, not real customers.</span></div>
   </div>
 </footer>
 
@@ -413,40 +433,42 @@
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  // Hero: the shopper types, Resolv answers, step by step, then it loops
+  // Hero: the shopper types, Resolv answers, step by step. It plays once and stays on the last step.
   const steps = [...document.querySelectorAll("#seq .step")];
   const asks = steps.map(s => s.querySelector(".ask"));
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function play() {
     if (reduce) return;
-    for (;;) {
-      steps.forEach((s, i) => { s.classList.toggle("is-hidden", i > 0); if (asks[i]) asks[i].classList.add("is-typing"); });
-      await wait(700); asks[0].classList.remove("is-typing");
-      await wait(600); steps[1].classList.remove("is-hidden");
-      await wait(900); steps[2].classList.remove("is-hidden");
-      await wait(800); asks[2].classList.remove("is-typing");
-      await wait(600); steps[3].classList.remove("is-hidden");
-      await wait(7000);
-    }
+    steps.forEach((s, i) => { s.classList.toggle("is-hidden", i > 0); if (asks[i]) asks[i].classList.add("is-typing"); });
+    await wait(700); asks[0].classList.remove("is-typing");
+    await wait(600); steps[1].classList.remove("is-hidden");
+    await wait(900); steps[2].classList.remove("is-hidden");
+    await wait(800); asks[2].classList.remove("is-typing");
+    await wait(600); steps[3].classList.remove("is-hidden");
   }
   play();
 
-  // Stage: three chats take turns, the tab bar fills over 7 seconds
-  const scenes = [...document.querySelectorAll(".scene")];
+  // Three jobs: tabs that change only when the visitor picks one (click, or arrow keys)
   const tabs = [...document.querySelectorAll(".tab")];
-  let cur = 0, timer;
-  function show(n) {
-    cur = n;
-    scenes.forEach((s, i) => s.classList.toggle("is-on", i === n));
-    tabs.forEach((t, i) => {
-      t.classList.remove("is-on"); t.setAttribute("aria-selected", i === n);
-      if (i === n) { void t.offsetWidth; t.classList.add("is-on"); }
+  const panels = tabs.map(t => document.getElementById(t.getAttribute("aria-controls")));
+  const show = n => tabs.forEach((t, i) => {
+    t.classList.toggle("is-on", i === n); t.setAttribute("aria-selected", i === n); t.tabIndex = i === n ? 0 : -1;
+    panels[i].classList.toggle("is-on", i === n);
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => show(i));
+    t.addEventListener("keydown", e => {
+      const next = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault(); show(next); tabs[next].focus();
     });
-    clearTimeout(timer);
-    if (!reduce) timer = setTimeout(() => show((cur + 1) % scenes.length), 7000);
-  }
-  tabs.forEach((t, i) => t.addEventListener("click", () => show(i)));
-  show(0);
+  });
+
+  // Small-screen menu: closes after a choice, on Escape, or on a tap outside it
+  const menu = document.querySelector(".menu");
+  menu.addEventListener("click", e => { if (e.target.closest("a")) menu.open = false; });
+  document.addEventListener("click", e => { if (!menu.contains(e.target)) menu.open = false; });
+  menu.addEventListener("keydown", e => { if (e.key === "Escape") { menu.open = false; menu.firstElementChild.focus(); } });
 })();
 </script>
 </body>

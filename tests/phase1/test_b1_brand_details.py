@@ -36,9 +36,10 @@ def test_brand_details_are_saved_and_shown_again(signed_in, owner):
     assert "care@acme.example" in page and "Mon–Sat, 10:00–19:00" in page and 'value="DCF58F"' in page
 
 
-def test_the_form_post_goes_back_home_with_a_notice(signed_in):
+def test_the_form_post_stays_on_the_page_and_says_saved(signed_in):
     response = _save(signed_in)
-    assert response.status_code == 303 and response.headers["location"] == "/app?notice=brand-saved"
+    assert response.status_code == 303 and response.headers["location"] == "/app/brand?notice=brand-saved"
+    assert "Saved." in signed_in.get(response.headers["location"]).text
 
 
 @pytest.mark.parametrize("field,value", [

@@ -8,10 +8,11 @@
   </div>
 {% endmacro %}
 {% block settings %}
+{% if notice == "brand-saved" %}<div class="banner is-setup flash" role="status"><span class="text">Saved. <a class="btn-link" href="/app">Back to Home</a></span></div>{% endif %}
 <form class="form card" method="post" action="/app/brand" enctype="multipart/form-data">
   <div class="card-title">Brand details</div>
   <p class="field-msg">Shoppers see this in the chat, and handoff emails use your support address.</p>
-  <div class="fields two" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);align-items:start">
+  <div class="fields two brand-fields">
     {{ field("name", "Brand name", attrs='required maxlength="128" autocomplete="organization"') }}
     {{ field("website", "Website", placeholder="mybrand.com", attrs='required') }}
     {{ field("support_email", "Support email", "email", "Used in handoff messages and alerts", placeholder="care@mybrand.com", attrs='required') }}

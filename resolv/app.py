@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
@@ -155,7 +156,7 @@ app.add_api_route("/_resolv/dev/error", dev_error, include_in_schema=False)
 app.add_api_route("/app/_dev/error", dev_error, include_in_schema=False)
 
 
-app.mount("/_resolv/static", StaticFiles(directory=str(STATIC)), name="resolv-static")
+app.mount("/_resolv/static", GZipMiddleware(StaticFiles(directory=str(STATIC)), minimum_size=1000), name="resolv-static")
 app.include_router(auth_routes.router)
 app.include_router(app_routes.router)
 
@@ -171,6 +172,13 @@ def landing(request: Request):
     page = page.replace(start_free, start_free + '\n      <a class="pill pill-paper" href="/app" data-console>Console</a>', 1)
     page = page.replace("</body>", '<script src="/_resolv/static/js/console.js"></script>\n</body>', 1)
     return HTMLResponse(page, headers={"cache-control": "no-store"})
+
+
+@app.get("/pricing", include_in_schema=False)
+def pricing():
+    """The old price page is retired. Pricing lives on the landing page."""
+    return RedirectResponse("/#pricing", status_code=302)
+
 
 @app.head("/health", include_in_schema=False)
 async def health_head():  # uptime monitors send HEAD; GET /health (below, legacy) also checks the database

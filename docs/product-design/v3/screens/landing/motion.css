@@ -10,65 +10,53 @@
   /* Top menu: frosted glass once the page has moved (motion.js adds is-scrolled) */
   .top.is-scrolled { backdrop-filter: blur(20px) saturate(1.6); background: color-mix(in srgb, var(--ink) 45%, transparent); }
   .top.is-scrolled.is-light { background: color-mix(in srgb, var(--paper) 68%, transparent); }
-  /* Topic strip: hold still while someone is reading it */
-  .belt:hover .run { animation-play-state: paused; }
   /* Buttons lift under the pointer and settle when pressed */
   @media (hover: hover) {
     .pill:hover { transform: translateY(-3px); }
     .pill:active { transform: scale(.98); }
   }
-  /* Statement: words darken with the scroll, then a line draws under the promise. motion.js splits the
-     words and adds is-live; is-pinned (wide screens only) holds the statement still while that happens. */
-  .say.is-live u { border-color: transparent; }
-  .say .w { position: relative; display: inline-block; }
-  .say u .w::after { content: ""; position: absolute; left: 0; right: -.27em; bottom: -2px; height: 3px; background: var(--lime-600); transform: scaleX(var(--draw, 0)); transform-origin: left; }
-  .say u .w:last-child::after { right: 0; }
-  .say.is-pinned { height: 220vh; margin-top: -72px; }
-  .say.is-pinned .say-in { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; }
-  .say.is-pinned .split { flex-direction: column; gap: 28px; }
-  .say.is-pinned h2 { font-size: clamp(56px, 5.6vw, 76px); line-height: 1.16; letter-spacing: -.02em; }
-  .say.is-pinned .split p { flex: none; max-width: 620px; padding: 0; }
-  /* Chat story: one chat plays both cards' stories while it stays pinned for three screens. The cards
+  /* Chat story: one chat plays both cards' stories while it stays pinned. The cards
      stay in the page for screen readers. */
-  .story.is-pinned { display: block; height: 400vh; }
+  .story.is-pinned { display: block; height: 250vh; }
   .duo:has(+ .story.is-pinned) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .story-in { position: sticky; top: 0; height: 100vh; padding-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 56px; align-items: center; }
-  .story-steps { display: grid; gap: 40px; }
-  .st { display: grid; gap: 10px; }
-  .st .bar { height: 2px; margin-bottom: 10px; background: var(--ink-200); overflow: hidden; }
+  .story-in { position: sticky; top: 0; height: 100vh; padding-top: calc(64 * var(--u)); display: grid; grid-template-columns: minmax(0, 1fr) calc(760 * var(--u)); gap: calc(56 * var(--u)); align-items: center; }
+  .story-steps { display: grid; gap: calc(40 * var(--u)); }
+  .st { display: grid; gap: calc(10 * var(--u)); }
+  .st .bar { height: 2px; margin-bottom: calc(10 * var(--u)); background: var(--ink-200); overflow: hidden; }
   .st .bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
-  .st b { font: 400 28px/1.25 var(--font-serif); color: var(--ink); }
-  .st > span:last-child { font-size: 16px; line-height: 1.45; color: var(--muted); }
-  .story-stage { position: relative; height: min(620px, calc(100vh - 112px)); border-radius: var(--r-xl); overflow: hidden; background: linear-gradient(150deg, var(--lime-50), var(--lime-200) 60%, var(--lime)); }
-  .talk { position: absolute; left: 28px; top: 32px; bottom: 32px; width: 350px; display: flex; flex-direction: column; }
+  .st b { font: 400 calc(32 * var(--u))/1.25 var(--font-serif); color: var(--ink); }
+  .st > span:last-child { font-size: calc(18 * var(--u)); line-height: 1.45; color: var(--muted); }
+  .story-stage { position: relative; height: min(calc(620 * var(--u)), calc(100vh - calc(112 * var(--u)))); border-radius: var(--r-xl); overflow: hidden; background: linear-gradient(150deg, var(--lime-50), var(--lime-200) 60%, var(--lime)); }
+  .talk { position: absolute; left: calc(28 * var(--u)); top: calc(32 * var(--u)); bottom: calc(32 * var(--u)); width: calc(400 * var(--u)); display: flex; flex-direction: column; }
   .talk-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-  .talk-run { position: absolute; inset: 0 0 auto; display: grid; gap: 20px; padding: 18px 16px; }
-  .talk-run .m { display: grid; gap: 12px; }
+  .talk-run { position: absolute; inset: 0 0 auto; display: grid; gap: calc(20 * var(--u)); padding: calc(18 * var(--u)) calc(16 * var(--u)); }
+  .talk-run :is(.bub-me, .bub-bot) { font-size: calc(16 * var(--u)); line-height: calc(23 * var(--u)); }
+  .talk-run .m { display: grid; gap: calc(12 * var(--u)); }
   .talk-run .bub-me.m { display: block; }
-  .talk-run .code6 { gap: 6px; }
-  .talk-run .code6 i { position: relative; flex: 1; width: auto; min-width: 0; height: 50px; }
-  .code6 u, .code6 s { position: absolute; inset: -1px; border-radius: 12px; opacity: 0; }
+  .talk-run .code6 { gap: calc(6 * var(--u)); }
+  .talk-run .code6 i { position: relative; flex: 1; width: auto; min-width: 0; height: calc(50 * var(--u)); }
+  .code6 u, .code6 s { position: absolute; inset: -1px; border-radius: calc(12 * var(--u)); opacity: 0; }
   .code6 u { background: var(--lime-200); }
   .code6 s { box-shadow: inset 0 0 0 2px var(--ink); }
   .code6 b { position: relative; font-weight: 400; }
-  .talk-run .ph, .fly .ph { width: 180px; height: 126px; }
-  .case { position: absolute; right: 28px; top: 50%; width: 214px; margin-top: -170px; display: grid; gap: 8px; padding: 16px; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-2); font-size: 13px; line-height: 1.45; color: var(--muted); }
-  .case > b { font: 400 22px/1.25 var(--font-serif); color: var(--ink); }
-  .case .lbl { font-size: 12px; }
-  .case .slot { height: 126px; margin-top: 6px; border-radius: 16px; border: 1px dashed var(--ink-400); background: var(--canvas); }
-  .case .tick { display: flex; align-items: center; gap: 6px; color: var(--lime-900); }
-  .case .tick .icon { width: 14px; height: 14px; }
+  .talk-run .ph, .fly .ph { width: calc(200 * var(--u)); height: calc(140 * var(--u)); }
+  .case { position: absolute; right: calc(28 * var(--u)); top: 50%; width: calc(256 * var(--u)); margin-top: calc(-190 * var(--u)); display: grid; gap: calc(8 * var(--u)); padding: calc(16 * var(--u)); border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-2); font-size: max(12px, calc(15 * var(--u))); line-height: 1.45; color: var(--muted); }
+  .case > b { font: 400 calc(22 * var(--u))/1.25 var(--font-serif); color: var(--ink); }
+  .case .lbl { font-size: max(12px, calc(14 * var(--u))); }
+  .case .slot { height: calc(157 * var(--u)); margin-top: calc(6 * var(--u)); border-radius: calc(16 * var(--u)); border: 1px dashed var(--ink-400); background: var(--canvas); }
+  .case .tick { display: flex; align-items: center; gap: calc(6 * var(--u)); color: var(--lime-900); }
+  .case .tick .icon { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
   .fly { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; }
-  /* The three stages below hold still while they play, and grow with the window: --u is one pixel on a
-     1440 by 820 window. motion.js adds is-pinned on wide screens only. */
-  :is(.wide-track, .gr, .wear-track).is-pinned { --u: clamp(.74px, min(100vw / 1440, 100vh / 820), 1.5px); margin-inline: calc(50% - 656 * var(--u)); }
+  /* The pinned stages may also shrink a little, so they fit short windows. motion.js adds is-pinned on
+     wide screens only. */
+  :is(.story, .wide-track, .gr, .wear-track).is-pinned { --u: clamp(.74px, min(100vw / 1440, 100vh / 820), 1.5px); margin-inline: calc(50% - 656 * var(--u)); }
 
   /* Policy sheet: the lines an answer comes from light up as it is written (motion.js drives --lit) */
   .policy .is-used::before { transform: scaleX(var(--lit, 1)); transform-origin: left; }
-  .wide-track.is-pinned { height: 520vh; }
+  .wide-track.is-pinned { height: 300vh; }
   .is-pinned > .wide { position: sticky; top: calc(64px + (100vh - 64px - 716 * var(--u)) / 2); height: calc(716 * var(--u)); min-height: 0; grid-template: auto auto minmax(0, 1fr) / 1fr 1fr; gap: 0 calc(28 * var(--u)); padding: calc(36 * var(--u)); }
   .is-pinned > .wide .txt { display: contents; }
-  .is-pinned > .wide .over { grid-column: 1 / -1; font-size: calc(15 * var(--u)); }
+  .is-pinned > .wide .over { grid-column: 1 / -1; font-size: max(12px, calc(15 * var(--u))); }
   .is-pinned > .wide .txt > div:last-child { grid-area: 2 / 1 / auto / -1; display: flex; align-items: center; justify-content: space-between; gap: calc(48 * var(--u)); margin: calc(6 * var(--u)) 0 calc(26 * var(--u)); }
   .is-pinned > .wide h3 { flex: none; font-size: calc(46 * var(--u)); letter-spacing: -.02em; }
   .is-pinned > .wide h3 span { display: inline; }
@@ -89,7 +77,7 @@
   .is-pinned > .wide .chip { padding: calc(10 * var(--u)) calc(16 * var(--u)); font-size: calc(16 * var(--u)); }
 
   /* Guardrails: one check at a time beside a rail that fills. The five cards stay for screen readers. */
-  .gr.is-pinned { display: block; height: 680vh; }
+  .gr.is-pinned { display: block; height: 320vh; }
   .guards:has(+ .gr.is-pinned) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .gr-in { position: sticky; top: 0; height: 100vh; padding-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr) calc(760 * var(--u)); gap: calc(64 * var(--u)); align-items: center; }
   .gr-rail { position: relative; list-style: none; padding: 0; display: grid; gap: calc(34 * var(--u)); }
@@ -113,28 +101,21 @@
   .gr mark::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: .2em; background: var(--lime); transform: scaleX(var(--sweep, 0)); transform-origin: left; }
   .gr-pass { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(16 * var(--u)) calc(18 * var(--u)); border-radius: calc(18 * var(--u)); border: 1px solid var(--lime-200); background: var(--lime-50); font-size: calc(19 * var(--u)); color: var(--lime-900); }
   .gr-pass .icon { width: calc(30 * var(--u)); height: calc(30 * var(--u)); padding: calc(7 * var(--u)); border-radius: 50%; background: var(--lime); color: var(--ink); stroke-width: 3; }
-  .gr-switch { display: flex; align-items: center; justify-content: space-between; padding: calc(18 * var(--u)) calc(20 * var(--u)); border-radius: calc(20 * var(--u)); background: var(--canvas); font-size: calc(20 * var(--u)); color: var(--ink); }
-  .gr-switch i { position: relative; width: calc(68 * var(--u)); height: calc(40 * var(--u)); border-radius: var(--r-pill); background: var(--ink-400); overflow: hidden; }
-  .gr-switch i::before { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: var(--on, 0); }
-  .gr-switch s { position: absolute; left: calc(4 * var(--u)); top: calc(4 * var(--u)); width: calc(32 * var(--u)); height: calc(32 * var(--u)); border-radius: 50%; background: var(--paper); }
 
   /* Brand controls: the preview wears three brands in turn (motion.js swaps them) */
-  .minis[data-look="ink"] :is(.av, .swatch) { background: var(--ink); color: var(--lime); }
-  .minis[data-look="olive"] :is(.av, .swatch) { background: var(--lime-900); color: var(--lime-50); }
-  .minis:is([data-look="ink"], [data-look="olive"]) .av svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .minis[data-look="olive"] .wmini .bar i { background: var(--lime-900); }
-  .wear-track.is-pinned { height: 420vh; }
+  .minis[data-look="ink"] :is(.av, .swatch, .mine) { background: var(--ink); color: var(--lime); }
+  .minis[data-look="ink"] .av svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wear-track.is-pinned { height: 200vh; }
   .is-pinned > .side2 { position: sticky; top: 0; height: 100vh; padding-top: 64px; align-items: center; gap: calc(56 * var(--u)); }
   .is-pinned > .side2 .txt { flex: 1; max-width: none; gap: calc(24 * var(--u)); }
   .is-pinned > .side2 h2 { font-size: calc(58 * var(--u)); line-height: 1.16; }
-  .is-pinned > .side2 .txt > p { font-size: calc(19 * var(--u)); line-height: 1.5; }
+  .is-pinned > .side2 .txt > p { font-size: calc(18 * var(--u)); line-height: 1.5; }
   .is-pinned > .side2 .panelx { width: calc(800 * var(--u)); max-width: none; padding: 0; border: 0; background: none; }
   .is-pinned > .side2 .cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .is-pinned > .side2 .shot { position: relative; isolation: isolate; height: calc(660 * var(--u)); border: 0; border-radius: calc(36 * var(--u)); background: linear-gradient(150deg, var(--lime-50), var(--lime-200) 60%, var(--lime)); }
-  .is-pinned > .side2 .shot::before, .is-pinned > .side2 .shot::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 900ms var(--ease); }
+  .is-pinned > .side2 .shot::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 900ms var(--ease); }
   .is-pinned > .side2 .shot::before { background: radial-gradient(60% 70% at 80% 20%, color-mix(in srgb, var(--lime) 26%, transparent), transparent 70%), var(--ink); }
-  .is-pinned > .side2 .shot::after { background: linear-gradient(150deg, color-mix(in srgb, var(--lime-900) 80%, var(--lime)), var(--lime-900)); }
-  .is-pinned > .side2 .shot:has([data-look="ink"])::before, .is-pinned > .side2 .shot:has([data-look="olive"])::after { opacity: 1; }
+  .is-pinned > .side2 .shot:has([data-look="ink"])::before { opacity: 1; }
   .is-pinned > .side2 .wear-list { list-style: none; display: grid; gap: calc(6 * var(--u)); margin-top: calc(20 * var(--u)); padding: 0; }
   .wear-list li { position: relative; padding: calc(8 * var(--u)) calc(22 * var(--u)); font: 400 calc(24 * var(--u))/1.35 var(--font-serif); color: var(--ink); opacity: .35; transition: opacity 600ms var(--ease); }
   .wear-list li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(4 * var(--u)); border-radius: 2px; background: var(--lime-600); transform: scaleY(0); transition: transform 600ms var(--ease); }
