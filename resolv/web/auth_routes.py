@@ -39,11 +39,14 @@ def _signed_in(request: Request):
     return sessions.read(request.cookies.get(config.SESSION_COOKIE))
 
 
-def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200):
+def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200, welcome: str = "signin"):
     token = sessions.start(owner_row.id, owner_row.tenant_id)
     target = safe_next(next_path)
     response = (JSONResponse({"ok": True, "next": target}, status_code=status_json) if wants_json(request)
                 else RedirectResponse(target, status_code=303))
+    # read once by welcome.js on the next page, which shows the success tick and deletes it
+    response.set_cookie("resolv_welcome", welcome, max_age=60, path="/", samesite="lax",
+                        secure=config.cookie_secure(request))
     return set_session(response, request, token)
 
 
@@ -118,7 +121,7 @@ async def signup(request: Request):
             return reply(request, status=400, detail=" ".join(fields.values()), fields=fields)
         return render(request, "signup.html", status_code=400, fields=fields, **context)
     auth_event(request, "signup", "ok", method="password")
-    return _land(request, row, "/app/brand", status_json=201)
+    return _land(request, row, "/app/brand", status_json=201, welcome="signup")
 
 
 # ---- A5 log out ---------------------------------------------------------------------------
@@ -245,7 +248,8 @@ def google_callback(request: Request, state: str = "", code: str = "", error: st
     if first:
         owner = accounts.create_without_password(claims["email"], claims.get("name") or "")
     auth_event(request, "google", "ok", first=first)
-    response = _land(request, owner, row.next_path or ("/app/brand" if first else "/app"))
+    response = _land(request, owner, row.next_path or ("/app/brand" if first else "/app"),
+                     welcome="signup" if first else "signin")
     response.delete_cookie(config.STATE_COOKIE, path="/auth")
     return response
 
