@@ -1,11 +1,16 @@
 """Running behind a hosting proxy with no separate worker (Render free)."""
 import time
+from pathlib import Path
 
+import yaml
 from fastapi.testclient import TestClient
 
 from resolv import inline_worker
 from resolv.app import app
 from resolv.auth.limits import SIGNUP_LIMIT
+
+
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _signup(client, i, headers):
@@ -62,3 +67,39 @@ def test_it_does_not_run_by_default(monkeypatch):
     monkeypatch.delenv("RUN_WORKER_IN_WEB", raising=False)
     with TestClient(app):
         assert not inline_worker.running()
+
+
+def test_uptime_monitors_that_send_head_get_200(client):
+    assert client.head("/health").status_code == 200
+    assert client.get("/health").json()["db"] == "ok"
+
+
+def test_the_render_file_describes_the_free_web_service():
+    spec = yaml.safe_load((ROOT / "render.yaml").read_text(encoding="utf-8"))
+    assert "databases" not in spec and len(spec["services"]) == 1
+    service = spec["services"][0]
+    assert (service["plan"], service["region"], service["branch"]) == ("free", "singapore", "PRITAM.EXE/main-test")
+    assert service["healthCheckPath"] == "/health"
+    env = {e["key"]: e for e in service["envVars"]}
+    assert env["SMTP_PORT"]["value"] == "2587" and env["RUN_WORKER_IN_WEB"]["value"] == "1"
+    assert env["CLIENT_IP_HEADER"]["value"] == "cf-connecting-ip" and env["LIVE_REFUNDS_ENABLED"]["value"] == "0"
+    assert env["SHOPIFY_API_VERSION"]["value"] == "2026-10"
+    assert env["TOOLS_MODE"]["value"] == "mock" and env["CONNECTION_CHECKS"]["value"] == "live"
+    for secret in ("DATABASE_URL", "OPENAI_API_KEY", "SENTRY_DSN", "SMTP_PASSWORD", "CREDENTIAL_ENCRYPTION_KEYS",
+                   "GOOGLE_CLIENT_SECRET", "SHOPIFY_API_SECRET", "TURNSTILE_SECRET_KEY"):
+        assert env[secret] == {"key": secret, "sync": False}
+
+
+def test_the_image_starts_the_new_app():
+    start = (ROOT / "Dockerfile").read_text(encoding="utf-8").split("CMD ", 1)[1]
+    assert "resolv.app:app" in start and "RENDER_EXTERNAL_URL" in start
+
+
+def test_connection_checks_can_be_live_while_the_old_tools_stay_mocked(monkeypatch):
+    from resolv.connections import health
+
+    monkeypatch.setenv("TOOLS_MODE", "mock")
+    monkeypatch.delenv("CONNECTION_CHECKS", raising=False)
+    assert not health.live_checks()
+    monkeypatch.setenv("CONNECTION_CHECKS", "live")
+    assert health.live_checks()
