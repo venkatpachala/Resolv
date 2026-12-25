@@ -19,7 +19,7 @@ from resolv.web.common import (auth_event, body, clear_session, render, reply, s
 
 router = APIRouter()
 STATE_SECONDS = 10 * 60
-INVALID = "Invalid email or password"
+INVALID = "Email or password is incorrect."
 SERVER_ERROR = "We couldn't create your account. Try again."
 
 
@@ -69,7 +69,12 @@ async def login(request: Request):
         return reply(request, status=400, detail="Please complete the check and try again", template="login.html", **context)
     if limits.login_locked(email):
         auth_event(request, "lockout", "refused")
-        return reply(request, status=429, detail=limits.LOCKED_MESSAGE, template="login.html", **context)
+        seconds = limits.login_lock_remaining(email)
+        minutes = (seconds + 59) // 60
+        detail = f"Too many attempts. Try again in {minutes} minute{'' if minutes == 1 else 's'}."
+        if wants_json(request):
+            return reply(request, status=429, detail=detail)
+        return render(request, "login.html", status_code=429, error=detail, lock_seconds=seconds, **context)
     row = accounts.check_password(email, password)
     if row is None:
         limits.note_login_failure(email)

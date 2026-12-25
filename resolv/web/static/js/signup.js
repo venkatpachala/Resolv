@@ -7,7 +7,6 @@
   if (!form) return;
   var brand = form.elements.brand, email = form.elements.email, password = form.elements.password;
   var submit = form.querySelector('button[type="submit"]');
-  var show = form.querySelector(".show");
   var banner = document.getElementById("form-error");
   var label = submit.textContent, busy = false;
   form.noValidate = true;
@@ -44,13 +43,6 @@
   });
   password.addEventListener("blur", function () {
     if (password.value && password.value.length < 8) setError(password, "Use at least 8 characters");
-  });
-
-  show.hidden = false;
-  show.addEventListener("click", function () {
-    var hidden = password.type === "password";
-    password.type = hidden ? "text" : "password";
-    show.textContent = hidden ? "Hide" : "Show";
   });
 
   function setBusy(on) {

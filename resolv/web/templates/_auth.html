@@ -1,7 +1,7 @@
 {% include "_head.html" %}
 <div class="auth"><div class="auth-card">
 <span class="brand"><svg width="28" height="28"><use href="#mark"/></svg><b>resolv</b></span>
-{% if error %}<div class="banner flash" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
+{% block error %}{% if error %}<div class="banner flash" role="alert"><span class="text">{{ error }}</span></div>{% endif %}{% endblock %}
 {% block card %}{% endblock %}
 </div></div>
 </body></html>
