@@ -15,7 +15,7 @@ from resolv.config import SESSION_COOKIE
 
 def _signup(client, headers=None, **extra):
     return client.post("/signup", data={"email": f"cf-{uuid.uuid4().hex[:10]}@brand.test",
-                                        "password": "correct-horse-battery", **extra},
+                                        "password": "correct-horse-battery", "brand": "Phase One Co", **extra},
                        headers=headers or {}, follow_redirects=False)
 
 
@@ -57,7 +57,7 @@ def test_a_turnstile_token_cloudflare_rejects_creates_no_account(client, monkeyp
 def test_log_in_also_needs_turnstile_when_it_is_on(client, owner, monkeypatch):
     monkeypatch.setenv("TURNSTILE_SECRET_KEY", "test-only-turnstile-secret")
     monkeypatch.setattr("resolv.auth.edge.verify", lambda token, ip: token == "good")
-    assert client.post("/login", json={"email": owner["email"], "password": owner["password"]}).status_code == 400
+    assert client.post("/login", json={"email": owner["email"], "password": owner["password"], "brand": "Phase One Co"}).status_code == 400
     assert client.post("/login", json={"email": owner["email"], "password": owner["password"],
                                        "cf-turnstile-response": "good"}).status_code == 200
 

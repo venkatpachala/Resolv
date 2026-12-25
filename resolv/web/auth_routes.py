@@ -4,11 +4,15 @@ from __future__ import annotations
 import hmac
 import secrets
 from datetime import datetime, timedelta
+from urllib.parse import quote
+
+from starlette.background import BackgroundTask
 
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from db.session import SessionLocal
+from observability.logging import log_event
 from resolv import config
 from resolv.auth import accounts, edge, limits, reset, sessions
 from resolv.auth.tokens import digest
@@ -18,18 +22,34 @@ from resolv.web.common import (auth_event, body, clear_session, render, reply, s
 
 router = APIRouter()
 STATE_SECONDS = 10 * 60
-INVALID = "Invalid email or password"
+INVALID = "Email or password is incorrect."
+SERVER_ERROR = "We couldn't create your account. Try again."
+
+
+def _report(request: Request, exc: Exception) -> None:
+    """Tell us what broke without writing the form (and the owner's email) into the log."""
+    log_event("signup_error", getattr(request.state, "request_id", ""), node="auth",
+              data={"type": type(exc).__name__})
+    try:
+        import sentry_sdk
+
+        sentry_sdk.capture_exception(exc)  # scrubbed by observability.sentry
+    except Exception:
+        pass
 
 
 def _signed_in(request: Request):
     return sessions.read(request.cookies.get(config.SESSION_COOKIE))
 
 
-def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200):
+def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200, welcome: str = "signin"):
     token = sessions.start(owner_row.id, owner_row.tenant_id)
     target = safe_next(next_path)
     response = (JSONResponse({"ok": True, "next": target}, status_code=status_json) if wants_json(request)
                 else RedirectResponse(target, status_code=303))
+    # read once by welcome.js on the next page, which shows the success tick and deletes it
+    response.set_cookie("resolv_welcome", welcome, max_age=60, path="/", samesite="lax",
+                        secure=config.cookie_secure(request))
     return set_session(response, request, token)
 
 
@@ -39,6 +59,10 @@ def _land(request: Request, owner_row, next_path: str, *, status_json: int = 200
 def login_page(request: Request, next: str = ""):
     if _signed_in(request):
         return RedirectResponse(safe_next(next), status_code=303)
+    if request.cookies.get(config.SESSION_COOKIE):
+        # a session cookie that no longer works: expired, or revoked by a password change elsewhere
+        back = "/login" + (f"?next={quote(safe_next(next), safe='')}" if next else "")
+        return clear_session(render(request, "expired.html", back=back))
     return render(request, "login.html", next=safe_next(next) if next else "")
 
 
@@ -52,7 +76,12 @@ async def login(request: Request):
         return reply(request, status=400, detail="Please complete the check and try again", template="login.html", **context)
     if limits.login_locked(email):
         auth_event(request, "lockout", "refused")
-        return reply(request, status=429, detail=limits.LOCKED_MESSAGE, template="login.html", **context)
+        seconds = limits.login_lock_remaining(email)
+        minutes = (seconds + 59) // 60
+        detail = f"Too many attempts. Try again in {minutes} minute{'' if minutes == 1 else 's'}."
+        if wants_json(request):
+            return reply(request, status=429, detail=detail)
+        return render(request, "login.html", status_code=429, error=detail, lock_seconds=seconds, **context)
     row = accounts.check_password(email, password)
     if row is None:
         limits.note_login_failure(email)
@@ -86,13 +115,25 @@ async def signup(request: Request):
         auth_event(request, "signup", "limited")
         return reply(request, status=429, detail="Too many sign-ups from this network. Try again later.",
                      template="signup.html", **context)
-    try:
-        row = accounts.create(data.get("email", ""), data.get("password", ""), data.get("brand", ""))
-    except ValueError as exc:
+    email, password, brand = data.get("email", ""), data.get("password", ""), data.get("brand", "").strip()
+    fields = accounts.sign_up_errors(email, password, brand)
+    row = None
+    if not fields:
+        try:
+            row = accounts.create(email, password, brand)
+        except ValueError as exc:  # taken between the check and the insert
+            fields = {"email": str(exc)}
+        except Exception as exc:
+            _report(request, exc)
+            auth_event(request, "signup", "failed")
+            return reply(request, status=500, detail=SERVER_ERROR, template="signup.html", **context)
+    if fields:
         auth_event(request, "signup", "refused")
-        return reply(request, status=400, detail=str(exc), template="signup.html", **context)
+        if wants_json(request):
+            return reply(request, status=400, detail=" ".join(fields.values()), fields=fields)
+        return render(request, "signup.html", status_code=400, fields=fields, **context)
     auth_event(request, "signup", "ok", method="password")
-    return _land(request, row, "/app/brand", status_json=201)
+    return _land(request, row, "/app/brand", status_json=201, welcome="signup")
 
 
 # ---- A5 log out ---------------------------------------------------------------------------
@@ -123,11 +164,16 @@ async def forgot(request: Request):
         auth_event(request, "bot_check", "refused")
         return reply(request, status=400, detail="Please complete the check and try again", template="forgot.html")
     if limits.take_slot("reset-ip", ip, 20, 3600) and limits.take_slot("reset-email", data.get("email", ""), 5, 3600):
-        reset.request_reset(data.get("email", ""), config.public_url(request))
+        # sent after the reply, so an account's email takes no longer to answer than an unknown one
+        later = BackgroundTask(reset.request_reset, data.get("email", ""), config.public_url(request))
+    else:
+        later = None
     auth_event(request, "reset", "requested")
     if wants_json(request):
-        return JSONResponse({"ok": True, "detail": SENT})
-    return render(request, "forgot.html", sent=SENT)
+        return JSONResponse({"ok": True, "detail": SENT}, background=later)
+    page = render(request, "forgot.html", sent=True, sent_to=data.get("email", "").strip())
+    page.background = later
+    return page
 
 
 @router.get("/reset-password")
@@ -144,7 +190,8 @@ async def reset_password(request: Request):
     data = await body(request)
     token, password = data.get("token", ""), data.get("password", "")
     if "confirm" in data and data["confirm"] != password:
-        return reply(request, status=400, detail="The passwords don't match", template="reset.html", token=token)
+        return reply(request, status=400, detail="Passwords don't match", template="reset.html", token=token,
+                     fields={"confirm": "Passwords don't match"})
     try:
         owner_id = reset.complete(token, password)
     except ValueError as exc:
@@ -219,7 +266,8 @@ def google_callback(request: Request, state: str = "", code: str = "", error: st
     if first:
         owner = accounts.create_without_password(claims["email"], claims.get("name") or "")
     auth_event(request, "google", "ok", first=first)
-    response = _land(request, owner, row.next_path or ("/app/brand" if first else "/app"))
+    response = _land(request, owner, row.next_path or ("/app/brand" if first else "/app"),
+                     welcome="signup" if first else "signin")
     response.delete_cookie(config.STATE_COOKIE, path="/auth")
     return response
 

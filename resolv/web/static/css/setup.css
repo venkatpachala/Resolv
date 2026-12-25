@@ -130,3 +130,27 @@
 .success p { color: var(--muted); max-width: 400px; }
 
 @media (prefers-reduced-motion: reduce) { .success .burst { animation: none; } }
+
+/* display:flex on .banner and .field-msg would otherwise beat the hidden attribute. */
+.auth [hidden] { display: none; }
+
+/* Password strength meter (password-meter.js). */
+.meter { display: flex; align-items: center; gap: var(--space-3); }
+.meter[data-level="0"] { display: none; }
+.meter-track { flex: 1; height: 6px; border-radius: var(--r-pill); background: var(--ink-100); overflow: hidden; }
+.meter-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--ink-400); transition: width .35s var(--ease), background-color .35s var(--ease); }
+.meter-word { min-width: 62px; text-align: right; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.meter[data-level="1"] .meter-fill { width: 20%; }
+.meter[data-level="2"] .meter-fill { width: 45%; background: var(--ink-600); }
+.meter[data-level="3"] .meter-fill { width: 72%; background: var(--lime-600); }
+.meter[data-level="4"] .meter-fill { width: 100%; background: #5C7313; }
+.meter[data-level="4"] .meter-word { color: var(--lime-900); }
+.rules-list .ok::before { content: "✓"; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .meter-fill { transition: none; } }
+
+/* Sign-up, log-in and reset: a soft green glow with the Resolv mark stamped behind the card. */
+.auth { position: relative; overflow: hidden; background: radial-gradient(55% 65% at 80% 45%, var(--lime-200), transparent 72%), linear-gradient(135deg, var(--paper) 30%, var(--lime-50)); }
+.auth::before { content: ""; position: absolute; right: 3vw; top: 50%; transform: translateY(-50%) rotate(-6deg); width: min(440px, 38vw); aspect-ratio: 1; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20fill%3D%27%23C9E66B%27%20fill-rule%3D%27evenodd%27%20d%3D%27M16%203C8.8%203%203%208.4%203%2015c0%203.4%201.5%206.4%204%208.6V29.5l5.9-3.4c1%20.2%202%20.3%203.1.3%207.2%200%2013-5.4%2013-12S23.2%203%2016%203Zm-6%2012.3%202.2-2.2%202.7%202.7%206-6%202.2%202.2-8.2%208.2Z%27/%3E%3C/svg%3E") center / contain no-repeat; opacity: .5; pointer-events: none; }
+.auth-card { position: relative; }
+
+.form-error[hidden] { display: none; }

@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import time
 from contextlib import asynccontextmanager
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
@@ -69,6 +69,28 @@ def _cross_site(request: Request) -> bool:
     return urlsplit(origin).netloc not in allowed
 
 
+def _log_in_again(request: Request) -> RedirectResponse:
+    """Back to the page the form was on (only one of ours), by way of log in."""
+    page = urlsplit(request.headers.get("referer") or "")
+    target = page.path if _is_app_path(page.path) else "/app"
+    return RedirectResponse("/login?next=" + quote(target, safe=""), status_code=303)
+
+
+def _owner_or_none(request: Request):
+    try:
+        return sessions.read(request.cookies.get(config.SESSION_COOKIE))
+    except Exception:  # an error page must still render when the database is the thing that broke
+        return None
+
+
+def _is_missing_page(request: Request, response) -> bool:
+    """A browser asking for a page that isn't there. API callers keep their JSON."""
+    return (response.status_code == 404 and request.method == "GET" and not wants_json(request)
+            and "text/html" in (request.headers.get("accept") or "")
+            and response.headers.get("content-type", "").startswith("application/json")
+            and not request.url.path.startswith(("/v1/", "/_resolv/static/")))
+
+
 def _with_legacy_pass(request: Request, tenant_id: str) -> None:
     kept = [(k, v) for k, v in request.scope["headers"] if k != b"cookie"]
     cookies = [part.strip() for part in (request.headers.get("cookie") or "").split(";") if part.strip()]
@@ -89,10 +111,16 @@ async def gate(request: Request, call_next):
         if owner is None:
             if request.method == "GET" and not wants_json(request):
                 return login_redirect(request)
+            if not wants_json(request) and "text/html" in (request.headers.get("accept") or ""):
+                return _log_in_again(request)  # a form sent after the session ended
             return JSONResponse({"detail": "Sign in again"}, status_code=401)
         request.state.owner = owner
         _with_legacy_pass(request, owner.tenant_id)
     response = await call_next(request)
+    if _is_missing_page(request, response):
+        if request.state.owner is None:
+            request.state.owner = _owner_or_none(request)
+        return render(request, "error.html", status_code=404, code=404)
     if _is_app_path(request.url.path) or request.url.path in {"/login", "/signup", "/logout"}:
         log_event("request", request.state.request_id, node="resolv",
                   data={"path": request.url.path, "status": response.status_code,
@@ -105,10 +133,37 @@ async def gate(request: Request, call_next):
 async def server_error(request: Request, exc: Exception):
     if wants_json(request):
         return JSONResponse({"detail": "Something went wrong. Try again."}, status_code=500)
-    return render(request, "error.html", status_code=500, error="Something went wrong on our side. Try again.")
+    if getattr(request.state, "owner", None) is None:
+        request.state.owner = _owner_or_none(request)
+    return render(request, "error.html", status_code=500, code=500, notified=bool(config.env("SENTRY_DSN")))
+
+
+def dev_error():
+    """Local testing only: fail on purpose so the 500 page can be seen."""
+    if config.env("APP_ENV").lower() == "production":
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+    raise RuntimeError("Test error from the dev-only route")
+
+
+app.add_api_route("/_resolv/dev/error", dev_error, include_in_schema=False)
+app.add_api_route("/app/_dev/error", dev_error, include_in_schema=False)
 
 
 app.mount("/_resolv/static", StaticFiles(directory=str(STATIC)), name="resolv-static")
 app.include_router(auth_routes.router)
 app.include_router(app_routes.router)
+
+
+@app.get("/", include_in_schema=False)
+def landing(request: Request):
+    """The public front page (v3 design). A copy of docs/product-design/v3/screens/landing.
+    A logged-in owner also gets a Console button."""
+    if _owner_or_none(request) is None:
+        return FileResponse(STATIC / "landing.html")
+    page = (STATIC / "landing.html").read_text(encoding="utf-8")
+    start_free = '<a class="pill pill-lime" href="/signup">Start free</a>'
+    page = page.replace(start_free, start_free + '\n      <a class="pill pill-paper" href="/app" data-console>Console</a>', 1)
+    page = page.replace("</body>", '<script src="/_resolv/static/js/console.js"></script>\n</body>', 1)
+    return HTMLResponse(page, headers={"cache-control": "no-store"})
+
 app.mount("/", legacy_app)  # everything the new app doesn't define: widget, API, older pages

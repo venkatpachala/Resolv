@@ -46,6 +46,18 @@ def login_locked(email: str) -> bool:
     return _count(_key("login-fail", email), LOCK_SECONDS) >= LOCK_AFTER
 
 
+def login_lock_remaining(email: str) -> int:
+    """Seconds until a locked account can try again; 0 when it isn't locked."""
+    since = datetime.utcnow() - timedelta(seconds=LOCK_SECONDS)
+    with SessionLocal() as db:
+        recent = db.execute(select(AttemptRow.at).where(AttemptRow.key == _key("login-fail", email))
+                            .where(AttemptRow.at > since).order_by(AttemptRow.at.desc()).limit(LOCK_AFTER)).scalars().all()
+    if len(recent) < LOCK_AFTER:
+        return 0
+    left = recent[-1] + timedelta(seconds=LOCK_SECONDS) - datetime.utcnow()
+    return max(1, int(left.total_seconds() + 0.999))
+
+
 def note_login_failure(email: str) -> None:
     _add(_key("login-fail", email))
 

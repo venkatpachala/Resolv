@@ -137,7 +137,7 @@ def test_another_brands_state_cannot_connect_a_store_to_this_brand(client, owner
     client.cookies.set(SESSION_COOKIE, owner["cookie"])
     state = _state(client)  # started by this owner
     other = client.post("/signup", json={"email": f"o-{uuid.uuid4().hex[:8]}@brand.test",
-                                         "password": "correct-horse-battery"})
+                                         "password": "correct-horse-battery", "brand": "Phase One Co"})
     client.cookies.clear()
     client.cookies.set(SESSION_COOKIE, other.cookies.get(SESSION_COOKIE))
     monkeypatch.setattr("resolv.connections.shopify.exchange_code", lambda shop, code: "shpat_x_0001")

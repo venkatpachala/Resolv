@@ -8,9 +8,10 @@ from sqlalchemy import select
 
 from db.models import OwnerAccountRow
 from db.session import SessionLocal
-from identity.accounts import hash_password, signup as legacy_signup, verify_password
+from identity.accounts import _EMAIL, hash_password, signup as legacy_signup, verify_password
 
 MIN_PASSWORD = 8
+EMAIL_TAKEN = "This email already has an account."
 
 
 def find(email: str) -> Optional[OwnerAccountRow]:
@@ -22,6 +23,21 @@ def find(email: str) -> Optional[OwnerAccountRow]:
 def get(owner_id: str) -> Optional[OwnerAccountRow]:
     with SessionLocal() as db:
         return db.get(OwnerAccountRow, owner_id)
+
+
+def sign_up_errors(email: str, password: str, brand_name: str) -> dict:
+    """What to show under each field of the sign-up form. Empty means create the account."""
+    errors = {}
+    cleaned = (email or "").strip().lower()
+    if not (brand_name or "").strip():
+        errors["brand"] = "Enter your brand name"
+    if not _EMAIL.match(cleaned):
+        errors["email"] = "Enter a valid email"
+    elif find(cleaned) is not None:
+        errors["email"] = EMAIL_TAKEN
+    if len(password or "") < MIN_PASSWORD:
+        errors["password"] = f"Use at least {MIN_PASSWORD} characters"
+    return errors
 
 
 def create(email: str, password: str, brand_name: str = "") -> OwnerAccountRow:

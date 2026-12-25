@@ -1,18 +1,27 @@
 {% extends "_auth.html" %}
 {% block card %}
+{% set fields = fields or {} %}
 <h1>Start free</h1>
 <p class="lede">Set up answers from your own policies in about ten minutes.</p>
 {% include "_google.html" %}
-<form class="form" method="post" action="/signup">
-  <div class="field"><label class="field-label" for="brand">Brand name</label>
-    <input class="control" id="brand" name="brand" type="text" autocomplete="organization" value="{{ brand or '' }}"></div>
-  <div class="field"><label class="field-label" for="email">Work email</label>
-    <input class="control" id="email" name="email" type="email" autocomplete="email" required value="{{ email or '' }}"></div>
-  <div class="field"><label class="field-label" for="password">Password</label>
-    <div class="pw"><input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required></div>
-    <div class="rules-list"><span>8 or more characters</span></div></div>
+<form class="form" id="signup" method="post" action="/signup">
+  <div class="banner flash" role="alert" id="form-error" hidden><span class="text"></span></div>
+  <div class="field{% if fields.brand %} is-error{% endif %}"><label class="field-label" for="brand">Brand name</label>
+    <input class="control" id="brand" name="brand" type="text" autocomplete="organization" required maxlength="128" value="{{ brand or '' }}" aria-describedby="brand-msg">
+    <span class="field-msg" id="brand-msg"{% if not fields.brand %} hidden{% endif %}>{{ fields.brand or '' }}</span></div>
+  <div class="field{% if fields.email %} is-error{% endif %}"><label class="field-label" for="email">Work email</label>
+    <input class="control" id="email" name="email" type="email" autocomplete="email" required value="{{ email or '' }}" aria-describedby="email-msg">
+    <span class="field-msg" id="email-msg"{% if not fields.email %} hidden{% endif %}><span>{{ fields.email or '' }}{% if fields.email == "This email already has an account." %} <a class="btn-link" href="/login">Log in instead?</a>{% endif %}</span></span></div>
+  <div class="field{% if fields.password %} is-error{% endif %}"><label class="field-label" for="password">Password</label>
+    <div class="pw"><input class="control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" required aria-describedby="password-msg" data-meter>
+      <button class="show" type="button" aria-controls="password" hidden>Show</button></div>
+    <div class="rules-list"{% if fields.password %} hidden{% endif %}><span>8 or more characters</span></div>
+    <span class="field-msg" id="password-msg"{% if not fields.password %} hidden{% endif %}>{{ fields.password or '' }}</span></div>
   {% include "_turnstile.html" %}
-  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+  <button class="btn btn-primary btn-block" type="submit" data-busy="Creating account…">Create account</button>
 </form>
 <p class="alt">Have an account? <a class="btn-link" href="/login">Log in</a></p>
+<script src="/_resolv/static/js/password-meter.js" defer></script>
+<script src="/_resolv/static/js/show-password.js" defer></script>
+<script src="/_resolv/static/js/signup.js" defer></script>
 {% endblock %}

@@ -7,8 +7,10 @@
   <div class="field"><label class="field-label" for="current">Current password</label>
     <input class="control" id="current" name="current" type="password" autocomplete="current-password" required></div>
   <div class="field"><label class="field-label" for="new">New password</label>
-    <input class="control" id="new" name="new" type="password" minlength="8" autocomplete="new-password" required></div>
+    <input class="control" id="new" name="new" type="password" minlength="8" autocomplete="new-password" required data-meter>
+    <div class="rules-list"><span>8 or more characters</span></div></div>
   <button class="btn btn-primary" type="submit">Update password</button>
   <a class="btn-link" href="/forgot-password">Signed up with Google? Set a password here</a>
 </form>
+<script src="/_resolv/static/js/password-meter.js" defer></script>
 {% endblock %}
