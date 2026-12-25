@@ -161,7 +161,7 @@ async def forgot(request: Request):
     auth_event(request, "reset", "requested")
     if wants_json(request):
         return JSONResponse({"ok": True, "detail": SENT})
-    return render(request, "forgot.html", sent=SENT)
+    return render(request, "forgot.html", sent=True, sent_to=data.get("email", "").strip())
 
 
 @router.get("/reset-password")
@@ -178,7 +178,8 @@ async def reset_password(request: Request):
     data = await body(request)
     token, password = data.get("token", ""), data.get("password", "")
     if "confirm" in data and data["confirm"] != password:
-        return reply(request, status=400, detail="The passwords don't match", template="reset.html", token=token)
+        return reply(request, status=400, detail="Passwords don't match", template="reset.html", token=token,
+                     fields={"confirm": "Passwords don't match"})
     try:
         owner_id = reset.complete(token, password)
     except ValueError as exc:
