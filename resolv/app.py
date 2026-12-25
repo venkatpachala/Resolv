@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
@@ -137,8 +137,15 @@ app.include_router(app_routes.router)
 
 
 @app.get("/", include_in_schema=False)
-def landing():
-    """The public front page (v3 design). A copy of docs/product-design/v3/screens/landing."""
-    return FileResponse(STATIC / "landing.html")
+def landing(request: Request):
+    """The public front page (v3 design). A copy of docs/product-design/v3/screens/landing.
+    A logged-in owner also gets a Console button."""
+    if _owner_or_none(request) is None:
+        return FileResponse(STATIC / "landing.html")
+    page = (STATIC / "landing.html").read_text(encoding="utf-8")
+    start_free = '<a class="pill pill-lime" href="/signup">Start free</a>'
+    page = page.replace(start_free, start_free + '\n      <a class="pill pill-paper" href="/app" data-console>Console</a>', 1)
+    page = page.replace("</body>", '<script src="/_resolv/static/js/console.js"></script>\n</body>', 1)
+    return HTMLResponse(page, headers={"cache-control": "no-store"})
 
 app.mount("/", legacy_app)  # everything the new app doesn't define: widget, API, older pages
