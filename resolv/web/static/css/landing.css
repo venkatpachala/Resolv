@@ -191,7 +191,8 @@ a { color: inherit; text-decoration: none; }
 .band h2 { font: 500 64px/1.1 var(--font-serif); color: var(--paper); letter-spacing: -0.02px; }
 .band p { max-width: 627px; font: 500 24px/1.35 var(--font-sans); color: var(--paper); }
 
-/* Guardrails row */
+/* Guardrails row. The one-at-a-time version is off unless motion.js turns it on. */
+.gr { display: none; }
 .soft { background: var(--canvas); }
 .soft .sec { padding: 128px 0; }
 .guards { list-style: none; padding: 0; display: flex; gap: 12px; }

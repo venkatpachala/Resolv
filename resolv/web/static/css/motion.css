@@ -61,4 +61,32 @@
   .fly { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; }
   /* Policy sheet: the lines an answer comes from light up as it is written (motion.js drives --lit) */
   .policy .is-used::before { transform: scaleX(var(--lit, 1)); transform-origin: left; }
+  /* Guardrails: one check at a time beside a rail that fills. The five cards stay for screen readers. */
+  .gr.is-pinned { display: block; height: 380vh; }
+  .guards:has(+ .gr.is-pinned) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gr-in { position: sticky; top: 0; height: 100vh; padding-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr) 600px; gap: 72px; align-items: center; }
+  .gr-rail { position: relative; list-style: none; padding: 0; display: grid; gap: 30px; }
+  .gr-rail li { position: relative; display: grid; gap: 4px; padding-left: 48px; }
+  .gr-rail b { font: 400 22px/28px var(--font-serif); color: var(--ink); }
+  .gr-rail li > span:last-child { font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .gr-rail .line { position: absolute; left: 13px; top: 14px; bottom: 40px; width: 2px; padding: 0; background: var(--ink-200); }
+  .gr-rail .line i { position: absolute; inset: 0; background: var(--ink); transform-origin: top; }
+  .gr-rail .dot { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink-200); background: var(--canvas); }
+  .gr-rail .dot .icon { position: absolute; inset: -2px; width: 28px; height: 28px; padding: 7px; border-radius: 50%; background: var(--ink); color: var(--lime); stroke-width: 3; }
+  .gr-stage { position: relative; display: grid; height: min(480px, calc(100vh - 128px)); border-radius: var(--r-xl); overflow: hidden; background: var(--ink); }
+  .gr-stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 65% at 80% 20%, color-mix(in srgb, var(--lime) 26%, transparent), transparent 70%); }
+  .gr-card { grid-area: 1 / 1; place-self: center; position: relative; width: 420px; display: grid; gap: 20px; padding: 22px; border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--shadow-2); }
+  .gr-top { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .gr-top .icon { width: 18px; height: 18px; color: var(--ink-600); }
+  .gr-top b { margin-left: auto; font-weight: 500; color: var(--ink); }
+  .gr-body { display: grid; gap: 16px; min-height: 116px; align-content: center; }
+  .gr-body .bub-bot { font-size: 15px; line-height: 24px; }
+  .gr mark { position: relative; display: inline-block; isolation: isolate; padding: 0 3px; background: none; color: var(--ink); }
+  .gr mark::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 4px; background: var(--lime); transform: scaleX(var(--sweep, 0)); transform-origin: left; }
+  .gr-pass { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--lime-200); background: var(--lime-50); font-size: 13px; color: var(--lime-900); }
+  .gr-pass .icon { width: 16px; height: 16px; }
+  .gr-switch { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--canvas); font-size: 14px; color: var(--ink); }
+  .gr-switch i { position: relative; width: 44px; height: 26px; border-radius: var(--r-pill); background: var(--ink-400); overflow: hidden; }
+  .gr-switch i::before { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: var(--on, 0); }
+  .gr-switch s { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); }
 }

@@ -68,3 +68,14 @@ def test_the_policy_sheet_shows_its_used_lines_without_any_script(client):
     page = client.get("/").text
     assert page.count('<li class="is-used">') == 3
     assert ".policy .is-used::before {" in _text(DESIGN / "landing.css")
+
+
+def test_the_guardrail_stepper_repeats_the_five_cards_and_stays_off_without_script(client):
+    page = client.get("/").text
+    cards, stepper = page.split('<div class="gr" aria-hidden="true">')
+    cards = cards.split('<ul class="guards">')[1]
+    titles = re.findall(r"<b>([^<]+)</b>", cards)
+    assert len(titles) == 5
+    for title in titles:
+        assert stepper.count(f"<b>{title}</b>") == 2, title  # once on the rail, once on its card
+    assert ".gr { display: none; }" in _text(DESIGN / "landing.css")

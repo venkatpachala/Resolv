@@ -152,6 +152,48 @@
     });
   }
 
+  // Guardrails: each check takes the stage, passes, and ticks off on the rail
+  const guards = document.querySelector(".gr");
+  if (guards && window.gsap && window.ScrollTrigger) {
+    const roomy = "(min-width: 1101px) and (min-height: 640px)";
+    gsap.matchMedia().add(`not all and ${roomy}`, () => { // smaller screens: the five cards rise in turn
+      document.querySelectorAll(".guards li").forEach(card => gsap.from(card, {
+        opacity: 0, y: 28, ease: "power2.out", scrollTrigger: { trigger: card, start: "top 94%", end: "top 72%", scrub: .4 },
+      }));
+    });
+    gsap.matchMedia().add(roomy, () => {
+      guards.classList.add("is-pinned");
+      const cards = [...guards.querySelectorAll(".gr-card")];
+      const steps = [...guards.querySelectorAll(".gr-rail li:not(.line)")];
+      const tl = gsap.timeline({
+        defaults: { duration: .5, ease: "power2.out" },
+        scrollTrigger: { trigger: guards, start: "top top", end: "bottom bottom", scrub: .4 },
+      });
+      const each = 3.4;
+      cards.forEach((card, i) => {
+        const start = i * each, passed = start + 1.7;
+        const step = steps[i];
+        if (i) {
+          tl.fromTo(card, { opacity: 0, y: 48, scale: .96 }, { opacity: 1, y: 0, scale: 1 }, start)
+            .fromTo(step.children, { opacity: .35 }, { opacity: 1 }, start);
+        }
+        const knob = card.querySelector(".gr-switch s");
+        if (knob) {
+          tl.fromTo(knob, { x: 18 }, { x: 0 }, start + .6)
+            .fromTo(knob.parentElement, { "--on": 1 }, { "--on": 0 }, start + .6);
+        }
+        tl.fromTo(card.querySelector("mark"), { "--sweep": 0 }, { "--sweep": 1, duration: .7 }, start + .9)
+          .fromTo(card.querySelector(".gr-pass"), { opacity: 0, y: 10 }, { opacity: 1, y: 0 }, passed)
+          .fromTo(step.querySelector(".dot .icon"), { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, ease: "back.out(2)" }, passed);
+        if (i < cards.length - 1) tl.to(card, { opacity: 0, y: -48, scale: .96, ease: "power2.in" }, start + each - .5);
+      });
+      const last = (cards.length - 1) * each + 1.7;
+      tl.fromTo(guards.querySelector(".line i"), { scaleY: 0 }, { scaleY: 1, duration: last - 1.7, ease: "none" }, 1.7)
+        .to({}, { duration: 1 }, last + .8); // a moment to read it before the page moves on
+      return () => guards.classList.remove("is-pinned");
+    });
+  }
+
   // Dashboard numbers count up once, the first time the panel is on screen. The page already holds the
   // real numbers, so without this script they simply stay put.
   const dash = document.querySelector(".dash");
