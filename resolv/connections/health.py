@@ -1,5 +1,5 @@
 """"Test connection": first the stored credential (sealed, matches its last four), then, when
-TOOLS_MODE=live, a read-only call to the provider. In mock mode nothing leaves the machine."""
+CONNECTION_CHECKS (or TOOLS_MODE) is live, a read-only call to the provider. In mock mode nothing leaves the machine."""
 from __future__ import annotations
 
 from sqlalchemy import select
@@ -13,7 +13,8 @@ from resolv.config import env
 
 
 def live_checks() -> bool:
-    return env("TOOLS_MODE", "mock").lower() == "live"
+    # hosted: CONNECTION_CHECKS=live checks each brand's own key while the legacy tools stay mocked
+    return env("CONNECTION_CHECKS", env("TOOLS_MODE", "mock")).lower() == "live"
 
 
 def test_connection(tenant_id: str, provider: str) -> dict:
