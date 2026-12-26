@@ -74,6 +74,8 @@ def _render(request: Request, template: str, status_code: int = 200, **context) 
         {"request": request, **context},
         status_code=status_code,
     )
+    # Native forms need the browser to send this origin. No referrer goes to other origins.
+    response.headers["referrer-policy"] = "same-origin"
     if token:
         response.headers["cache-control"] = "no-store"
     return response
@@ -726,4 +728,4 @@ def support_submit(request: Request, email: str = Form(...), note: str = Form(..
 @router.get("/w/{tenant}", response_class=HTMLResponse)
 def widget_page(request: Request, tenant: str):
     safe = "".join(ch for ch in tenant if ch.isalnum() or ch in {"_", "-"}) or "zepto"
-    return _render(request, "widget.html", tenant_json=json.dumps(safe))
+    return _render(request, "widget.html", tenant=safe)

@@ -45,7 +45,7 @@ class BrowserSecurity(BaseHTTPMiddleware):
                     async with request.form() as form:
                         proof=str(form.get('_csrf',''))
             # Development browser compatibility still rejects explicit cross-origin requests.
-            if not valid_origin or (production() and not hmac.compare_digest(proof,csrf(token))):
+            if not valid_origin or (production() and not hmac.compare_digest(proof.encode(),csrf(token).encode())):
                 return JSONResponse({'detail':'CSRF validation failed','error':{'code':'CSRF_FAILED','message':'CSRF validation failed','retryable':False}},status_code=403)
         if mutating and request.url.path in {'/login','/signup','/v1/ops/login'} and request.headers.get('sec-fetch-site')=='cross-site':
             return JSONResponse({'detail':'Untrusted origin'},status_code=403)
@@ -64,7 +64,7 @@ class BrowserSecurity(BaseHTTPMiddleware):
             if header.startswith(('d2c_owner=','d2c_ops=')):
                 value=header.split(';',1)[0].split('=',1)[1].strip('"')
                 if value:response.set_cookie('d2c_csrf',csrf(value),httponly=False,secure=production(),samesite='lax',path='/')
-        response.headers['Referrer-Policy']='no-referrer'
+        response.headers.setdefault('Referrer-Policy','no-referrer')
         response.headers['X-Content-Type-Options']='nosniff'
         return response
 
