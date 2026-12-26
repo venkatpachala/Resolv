@@ -24,8 +24,9 @@ from resolv import config, inline_worker, metrics  # noqa: F401  (metrics regist
 from resolv.auth import sessions
 from resolv.models import create_tables
 from resolv.proxy import BehindProxy
-from resolv.web import app_routes, auth_routes, knowledge_routes, pages_routes
+from resolv.web import app_routes, auth_routes, knowledge_routes, pages_routes, widget_routes
 from resolv.web.common import login_redirect, render, wants_json
+from resolv.widget import public_config
 
 STATIC = Path(__file__).resolve().parent / "web" / "static"
 
@@ -164,22 +165,31 @@ app.include_router(auth_routes.router)
 app.include_router(app_routes.router)
 app.include_router(knowledge_routes.router)
 app.include_router(pages_routes.router)
+app.include_router(widget_routes.router)
 
 
 @app.get("/", include_in_schema=False)
 def landing(request: Request):
     """The public front page (v3 design). A copy of docs/product-design/v3/screens/landing.
-    A logged-in owner also gets a Console button."""
-    if _owner_or_none(request) is None:
+    A logged-in owner also gets a Console button. With LANDING_WIDGET_TENANT set to a brand's id,
+    that brand's chat widget is shown on the page."""
+    signed_in = _owner_or_none(request) is not None
+    widget = config.env("LANDING_WIDGET_TENANT")
+    if widget and public_config(widget) is None:  # also keeps anything else out of the page
+        widget = ""
+    if not signed_in and not widget:
         return FileResponse(STATIC / "landing.html")
     page = (STATIC / "landing.html").read_text(encoding="utf-8")
-    # Signed in: Console becomes the clear button and "Log in" goes away. "Start free" stays, so another
-    # account can be made (/signup asks first).
-    page = page.replace('<a class="login" href="/app">Console</a>\n      <a class="login" href="/login">Log in</a>',
-                        '<a class="pill pill-console" href="/app" data-console>Console</a>', 1)
-    page = page.replace('<a href="/app">Console</a><a href="/login">Log in</a>', '<a href="/app" data-console>Console</a>', 1)
-    page = page.replace("</body>", '<script src="/_resolv/static/js/console.js"></script>\n</body>', 1)
-    return HTMLResponse(page, headers={"cache-control": "no-store"})
+    if signed_in:
+        # Console becomes the clear button and "Log in" goes away. "Start free" stays, so another
+        # account can be made (/signup asks first).
+        page = page.replace('<a class="login" href="/app">Console</a>\n      <a class="login" href="/login">Log in</a>',
+                            '<a class="pill pill-console" href="/app" data-console>Console</a>', 1)
+        page = page.replace('<a href="/app">Console</a><a href="/login">Log in</a>', '<a href="/app" data-console>Console</a>', 1)
+        page = page.replace("</body>", '<script src="/_resolv/static/js/console.js"></script>\n</body>', 1)
+    if widget:
+        page = page.replace("</body>", f'<script src="/widget.js?tenant={widget}" async></script>\n</body>', 1)
+    return HTMLResponse(page, headers={"cache-control": "no-store"} if signed_in else None)
 
 
 @app.get("/pricing", include_in_schema=False)

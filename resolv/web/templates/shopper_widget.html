@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Support chat</title>
+{% for sheet in ["tokens", "base", "actions", "inputs", "chat", "widget"] %}<link rel="stylesheet" href="/_resolv/static/css/{{ sheet }}.css?v={{ assets }}">
+{% endfor %}</head>
+<body data-tenant="{{ tenant }}">
+{% set mark %}<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z"/></svg>{% endset %}
+
+<div class="dock" id="dock" hidden>
+  <button class="nudge" id="nudge" type="button" hidden>Questions? Ask us</button>
+  <button class="launcher" id="launcher" type="button" aria-expanded="false" aria-controls="panel" data-logo>{{ mark }}</button>
+
+  <div class="widget" id="panel" role="dialog" tabindex="-1" hidden>
+    <div class="w-head" id="head">
+      <span class="avatar" data-logo>{{ mark }}</span>
+      <div class="who"><b data-name></b><span data-status></span></div>
+      <button class="btn btn-ghost btn-icon btn-sm" id="minimise" type="button" aria-label="Minimise">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-sm" id="close" type="button" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <div class="w-body" data-when-active>
+      <div class="greet">
+        <h3 data-greeting></h3>
+        <p>Ask anything about your order, returns or shipping. I'm the assistant for <span data-name></span>: I answer from the store's policies, and a person can take over any time.</p>
+        <p class="fine">Chats are saved so the team can help you. <a href="/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
+      </div>
+      <div class="chips stacked">
+        {% for topic in ["Where is my order?", "Return or exchange an item", "Shipping times and costs", "Talk to a person"] %}
+        <button class="chip" type="button" aria-disabled="true">{{ topic }}
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        {% endfor %}
+      </div>
+      <div class="spacer"></div>
+      <div class="notice" data-email-row>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>Prefer a person? <a data-mailto target="_top">Talk to the team</a> any time, we reply by email.
+          <span class="hours" data-hours-row>Team hours: <span data-hours></span></span></span>
+      </div>
+    </div>
+
+    <div class="w-body" data-when-offline hidden>
+      <div class="greet">
+        <h3>Support is offline right now</h3>
+        <p data-email-row>Our team will get back to you by email.</p>
+      </div>
+      <div class="offline-card">
+        <h4>Reach <span data-name></span></h4>
+        <div class="contact">
+          <span data-email-row><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span data-email></span></span>
+          <span data-hours-row><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-hours></span></span>
+        </div>
+        <a class="btn btn-primary btn-sm" data-mailto data-email-row target="_top">Email us</a>
+      </div>
+    </div>
+
+    <div class="w-foot">
+      <div class="chatbar" data-when-active>
+        <textarea rows="1" placeholder="Ask a question…" aria-label="Your question" maxlength="1000"></textarea>
+        <button class="btn btn-ghost btn-icon btn-sm attach-button" type="button" aria-label="Attach photo" aria-disabled="true">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7"/></svg></button>
+        <button class="send" type="button" aria-label="Send" disabled>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+      <a class="powered" href="/" target="_blank" rel="noopener"><span>Powered by</span>{{ mark }}<b>resolv</b></a>
+    </div>
+  </div>
+</div>
+
+<script src="/_resolv/static/js/widget-genie.js?v={{ assets }}"></script>
+<script src="/_resolv/static/js/widget.js?v={{ assets }}"></script>
+</body>
+</html>

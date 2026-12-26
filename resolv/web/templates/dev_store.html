@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sample store: {{ brand }}</title>
+{% for sheet in ["tokens", "base", "store"] %}<link rel="stylesheet" href="/_resolv/static/css/{{ sheet }}.css?v={{ assets }}">
+{% endfor %}<style>
+  @media (max-width: 800px) {
+    .shop-nav { padding: 0 20px; } .shop-nav a { display: none; }
+    .shop-hero { grid-template-columns: 1fr; padding: 24px 20px; gap: 24px; } .shop-hero h1 { font-size: 34px; }
+    .shop-row { grid-template-columns: 1fr 1fr; padding: 0 20px 24px; }
+  }
+</style>
+</head>
+<body>
+  <div class="shop-bar">Sample shop page for testing on your own computer. Not the real {{ brand }} site.</div>
+  <nav class="shop-nav"><span class="shop-logo">{{ brand }}</span><a href="#">Shop</a><a href="#">New</a><a href="#">Journal</a>
+    <span class="icons">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.5 4h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>
+    </span></nav>
+  <section class="shop-hero"><div><h1>Everyday things, made well</h1><p>This page stands in for a shop, so you can try the chat button in the corner.</p><span class="shop-cta">Shop now</span></div><div class="shop-img"></div></section>
+  <div class="shop-row">
+    {% for name in ["Sample product one", "Sample product two", "Sample product three", "Sample product four"] %}
+    <div class="shop-card"><div class="shop-img"></div><b>{{ name }}</b><span>Sample price</span></div>
+    {% endfor %}
+  </div>
+  <script src="/widget.js?tenant={{ tenant }}" async></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+/* Page-level layout for the widget inside its frame. The parts themselves come from chat.css,
+   which is the shopper design (docs/product-design/v3/screens/1-shopper). */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+[hidden] { display: none !important; }
+
+.dock { position: fixed; right: 24px; bottom: 24px; display: flex; align-items: center; gap: var(--space-3); }
+.dock.is-left { right: auto; left: 24px; flex-direction: row-reverse; }
+/* Open: the window sits above the button, which stays put and closes it again */
+.dock.is-open { flex-direction: column-reverse; align-items: flex-end; }
+.dock.is-open.is-left { align-items: flex-start; }
+.launcher.bounce { animation: bounce 520ms ease-out; }
+@keyframes bounce { 0%, 100% { translate: 0 0; } 30% { translate: 0 -14px; } 55% { translate: 0 0; } 75% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .launcher.bounce { animation: none; } }
+.genie { position: absolute; pointer-events: none; }
+.genie > div { position: fixed; overflow: hidden; transform-origin: 0 0; }
+.dock .widget { width: 400px; max-width: calc(100vw - 48px); height: min(680px, calc(100vh - 120px)); animation: none; }
+.dock .widget:focus { outline: none; }
+.nudge { border: 0; font-family: inherit; cursor: pointer; white-space: nowrap; }
+
+/* The brand's colour fills the button and avatar; its logo, if it has one, sits on a white disc inside */
+.launcher { background: var(--brand, var(--ink)); color: var(--on-brand, var(--lime)); }
+.avatar { background: var(--brand, var(--ink)); color: var(--on-brand, var(--lime)); }
+.launcher.has-logo img, .avatar.has-logo img { border-radius: 50%; object-fit: contain; background: #fff; }
+.launcher.has-logo img { width: 42px; height: 42px; padding: 4px; }
+.avatar.has-logo img { width: 30px; height: 30px; padding: 2px; }
+
+/* Sending arrives with the composer: these look as designed and do nothing yet */
+.chip[aria-disabled="true"] { cursor: default; }
+.chip[aria-disabled="true"]:hover { border-color: var(--line); transform: none; }
+.attach-button { cursor: default; }
+
+.offline-card .btn { text-align: center; text-decoration: none; justify-content: center; }
+.notice a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.notice a:hover { text-decoration: underline; }
+.notice .hours { display: block; color: var(--muted); }
+.w-body .spacer { flex: 1; }
+.dock .w-body { gap: var(--space-3); scrollbar-width: thin; }
+.dock .chips.stacked { gap: 6px; }
+.dock .chips.stacked .chip { height: 40px; flex: none; }
+.greet .fine { font-size: 12px; color: var(--muted); margin-top: var(--space-1); }
+.greet .fine a { color: var(--ink-800); }
+
+/* The shop's page is phone sized: fill the screen, close button only */
+.is-phone .dock.is-open { inset: 0; }
+.is-phone .dock.is-open .widget { width: 100%; max-width: none; height: 100%; border-radius: 0; box-shadow: none; }
+.is-phone #minimise { display: none; }
+/* No room for the button under a full screen window; it stays in the corner, unseen, for the effect to aim at */
+.is-phone .dock.is-open .launcher { position: absolute; right: 20px; bottom: 20px; visibility: hidden; }
+.is-phone .w-foot { padding-bottom: var(--space-5); }
+.is-phone .chatbar textarea { font-size: 16px; }
