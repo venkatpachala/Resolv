@@ -1,0 +1,46 @@
+# Every change is checked here: style, tests on Postgres, and that the shipped image builds.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, PRITAM.EXE/main-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: d2c, POSTGRES_PASSWORD: d2c, POSTGRES_DB: d2c_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U d2c -d d2c_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install uv
+      - run: uv sync --frozen
+      - name: Style and obvious mistakes (new app only, for now)
+        run: uvx ruff@0.17.8 check resolv
+      - name: requirements.txt matches uv.lock
+        run: |
+          uv export --frozen --no-dev --no-editable --format requirements-txt --output-file requirements.txt -q
+          git diff --exit-code requirements.txt
+      - name: Tests on Postgres
+        run: uv run pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg2://d2c:d2c@127.0.0.1:5432/d2c_test
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image Render will run
+        run: docker build -t resolv:ci .

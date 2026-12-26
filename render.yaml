@@ -9,7 +9,7 @@ services:
     branch: PRITAM.EXE/main-test
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
-    autoDeployTrigger: commit
+    autoDeployTrigger: checksPass  # waits for the GitHub checks on that commit
     envVars:
       - { key: APP_ENV, value: production }
       - { key: SENTRY_ENVIRONMENT, value: staging }
