@@ -169,8 +169,8 @@ async def login_submit(request: Request):
     from identity.passwords import authenticate_attempt, lockout_remaining
 
     values, form = await owner_ui.credentials(request)
-    email, password = values["email"].strip(), values["password"]
-    target = owner_ui.safe_return(values["next"])
+    email, password = values.get("email", "").strip(), values.get("password", "")
+    target = owner_ui.safe_return(values.get("next", ""))
     if not allow("owner-login-ip:" + _client_ip(request), 30, 60):
         status, message, lock_seconds = 429, "Please try again later", 0
     elif not password or len(password) > 256 or not valid_email(email):
@@ -217,15 +217,13 @@ async def signup_submit(request: Request):
     if not allowed:
         return owner_ui.render(request, "signup.html", status_code=429, error=reason) if form else JSONResponse({"detail": reason}, status_code=429)
     values, form = await owner_ui.credentials(request)
-    email, password, brand = values["email"].strip(), values["password"], values["brand"].strip()
-    if form and (account := owner_ui.account_context(request)):
-        return owner_ui.render(request, "already.html", status_code=409, email=account["email"], console=owner_ui.CONSOLE_HOME)
+    email, password, brand = values.get("email", "").strip(), values.get("password", ""), values.get("brand", "").strip()
     fields = {}
     if not valid_email(email):
         fields["email"] = "Enter a valid email"
     if not 8 <= len(password) <= 256:
         fields["password"] = "Use 8 to 256 characters"
-    if (form and not brand) or len(brand) > 128:
+    if (form and "brand" in values and not brand) or len(brand) > 128:
         fields["brand"] = "Enter a brand name of up to 128 characters"
     if fields:
         if form:

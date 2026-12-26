@@ -55,7 +55,7 @@ async def credentials(request: Request) -> tuple[dict, bool]:
     if not hasattr(raw, "get"):
         raise HTTPException(422, "Invalid credential input")
     names = ("email", "password", "brand", "next")
-    values = {name: raw.get(name, "") for name in names}
+    values = {name: raw[name] for name in names if name in raw}
     if not all(isinstance(value, str) for value in values.values()):
         raise HTTPException(422, "Invalid credential input")
     return values, has_form_body(request)
