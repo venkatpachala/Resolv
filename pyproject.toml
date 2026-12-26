@@ -32,12 +32,13 @@ dependencies = [
     "stripe>=15.3.1",
     "uvicorn>=0.51.0",
     "sentry-sdk[fastapi]>=2.68.0",
-    "torch>=2.16.0",
 ]
 
 [project.optional-dependencies]
 voice = ["pipecat-ai[openai,runner,silero,webrtc]>=1.7.0"]
 evaluation = ["ragas>=0.4.3", "datasets>=5.0.1"]
+# The edge model (resolv_edge) only; the app does not use it, so the image stays small
+edge = ["torch>=2.16.0"]
 
 [dependency-groups]
 dev = ["pytest>=9.1.1", "pytest-asyncio>=1.4.0"]
