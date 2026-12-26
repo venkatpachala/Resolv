@@ -66,7 +66,9 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 .log .bubble { white-space: pre-line; }
 .note { font-size: 13px; color: var(--muted); text-align: center; }
 .linkish { border: 0; background: none; padding: 0 2px; font: 600 12.5px var(--font-sans); color: var(--ink); text-decoration: underline; cursor: pointer; }
+.failed-row { flex-wrap: wrap; }
 .failed-row .linkish { margin-left: var(--space-1); }
+.linkish:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 .chatbar textarea { overflow-y: hidden; }
 
 /* A team reply carries a name above it; the buttons under an answer keep their size */

@@ -25,7 +25,14 @@
   var supportEmail = "";
   var chat = window.resolvChat(tenant, {
     expired: function () { showProblem("expired"); },
-    unavailable: function () { showProblem("unavailable"); },
+    unavailable: function () {
+      settings().then(fill, function () {}).then(function () {
+        if (active) return showProblem("unavailable");
+        problemBox.hidden = true;
+        panel.classList.remove("has-problem");
+        restart.hidden = true;
+      });
+    },
     email: function () { return supportEmail; },
     team: function (state) { teamState = state; showStatus(); }
   });

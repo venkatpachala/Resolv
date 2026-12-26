@@ -4,6 +4,9 @@
    the same key returns the first answer instead of doing the work twice. So a retry keeps its key. */
 window.resolvChat = function (tenant, host) {
   var LIMIT = 1000, WAITS = 5, POLL = 10000;
+  var PATIENCE = 60000;  // how long to wait for an answer
+  var WINDOW = 60;       // the server counts messages over this many seconds and sends no wait time with a 429
+  var DAILY = "daily request cap reached";
   // The server has no label for "the policy doesn't cover this", only the bot's fixed sentence.
   var NOT_COVERED = "The uploaded policy does not specify this. Please contact the support team for confirmation.";
   var panel = document.getElementById("panel");
@@ -20,6 +23,7 @@ window.resolvChat = function (tenant, host) {
   var told = false, joined = false;  // the notice and the divider are shown once
   var seen = {};                     // team replies already on screen
   var next = null;                   // the buttons under the latest answer
+  var held = null;                   // the Retry button of an unconfirmed message
   var ready = false;    // there is a session and any earlier messages are on screen
   var busy = false;     // a message is on its way
   var failed = null;    // {text, key} of a message the server has not confirmed
@@ -171,20 +175,37 @@ window.resolvChat = function (tenant, host) {
     refresh();
   }
 
-  // A message the server has not confirmed: keep it on screen with a way to send it again or change it.
-  function unconfirmed(item, row, why) {
+  // Retry waits out a countdown, and waits for a connection.
+  function showRetry() {
+    if (!held) return;
+    var left = Math.ceil((held.until - Date.now()) / 1000);
+    var offline = window.navigator.onLine === false;
+    held.button.disabled = left > 0 || offline;
+    held.button.textContent = left > 0 ? "Retry in " + left + "s" : "Retry";
+  }
+  window.setInterval(showRetry, 1000);
+  window.addEventListener("online", showRetry);
+  window.addEventListener("offline", showRetry);
+
+  // A message that did not get an answer: keep it on screen with a way to send it again or change it.
+  // item.why says what happened, so a refresh shows the same thing.
+  function unconfirmed(item, row, more) {
     failed = item;
     write("sessionStorage", pendingKey, JSON.stringify(item));
     row.classList.add("is-failed");
-    var bar = add(element("div", "failed-row", why));
+    var bar = add(element("div", "failed-row", item.why || "We couldn't confirm it was sent."));
     ["Retry", "Edit"].forEach(function (label) {
       var button = element("button", "linkish", label);
       button.type = "button";
+      if (label === "Retry") held = { button: button, until: Date.now() + ((more && more.wait) || 0) * 1000 };
       button.addEventListener("click", function () {
         if (busy) return;
         bar.remove();
         row.remove();
         failed = null;
+        held = null;
+        delete item.why;
+        delete item.mail;
         if (label === "Retry") return deliver(item);
         if (!log.children.length) panel.classList.remove("has-messages");
         item.edited = true;
@@ -195,8 +216,35 @@ window.resolvChat = function (tenant, host) {
       });
       bar.appendChild(button);
     });
+    var email = item.mail && host.email();
+    if (email) {
+      var link = element("a", "linkish", "Email us");
+      link.href = "mailto:" + email;
+      link.target = "_top";
+      bar.appendChild(link);
+    }
+    showRetry();
     toEnd();
     refresh();
+  }
+
+  // The server's answer to a message it would not or could not handle.
+  function turnedDown(item, row, response, data) {
+    var wait = Number(response.headers.get("Retry-After")) || 0;
+    var more = { wait: wait };
+    if (response.status === 429 && data.detail === DAILY) {
+      item.why = "This chat can't take more messages today.";
+      item.mail = true;
+    } else if (response.status === 429) {
+      item.why = "Too many messages.";
+      more.wait = wait || WINDOW;
+    } else if (response.status === 503) {
+      item.why = "No answer right now.";
+      item.mail = true;
+    } else if (response.status === 504) item.why = "That took too long to answer.";
+    else if (response.status === 409) item.why = "Still working on your message.";
+    else item.why = "We couldn't confirm it was sent.";
+    unconfirmed(item, row, more);
   }
   var lastUnsent = null;
 
@@ -213,6 +261,10 @@ window.resolvChat = function (tenant, host) {
     var mine = turn;
     dropNext();
     var asked = message("user", item.text);
+    if (window.navigator.onLine === false) {
+      item.why = "You're offline. It hasn't been sent.";
+      return unconfirmed(item, asked);
+    }
     var writing = withTeam ? element("div") : typing();  // the team isn't typing just because we sent
     busy = true;
     write("sessionStorage", pendingKey, JSON.stringify(item));
@@ -229,7 +281,7 @@ window.resolvChat = function (tenant, host) {
         headers: { "Content-Type": "application/json", "X-Resolv-Widget": "1", "Idempotency-Key": item.key },
         body: JSON.stringify({ message: item.text })
       };
-      if (window.AbortSignal && window.AbortSignal.timeout) options.signal = window.AbortSignal.timeout(60000);
+      if (window.AbortSignal && window.AbortSignal.timeout) options.signal = window.AbortSignal.timeout(PATIENCE);
       window.fetch("/v1/chat", options).then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (data) {
           if (mine !== turn) return;
@@ -258,12 +310,16 @@ window.resolvChat = function (tenant, host) {
           if (response.status === 400 || response.status === 413 || response.status === 422) {
             return refused(item, [asked], "That message couldn't be sent. Check it and try again.");
           }
-          unconfirmed(item, asked, response.status === 429 ? "Too many messages. Wait a moment." : "We couldn't send that.");
+          turnedDown(item, asked, response, data);
         });
-      }).catch(function () {
+      }).catch(function (error) {
         if (mine !== turn) return;
         done();
-        unconfirmed(item, asked, "We couldn't confirm it was sent.");
+        // Nothing came back, so the server may or may not have it.
+        item.why = error && error.name === "TimeoutError" ? "That took too long. We can't confirm it was sent."
+          : window.navigator.onLine === false ? "You're offline, so we can't confirm it was sent."
+          : "We couldn't confirm it was sent.";
+        unconfirmed(item, asked);
       });
     }
     attempt(0);
@@ -293,6 +349,15 @@ window.resolvChat = function (tenant, host) {
   // Stored answers end with the sources they came from, which the live answer leaves out: shoppers don't see them.
   function shown(text) {
     return text.replace(/\n\nSources: [^\n]*$/, "");
+  }
+
+  // The server saves a question before it answers, so a failed try and its retry are two rows.
+  // Show it once when the later one got the bot's answer.
+  function retried(items, at) {
+    var row = items[at], after = at + 1;
+    if (row.role !== "user") return false;
+    while (after < items.length && items[after].role === "user" && items[after].text === row.text) after++;
+    return after > at + 1 && !!items[after] && items[after].role === "assistant";
   }
 
   // While the team has the conversation and the window is open, look for their replies.
@@ -326,14 +391,15 @@ window.resolvChat = function (tenant, host) {
     ready = false;
     refresh();
 
-    function finish(items) {
+    function finish(items, lastRow) {
       var item = waiting();
       ready = true;
       if (item && item.text) {
         var last = items.slice(-2);
-        var answered = last.length === 2 && last[0].role === "user" && last[0].text === item.text;
+        var answered = last.length === 2 && last[0].role === "user" && last[0].text === item.text && last[1].role !== "user";
+        var saved = items.length && items[items.length - 1].role === "user" && items[items.length - 1].text === item.text;
         if (answered) write("sessionStorage", pendingKey, null);
-        else unconfirmed(item, message("user", item.text), "We couldn't confirm it was sent.");
+        else unconfirmed(item, saved && lastRow ? lastRow : message("user", item.text));
       }
       toEnd();
       refresh();
@@ -350,12 +416,15 @@ window.resolvChat = function (tenant, host) {
       .then(function (data) {
         if (!data || mine !== turn) return;
         clear();
-        var last = "", lastReply = "";
-        data.items.forEach(function (row) {
+        var last = "", lastReply = "", lastRow = null;
+        data.items.forEach(function (row, at) {
           if (row.role === "operator") {
             if (!told) toTeam();
             teamReply(row);
-          } else message(row.role, row.role === "assistant" ? shown(row.text) : row.text);
+          } else if (!retried(data.items, at)) {
+            var drawn = message(row.role, row.role === "assistant" ? shown(row.text) : row.text);
+            lastRow = row.role === "user" ? drawn : lastRow;
+          }
           if (row.role !== "user") {
             last = row.role;
             lastReply = row.text;
@@ -367,7 +436,7 @@ window.resolvChat = function (tenant, host) {
           var end = data.items[data.items.length - 1];
           if (end && end.role === "assistant" && shown(lastReply) === NOT_COVERED) offerNext();
         }
-        finish(data.items);
+        finish(data.items, lastRow);
       })
       .catch(function () {
         if (mine !== turn) return;
@@ -383,6 +452,7 @@ window.resolvChat = function (tenant, host) {
     turn++;
     busy = false;
     failed = null;
+    held = null;
     lastUnsent = null;
     ready = false;
     clear();
