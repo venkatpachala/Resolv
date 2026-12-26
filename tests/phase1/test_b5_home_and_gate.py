@@ -10,7 +10,7 @@ def test_home_shows_the_setup_checklist_in_order(signed_in):
     page = signed_in.get("/app")
     assert page.status_code == 200
     text = page.text
-    assert text.index("Brand") < text.index("Shopify") < text.index("polic")
+    assert text.index("Add your brand") < text.index("Add your policies") < text.index("Test a few") < text.index("Install the widget")
 
 
 def test_checklist_ticks_brand_details_once_saved(signed_in, owner):

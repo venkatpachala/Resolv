@@ -55,7 +55,7 @@ def test_confirmed_rules_are_what_the_bot_finds_and_the_overruled_sentence_is_go
     assert "7 days from delivery" in answer and "15 days" not in answer
     assert "Kanpur" in ask(owner["tenant_id"], "is the leather waxed")  # the rest of the page still helps
     page = signed_in.get("/app/knowledge?notice=live").text
-    assert "Your rules are live" in page and "Coverage: 3 of 7" in page
+    assert "Your rules are live" in page and "Coverage 3/6" in page
     assert any(s["key"] == "policies" and s["done"] for s in __import__("resolv.brand.profile", fromlist=["x"]).checklist(owner["tenant_id"]))
     assert signed_in.post(live, data={"returns.window": "99 days"}, follow_redirects=False).headers["location"] == "/app/knowledge"
     assert "99 days" not in ask(owner["tenant_id"], "return days")  # an old review page can't publish twice
