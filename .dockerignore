@@ -8,13 +8,11 @@ evaluation/reports
 .env
 .env.*
 cookies.txt
-web/node_modules
-web/.output
-web/.vercel
-web/.nitro
-web/screenshots
 artifacts
 deployments/free/secrets
 deployments/production.env
 **/*.pem
 **/*.key
+tests/browser-v3/node_modules
+resolv_edge
+tests/resolv_edge

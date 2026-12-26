@@ -82,28 +82,6 @@ services:
       timeout: 5s
       retries: 8
       start_period: 40s
-  frontend:
-    image: d2c-web:${D2C_RELEASE}
-    build:
-      context: ../..
-      dockerfile: deployments/free/frontend.Dockerfile
-    restart: unless-stopped
-    init: true
-    environment:
-      D2C_API_ORIGIN: http://api:8000
-      D2C_API_TIMEOUT_MS: "85000"
-      HOST: 0.0.0.0
-      PORT: "8080"
-    mem_limit: 512m
-    security_opt: [no-new-privileges:true]
-    depends_on:
-      api: {condition: service_healthy}
-    healthcheck:
-      test: [CMD, node, -e, "fetch('http://127.0.0.1:8080/enter').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 20s
-      timeout: 8s
-      retries: 6
-    logging: *logging
   edge:
     image: caddy:2.10-alpine
     restart: unless-stopped
@@ -114,7 +92,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      frontend: {condition: service_healthy}
+      api: {condition: service_healthy}
     logging: *logging
 
 volumes:

@@ -8,7 +8,7 @@ compose=(docker compose -p d2c_free --profile inference -f "$release/deployments
 # Avoid disrupting an in-progress deployment.
 exec 9>/var/lock/d2c-free-deploy.lock
 flock -n 9 || exit 0
-for service in api frontend ollama; do
+for service in api ollama; do
     id=$("${compose[@]}" ps -q "$service")
     [[ -n $id ]] || { echo "Missing service: $service" >&2; exit 1; }
     status=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id")

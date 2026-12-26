@@ -63,8 +63,11 @@ def test_internal_services_are_not_published_to_the_host():
     import yaml
     source = Path(__file__).resolve().parents[2] / "deployments/free/compose.yml"
     services = yaml.safe_load(source.read_text())["services"]
-    for name in ("db", "ollama", "api", "worker", "frontend", "migrate", "model-init"):
+    for name in ("db", "ollama", "api", "worker", "migrate", "model-init"):
         assert not services[name].get("ports"), f"{name} must remain private"
+    assert "frontend" not in services
+    assert services["edge"]["depends_on"] == {"api": {"condition": "service_healthy"}}
+    assert "reverse_proxy api:8000" in source.with_name("Caddyfile").read_text()
     assert services["api"]["env_file"].endswith("/app.env")
     assert services["worker"]["env_file"].endswith("/app.env")
     assert services["migrate"]["env_file"].endswith("/migration.env")
