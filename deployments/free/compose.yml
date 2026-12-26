@@ -1,7 +1,7 @@
 name: ${D2C_PROJECT:-d2c_free}
 
 x-db-tls: &db-tls
-  environment:
+  environment: &db-tls-env
     DB_SSLMODE: verify-full
     DB_SSLROOTCERT: /run/resolv-db-ca.crt
   volumes:
@@ -51,7 +51,10 @@ services:
     <<: *db-tls
     image: d2c-api:${D2C_RELEASE}
     env_file: ${D2C_CONFIG_DIR}/migration.env
-    command: [python, -m, db.migrate]
+    environment:
+      <<: *db-tls-env
+      FREE_HOSTING: "1"
+    command: [sh, -ec, "python -m db.migrate && python -m deployments.free.runtime_db"]
     restart: "no"
     depends_on:
       db: {condition: service_healthy}
