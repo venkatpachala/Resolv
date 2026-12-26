@@ -1,0 +1,14 @@
+{% extends "_console.html" %}
+{% from "_ui.html" import ic %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">Your store</span><h1>Install the widget</h1><p>Add one line to your store. It works with Shopify and any website.</p></div></div>
+<div class="split home-grid">
+  <div class="card" style="gap:var(--space-4)">{% include "_snippet.html" %}</div>
+  <div class="stack-4">
+    <div data-check-result>{% if installed %}<div class="result is-ok">{{ ic("check") }}<div>Detected on your store</div></div>{% endif %}</div>
+    <button class="btn btn-primary" type="button" data-check style="justify-self:start">Check installation</button>
+    <div class="card"><div class="card-title"><span style="color:var(--ink);font-weight:600">Preview</span><a class="btn-link" href="/app/brand">Change appearance</a></div>
+      <div class="btn-row" style="justify-content:flex-end"><span class="nudge">Questions? Ask us</span><span class="launcher" style="background:{{ colour }}"><svg width="24" height="24" style="color:#fff"><use href="#mark"/></svg></span></div></div>
+  </div>
+</div>
+{% endblock %}

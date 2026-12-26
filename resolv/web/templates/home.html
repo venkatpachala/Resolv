@@ -1,17 +1,30 @@
 {% extends "_console.html" %}
+{% from "_ui.html" import ic %}
 {% block main %}
-<div class="page-head"><div class="t"><span class="eyebrow">{{ brand.name }}</span><h1>Home</h1></div></div>
-{% if notice == "password-updated" %}<div class="banner is-setup flash"><span class="text">Password updated.</span></div>{% endif %}
-{% set todo = steps | rejectattr("done") | rejectattr("optional") | list %}
-<div class="card">
-  <div class="card-title">{% if todo %}Finish setting up{% else %}Setup is done{% endif %}</div>
-  <ol class="checklist">
-  {% for step in steps %}
-    <li class="{{ 'is-ok' if step.done }}"><span class="mk">{{ '✓' if step.done else loop.index }}</span>
-      <div style="flex:1"><b>{{ step.label }}</b></div>
-      {% if not step.done %}<a class="btn btn-outline btn-sm" href="{{ step.href }}">{{ 'Start' if loop.first else 'Open' }}</a>{% endif %}
-    </li>
-  {% endfor %}
-  </ol>
+{% set done = todo | selectattr("done") | list | length %}
+<div class="page-head"><div class="t"><span class="eyebrow">Home</span><h1>{{ greeting }}, {{ shell.person }}</h1><p>Here's what needs you today.</p></div>
+  <div class="btn-row">{% if shell.state == "paused" %}<span class="status-chip is-paused">Paused</span><form method="post" action="/app/bot/resume"><button class="btn btn-accent">Resume bot</button></form>
+  {% elif done < 4 %}<span class="status-chip is-off">{{ shell.state_label }}</span><a class="btn btn-primary" href="{{ next_step }}">Continue setup</a>
+  {% else %}<span class="status-chip is-live">Installed</span><button class="btn btn-outline" type="button" data-open="pause">Pause bot</button>{% endif %}</div></div>
+<dialog class="dialog" id="pause"><h3>Pause the bot?</h3><p>Shoppers will see your support email instead of answers. You can resume any time.</p>
+  <form method="post" action="/app/bot/pause" class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Pause bot</button></form></dialog>
+{% if done < 4 %}<div class="banner is-setup flash">{{ ic("spark") }}<span class="text"><b>Setup isn't finished.</b> {{ 4 - done }} step{{ 's' if 4 - done != 1 }} left before shoppers can use the chat.</span><a class="btn btn-primary btn-sm" href="{{ next_step }}">Continue setup</a></div>{% endif %}
+{% if stats.total %}<div class="hero-card flash"><div style="display:grid;gap:var(--space-2)"><span class="label-mono">Answered by Resolv today</span><span class="big">{{ stats.percent }}%</span><p>{{ stats.bot }} of {{ stats.total }} conversations · {{ stats.need }} need you</p></div><a class="btn btn-accent" href="/app/inbox">Open Inbox</a></div>
+{% elif done == 4 %}<div class="hero-card flash"><div style="display:grid;gap:var(--space-2)"><span class="label-mono">Answered by Resolv today</span><span class="big">—</span><p>No conversations yet</p></div><a class="btn btn-accent" href="/app/inbox">Open Inbox</a></div>{% endif %}
+<div class="grid-2 home-grid">
+  {% if needs %}<div class="stack-4" style="gap:var(--space-2)"><div class="list-head" style="padding:0"><b style="font-weight:600;color:var(--ink)">Needs you</b><a class="btn-link" href="/app/inbox">See all</a></div>
+    {% for c in needs %}<div class="need-card"><div class="t"><b>{{ c.title }}</b><span>{{ c.who }}{% if c.why %} · {{ c.why }}{% endif %} · {{ c.when }}</span></div><a class="btn btn-outline btn-sm" href="/app/inbox?case={{ c.id }}">Open</a></div>{% endfor %}</div>
+  {% else %}<div class="list"><div class="empty"><span class="art">{{ ic("chat") }}</span><h3>No conversations yet</h3><p>Answers show up here as shoppers ask.</p><a class="btn btn-outline btn-sm" href="/app/install">Check installation</a></div></div>{% endif %}
+  {% if done < 4 %}
+  <div class="card"><div class="card-title"><span style="color:var(--ink);font-weight:600">Finish setting up</span><span>{{ done }} of 4</span></div><ul class="todo">
+    {% set first = todo | rejectattr("done") | first %}
+    {% for t in todo %}<li class="{{ 'is-done' if t.done else 'is-next' if t.label == first.label }}"><span class="mk">{% if t.done %}{{ ic("check") }}{% endif %}</span>{{ t.label }}{% if not t.done and t.label == first.label %}<a class="btn btn-primary btn-sm go" href="{{ t.href }}">Continue setup</a>{% endif %}</li>{% endfor %}</ul></div>
+  {% else %}
+  {% set covered = cover | selectattr("ok") | list | length %}
+  <div class="card"><div class="card-title">Policy coverage <a class="btn-link" href="/app/knowledge?view=coverage">Fix in Knowledge</a></div>
+    <div class="coverage"><div class="ring" style="--p:{{ (covered * 100 / (cover|length)) | round | int }}"><b>{{ covered }}/{{ cover|length }}</b></div>
+    <ul>{% for c in cover %}<li class="{{ '' if c.ok else 'miss' }}">{{ ic("check" if c.ok else "x") }}{{ c.title }}</li>{% endfor %}</ul></div></div>
+  {% endif %}
 </div>
+{% if notice == "password-updated" %}{% from "_ui.html" import toast %}{{ toast("Password updated") }}{% endif %}
 {% endblock %}

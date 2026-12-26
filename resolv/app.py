@@ -24,7 +24,7 @@ from resolv import config, inline_worker, metrics  # noqa: F401  (metrics regist
 from resolv.auth import sessions
 from resolv.models import create_tables
 from resolv.proxy import BehindProxy
-from resolv.web import app_routes, auth_routes, knowledge_routes
+from resolv.web import app_routes, auth_routes, knowledge_routes, pages_routes
 from resolv.web.common import login_redirect, render, wants_json
 
 STATIC = Path(__file__).resolve().parent / "web" / "static"
@@ -163,6 +163,7 @@ app.mount("/_resolv/static", GZipMiddleware(StaticFiles(directory=str(STATIC)), 
 app.include_router(auth_routes.router)
 app.include_router(app_routes.router)
 app.include_router(knowledge_routes.router)
+app.include_router(pages_routes.router)
 
 
 @app.get("/", include_in_schema=False)
