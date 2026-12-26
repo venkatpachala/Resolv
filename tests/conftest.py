@@ -37,6 +37,14 @@ def no_paid_model_calls(monkeypatch):
     monkeypatch.setattr("langchain_ollama.ChatOllama.invoke", disabled)
 
 
+@pytest.fixture(autouse=True)
+def fresh_signup_limit():
+    """The limiter remembers every signup in the process; without this, tests late in the run get 429."""
+    from controlplane.ratelimit import reset_auth_limits
+
+    reset_auth_limits()
+
+
 def pytest_sessionfinish(session, exitstatus):
     # Cleanup must not obscure collection errors by importing application code.
     database = sys.modules.get("db.session")

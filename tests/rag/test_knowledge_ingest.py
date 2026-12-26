@@ -96,7 +96,8 @@ def test_reingest_replaces_the_document_and_keeps_it_searchable():
     second = reingest_snapshot(t, first["id"])
     assert second["id"] != first["id"]
     by_status = {d["id"]: d["status"] for d in list_documents(t)}
-    assert by_status[first["id"]] == "deleted" and by_status[second["id"]] == "ingested"
+    assert by_status[first["id"]] == "superseded"  # kept, so the owner can restore it
+    assert by_status[second["id"]] == "ingested"
     assert retrieve(t, "damaged items photographs")
 
 
