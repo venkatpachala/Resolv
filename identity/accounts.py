@@ -16,6 +16,10 @@ from db.session import SessionLocal
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+def valid_email(value: str) -> bool:
+    return len(value) <= 256 and _EMAIL.fullmatch(value) is not None
+
+
 def hash_password(password: str, salt: str | None = None) -> str:
     material=salt or secrets.token_hex(16)
     value=hashlib.pbkdf2_hmac('sha256',password.encode(),material.encode(),600_000).hex()
@@ -39,7 +43,7 @@ _DUMMY_PASSWORD_HASH=hash_password("not-an-account-password",salt="fixed-enumera
 
 def signup(email: str, password: str, session_factory=SessionLocal, *, brand_name: str = "") -> dict:
     cleaned = (email or "").strip().lower()
-    if not _EMAIL.match(cleaned):
+    if not valid_email(cleaned):
         raise ValueError("Enter a valid email")
     if not 8 <= len(password or "") <= 256:
         raise ValueError("Password must be at least 8 characters")

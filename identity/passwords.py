@@ -115,4 +115,4 @@ def change_password(actor,current,replacement):
 def lockout_remaining(domain,name):
     with SessionLocal()as db:
         row=db.get(AuthLockRow,digest('login:'+domain+':'+name.lower().strip()))
-        return max(1,int((row.locked_until-datetime.utcnow()).total_seconds())+1)if row and row.locked_until else 1
+        return max(1,int((row.locked_until-datetime.utcnow()).total_seconds())+1)if row and row.locked_until and row.locked_until>datetime.utcnow() else 0

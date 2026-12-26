@@ -21,13 +21,24 @@ def csrf(token):
     return hmac.new(os.getenv('OPS_SESSION_SECRET','').encode(),token.encode(),hashlib.sha256).hexdigest()
 
 
+# Browser entry points must reject foreign Origins before parsing credentials.
+AUTH_ENTRY = {"/login", "/signup", "/v1/ops/login", "/v1/auth/forgot-password", "/v1/auth/reset-password"}
+OWNER_BROWSER_WRITES = (AUTH_ENTRY - {"/v1/ops/login"}) | {"/logout", "/v1/auth/password"}
+
+
 class BrowserSecurity(BaseHTTPMiddleware):
     async def dispatch(self,request,call_next):
         from controlplane.settings import production
         token=request.cookies.get('d2c_ops' if request.url.path.startswith('/v1/ops/') else 'd2c_owner')
-        bearer=request.headers.get('authorization','').lower().startswith(('bearer ','session ')) and not request.url.path.startswith(('/app/','/v1/ops/','/v1/auth/')) and request.url.path!='/logout'
+        bearer=request.headers.get('authorization','').lower().startswith(('bearer ','session ')) and not request.url.path.startswith(('/app/','/v1/ops/','/v1/auth/')) and request.url.path not in OWNER_BROWSER_WRITES
         origin=request.headers.get('origin')
         mutating=request.method not in {'GET','HEAD','OPTIONS'}
+        path = request.url.path
+        fetch_site = request.headers.get('sec-fetch-site')
+        if mutating and path in AUTH_ENTRY and (
+                fetch_site == 'cross-site' or (origin and origin not in origins()
+                and (production() or origin != str(request.base_url).rstrip('/')))):
+            return JSONResponse({'detail': 'Untrusted origin'}, status_code=403)
         if mutating and token and not bearer:
             proof=request.headers.get('x-csrf-token','')
             valid_origin=origin in origins() or (not production() and origin in {None,str(request.base_url).rstrip('/')})
@@ -45,13 +56,9 @@ class BrowserSecurity(BaseHTTPMiddleware):
                     async with request.form() as form:
                         proof=str(form.get('_csrf',''))
             # Development browser compatibility still rejects explicit cross-origin requests.
-            if not valid_origin or (production() and not hmac.compare_digest(proof.encode(),csrf(token).encode())):
+            proof_required = production() or (path in OWNER_BROWSER_WRITES and bool(origin or fetch_site))
+            if not valid_origin or (proof_required and not hmac.compare_digest(proof.encode(), csrf(token).encode())):
                 return JSONResponse({'detail':'CSRF validation failed','error':{'code':'CSRF_FAILED','message':'CSRF validation failed','retryable':False}},status_code=403)
-        if mutating and request.url.path in {'/login','/signup','/v1/ops/login'} and request.headers.get('sec-fetch-site')=='cross-site':
-            return JSONResponse({'detail':'Untrusted origin'},status_code=403)
-        # Login CSRF: explicit foreign origins are never accepted for login/signup.
-        if mutating and request.url.path in {'/login','/signup','/v1/ops/login'} and origin and origin not in origins() and (production() or origin!=str(request.base_url).rstrip('/')):
-            return JSONResponse({'detail':'Untrusted origin'},status_code=403)
         shopper=request.cookies.get('d2c_session')
         widget_origins={v.strip().rstrip('/') for v in os.getenv('TRUSTED_WIDGET_ORIGINS','').split(',') if v.strip()}
         if mutating and shopper and not token and not bearer and production():

@@ -13,10 +13,16 @@ class PrincipalBoundary(BaseHTTPMiddleware):
                 from identity.owner_session import read_owner
                 if not read_owner(request.cookies.get('d2c_owner')):
                     from fastapi.responses import RedirectResponse
-                    return RedirectResponse('/login?expired=1',status_code=303)
+                    from gateway.owner_ui import login_location
+                    return RedirectResponse(login_location(path, expired=bool(request.cookies.get('d2c_owner'))), status_code=303)
             if path in {'/v1/auth/session','/v1/auth/password'}:
                 from identity.security_sessions import lookup
                 if request.headers.get('authorization') or not lookup(request.cookies.get('d2c_owner'),'owner'):
+                    if path == '/v1/auth/password':
+                        from gateway.owner_ui import has_form_body, login_location
+                        if has_form_body(request):
+                            from fastapi.responses import RedirectResponse
+                            return RedirectResponse(login_location('/app/account', expired=True), status_code=303)
                     raise HTTPException(401,'Owner session required')
             if path.startswith('/v1/ops/') and path!='/v1/ops/login':
                 from gateway.routers.security_operations import ops
