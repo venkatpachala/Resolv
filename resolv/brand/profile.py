@@ -160,7 +160,7 @@ def checklist(tenant_id: str) -> List[dict]:
             select(ConnectionRow).where(ConnectionRow.tenant_id == tenant_id)).scalars() if row.secret_value}
     try:
         with use_tenant(tenant_id):
-            has_policies = bool(list_documents(tenant_id))
+            has_policies = any(d["status"] == "ingested" for d in list_documents(tenant_id))
     except Exception:
         has_policies = False
     return [

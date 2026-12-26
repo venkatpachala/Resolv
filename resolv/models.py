@@ -2,14 +2,14 @@
 
 All names start with ``resolv_``. Session, attempt, reset and OAuth-state rows are looked up before a
 tenant is known (like the legacy api_keys table), so they carry no tenant row-level security;
-``resolv_brand_profiles`` is tenant data and gets the same policy as the legacy tenant tables.
+``resolv_brand_profiles`` and the ``resolv_polic*`` tables are tenant data and get the same policy as the legacy tenant tables.
 """
 from __future__ import annotations
 
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import DateTime, Integer, LargeBinary, String, Text, inspect, text
+from sqlalchemy import DateTime, Integer, LargeBinary, String, Text, UniqueConstraint, inspect, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from db.session import Base, engine
@@ -83,8 +83,54 @@ class BrandProfileRow(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
+class PolicyImportRow(Base):
+    """One "read my policies" run: what was read, the rules found, and whether the owner confirmed them.
+    Nothing here is visible to the bot."""
+
+    __tablename__ = "resolv_policy_imports"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="reading")  # reading, ready, failed, done
+    detail: Mapped[str] = mapped_column(Text, default="")
+    sources: Mapped[str] = mapped_column(Text, default="[]")  # JSON: [{label, url, text}]
+    rules: Mapped[str] = mapped_column(Text, default="[]")  # JSON: see resolv.knowledge.check
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class PolicyRow(Base):
+    """One policy the bot may use. ``snapshot_id`` is the live copy in the legacy knowledge tables."""
+
+    __tablename__ = "resolv_policies"
+    __table_args__ = (UniqueConstraint("tenant_id", "key", name="uq_resolv_policy_key"),)
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    key: Mapped[str] = mapped_column(String(255))  # "topic:returns" or "page:<label>"
+    title: Mapped[str] = mapped_column(String(255))
+    source: Mapped[str] = mapped_column(String(255), default="")
+    version: Mapped[int] = mapped_column(Integer, default=0)
+    snapshot_id: Mapped[str] = mapped_column(String(64), default="")  # empty when deleted
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
+class PolicyVersionRow(Base):
+    """Every saved text of a policy, so any of them can be restored."""
+
+    __tablename__ = "resolv_policy_versions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    policy_id: Mapped[str] = mapped_column(String(64), index=True)
+    number: Mapped[int] = mapped_column(Integer)
+    body: Mapped[str] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 _TABLES = [OwnerSessionRow.__table__, AttemptRow.__table__, PasswordResetRow.__table__,
-           OAuthStateRow.__table__, BrandProfileRow.__table__]
+           OAuthStateRow.__table__, BrandProfileRow.__table__, PolicyImportRow.__table__,
+           PolicyRow.__table__, PolicyVersionRow.__table__]
 
 
 # Columns added after a table first shipped: (table, column, SQL type and default).
@@ -96,7 +142,8 @@ _LATER_COLUMNS = [
     ("resolv_brand_profiles", "logo_data", "BLOB"),
     ("resolv_brand_profiles", "logo_name", "VARCHAR(255) DEFAULT '' NOT NULL"),
 ]
-_TENANT_LOCKED = [BrandProfileRow.__tablename__]
+_TENANT_LOCKED = [BrandProfileRow.__tablename__, PolicyImportRow.__tablename__,
+                  PolicyRow.__tablename__, PolicyVersionRow.__tablename__]
 
 
 def missing_schema() -> list[str]:
