@@ -16,15 +16,22 @@ def validate_prediction_context(
     prediction: SupervisorPrediction,
 ) -> None:
 
-    active_intent = request.context.active_intent
+    context = request.context
+    active_intent = context.active_intent
+    has_conversation_context = (
+        active_intent not in (None, Intent.UNKNOWN)
+        or bool(context.pending_action)
+        or bool(context.active_case_type)
+        or bool(context.recent_history)
+    )
 
     if prediction.context_relation in (
         ContextRelation.CONTINUE,
         ContextRelation.SWITCH,
     ):
-        if active_intent in (None, Intent.UNKNOWN):
+        if not has_conversation_context:
             raise PredictionContextError(
-                "Continuation or switch requires active context"
+                "Continuation or switch requires conversation context"
             )
 
     if prediction.context_relation == ContextRelation.SWITCH:
