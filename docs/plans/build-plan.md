@@ -1,5 +1,7 @@
 # Resolv build plan: shopper, brand owner, Shopify and refunds
 
+> The phase order below was replaced on 2026-12-26 by [merged-plan.md](merged-plan.md).
+
 Owner: Preetam · Updated 23 Dec 2026 · Goal: a real Shopify brand connects its store in a few clicks. Shoppers then get grounded policy answers, and refunds the owner approves are paid back for real. Every external call is tested locally before it reaches production.
 
 This plan turns the v3 screens (`docs/product-design/v3/`) into working software, one feature at a time. Each feature ships the same way (section 7). Every phase says what it proves, which evals measure it, and what you watch in production.
