@@ -9,7 +9,7 @@ python3.12 -m venv .edge-venv
 source .edge-venv/bin/activate
 python -m pip install -e './resolv_edge[gguf,test]'
 resolv-edge doctor
-python -m pytest tests/resolv_edge
+python -m pytest tests/resolv_edge --confcutdir=tests/resolv_edge
 ```
 
 Extras: `gguf` for a native llama.cpp client/local HTTP service, `adapter` for Transformers/PEFT/NF4 inference, `research` for training dependencies. The packaged `resolv-edge` CLI provides `doctor`, `info`, `download`, `verify`, `infer`, `chat`, `serve`, and `benchmark`. No paid API call or training is invoked by it.
