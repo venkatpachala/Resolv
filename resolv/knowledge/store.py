@@ -16,8 +16,9 @@ from typing import Dict, List, Optional
 
 from sqlalchemy import delete, select, update
 
+from controlplane import knowledge_versions
 from controlplane.tenant_context import use_tenant
-from db.models import KnowledgeContentRow, KnowledgeSnapshotRow
+from db.models import KnowledgeContentRow, KnowledgeDocumentRow, KnowledgeSnapshotRow, KnowledgeVersionRow
 from db.session import SessionLocal
 from observability.logging import get_logger
 from resolv.knowledge import check, clean, collect, extract, sheet
@@ -192,8 +193,18 @@ def _chunks(row: PolicyRow, body: str, snapshot_id: str) -> List[dict]:
     return chunks
 
 
+def _document(db, row: PolicyRow) -> Optional[KnowledgeDocumentRow]:
+    """The versioned record behind this policy's live copy. The bot only searches a document's active version."""
+    version = db.get(KnowledgeVersionRow, row.snapshot_id) if row.snapshot_id else None
+    return db.get(KnowledgeDocumentRow, version.document_id) if version else None
+
+
 def _unpublish(db, row: PolicyRow) -> None:
-    if row.snapshot_id:
+    doc = _document(db, row)
+    if doc is not None:  # versions are kept, never deleted: retire the document so the bot stops seeing it
+        doc.active_version_id, doc.deleted, doc.revision = None, True, doc.revision + 1
+        db.get(KnowledgeSnapshotRow, row.snapshot_id).status = "deleted"
+    elif row.snapshot_id:  # published before versions existed
         db.execute(delete(KnowledgeContentRow).where(KnowledgeContentRow.id == row.snapshot_id)
                    .where(KnowledgeContentRow.tenant_id == row.tenant_id))
         db.execute(delete(KnowledgeSnapshotRow).where(KnowledgeSnapshotRow.id == row.snapshot_id)
@@ -202,12 +213,20 @@ def _unpublish(db, row: PolicyRow) -> None:
 
 
 def _publish(db, row: PolicyRow, body: str) -> None:
-    _unpublish(db, row)
+    doc = _document(db, row)
+    if doc is None:
+        _unpublish(db, row)
     snapshot_id = "snap_" + uuid.uuid4().hex[:12]
     data = body.encode("utf-8")
-    db.add(KnowledgeSnapshotRow(id=snapshot_id, tenant_id=row.tenant_id, filename=row.title, page_count=1, status="ingested"))
-    db.add(KnowledgeContentRow(id=snapshot_id, tenant_id=row.tenant_id, pdf=data,
-                               chunks_json=_chunks(row, body, snapshot_id), sha256=hashlib.sha256(data).hexdigest()))
+    snapshot = KnowledgeSnapshotRow(id=snapshot_id, tenant_id=row.tenant_id, filename=row.title, page_count=1,
+                                    status="ingested")
+    content = KnowledgeContentRow(id=snapshot_id, tenant_id=row.tenant_id, pdf=data,
+                                  chunks_json=_chunks(row, body, snapshot_id), sha256=hashlib.sha256(data).hexdigest())
+    db.add(snapshot)
+    db.add(content)
+    db.flush()
+    knowledge_versions.register(db, snapshot, content, doc.id if doc else None,
+                                doc.revision if doc else None, source_type="text")
     row.snapshot_id, row.updated_at = snapshot_id, datetime.utcnow()
 
 
