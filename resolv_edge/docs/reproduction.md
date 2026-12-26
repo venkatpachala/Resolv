@@ -20,7 +20,7 @@ resolv-edge info
 
 ### Obtain artifacts
 
-For private Hub access, use `hf auth login` interactively and an account granted access to the repositories listed by `resolv-edge info`. Never put a token in a command, notebook, issue or committed file. The owner supplies the initial access grant; once granted, acquisition is self-service:
+For private Hub access, use `hf auth login` interactively and an account granted access to the repositories listed by `resolv-edge info`. Never put a token in a command, notebook, issue or committed file. Private repositories require an authorized account/token. These initial repositories are in a personal namespace: do not assume arbitrary per-user collaborator grants are available. For individual engineer access, the owner must arrange an approved organization/read-role distribution or another approved private delivery channel. Never share an owner write token. With authorized credentials, acquisition uses the following commands:
 
 ```bash
 resolv-edge download model --component gguf
@@ -41,6 +41,19 @@ The model bundle contains the adapter/tokenizer and optional `gguf/resolv-edge-v
 ### CPU GGUF inference
 
 Provide a compatible llama.cpp `llama-server` on `PATH`, or set `LLAMA_SERVER` to its executable. The historical runtime was b13678. Verified upstream release assets are at `https://github.com/ggml-org/llama.cpp/releases/tag/b13678`; choose the correct operating system/CPU/CUDA asset and keep its adjacent libraries. A release asset's existence is not a guarantee that its libc or GPU requirements match your machine.
+
+The CPU release archive actually checked in this qualification has SHA-256 `8b2d4ac1c4d03bf7b31e847bc091919c155cc63f5ec5f1d0d744651b6c680316` (24,821,060 bytes):
+
+```bash
+curl -fL https://github.com/ggml-org/llama.cpp/releases/download/b13678/llama-b13678-bin-ubuntu-x64.tar.gz -o llama-cpu.tar.gz
+echo '8b2d4ac1c4d03bf7b31e847bc091919c155cc63f5ec5f1d0d744651b6c680316  llama-cpu.tar.gz' | sha256sum -c -
+mkdir -p runtime
+tar -xzf llama-cpu.tar.gz -C runtime
+export LLAMA_SERVER="$PWD/runtime/llama-b13678/llama-server"
+resolv-edge infer --backend gguf --message "I want to return the shoes."
+```
+
+This binary was tested on x86-64 Linux under WSL, not native Windows/macOS. Keep the adjacent libraries. Check actual host storage before downloads; a WSL filesystem free-space figure can exceed physical Windows host free space.
 
 On Linux/WSL, an alternative is to build the pinned source with a compiler and CMake:
 
@@ -105,9 +118,9 @@ resolv-edge benchmark --backend gguf --dataset ./artifacts/resolv-edge/data/sft_
 
 The three packaged smoke queries are explicitly documented development examples: a return request, an affirmation with active return intent, and a policy question. They are not held-out research data and contain no negative-risk coverage. `--smoke` results never establish production safety or reproduce a 150-example historical score.
 
-The full validation command performs new local inference only when the external engineer chooses to run it; release qualification does not claim a new full-validation run. Use `--backend adapter --base-model ./base-qwen --offline` for the adapter path. Existing saved predictions can be supplied with `--replay`; their size, sample indices and gold objects must align. Replay loads no model and makes no API call. The score implementation is shared with the historical scripts.
+The full validation command performs new local inference only when the external engineer chooses to run it; release qualification does not claim a new full-validation run. Use `--backend adapter --base-model ./base-qwen --offline` for the adapter path. Existing saved predictions can be supplied with `--replay`; their size, sample indices and gold objects must align. New outputs also bind a normalized request SHA-256; a hash mismatch is rejected. Legacy rows without request hashes are explicitly marked as indices/gold-only alignment and cannot independently exclude same-label request reordering. Replay loads no model and makes no API call. The score implementation is shared with the historical scripts.
 
-Each new output directory contains `metrics.json` and `predictions.jsonl`. Existing directories are refused. Keep generated predictions in ignored local storage. The metrics identify live inference versus replay and development smoke versus supplied validation. Requests rejected by validation are not free correct abstentions.
+Each new output directory contains `metrics.json` and `predictions.jsonl`. Metrics include operational decision accuracy and strict useful-proceed coverage alongside accepted false proceeds; a zero negative denominator is reported as unavailable, rather than as perfect safety. Saved replay latency refers to saved generation timings, not CPU replay duration. Existing directories are refused. Keep generated predictions in ignored local storage. The metrics identify live inference versus replay and development smoke versus supplied validation. Requests rejected by validation are not free correct abstentions.
 
 ```bash
 python -m pytest
