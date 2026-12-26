@@ -686,6 +686,7 @@ dependencies = [
     { name = "sqlalchemy" },
     { name = "stripe" },
     { name = "torch" },
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "uvicorn" },
 ]
 
@@ -736,6 +737,7 @@ requires-dist = [
     { name = "sqlalchemy", specifier = ">=2.0.51" },
     { name = "stripe", specifier = ">=15.3.1" },
     { name = "torch", specifier = ">=2.16.0" },
+    { name = "tzdata", marker = "sys_platform == 'win32'", specifier = ">=2025.2" },
     { name = "uvicorn", specifier = ">=0.51.0" },
 ]
 provides-extras = ["voice", "evaluation"]

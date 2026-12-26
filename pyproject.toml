@@ -33,6 +33,7 @@ dependencies = [
     "uvicorn>=0.51.0",
     "sentry-sdk[fastapi]>=2.68.0",
     "torch>=2.16.0",
+    "tzdata>=2025.2 ; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
