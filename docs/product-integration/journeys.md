@@ -4,7 +4,7 @@ The pinned merged plan supplies the 15 E identifiers and stage groups. It does n
 
 | ID | Required browser journey | Features / source workflows | Foundation status |
 |---|---|---|---|
-| E01 | Register, rejected duplicate, login, reset, revoke and expire in separate contexts | M01–M07, X05 / A1–A5, F4 | Compatibility signup, login, key reveal and revocation passed. V3 account forms pending |
+| E01 | Register, rejected duplicate, login, reset, revoke and expire in separate contexts | M01–M07, X05 / A1–A5, F4 | V3 signup, duplicate/invalid input, login, lockout, logout, expiry, recovery and password change pass in Chromium. Restricted-role concurrent reset and revoke pass in PostgreSQL. Optional providers deferred |
 | E02 | Use a separate storefront, open widget, return after refresh, expire and reopen | S01–S03 / S1.1, S1.6 | Source S01–S05 baseline passed. Canonical V3 widget pending |
 | E03 | Ask policy question, follow up, check cited source, render abstention and buffered responses | S03–S06, X01 / S1.1, S1.3 | Compatibility cited answer and persisted history passed. V3 pending |
 | E04 | Submit handoff, claim, reply from merchant, receive in shopper and resolve | S07–S08, M16–M22 / C2–C5, S1.2 | Canonical HTTP handoff/reply passed in browser contexts. V3 screens pending |
@@ -15,7 +15,7 @@ The pinned merged plan supplies the 15 E identifiers and stage groups. It does n
 | E09 | Connect synthetic providers, order verification and evidence, no financial effect | M35–M37, S09–S12 / F2, F3, S1.4, S1.5 | Pending provider mocks and V3 screens |
 | E10 | Cover widget busy, offline, rate-limit, timeout, pause and duplicate retry states | S05, X01–X02 / S1.3 | Source baseline passed. V3 integration states pending |
 | E11 | Parallel merchant ownership and replay, shopper isolation and reload | M18–M22, S08 / C2–C5 | Backend regressions included in suite. V3 multi-context browser and fresh PostgreSQL pending |
-| E12 | Test phone/desktop, keyboard/focus, live announcements and reduced motion | X04, X07 / G2, S1.6 | V3 desktop/mobile landing passed. App-wide accessibility pending |
+| E12 | Test phone/desktop, keyboard/focus, live announcements and reduced motion | X04, X07 / G2, S1.6 | V3 desktop/mobile landing and auth keyboard/dialog smoke pass. App-wide accessibility pending |
 | E13 | Inspect documentation, auth and privacy boundaries, safe telemetry and packaged assets | M07, X05–X08 / A4, G2 | Foundation packaged and scanned. Full product release gate pending |
 | E14 | Restart worker, recover lease, inspect delivery/retry, review ops intake and traces | X03, O06–O09 / O4.2–O7.1 | Full product worker/ops journey pending |
 | E15 | Re-run acceptance matrix against migration-first release, PostgreSQL and native Windows | X04–X08, O08 / O6.1 | Local baseline complete. Remote matrix, container and final product qualification pending |

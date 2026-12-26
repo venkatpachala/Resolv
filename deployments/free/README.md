@@ -4,6 +4,9 @@ This deployment runs the combined repository on one **existing Ubuntu 24.04 Linu
 
 This is a continuously running **small pilot**, not a high-availability service. Docker restarts services after crashes and host reboot; a timer restarts unhealthy application services. No free provider guarantees uninterrupted availability. A single VM, its disk, network and account are failure points.
 
+
+The private PostgreSQL service uses a host-local TLS certificate for the Compose hostname `db`. Before a manual Compose start, run `bash deployments/free/provision-db-tls.sh "$D2C_CONFIG_DIR"` against the initialized host configuration. The deploy script does this automatically. Preserve the directory and mode-600 private key on reruns. An expired or inconsistent certificate fails verification and needs deliberate rotation. The PostgreSQL migration job runs the standard migrations and then applies the restricted `d2c_app` auth policies for this stack. Runtime containers mount only the public trust anchor.
+
 ## 1. Obtain an eligible free host
 
 The scripts do **not** create a cloud account, VM, paid resource, DNS account, or GitHub secret. Use an existing free Linux VM with at least 2 CPU cores, 12 GB RAM, and 40 GB disk. Keep at least 8 GB disk free for builds and rollback images; 60 GB or more is preferable for model downloads, images and backups.
