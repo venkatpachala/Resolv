@@ -60,6 +60,7 @@ def sentry_options(env: Mapping[str, str]) -> Optional[dict]:
     return {
         "dsn": dsn,
         "environment": environment,
+        "release": env.get("RENDER_GIT_COMMIT") or None,  # which deploy an error came from
         "traces_sample_rate": rate,
         "send_default_pii": False,
         "max_request_body_size": "never",
