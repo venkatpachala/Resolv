@@ -1,3 +1,4 @@
+from common.llm import invoke_model
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 from orchestration.state import AgentState
@@ -265,7 +266,7 @@ def planner_node(state: AgentState) -> Dict:
         from observability.prompts import log_prompt_template
 
         log_prompt_template("planner", request_id, node="planner")
-        response = llm.invoke(
+        response = invoke_model(llm,
             planner_prompt.format(
                 query=query,
                 config_context=config_context,

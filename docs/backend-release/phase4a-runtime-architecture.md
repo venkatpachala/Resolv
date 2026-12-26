@@ -1,0 +1,21 @@
+# Phase4A runtime architecture and profiling scope
+
+Workspace: /home/venkat/projects/D2C-backend-release, feat/backend-release. Accepted commits d360db65c2190abb4131aa84cf19d5dbe11fd9bb and805e986a9eea0f3f6ce5f611d79e733e9a59faf0 remain ancestors. Reviewed Phase3A bytes are checkpointed locally at 7cd961ce56696e2d2748ce931a29e4c88aa897e0;235 changed paths, including sanitized evidence. Known-live-secret/private-key scanning passed. Private credentials, archives, database changes, research and frontend changes were excluded. Existing working-tree bytes were preserved during index-only commit creation. No push/merge/deployment.
+
+Read accepted release documents are enumerated with hashes in evidence/phase4a/accepted-report-inventory.json. Older reports retain their historical NOT EXECUTED statements; latest executed outcomes are distinguished below rather than rewriting old evidence.
+
+## Actual request path
+
+Gateway request-context middleware strips inappropriate widget-origin console credentials, resolves tenant discovery and binds transaction-local scope. PrincipalBoundary and BrowserSecurity enforce credential domains, role family, origin/CSRF. /v1/chat resolves a customer or tenant credential, then run_product_chat builds a trusted ChatCommand. ChatService checks persisted provenance/pause, uses the existing execution lease/receipt mechanism and enters _execute_chat. It validates the customer capability, rate limit/quota/profile state, hydrates session/case and operator ownership, persists the incoming message and loads bounded durable history. SupportRuntime clamps trusted authority around the graph boundary. Completion persists case/message state and interaction evidence before response serialization.
+
+Human-owned cases stop before graph invocation. Handoff uses its existing locked case/contact/outbox transaction. Merchant Test enters trusted TEST provenance/mock mode and follows the same runtime. Authentication GET runs the owner/ops session lookup. Dashboard and inbox use authenticated tenant read models; direct retrieval follows authorized active document versions.
+
+Canonical overhead comparisons use the exact deterministic graph double of Phase3A with real SQL, retrieval and persistence. This is not real model latency or complete graph qualification. An additional real compiled-graph probe with model-method doubles failed on both old/new code: a zero default refund limit triggers high-value escalation on a policy question containing return. See actual-graph-default-tenant-blocker.json. The escalation policy was NOT changed to manufacture a faster answer. QA model latency/real provider latency remain NOT EXECUTED.
+
+## Instrumentation
+
+observability/runtime_profile.py:74 installs opt-in listeners only during benchmark execution. Measures wall/process CPU, statement counts and parameter-free normalized fingerprints/callers, SQL driver time, DBAPI commits/rollbacks, transaction begins, SQLAlchemy rollback events, pool acquisition/checkouts/checkins/occupancy/hold time, ORM instance population and selected service/serialization spans. Nested span exclusive time subtracts children; inclusive spans must not be summed. Parallel branches may overlap and are not additive. Global maximum RSS is a process high-water mark, not per-request memory consumption.
+
+DBAPI rollback calls include idle pool resets; they are distinct from active transaction rollback events. Approximate interaction proxies are not packet counts: implicit BEGIN, pre-ping, driver batching, TLS and pooler behavior affect actual network exchanges. SQL values, bind parameters, messages and raw session/API credentials are absent from benchmark JSON. Fingerprints deliberately collapse literals. Failed attempts and partial runs are retained and excluded from completed comparisons.
+
+evaluation/profile_baseline.py:14 loads only ten changed runtime modules from the accepted checkpoint before application import. This permits sequential historical-code replay without checkout/reset or mixing current implementations into the baseline. New profiling code supplies identical doubles/fixtures to both sides; unchanged modules remain from the same tree. Loaded source hashes and code mode are recorded. No research workspace or model is involved.

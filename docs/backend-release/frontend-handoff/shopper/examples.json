@@ -1,0 +1,232 @@
+{
+  "source": "Actual loopback HTTP requests against standalone synthetic fixture; identifier/capability values replaced",
+  "records": [
+    {
+      "method": "GET",
+      "path": "/w/shopper_demo/config",
+      "authentication": "public",
+      "request": null,
+      "status": 200,
+      "response": {
+        "tenant_id": "shopper_demo",
+        "display_name": "Synthetic Shopper Demo",
+        "support_email": "",
+        "support_hours": "",
+        "timezone": "UTC",
+        "greeting": "How can we help?",
+        "accent_colour": "#DCF58F",
+        "position": "bottom_right",
+        "state": "active",
+        "answer_delivery": "buffered",
+        "max_message_characters": 1000
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/w/shopper_demo/session",
+      "authentication": "public bootstrap",
+      "request": {
+        "customer_ref": "anonymous"
+      },
+      "status": 200,
+      "response": {
+        "session_id": "[customer-or-conversation-session]",
+        "tenant_id": "shopper_demo"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/customer/session",
+      "authentication": "customer cookie",
+      "request": null,
+      "status": 200,
+      "response": {
+        "session_id": "[customer-or-conversation-session]",
+        "tenant_id": "shopper_demo",
+        "expires_at": "2026-12-26T20:27:11.587089Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat",
+      "authentication": "customer cookie",
+      "request": {
+        "message": "What is the return policy?"
+      },
+      "status": 200,
+      "response": {
+        "response": "Returns are accepted within thirty days when unused and in original packaging.",
+        "case_id": "case_synthetic",
+        "session_id": "[customer-or-conversation-session]",
+        "request_id": "request_synthetic",
+        "answer_delivery": "buffered",
+        "disposition": "answered",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "calls": 0,
+          "tokens_reported": false
+        },
+        "confidence": 0.9,
+        "citations": [
+          "Return and refund policy, Page , Clause 1"
+        ],
+        "escalated": false,
+        "blocked": false,
+        "reason": null,
+        "tool_results": {},
+        "missing_inputs": [],
+        "auth_level": "anonymous",
+        "identity_blocked": false,
+        "workflow_run_id": null,
+        "workflow_name": null,
+        "workflow_status": null,
+        "workflow_waiting": null,
+        "policy_decision": null,
+        "approval_task_id": null,
+        "tenant_id": "shopper_demo"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat",
+      "authentication": "customer cookie",
+      "request": {
+        "message": "Does the return policy require original packaging?"
+      },
+      "status": 200,
+      "response": {
+        "response": "Returns are accepted within thirty days when unused and in original packaging.",
+        "case_id": "case_synthetic",
+        "session_id": "[customer-or-conversation-session]",
+        "request_id": "request_synthetic",
+        "answer_delivery": "buffered",
+        "disposition": "answered",
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "calls": 0,
+          "tokens_reported": false
+        },
+        "confidence": 0.9,
+        "citations": [
+          "Return and refund policy, Page , Clause 1"
+        ],
+        "escalated": false,
+        "blocked": false,
+        "reason": null,
+        "tool_results": {},
+        "missing_inputs": [],
+        "auth_level": "anonymous",
+        "identity_blocked": false,
+        "workflow_run_id": null,
+        "workflow_name": null,
+        "workflow_status": null,
+        "workflow_waiting": null,
+        "policy_decision": null,
+        "approval_task_id": null,
+        "tenant_id": "shopper_demo"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/customer/cases/case_synthetic/messages",
+      "authentication": "customer cookie",
+      "request": null,
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "role": "user",
+            "text": "What is the return policy?"
+          },
+          {
+            "id": 1,
+            "role": "assistant",
+            "text": "Returns are accepted within thirty days when unused and in original packaging.\n\nSources: Return and refund policy, Page , Clause 1"
+          },
+          {
+            "id": 1,
+            "role": "user",
+            "text": "Does the return policy require original packaging?"
+          },
+          {
+            "id": 1,
+            "role": "assistant",
+            "text": "Returns are accepted within thirty days when unused and in original packaging.\n\nSources: Return and refund policy, Page , Clause 1"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/customer/cases/case_synthetic/handoff",
+      "authentication": "customer cookie",
+      "request": {
+        "email": "shopper@example.invalid",
+        "order_number": "SYNTHETIC-1"
+      },
+      "status": 200,
+      "response": {
+        "id": "synthetic_id",
+        "case_id": "case_synthetic",
+        "status": "human_owned",
+        "created_at": "2026-12-26T08:27:11.686507Z",
+        "notification_status": "unavailable"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1/desk/cases/case_synthetic/reply",
+      "authentication": "server-side synthetic operator credential",
+      "request": {
+        "body": "A synthetic merchant reply."
+      },
+      "status": 200,
+      "response": {
+        "ok": true,
+        "status": "human_owned",
+        "reply_status": "persisted",
+        "message_id": 7,
+        "email_status": "queued"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/customer/cases/case_synthetic/messages",
+      "authentication": "customer cookie",
+      "request": null,
+      "status": 200,
+      "response": {
+        "items": [
+          {
+            "id": 1,
+            "role": "user",
+            "text": "What is the return policy?"
+          },
+          {
+            "id": 1,
+            "role": "assistant",
+            "text": "Returns are accepted within thirty days when unused and in original packaging.\n\nSources: Return and refund policy, Page , Clause 1"
+          },
+          {
+            "id": 1,
+            "role": "user",
+            "text": "Does the return policy require original packaging?"
+          },
+          {
+            "id": 1,
+            "role": "assistant",
+            "text": "Returns are accepted within thirty days when unused and in original packaging.\n\nSources: Return and refund policy, Page , Clause 1"
+          },
+          {
+            "id": 1,
+            "role": "operator",
+            "text": "A synthetic merchant reply."
+          }
+        ]
+      }
+    }
+  ]
+}

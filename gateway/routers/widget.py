@@ -1,6 +1,7 @@
 """One script tag for the brand site. It posts the message and the session cookie."""
 from pathlib import Path
 
+from gateway.contracts import WidgetConfig
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
@@ -15,3 +16,23 @@ def widget_script(tenant: str = "zepto"):
     safe = "".join(ch for ch in tenant if ch.isalnum() or ch in {"_", "-"}) or "zepto"
     script = _SCRIPT_PATH.read_text(encoding="utf-8").replace("__TENANT__", safe)
     return Response(content=script, media_type="application/javascript")
+
+
+@router.get("/w/{tenant}/config", response_model=WidgetConfig)
+def widget_config(tenant: str):
+    from db.session import SessionLocal
+    from db.models import TenantAccountRow
+    from controlplane.tenant_context import use_tenant
+    from controlplane.profile import profile
+    from gateway.contracts import WidgetConfig
+    with use_tenant(tenant), SessionLocal() as db:
+        account = db.get(TenantAccountRow, tenant)
+        if account is None:
+            raise HTTPException(404, "brand is unavailable")
+        config, fields = profile(db, tenant)
+        return WidgetConfig(tenant_id=tenant, display_name=account.name,
+            support_email=config.get("brand_settings", {}).get("support_email", ""),
+            support_hours=fields.support_hours, timezone=fields.timezone,
+            greeting=fields.widget_greeting, accent_colour=fields.widget_accent_colour,
+            position=fields.widget_position,
+            state="paused" if account.killed_at else "active" if config.get("policy_assistant_active") else "not_active")

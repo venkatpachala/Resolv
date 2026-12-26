@@ -1,0 +1,84 @@
+{
+  "label": "Representative Phase3 contract fixtures, not captured production traffic; placeholders are non-credentials",
+  "success": {
+    "forgot_password": {
+      "message": "If the account exists, a reset link will be sent."
+    },
+    "reset_password": {
+      "ok": true,
+      "login_required": true
+    },
+    "password_change": {
+      "ok": true,
+      "login_required": true
+    },
+    "owner_session": {
+      "role": "owner",
+      "tenant_id": "synthetic-brand",
+      "csrf_token": "<session-bound-proof>"
+    },
+    "ops_session": {
+      "role": "ops",
+      "actor_id": "configured-ops-user",
+      "csrf_token": "<ops-session-bound-proof>"
+    },
+    "ops_logout": {
+      "ok": true
+    },
+    "pause": {
+      "paused": true,
+      "source": "ops",
+      "financial_actions_enabled": false,
+      "order_checks_enabled": false
+    },
+    "order_decision": {
+      "id": "synthetic-intake",
+      "status": "APPROVED",
+      "enabled": false,
+      "provider_qualification_required": true
+    }
+  },
+  "failure": {
+    "expired_session": {
+      "detail": "Owner session required",
+      "error": {
+        "code": "SESSION_REQUIRED",
+        "message": "Owner session required",
+        "request_id": "synthetic-request",
+        "retryable": false
+      }
+    },
+    "reset_invalid": {
+      "detail": "Reset link is invalid or expired",
+      "error": {
+        "code": "INVALID_OPERATION",
+        "message": "Reset link is invalid or expired",
+        "request_id": "synthetic-request",
+        "retryable": false
+      }
+    },
+    "ops_pause_denial": {
+      "detail": "Operations pause requires operations resume",
+      "error": {
+        "code": "FORBIDDEN",
+        "message": "Operations pause requires operations resume",
+        "request_id": "synthetic-request",
+        "retryable": false
+      }
+    }
+  },
+  "headers": {
+    "cookie_mutation": {
+      "Origin": "https://console.example.test",
+      "X-CSRF-Token": "<domain-specific-proof>"
+    },
+    "shopper": {
+      "Authorization": "Session <customer-capability>"
+    }
+  },
+  "tests": [
+    "tests/api/test_phase3_security.py",
+    "tests/api/test_phase3_route_boundaries.py",
+    "evaluation/check_postgres_phase3.py"
+  ]
+}

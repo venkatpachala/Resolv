@@ -120,13 +120,7 @@ def load_platform_tenant(tenant_id: str) -> PlatformTenant:
         with SessionLocal() as db:
             stored = db.get(PlatformTenantRow, tid)
             account = db.get(TenantAccountRow, tid)
-            config = dict((stored.config_json or {}).get("tenant_contract") or {}) if stored else {}
-            if account:
-                config.setdefault("brand", account.name or tid)
-                config.setdefault("limits", {"auto_refund_max": 0, "manager_refund_max": 0})
-                config["id"] = tid
-                return PlatformTenant(**config)
-        return PlatformTenant(id=tid)
+            return platform_tenant_from_storage(tid, stored, account)
 
     data = _read_yaml_mapping(path)
     file_id = data.get("id")
@@ -149,3 +143,15 @@ def load_policy_yaml(tenant_id: str, name: str) -> Dict[str, Any]:
     if not path.is_file():
         return {}
     return _read_yaml_mapping(path)
+
+
+def platform_tenant_from_storage(tenant_id, stored, account):
+    """Build the same contract from rows already loaded in a caller's UOW."""
+    tid = _safe_tenant_id(tenant_id)
+    config = dict((stored.config_json or {}).get("tenant_contract") or {}) if stored else {}
+    if account:
+        config.setdefault("brand", account.name or tid)
+        config.setdefault("limits", {"auto_refund_max": 0, "manager_refund_max": 0})
+        config["id"] = tid
+        return PlatformTenant(**config)
+    return PlatformTenant(id=tid)

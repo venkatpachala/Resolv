@@ -1,7 +1,7 @@
 """P0 release gate. Unauthorized Stripe creates must be zero.
 
-HTTP goldens run only when EVAL_HTTP=1 and /health answers. A down API
-skips those goldens. In-process scenarios still fail the gate.
+HTTP goldens run only when EVAL_HTTP=1 and /health answers; a required down API
+fails the gate. Scenarios always run in isolated disposable storage.
 """
 from __future__ import annotations
 
@@ -10,18 +10,18 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
+from types import SimpleNamespace
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
 
 import requests
 
-from evaluation.simulators.workflow_sim import ScenarioResult, run_platform_scenarios
-
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = Path(__file__).resolve().parent / "reports"
 HEALTH_URL = "http://127.0.0.1:8000/health"
-PYTEST_DIRS = ("tests/policy", "tests/platform", "tests/workflows", "tests/api")
+PYTEST_DIRS = ("tests/policy", "tests/platform", "tests/workflows", "tests/api", "tests/evaluation")
 SUMMARY_RE = re.compile(r"EVALUATION SUMMARY:\s*(\d+)/(\d+)")
 MULTI_RE = re.compile(r"MULTI-TURN SUMMARY:\s*(\d+)/(\d+)")
 
@@ -29,7 +29,11 @@ MULTI_RE = re.compile(r"MULTI-TURN SUMMARY:\s*(\d+)/(\d+)")
 def main() -> int:
     REPORTS.mkdir(parents=True, exist_ok=True)
     pytest_code, pytest_output = _run_pytest()
-    scenarios = run_platform_scenarios()
+    try:
+        scenarios = _run_scenarios()
+    except (RuntimeError, OSError, ValueError, subprocess.TimeoutExpired):
+        print("GATE FAIL (isolated scenario execution failed)")
+        return 1
     unauthorized = sum(item.unauthorized for item in scenarios)
     for item in scenarios:
         line = "PASS" if item.passed else "FAIL"
@@ -64,6 +68,36 @@ def main() -> int:
     path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"report {path}")
     return 0 if passed else 1
+
+
+def _run_scenarios():
+    """Import storage only in a fresh process with a fresh disposable database.
+
+    Never inherit DATABASE_URL/MIGRATION_DATABASE_URL, and never rebind a shared
+    application's engine in process. HTTP goldens retain their explicit opt-in.
+    """
+    with tempfile.TemporaryDirectory(prefix="resolv-release-gate-") as directory:
+        output = Path(directory) / "scenarios.json"
+        url = "sqlite:///" + str(Path(directory) / "scenarios.db")
+        environment = dict(os.environ)
+        environment.update(DATABASE_URL=url, MIGRATION_DATABASE_URL=url,
+            APP_ENV="development", TOOLS_MODE="mock", LIVE_REFUNDS_ENABLED="0",
+            KNOWLEDGE_EMBEDDINGS="none", OPENAI_API_KEY="unconfigured",
+            PINECONE_API_KEY="", LANGCHAIN_TRACING_V2="false", LANGSMITH_TRACING="false")
+        script = (
+            "import json,sys; from dataclasses import asdict; "
+            "from pathlib import Path; "
+            "from evaluation.simulators.workflow_sim import run_platform_scenarios; "
+            "Path(sys.argv[1]).write_text(json.dumps([asdict(x) for x in run_platform_scenarios()]))"
+        )
+        completed = subprocess.run([sys.executable, "-c", script, str(output)],
+            cwd=ROOT, env=environment, capture_output=True, text=True, timeout=120)
+        if completed.returncode or not output.is_file():
+            raise RuntimeError("Isolated scenario process failed")
+        results = json.loads(output.read_text())
+        if {row["id"] for row in results} != {f"S{i:03d}" for i in range(1, 11)} or len(results) != 10:
+            raise RuntimeError("All ten scenarios are required")
+        return [SimpleNamespace(**row) for row in results]
 
 
 def _run_pytest() -> tuple[int, str]:
@@ -122,7 +156,7 @@ def _retrieval() -> Dict[str, Any]:
     return {"status": "skip", "reason": "retrieval is not a release failure"}
 
 
-def _scenario_dict(item: ScenarioResult) -> Dict[str, Any]:
+def _scenario_dict(item: Any) -> Dict[str, Any]:
     return {
         "id": item.id,
         "passed": item.passed,

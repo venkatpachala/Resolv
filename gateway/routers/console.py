@@ -88,9 +88,13 @@ def _json_or_redirect(request: Request, payload: dict, location: str, status_cod
 async def _email_password(request: Request) -> tuple[str, str]:
     if _wants_json(request) and "application/json" in (request.headers.get("content-type") or "").lower():
         body = await request.json()
-        return str(body.get("email") or ""), str(body.get("password") or "")
+        email,password=str(body.get("email") or ""),str(body.get("password") or "")
+        if len(email)>256 or len(password)>256:raise HTTPException(422,"Invalid credential input")
+        return email,password
     form = await request.form()
-    return str(form.get("email") or ""), str(form.get("password") or "")
+    email,password=str(form.get("email") or ""),str(form.get("password") or "")
+    if len(email)>256 or len(password)>256:raise HTTPException(422,"Invalid credential input")
+    return email,password
 
 
 def _require_owner_secret() -> None:
@@ -98,10 +102,13 @@ def _require_owner_secret() -> None:
         raise HTTPException(503, "Owner sign-in is not configured. Configure OPS_SESSION_SECRET and restart the API.")
 
 
-def _owner_cookie(response, tenant_id: str, request: Request):
+def _owner_cookie(response, tenant_id: str, request: Request, password=None):
+    from identity.security_sessions import revoke
+    if read_owner(request.cookies.get(COOKIE_NAME))==tenant_id:
+        revoke(request.cookies.get(COOKIE_NAME),"owner")
     response.set_cookie(
         key=COOKIE_NAME,
-        value=issue_owner_token(tenant_id),
+        value=issue_owner_token(tenant_id,password=password),
         httponly=True,
         samesite="lax",
         secure=__import__("controlplane.settings", fromlist=["cookie_secure"]).cookie_secure() or request.url.scheme == "https",
@@ -112,9 +119,6 @@ def _owner_cookie(response, tenant_id: str, request: Request):
 
 
 def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for") or ""
-    if forwarded:
-        return forwarded.split(",")[0].strip()
     if request.client is None:
         return "unknown"
     return request.client.host or "unknown"
@@ -141,23 +145,29 @@ def login_form(request: Request):
 async def login_submit(request: Request):
     _require_owner_secret()
     email, password = await _email_password(request)
-    allowed, reason = login_allowed(email)
+    from controlplane.shared_limits import allow
+    allowed,reason=allow("owner-login-ip:"+_client_ip(request),30,60),"Please try again later"
     if not allowed:
         if _wants_json(request):
             return JSONResponse({"detail": reason}, status_code=429)
         return _render(request, "login.html", status_code=429, error=reason)
-    tenant = tenant_for_credentials(email, password)
+    from identity.passwords import authenticate_attempt
+    tenant = authenticate_attempt("owner",email,password,tenant_for_credentials)
     if not tenant:
         note_login_failure(email)
+        from identity.passwords import lockout_remaining
+        headers={"Retry-After":str(lockout_remaining('owner',email))} if tenant is None else {}
         if _wants_json(request):
-            return JSONResponse({"detail": "invalid credentials"}, status_code=401)
-        return _render(request, "login.html", status_code=401, error="Invalid email or password")
+            return JSONResponse({"detail": "invalid credentials"}, status_code=401,headers=headers)
+        response=_render(request, "login.html", status_code=401, error="Invalid email or password")
+        response.headers.update(headers)
+        return response
     note_login_success(email)
     if _wants_json(request):
         response = JSONResponse({"ok": True, "tenant_id": tenant})
     else:
         response = RedirectResponse("/app/inbox", status_code=303)
-    return _owner_cookie(response, tenant, request)
+    return _owner_cookie(response, tenant, request,password=password)
 
 
 @router.get("/signup", response_class=HTMLResponse)
@@ -197,11 +207,13 @@ async def signup_submit(request: Request):
         )
     else:
         response = RedirectResponse("/app/install", status_code=303)
-    return _owner_cookie(response, account["tenant_id"], request)
+    return _owner_cookie(response, account["tenant_id"], request,password=password)
 
 
 @router.post("/logout")
-def logout():
+def logout(request: Request):
+    from identity.security_sessions import revoke
+    revoke(request.cookies.get(COOKIE_NAME),"owner")
     response = RedirectResponse("/", status_code=303)
     response.delete_cookie(COOKIE_NAME, path="/")
     return response
@@ -341,11 +353,14 @@ def sandbox_page(request: Request):
 
 
 async def _owner_turn(request: Request, tenant: str, message: str) -> dict:
-    session = create_customer_session(tenant, "sandbox")
+    from controlplane.provenance import test_conversation
+    with test_conversation():
+        session = create_customer_session(tenant, "sandbox")
     return await run_product_chat(
         request,
         tenant_id=tenant,
         customer_ref="sandbox",
+        test_mode=True,
         message=message,
         session_cookie=session.id,
         force_mock=True,
@@ -598,14 +613,8 @@ def install_rotate_test_key(request: Request):
 
 @router.post("/app/install/purge")
 def install_purge(request: Request, ops_password: str = Form("")):
-    tenant = _require(request)
-    expected = os.getenv("OPS_PASSWORD", "")
-    given = hashlib.sha256((ops_password or "").encode("utf-8")).hexdigest()
-    wanted = hashlib.sha256(expected.encode("utf-8")).hexdigest()
-    if not expected or not hmac.compare_digest(given, wanted):
-        return _json_or_redirect(request, {"detail": "Admin password required"}, "/app/install?error=Admin+password+required", 403)
-    run_purge(tenant)
-    return _json_or_redirect(request, {"ok": True, "tenant_id": tenant, "purged": True}, "/app/install")
+    _require(request)
+    raise HTTPException(403,"Use authorized operations lifecycle")
 
 
 @router.post("/app/install/live-key")
@@ -638,26 +647,14 @@ def install_kill(request: Request):
     tenant = _require(request)
     row = tenant_record(tenant)
     killed = not bool(row and row.killed_at)
-    set_killed(tenant, killed)
+    set_killed(tenant, killed,actor_id=__import__("identity.security_sessions",fromlist=["lookup"]).lookup(request.cookies.get("d2c_owner"),"owner")["actor_id"])
     return _json_or_redirect(request, {"ok": True, "killed": killed, "tenant_id": tenant}, "/app/install")
 
 
 @router.post("/app/install/live")
 def install_live(request: Request, ops_password: str = Form("")):
-    """Admin enable. The brand password is not enough to turn on live shop calls."""
-    tenant = _require(request)
-    expected = os.getenv("OPS_PASSWORD", "")
-    given = hashlib.sha256((ops_password or "").encode("utf-8")).hexdigest()
-    wanted = hashlib.sha256(expected.encode("utf-8")).hexdigest()
-    if not expected or not hmac.compare_digest(given, wanted):
-        return _json_or_redirect(request, {"detail": "Admin password required"}, "/app/install?error=Admin+password+required", 403)
-    row = tenant_record(tenant)
-    enabled = not bool(row and row.live_enabled_at)
-    try:
-        set_live_enabled(tenant, enabled)
-    except ValueError as exc:
-        return _json_or_redirect(request, {"detail": str(exc)[:180]}, f"/app/install?error={str(exc)[:180]}", 400)
-    return _json_or_redirect(request, {"ok": True, "live_enabled": enabled, "tenant_id": tenant}, "/app/install")
+    _require(request)
+    raise HTTPException(403,"Use authorized operations lifecycle")
 
 
 def _save_intake(kind: str, email: str, note: str, tenant_id: str | None = None) -> None:

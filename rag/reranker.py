@@ -1,3 +1,4 @@
+from common.llm import invoke_model
 import os
 import re
 import json
@@ -68,7 +69,7 @@ Candidates:
 """
 
         try:
-            raw = self.llm.invoke(prompt)
+            raw = invoke_model(self.llm, prompt)
             content = raw.content if hasattr(raw, "content") else str(raw)
             order = _extract_json_array(content)
         except Exception:

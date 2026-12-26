@@ -7,6 +7,7 @@ from sqlalchemy import select, desc
 
 from interactions.models import InteractionRecord
 from db.session import SessionLocal
+from runtime.turn import persistence_session
 from db.models import InteractionRow
 
 
@@ -139,6 +140,7 @@ class InteractionService:
             photos_received=bool(photos_received),
             metadata=metadata,
             channel=str((metadata or {}).get("channel") or "chat"),
+            session_factory=persistence_session,
         )
         channel = str(metadata.get("channel") or "chat")
 
@@ -172,11 +174,12 @@ class InteractionService:
             metadata_json=metadata or {},
         )
 
-        with SessionLocal() as db:
+        with persistence_session() as db:
             db.add(row)
+            db.flush()
+            result = self._row_to_record(row)
             db.commit()
-            db.refresh(row)
-            return self._row_to_record(row)
+            return result
 
     def get_recent(
         self,

@@ -50,9 +50,9 @@ def _pending_approval_task_id(run_id: Optional[str], status: Optional[str]) -> O
     from sqlalchemy import select
 
     from db.models import HumanTaskRow
-    from db.session import SessionLocal
+    from runtime.turn import persistence_session
 
-    with SessionLocal() as db:
+    with persistence_session() as db:
         row = db.execute(
             select(HumanTaskRow)
             .where(HumanTaskRow.workflow_run_id == run_id)
@@ -100,14 +100,13 @@ init_sentry()  # does nothing unless SENTRY_DSN is set
 app = FastAPI(title="D2C AI Support Agent", lifespan=lifespan, docs_url="/swagger")
 
 from fastapi.middleware.cors import CORSMiddleware
+from security.browser import BrowserSecurity, origins
+app.add_middleware(BrowserSecurity)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://127.0.0.1:8080", "http://localhost:8080"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+from security.browser import ScopedCORS
+app.add_middleware(ScopedCORS)
+from security.principals import PrincipalBoundary
+app.add_middleware(PrincipalBoundary)
 
 from gateway.routers.approvals import router as approvals_router
 from gateway.routers.cases import router as cases_router
@@ -118,6 +117,12 @@ from gateway.routers.sessions import router as sessions_router
 from gateway.routers.widget import router as widget_router
 from gateway.routers.workflows import router as workflows_router
 
+from gateway.routers.release import router as release_router
+from gateway.errors import install as install_errors
+install_errors(app)
+from gateway.routers.knowledge_versions import router as versions_router
+app.include_router(versions_router)
+app.include_router(release_router)
 app.include_router(approvals_router)
 app.include_router(workflows_router)
 app.include_router(cases_router)
@@ -139,6 +144,10 @@ from gateway.routers.control import router as control_router
 
 app.include_router(console_router)
 app.include_router(control_router)
+from gateway.routers.authentication import router as authentication_router
+app.include_router(authentication_router)
+from gateway.routers.security_operations import router as security_operations_router
+app.include_router(security_operations_router)
 
 
 def _edge_tenant(request: Request) -> str:
@@ -167,23 +176,29 @@ def _edge_tenant(request: Request) -> str:
     return ""
 
 
+from identity.request_auth import scoped_request
+
+
 @app.middleware("http")
+@scoped_request
 async def request_context(request: Request, call_next):
     from controlplane.tenant_context import bind_scope, reset_scope
+    from runtime.turn import execution_deadline
+    request.state.execution_deadline = execution_deadline()
 
-    if request.method not in {"GET", "HEAD", "OPTIONS"} and request.cookies.get("d2c_owner"):
-        from urllib.parse import urlsplit
-        origin = request.headers.get("origin")
-        allowed = {str(request.base_url).rstrip("/"), os.getenv("PUBLIC_APP_URL", "").rstrip("/")}
-        from controlplane.settings import production
-        if not production():
-            allowed.update({"http://127.0.0.1:8080", "http://localhost:8080", "http://127.0.0.1:8081", "http://localhost:8081"})
-        if origin and origin.rstrip("/") not in allowed:
-            return JSONResponse(status_code=403, content={"detail": "untrusted request origin"})
-        if request.headers.get("sec-fetch-site") == "cross-site":
-            return JSONResponse(status_code=403, content={"detail": "cross-site mutation rejected"})
-
-    request_id = request.headers.get("x-request-id") or new_request_id()
+    # Strip console credentials before tenant discovery on authorized storefront CORS.
+    origin=dict(request.scope.get('headers',[])).get(b'origin',b'').decode()
+    widget_origins={v.strip().rstrip('/')for v in os.getenv('TRUSTED_WIDGET_ORIGINS','').split(',')if v.strip()}
+    shopper=(request.url.path.startswith(('/w/','/v1/customer/')) and not request.url.path.startswith('/v1/customer/evidence/'))or request.url.path in {'/chat','/chat/stream','/v1/chat','/v1/sessions'}
+    if shopper and origin in widget_origins:
+        from http.cookies import SimpleCookie
+        cookie=SimpleCookie();cookie.load(request.headers.get('cookie',''))
+        for name in ('d2c_owner','d2c_ops','d2c_csrf'):
+            if name in cookie:del cookie[name]
+        request.scope['headers']=[(k,v)for k,v in request.scope['headers']if k!=b'cookie']+[(b'cookie',cookie.output(header='',sep=';').strip().encode())]
+        for cached in ('_headers','_cookies'):
+            if hasattr(request,cached):delattr(request,cached)
+    request_id = new_request_id()  # Never copy arbitrary client secret material into audit/log IDs.
     request.state.request_id = request_id
     tenant_id = _edge_tenant(request)
     request.state.tenant_id = tenant_id or None
@@ -501,7 +516,10 @@ async def _execute_chat(raw_request):
     from identity.session import COOKIE_NAME, load_customer_session
     from controlplane.tenant_context import bind_scope, reset_scope, set_case_id
 
-    customer_session = load_customer_session(raw_request.cookies.get(COOKIE_NAME))
+    from runtime.turn import current_turn, checkpoint, persistence_session
+    turn = current_turn()
+    checkpoint("context hydration")
+    customer_session = turn.trusted_session if turn else load_customer_session(raw_request.cookies.get(COOKIE_NAME))
     if customer_session is None:
         ACTIVE_REQUESTS.dec()
         return JSONResponse(status_code=401, content={"detail": "session required"})
@@ -525,7 +543,20 @@ async def _execute_chat(raw_request):
         ACTIVE_REQUESTS.dec()
         return JSONResponse(status_code=429, content={"detail": "rate limit"})
     from controlplane.quota import consume_chat
-    if not consume_chat(customer_session.tenant_id):
+    from controlplane.provenance import current as current_provenance
+    if customer_session.provenance == "TEST" and current_provenance() != "TEST":
+        reset_scope(scope_token)
+        ACTIVE_REQUESTS.dec()
+        return JSONResponse(status_code=403, content={"detail": "test session requires merchant test API"})
+    from controlplane.profile import profile
+    from db.session import SessionLocal as ProfileSession
+    with ProfileSession() as profile_db:
+        config, _ = profile(profile_db, customer_session.tenant_id)
+    if config.get("policy_assistant_active") is False and current_provenance() != "TEST":
+        reset_scope(scope_token)
+        ACTIVE_REQUESTS.dec()
+        return JSONResponse(status_code=403, content={"detail": "policy assistant is paused"})
+    if current_provenance() != "TEST" and not consume_chat(customer_session.tenant_id):
         reset_scope(scope_token)
         ACTIVE_REQUESTS.dec()
         return JSONResponse(status_code=429, content={"detail": "daily request cap reached"})
@@ -561,20 +592,26 @@ async def _execute_chat(raw_request):
         )
         case = memory_service.get_or_create_active_case(session)
         set_case_id(case.case_id)
+        if turn:
+            turn.attach_case(session, case)
         from db.models import OperatorCaseRow, MessageRow
         from db.session import SessionLocal
         with SessionLocal() as db:
             owned = db.get(OperatorCaseRow, case.case_id)
-            if owned and owned.human_owned and not owned.resolved:
+            human_owned = bool(owned and owned.human_owned and not owned.resolved)
+        if human_owned:
+            if turn: turn.begin_finalization(allow_human=True)
+            with persistence_session() as db:
                 db.add(MessageRow(session_id=session.session_id, case_id=case.case_id,
                                   role="user", content=request.message))
                 db.commit()
-                return {"response": "Your message has been sent to the support team.",
-                        "case_id": case.case_id, "session_id": session.session_id,
-                        "status": "human_owned", "citations": []}
+            return {"response": "Your message has been sent to the support team.",
+                    "case_id": case.case_id, "session_id": session.session_id,
+                    "status": "human_owned", "citations": []}
 
         # -------- sticky escalation --------
         if case.status == "escalated":
+            if turn: turn.begin_finalization()
             memory_service.append_message(session, role="user", content=request.message)
             response_text = (
                 "This case has already been escalated to a human support agent. "
@@ -620,6 +657,9 @@ async def _execute_chat(raw_request):
                     metadata={"short_circuit": "already_escalated", "auth_level": auth_level, "channel": "chat"},
                 )
             except Exception as e:
+                if turn and turn.db is not None:
+                    turn.cancel("turn persistence failed", 503)
+                    raise
                 log_event("interaction_log_failed", request_id, data={"error": str(e)}, level="warning")
 
             return {
@@ -673,6 +713,10 @@ async def _execute_chat(raw_request):
         memory_context = memory_service.to_state_context(session, case) or {}
         memory_context["auth_level"] = auth_level
         memory_context["verified_order_ids"] = verified_order_ids
+        if turn:
+            turn.hydrate(session, case, tenant_config_dict, memory_context.get("recent_messages", []))
+            turn.required_verified_orders = tuple(verified_order_ids) if is_verified and current_tools_mode() == "live" else ()
+            turn.capture_authority()
 
         # -------- channel-agnostic context (R2 entry object) --------
         ctx = RequestContext(
@@ -691,6 +735,7 @@ async def _execute_chat(raw_request):
                 contact=request.contact,
             ),
             metadata={"photos_received": photos_received},
+            execution_context=turn.context if turn else None,
         )
 
         missing_photos_seed = seed_missing_photos(
@@ -736,9 +781,14 @@ async def _execute_chat(raw_request):
         from observability.models import begin_usage, end_usage
         model_usage, usage_token = begin_usage()
         try:
-            runtime_result = await run_in_threadpool(support_runtime.invoke_agent, ctx, inputs)
+            runtime_result = await turn.run_blocking(support_runtime.invoke_agent, ctx, inputs) if turn else await run_in_threadpool(support_runtime.invoke_agent, ctx, inputs)
         finally:
             end_usage(usage_token)
+        if runtime_result.error:
+            raise RuntimeError("graph execution failed")
+        if turn:
+            turn.checkpoint("graph completed")
+            turn.begin_finalization()
         result = runtime_result.raw or {}
 
         latency = time.time() - start_time
@@ -751,7 +801,7 @@ async def _execute_chat(raw_request):
         escalated = bool(result.get("needs_escalation", False))
         identity_blocked = bool(result.get("identity_blocked", False))
         identity_challenge = result.get("identity_challenge") or {}
-        result_auth_level = result.get("auth_level") or auth_level
+        result_auth_level = auth_level
 
         # -------- identity challenge --------
         if identity_blocked and identity_challenge.get("message"):
@@ -785,7 +835,9 @@ async def _execute_chat(raw_request):
                     status=status,
                 )
             except Exception:
-                pass
+                if turn and turn.db is not None:
+                    turn.cancel("turn persistence failed", 503)
+                    raise
 
             payload = {
                 "response": response_text,
@@ -834,6 +886,9 @@ async def _execute_chat(raw_request):
                     },
                 )
             except Exception as e:
+                if turn and turn.db is not None:
+                    turn.cancel("turn persistence failed", 503)
+                    raise
                 log_event("interaction_log_failed", request_id, data={"error": str(e)}, level="warning")
             return payload
 
@@ -1033,6 +1088,7 @@ async def _execute_chat(raw_request):
                 status=status,
                 request_id=request_id,
                 metadata={
+                    "retrieval_evidence": result.get("prefetched_docs") or [],
                     "tools_mode": os.getenv("TOOLS_MODE", "mock"),
                     "model_usage": model_usage.snapshot(),
                     "verification_passed": result.get("verification_passed", True),
@@ -1051,6 +1107,9 @@ async def _execute_chat(raw_request):
                 },
             )
         except Exception as e:
+            if turn and turn.db is not None:
+                turn.cancel("turn persistence failed", 503)
+                raise
             log_event("interaction_log_failed", request_id, data={"error": str(e)}, level="warning")
 
         log_event("request_completed", request_id, data={
@@ -1072,6 +1131,8 @@ async def _execute_chat(raw_request):
         return response_payload
 
     except Exception as e:
+        from runtime.turn import TurnStopped
+        if isinstance(e, TurnStopped): raise
         try:
             label = request.tenant_id if request is not None else "unknown"
             REQUEST_COUNT.labels(tenant_id=label, status="error").inc()
@@ -1099,6 +1160,7 @@ process_chat = ChatService(_execute_chat).handle
 @app.post("/chat")
 async def chat(request: Request):
     from runtime.chat_command import ChatCommand
+    from runtime.turn import command_authority
     try:
         body = await request.json()
     except Exception:
@@ -1115,7 +1177,7 @@ async def chat(request: Request):
     try:
         result = await process_chat(ChatCommand(body=body, session_id=session_id,
             request_id=getattr(request.state, "request_id", ""), client_host=request.client.host if request.client else "unknown",
-            idempotency_key=request.headers.get("Idempotency-Key", "")))
+            idempotency_key=request.headers.get("Idempotency-Key", ""), disconnect_probe=request.is_disconnected, deadline=request.state.execution_deadline, authority=command_authority(request)))
         if isinstance(result, dict) and result.get("error"):
             return JSONResponse(status_code=503, content=result)
         return result
@@ -1145,3 +1207,38 @@ async def chat_stream(request: Request):
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+
+
+# Documentation only; runtime authorization remains in the existing services.
+_original_openapi = app.openapi
+
+def release_openapi():
+    from security.principals import route_domain
+    schema = _original_openapi()
+    security = schema.setdefault('components', {}).setdefault('securitySchemes', {})
+    security.update({
+        'OwnerCookie': {'type':'apiKey','in':'cookie','name':'d2c_owner'},
+        'OpsCookie': {'type':'apiKey','in':'cookie','name':'d2c_ops'},
+        'CustomerCookie': {'type':'apiKey','in':'cookie','name':'d2c_session'},
+        'CustomerSession': {'type':'apiKey','in':'header','name':'Authorization','description':'Session <opaque customer capability>'},
+        'TenantBearer': {'type':'http','scheme':'bearer'},
+        'MetricsBearer': {'type':'http','scheme':'bearer','description':'METRICS_TOKEN only'},
+    })
+    domains={'ops':[{'OpsCookie':[]}], 'owner':[{'OwnerCookie':[]}], 'owner-browser':[{'OwnerCookie':[]}],
+             'staff':[{'OwnerCookie':[]},{'TenantBearer':[]}],
+             'customer':[{'CustomerSession':[]},{'CustomerCookie':[]}],
+             'tenant-bearer-only':[{'TenantBearer':[]}],
+             'customer-or-tenant':[{'CustomerSession':[]},{'CustomerCookie':[]},{'OwnerCookie':[]},{'TenantBearer':[]}],
+             'metrics-secret':[{'MetricsBearer':[]}]}
+    for path, methods in schema['paths'].items():
+        for method, operation in methods.items():
+            if method not in {'get','post','put','delete','patch'}:continue
+            domain=route_domain(path,method.upper())
+            operation['x-auth-domain']=domain
+            if domain in domains:operation['security']=domains[domain]
+            if path.startswith('/v1/'):
+                for status, description in [('400','Invalid operation'),('401','Authentication required'),('403','Forbidden'),('404','Resource unavailable'),('409','State or revision conflict'),('422','Invalid input'),('429','Bounded request rate exceeded'),('503','Temporarily unavailable')]:
+                    operation.setdefault('responses', {}).setdefault(status, {'description':description})
+    return schema
+
+app.openapi = release_openapi

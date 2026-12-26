@@ -259,11 +259,11 @@ def test_verification_is_bound_to_session_order_and_expires():
     assert client.post(f"/v1/customer/verification/{challenge_id}", json={"code": "123456"}, headers=headers).status_code == 400
 
 
-def test_outbox_retries_do_not_repeat_business_action(monkeypatch):
+def test_outbox_retries_do_not_repeat_business_action(monkeypatch, live_provenance):
     from controlplane.outbox import enqueue, drain
     tenant, _ = brand()
     with SessionLocal() as db:
-        enqueue(db, tenant_id=tenant, key="webhook:" + tenant, kind="webhook", payload={"run_id": "existing-run"})
+        enqueue(db, tenant_id=tenant, key="webhook:" + tenant, kind="webhook", payload={"workflow_status": "waiting_approval"})
         db.commit()
     attempts = []
     def failed(*args, **kwargs):

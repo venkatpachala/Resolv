@@ -11,6 +11,11 @@ from sqlalchemy import text
 from db.session import engine
 
 _TABLES = (
+    "knowledge_documents",
+    "knowledge_versions",
+    "webhook_endpoints",
+    "webhook_deliveries",
+    "intake_requests",
     "cases",
     "interactions",
     "knowledge_snapshots",
@@ -38,13 +43,15 @@ _TABLES = (
 )
 
 
-def apply_tenant_rls() -> None:
-    if engine.dialect.name != "postgresql":
+def apply_tenant_rls(connection=None) -> None:
+    target = connection if connection is not None else engine
+    if target.dialect.name != "postgresql":
         return
     from sqlalchemy import inspect
 
-    present = set(inspect(engine).get_table_names())
-    with engine.begin() as conn:
+    present = set(inspect(target).get_table_names())
+    from contextlib import nullcontext
+    with nullcontext(connection) if connection is not None else engine.begin() as conn:
         for table in _TABLES:
             if table not in present:
                 continue

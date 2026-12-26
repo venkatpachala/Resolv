@@ -188,16 +188,16 @@ class SupportRuntime:
         inputs = dict(inputs or {})
         inputs.setdefault("request_id", request_id)
         inputs.setdefault("channel", ctx.channel or "chat")
-        inputs.setdefault("tenant_id", ctx.tenant_id)
-        inputs.setdefault("customer_id", ctx.customer_id)
+        inputs["tenant_id"] = ctx.tenant_id
+        inputs["customer_id"] = ctx.customer_id
         if ctx.session_id:
-            inputs.setdefault("session_id", ctx.session_id)
+            inputs["session_id"] = ctx.session_id
         if ctx.case_id:
-            inputs.setdefault("case_id", ctx.case_id)
+            inputs["case_id"] = ctx.case_id
 
-        inputs.setdefault("auth_level", ctx.auth.auth_level)
-        inputs.setdefault("verified", ctx.auth.verified)
-        inputs.setdefault("verified_order_ids", list(ctx.auth.verified_order_ids or []))
+        inputs["auth_level"] = ctx.auth.auth_level
+        inputs["verified"] = ctx.auth.verified
+        inputs["verified_order_ids"] = list(ctx.auth.verified_order_ids or [])
 
         base_mc = inputs.get("memory_context") or {}
         inputs["memory_context"] = self._merge_memory_context(
@@ -224,10 +224,21 @@ class SupportRuntime:
         )
 
         try:
+            from runtime.turn import checkpoint, current_turn
+            checkpoint('support runtime')
+            turn = current_turn()
+            if turn and (ctx.tenant_id, ctx.customer_id, ctx.case_id) != (turn.context.tenant_id, turn.context.customer_id, turn.context.case_id):
+                turn.cancel('runtime context scope mismatch', 403)
+                turn.checkpoint('support runtime')
             result = self.graph_invoker(inputs) or {}
+            checkpoint('support runtime response')
             if not isinstance(result, dict):
                 result = {}
 
+            # Graph/model data cannot grant a principal, identity, or resource scope.
+            result.update(tenant_id=ctx.tenant_id,customer_id=ctx.customer_id,
+                auth_level=ctx.auth.auth_level,verified=ctx.auth.verified,
+                verified_order_ids=list(ctx.auth.verified_order_ids or []),session_id=ctx.session_id,case_id=ctx.case_id)
             resp = self._build_runtime_response(
                 request_id=request_id,
                 ctx=ctx,
@@ -259,6 +270,8 @@ class SupportRuntime:
             return resp
 
         except Exception as e:
+            from runtime.turn import TurnStopped
+            if isinstance(e, TurnStopped): raise
             self._emit(
                 RuntimeEvent(
                     type=RuntimeEventType.REQUEST_FAILED,
@@ -534,6 +547,8 @@ class SupportRuntime:
             )
 
         except Exception as e:
+            from runtime.turn import TurnStopped
+            if isinstance(e, TurnStopped): raise
             self._emit(
                 RuntimeEvent(
                     type=RuntimeEventType.REQUEST_FAILED,

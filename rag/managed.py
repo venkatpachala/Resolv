@@ -13,7 +13,7 @@ from typing import Any
 from langchain_core.documents import Document
 from sqlalchemy import select
 
-from db.models import KnowledgeContentRow, KnowledgeSnapshotRow
+from db.models import KnowledgeContentRow, KnowledgeSnapshotRow, KnowledgeDocumentRow
 from db.session import SessionLocal
 from rag.hybrid import BM25Index, reciprocal_rank_fusion
 
@@ -30,18 +30,30 @@ class TenantRetriever:
 
     def retrieve(self, query: str, k: int = 8, final_k: int = 4,
                  metadata_filter: dict | None = None, **kwargs: Any) -> list[Document]:
+        from runtime.turn import checkpoint, current_turn
+        checkpoint('retrieval')
         tenant = str((metadata_filter or {}).get("tenant_id") or "")
         if not tenant:
             return []
         with SessionLocal() as db:
-            managed = db.execute(select(KnowledgeSnapshotRow.id).where(
-                KnowledgeSnapshotRow.tenant_id == tenant).limit(1)).scalar_one_or_none()
             rows = db.execute(select(KnowledgeContentRow).join(
-                KnowledgeSnapshotRow, KnowledgeSnapshotRow.id == KnowledgeContentRow.id).where(
+                KnowledgeSnapshotRow, KnowledgeSnapshotRow.id == KnowledgeContentRow.id).join(
+                KnowledgeDocumentRow, KnowledgeDocumentRow.active_version_id == KnowledgeSnapshotRow.id).where(
+                KnowledgeDocumentRow.tenant_id == tenant, KnowledgeDocumentRow.deleted.is_(False),
                 KnowledgeContentRow.tenant_id == tenant,
                 KnowledgeSnapshotRow.tenant_id == tenant,
                 KnowledgeSnapshotRow.status == "ingested")).scalars().all()
+            # A successful active-version join already proves managed knowledge
+            # exists. Only the empty result needs the legacy-fallback distinction.
+            managed = True if rows else db.execute(select(KnowledgeSnapshotRow.id).where(
+                KnowledgeSnapshotRow.tenant_id == tenant).limit(1)).scalar_one_or_none()
             chunks = [dict(chunk) for row in rows for chunk in row.chunks_json]
+        checkpoint('retrieval materialization')
+        turn = current_turn()
+        if turn and tenant == turn.context.tenant_id:
+            from dataclasses import replace
+            versions = tuple(sorted({str(chunk.get('metadata', {}).get('snapshot_id') or chunk.get('metadata', {}).get('knowledge_snapshot') or '') for chunk in chunks} - {''}))
+            turn.context = replace(turn.context, knowledge_versions=versions)
         if managed is None:
             # Legacy reference data is opt-in and never used for newly signed-up brands.
             from config.tenant_contract import platform_tenant_yaml_path

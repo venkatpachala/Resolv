@@ -1,0 +1,558 @@
+[
+  {
+    "workflow": "1.1",
+    "screen_ids": [
+      "1-shopper/1.1-ask-and-answer/01-store-page",
+      "1-shopper/1.1-ask-and-answer/02-greeting",
+      "1-shopper/1.1-ask-and-answer/03-writing",
+      "1-shopper/1.1-ask-and-answer/04-streaming",
+      "1-shopper/1.1-ask-and-answer/05-answer",
+      "1-shopper/1.1-ask-and-answer/06-something-else",
+      "1-shopper/1.1-ask-and-answer/07-returning"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "1.2",
+    "screen_ids": [
+      "1-shopper/1.2-handoff/01-not-covered",
+      "1-shopper/1.2-handoff/02-handoff-form",
+      "1-shopper/1.2-handoff/03-sent",
+      "1-shopper/1.2-handoff/04-person-joined",
+      "1-shopper/1.2-handoff/05-resolved",
+      "1-shopper/1.2-handoff/06-reply-while-closed"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "1.3",
+    "screen_ids": [
+      "1-shopper/1.3-errors/01-message-failed",
+      "1-shopper/1.3-errors/02-answer-timeout",
+      "1-shopper/1.3-errors/03-connection-lost",
+      "1-shopper/1.3-errors/04-paused-offline",
+      "1-shopper/1.3-errors/05-too-fast",
+      "1-shopper/1.3-errors/06-busy",
+      "1-shopper/1.3-errors/07-chat-ended",
+      "1-shopper/1.3-errors/08-too-long"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "1.4",
+    "screen_ids": [
+      "1-shopper/1.4-photo/01-photo-asked",
+      "1-shopper/1.4-photo/02-photo-attached",
+      "1-shopper/1.4-photo/03-photo-sent",
+      "1-shopper/1.4-photo/04-photo-rejected",
+      "1-shopper/1.4-photo/05-photo-limit"
+    ],
+    "status": "UNVERIFIED",
+    "note": "Existing regression coverage; provider/browser qualification pending"
+  },
+  {
+    "workflow": "1.5",
+    "screen_ids": [
+      "1-shopper/1.5-verify-order/01-order-number",
+      "1-shopper/1.5-verify-order/02-enter-code",
+      "1-shopper/1.5-verify-order/03-wrong-code",
+      "1-shopper/1.5-verify-order/04-verified",
+      "1-shopper/1.5-verify-order/05-code-expired",
+      "1-shopper/1.5-verify-order/06-too-many-codes",
+      "1-shopper/1.5-verify-order/07-checks-unavailable"
+    ],
+    "status": "UNVERIFIED",
+    "note": "Existing regression coverage; provider/browser qualification pending"
+  },
+  {
+    "workflow": "1.6",
+    "screen_ids": [
+      "1-shopper/1.6-phone/01-greeting",
+      "1-shopper/1.6-phone/02-answer",
+      "1-shopper/1.6-phone/03-code-keypad"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "A1",
+    "screen_ids": [
+      "2-brand-owner/A1-sign-up/02-sign-up",
+      "2-brand-owner/A1-sign-up/03-email-taken",
+      "2-brand-owner/A1-sign-up/04-short-password",
+      "2-brand-owner/A1-sign-up/05-creating",
+      "2-brand-owner/A1-sign-up/06-server-error"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "A2",
+    "screen_ids": [
+      "2-brand-owner/A2-log-in/01-log-in",
+      "2-brand-owner/A2-log-in/02-wrong-details",
+      "2-brand-owner/A2-log-in/03-too-many"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "A3",
+    "screen_ids": [
+      "2-brand-owner/A3-reset-password/01-forgot",
+      "2-brand-owner/A3-reset-password/02-link-sent",
+      "2-brand-owner/A3-reset-password/03-new-password",
+      "2-brand-owner/A3-reset-password/04-mismatch",
+      "2-brand-owner/A3-reset-password/05-link-expired",
+      "2-brand-owner/A3-reset-password/06-home"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "A4",
+    "screen_ids": [
+      "2-brand-owner/A4-session-expired/01-logged-out",
+      "2-brand-owner/A4-session-expired/02-back-with-draft"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "A5",
+    "screen_ids": [
+      "2-brand-owner/A5-log-out/01-account-menu",
+      "2-brand-owner/A5-log-out/02-logged-out"
+    ],
+    "status": "UNVERIFIED",
+    "note": "Existing regression coverage; provider/browser qualification pending"
+  },
+  {
+    "workflow": "B1",
+    "screen_ids": [
+      "2-brand-owner/B1-brand/01-brand",
+      "2-brand-owner/B1-brand/02-errors"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "B2",
+    "screen_ids": [
+      "2-brand-owner/B2-policies/01-paste",
+      "2-brand-owner/B2-policies/02-importing",
+      "2-brand-owner/B2-policies/03-imported",
+      "2-brand-owner/B2-policies/04-import-blocked",
+      "2-brand-owner/B2-policies/05-upload",
+      "2-brand-owner/B2-policies/06-scanned-pdf",
+      "2-brand-owner/B2-policies/07-missing-topic",
+      "2-brand-owner/B2-policies/08-saving"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "B3",
+    "screen_ids": [
+      "2-brand-owner/B3-test/01-suggested",
+      "2-brand-owner/B3-test/02-answered",
+      "2-brand-owner/B3-test/03-model-error"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "B4",
+    "screen_ids": [
+      "2-brand-owner/B4-install-go-live/01-snippet",
+      "2-brand-owner/B4-install-go-live/02-checking",
+      "2-brand-owner/B4-install-go-live/03-not-detected",
+      "2-brand-owner/B4-install-go-live/04-detected",
+      "2-brand-owner/B4-install-go-live/05-confirm",
+      "2-brand-owner/B4-install-go-live/06-live"
+    ],
+    "status": "PARTIAL",
+    "note": "Phase2 SQLite lifecycle/setup tests pass; PostgreSQL and UI qualification pending"
+  },
+  {
+    "workflow": "B5",
+    "screen_ids": [
+      "2-brand-owner/B5-resume-setup/01-home-unfinished",
+      "2-brand-owner/B5-resume-setup/02-back-on-step",
+      "2-brand-owner/B5-resume-setup/03-install-later"
+    ],
+    "status": "PARTIAL",
+    "note": "Phase2 SQLite lifecycle/setup tests pass; PostgreSQL and UI qualification pending"
+  },
+  {
+    "workflow": "C1",
+    "screen_ids": [
+      "2-brand-owner/C1-home/01-live",
+      "2-brand-owner/C1-home/02-empty",
+      "2-brand-owner/C1-home/03-coverage-gap",
+      "2-brand-owner/C1-home/04-paused",
+      "2-brand-owner/C1-home/05-limit-80",
+      "2-brand-owner/C1-home/06-limit-reached"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "C2",
+    "screen_ids": [
+      "2-brand-owner/C2-answer-handoff/01-open",
+      "2-brand-owner/C2-answer-handoff/02-taken-over",
+      "2-brand-owner/C2-answer-handoff/03-sent",
+      "2-brand-owner/C2-answer-handoff/04-send-failed",
+      "2-brand-owner/C2-answer-handoff/05-resolved",
+      "2-brand-owner/C2-answer-handoff/06-source",
+      "2-brand-owner/C2-answer-handoff/07-search",
+      "2-brand-owner/C2-answer-handoff/08-all-caught-up"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "C3",
+    "screen_ids": [
+      "2-brand-owner/C3-someone-else-replying/01-locked",
+      "2-brand-owner/C3-someone-else-replying/02-take-over-anyway"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "C4",
+    "screen_ids": [
+      "2-brand-owner/C4-review-bot-answers/01-bot-handled"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "C5",
+    "screen_ids": [
+      "2-brand-owner/C5-reopen/01-resolved",
+      "2-brand-owner/C5-reopen/02-reopened"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "D1",
+    "screen_ids": [
+      "2-brand-owner/D1-add-policy/01-policies",
+      "2-brand-owner/D1-add-policy/02-add-dialog",
+      "2-brand-owner/D1-add-policy/03-ingesting",
+      "2-brand-owner/D1-add-policy/04-failed"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "D2",
+    "screen_ids": [
+      "2-brand-owner/D2-edit-policy/01-editor",
+      "2-brand-owner/D2-edit-policy/02-leave-unsaved",
+      "2-brand-owner/D2-edit-policy/03-saved",
+      "2-brand-owner/D2-edit-policy/04-replace"
+    ],
+    "status": "PARTIAL",
+    "note": "Phase2 SQLite lifecycle/setup tests pass; PostgreSQL and UI qualification pending"
+  },
+  {
+    "workflow": "D3",
+    "screen_ids": [
+      "2-brand-owner/D3-restore-version/01-history",
+      "2-brand-owner/D3-restore-version/02-confirm",
+      "2-brand-owner/D3-restore-version/03-restored"
+    ],
+    "status": "PARTIAL",
+    "note": "Phase2 SQLite lifecycle/setup tests pass; PostgreSQL and UI qualification pending"
+  },
+  {
+    "workflow": "D4",
+    "screen_ids": [
+      "2-brand-owner/D4-delete-policy/01-row-menu",
+      "2-brand-owner/D4-delete-policy/02-confirm",
+      "2-brand-owner/D4-delete-policy/03-undo"
+    ],
+    "status": "PARTIAL",
+    "note": "Phase2 SQLite lifecycle/setup tests pass; PostgreSQL and UI qualification pending"
+  },
+  {
+    "workflow": "D5",
+    "screen_ids": [
+      "2-brand-owner/D5-coverage-gap/01-coverage",
+      "2-brand-owner/D5-coverage-gap/02-add-answer",
+      "2-brand-owner/D5-coverage-gap/03-covered"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "D6",
+    "screen_ids": [
+      "2-brand-owner/D6-unanswered/01-list",
+      "2-brand-owner/D6-unanswered/02-add-answer",
+      "2-brand-owner/D6-unanswered/03-added",
+      "2-brand-owner/D6-unanswered/04-dismissed"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "E1",
+    "screen_ids": [
+      "2-brand-owner/E1-test-and-fix/01-start",
+      "2-brand-owner/E1-test-and-fix/02-answer-retrieved",
+      "2-brand-owner/E1-test-and-fix/03-model-error",
+      "2-brand-owner/E1-test-and-fix/04-new-conversation"
+    ],
+    "status": "PARTIAL",
+    "note": "Phase2 SQLite lifecycle/setup tests pass; PostgreSQL and UI qualification pending"
+  },
+  {
+    "workflow": "E2",
+    "screen_ids": [
+      "2-brand-owner/E2-install-check/01-install",
+      "2-brand-owner/E2-install-check/02-not-detected",
+      "2-brand-owner/E2-install-check/03-detected"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "E3",
+    "screen_ids": [
+      "2-brand-owner/E3-order-checks/01-ready",
+      "2-brand-owner/E3-order-checks/02-missing",
+      "2-brand-owner/E3-order-checks/03-waiting",
+      "2-brand-owner/E3-order-checks/04-on",
+      "2-brand-owner/E3-order-checks/05-declined",
+      "2-brand-owner/E3-order-checks/06-turn-off"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "F1",
+    "screen_ids": [
+      "2-brand-owner/F1-brand-widget/01-settings",
+      "2-brand-owner/F1-brand-widget/02-unsaved",
+      "2-brand-owner/F1-brand-widget/03-low-contrast",
+      "2-brand-owner/F1-brand-widget/04-leave",
+      "2-brand-owner/F1-brand-widget/05-saved"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "F2",
+    "screen_ids": [
+      "2-brand-owner/F2-shopify/01-not-connected",
+      "2-brand-owner/F2-shopify/02-connect",
+      "2-brand-owner/F2-shopify/03-connected",
+      "2-brand-owner/F2-shopify/04-sync-failed",
+      "2-brand-owner/F2-shopify/05-disconnect"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "F3",
+    "screen_ids": [
+      "2-brand-owner/F3-email-alerts/01-test-sent",
+      "2-brand-owner/F3-email-alerts/02-off"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "F4",
+    "screen_ids": [
+      "2-brand-owner/F4-change-password/01-account",
+      "2-brand-owner/F4-change-password/02-wrong-current",
+      "2-brand-owner/F4-change-password/03-updated"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "F5",
+    "screen_ids": [
+      "2-brand-owner/F5-delete-brand/01-typing",
+      "2-brand-owner/F5-delete-brand/02-matched",
+      "2-brand-owner/F5-delete-brand/03-deleted"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "G1",
+    "screen_ids": [
+      "2-brand-owner/G1-pause-resume/01-live",
+      "2-brand-owner/G1-pause-resume/02-confirm",
+      "2-brand-owner/G1-pause-resume/03-paused",
+      "2-brand-owner/G1-pause-resume/04-resumed",
+      "2-brand-owner/G1-pause-resume/05-paused-by-resolv"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "G2",
+    "screen_ids": [
+      "2-brand-owner/G2-error-pages/01-not-found",
+      "2-brand-owner/G2-error-pages/02-server-error"
+    ],
+    "status": "PARTIAL",
+    "note": "Implemented API subset; see contracts and blockers"
+  },
+  {
+    "workflow": "O1.1",
+    "screen_ids": [
+      "3-resolv-team/O1.1-log-in/01-log-in",
+      "3-resolv-team/O1.1-log-in/02-logging-in",
+      "3-resolv-team/O1.1-log-in/03-wrong",
+      "3-resolv-team/O1.1-log-in/04-locked",
+      "3-resolv-team/O1.1-log-in/05-not-configured",
+      "3-resolv-team/O1.1-log-in/06-health"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O1.2",
+    "screen_ids": [
+      "3-resolv-team/O1.2-session-expired/01-expired",
+      "3-resolv-team/O1.2-session-expired/02-back"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O1.3",
+    "screen_ids": [
+      "3-resolv-team/O1.3-log-out/01-menu",
+      "3-resolv-team/O1.3-log-out/02-logged-out"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O2.1",
+    "screen_ids": [
+      "3-resolv-team/O2.1-check-health/01-all-ok",
+      "3-resolv-team/O2.1-check-health/02-retrying",
+      "3-resolv-team/O2.1-check-health/03-nothing-failed",
+      "3-resolv-team/O2.1-check-health/04-slow",
+      "3-resolv-team/O2.1-check-health/05-down",
+      "3-resolv-team/O2.1-check-health/06-stale"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O3.1",
+    "screen_ids": [
+      "3-resolv-team/O3.1-find-and-view/01-brands",
+      "3-resolv-team/O3.1-find-and-view/02-filter-limit",
+      "3-resolv-team/O3.1-find-and-view/03-no-match",
+      "3-resolv-team/O3.1-find-and-view/04-view"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O3.2",
+    "screen_ids": [
+      "3-resolv-team/O3.2-pause/01-confirm",
+      "3-resolv-team/O3.2-pause/02-reason",
+      "3-resolv-team/O3.2-pause/03-paused",
+      "3-resolv-team/O3.2-pause/04-view-paused"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O3.3",
+    "screen_ids": [
+      "3-resolv-team/O3.3-resume/01-confirm",
+      "3-resolv-team/O3.3-resume/02-resumed"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O4.1",
+    "screen_ids": [
+      "3-resolv-team/O4.1-go-live/01-ready",
+      "3-resolv-team/O4.1-go-live/02-approve",
+      "3-resolv-team/O4.1-go-live/03-approved",
+      "3-resolv-team/O4.1-go-live/04-missing",
+      "3-resolv-team/O4.1-go-live/05-decline"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O4.2",
+    "screen_ids": [
+      "3-resolv-team/O4.2-deletion/01-request",
+      "3-resolv-team/O4.2-deletion/02-type",
+      "3-resolv-team/O4.2-deletion/03-matched",
+      "3-resolv-team/O4.2-deletion/04-deleted"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O4.3",
+    "screen_ids": [
+      "3-resolv-team/O4.3-support/01-request",
+      "3-resolv-team/O4.3-support/02-done"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O5.1",
+    "screen_ids": [
+      "3-resolv-team/O5.1-trace/01-empty",
+      "3-resolv-team/O5.1-trace/02-timeline",
+      "3-resolv-team/O5.1-trace/03-copied",
+      "3-resolv-team/O5.1-trace/04-by-brand",
+      "3-resolv-team/O5.1-trace/05-not-found"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O6.1",
+    "screen_ids": [
+      "3-resolv-team/O6.1-quality/01-blocked",
+      "3-resolv-team/O6.1-quality/02-ready",
+      "3-resolv-team/O6.1-quality/03-no-report"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  },
+  {
+    "workflow": "O7.1",
+    "screen_ids": [
+      "3-resolv-team/O7.1-incident/01-status",
+      "3-resolv-team/O7.1-incident/02-post-empty",
+      "3-resolv-team/O7.1-incident/03-post-filled",
+      "3-resolv-team/O7.1-incident/04-live",
+      "3-resolv-team/O7.1-incident/05-public",
+      "3-resolv-team/O7.1-incident/06-update",
+      "3-resolv-team/O7.1-incident/07-resolved"
+    ],
+    "status": "DEFERRED",
+    "note": "No Phase1 implementation; retain existing behavior or hide unavailable capability"
+  }
+]

@@ -55,7 +55,7 @@ class FakeTools:
         return {"status": "success", "data": {"refund_id": "re_test", "amount": params.get("amount")}}
 
 
-def test_live_stripe_posts_paise_and_run_key(monkeypatch):
+def test_live_stripe_posts_paise_and_run_key(monkeypatch, live_provenance):
     monkeypatch.setenv("TOOLS_MODE", "live")
     monkeypatch.setenv("STRIPE_MODE", "test")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_pilot")
@@ -85,7 +85,7 @@ def test_live_stripe_posts_paise_and_run_key(monkeypatch):
     assert seen["key"] == "run1:execute_refund"
 
 
-def test_live_secret_requires_explicit_live_mode(monkeypatch):
+def test_live_secret_requires_explicit_live_mode(monkeypatch, live_provenance):
     monkeypatch.setenv("TOOLS_MODE", "live")
     monkeypatch.setenv("STRIPE_MODE", "test")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_live_refused")
@@ -97,7 +97,7 @@ def test_live_secret_requires_explicit_live_mode(monkeypatch):
         )
 
 
-def test_daily_cap_stays_waiting_without_stripe(monkeypatch):
+def test_daily_cap_stays_waiting_without_stripe(monkeypatch, live_provenance):
     monkeypatch.setattr("identity.verification.verified_order", lambda *_args: True)
     monkeypatch.setenv("LIVE_REFUNDS_ENABLED", "1")
     monkeypatch.setenv("TOOLS_MODE", "live")

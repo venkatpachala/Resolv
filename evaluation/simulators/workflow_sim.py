@@ -105,6 +105,8 @@ def load_scenarios(path: Path = SCENARIO_PATH) -> List[Dict[str, Any]]:
 
 
 def run_platform_scenarios(ids: Optional[List[str]] = None) -> List[ScenarioResult]:
+    from db.session import engine
+    assert_disposable_database(engine)
     os.environ.setdefault("TOOLS_MODE", "mock")
     init_db()
     wanted = set(ids or [])
@@ -114,6 +116,14 @@ def run_platform_scenarios(ids: Optional[List[str]] = None) -> List[ScenarioResu
             continue
         results.append(_run_one(scenario))
     return results
+
+
+def assert_disposable_database(engine) -> None:
+    """Refuse the tracked development database, including path aliases."""
+    if engine.url.get_backend_name() == "sqlite" and engine.url.database not in {None, "", ":memory:"}:
+        tracked = Path(__file__).resolve().parents[2] / "data" / "d2c_agent.db"
+        if Path(engine.url.database).resolve() == tracked.resolve():
+            raise RuntimeError("Scenario evaluation refuses the development database; use evaluation.release_gate or an explicit disposable database")
 
 
 def _run_one(scenario: Dict[str, Any]) -> ScenarioResult:
