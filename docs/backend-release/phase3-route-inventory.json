@@ -1,0 +1,2358 @@
+[
+  {
+    "method": "GET",
+    "path": "/openapi.json",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1108",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "HEAD",
+    "path": "/openapi.json",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1108",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/swagger",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1123",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "HEAD",
+    "path": "/swagger",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1123",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/docs/oauth2-redirect",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1141",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "HEAD",
+    "path": "/docs/oauth2-redirect",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1141",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/redoc",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1151",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "HEAD",
+    "path": "/redoc",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/.venv/lib/python3.12/site-packages/fastapi/applications.py:1151",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/{document_id}/versions",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/knowledge_versions.py:24",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/{document_id}/active",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/knowledge_versions.py:33",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/knowledge/{document_id}/text",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/knowledge_versions.py:38",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/knowledge/{document_id}/pdf",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/knowledge_versions.py:51",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/{document_id}/restore",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/knowledge_versions.py:66",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/test/sessions",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:20",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/test/sessions/{session_id}/messages",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:37",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/test/sessions/{session_id}/evidence",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:46",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/test/sessions/{session_id}/reset",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:56",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/dashboard",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:67",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/text",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:91",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/capabilities",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:101",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/activation",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:108",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/order-check-requests",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:125",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/order-check-requests",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:148",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/desk/setup",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/release.py:157",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/approvals",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/approvals.py:67",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/approvals/{task_id}/approve",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/approvals.py:83",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/approvals/{task_id}/reject",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/approvals.py:107",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/workflows/{run_id}",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/workflows.py:34",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/cases/{case_id}",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/cases.py:34",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/interactions",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/intelligence.py:47",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/cases/{case_id}/timeline",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/intelligence.py:73",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/analytics/intents",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/intelligence.py:84",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/cases/{case_id}/copilot",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/copilot.py:41",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/sessions",
+    "domain": "tenant-bearer-only",
+    "authentication": "widget or supervisor bearer only; no owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/sessions.py:36",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/w/{tenant}/session",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/sessions.py:55",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/ops",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/ops.py:21",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/login",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/ops.py:28",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/widget.js",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/widget.py:12",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/w/{tenant}/config",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/widget.py:21",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/support",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:27",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/settings",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:65",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/desk/settings",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:81",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/cases",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:145",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/cases/{case_id}",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:155",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/cases/{case_id}/reply",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:195",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/cases/{case_id}/action",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:231",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/automations",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:260",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/automations/{action}/toggle",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:272",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/quality",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:292",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/setup",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/desk.py:313",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/verification",
+    "domain": "customer",
+    "authentication": "opaque customer capability Session header or cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/customer.py:54",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/verification/{challenge_id}",
+    "domain": "customer",
+    "authentication": "opaque customer capability Session header or cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/customer.py:97",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer/cases/{case_id}/messages",
+    "domain": "customer",
+    "authentication": "opaque customer capability Session header or cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/customer.py:127",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/cases/{case_id}/evidence",
+    "domain": "customer",
+    "authentication": "opaque customer capability Session header or cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/customer.py:136",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer/evidence/{evidence_id}",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/customer.py:158",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer/session",
+    "domain": "customer",
+    "authentication": "opaque customer capability Session header or cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/customer.py:171",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/cases/{case_id}/handoff",
+    "domain": "customer",
+    "authentication": "opaque customer capability Session header or cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/customer.py:178",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:127",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/docs",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:132",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/login",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:137",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:144",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/signup",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:173",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/signup",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:180",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/logout",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:213",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:222",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app/inbox",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:228",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app/cases/{case_id}",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:241",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app/approvals",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:299",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/approvals/{task_id}/approve",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:327",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/approvals/{task_id}/reject",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:332",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app/sandbox",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:337",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/sandbox/send",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:370",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/sandbox/run",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:389",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/sandbox/voice",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:434",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app/knowledge",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:456",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/upload",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:469",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/{snapshot_id}/delete",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:489",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/{snapshot_id}/reingest",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:499",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/sample",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:509",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app/connections",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:519",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/connections/{provider}",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:536",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/connections/{provider}/test",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:551",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/app/install",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:586",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/test-key",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:592",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/rotate-test-key",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:603",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/purge",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:614",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/live-key",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:620",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/webhook",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:635",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/kill",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:645",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/live",
+    "domain": "owner-browser",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:654",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/privacy",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:674",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/privacy/delete",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:679",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/terms",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:688",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/pricing",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:693",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/status",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:698",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/support",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:703",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/support",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:708",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/w/{tenant}",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/console.py:714",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/me",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:25",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/chat",
+    "domain": "customer-or-tenant",
+    "authentication": "customer capability or trusted tenant entry",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:69",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/sandbox/run",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:159",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:187",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:209",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/knowledge/{snapshot_id}",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:215",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/webhooks",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:228",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/webhooks",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:239",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/tenant/kill",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:245",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/tenant/restore",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/control.py:254",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/auth/session",
+    "domain": "owner",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/authentication.py:59",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/forgot-password",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/authentication.py:66",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/reset-password",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/authentication.py:76",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/password",
+    "domain": "owner",
+    "authentication": "persistent d2c_owner cookie",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/authentication.py:83",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/logout",
+    "domain": "ops",
+    "authentication": "persistent d2c_ops cookie only",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/authentication.py:93",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/ops/session",
+    "domain": "ops",
+    "authentication": "persistent d2c_ops cookie only",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/authentication.py:100",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/pause",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/security_operations.py:49",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/brands/{tenant}/pause",
+    "domain": "ops",
+    "authentication": "persistent d2c_ops cookie only",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/security_operations.py:57",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/order-check-requests/{identity}/decision",
+    "domain": "ops",
+    "authentication": "persistent d2c_ops cookie only",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/routers/security_operations.py:65",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/metrics",
+    "domain": "metrics-secret",
+    "authentication": "METRICS_TOKEN bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/main.py:388",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/ready",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/main.py:399",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "domain": "public",
+    "authentication": "public",
+    "tenant_derivation": "public widget path, never authenticated identity",
+    "ownership": "none; request-only public forms",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/main.py:417",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/interactions/recent",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/main.py:440",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "GET",
+    "path": "/interactions/conversation/{conversation_id}",
+    "domain": "staff",
+    "authentication": "owner cookie OR tenant supervisor bearer",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": false,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/main.py:462",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/chat",
+    "domain": "customer-or-tenant",
+    "authentication": "customer capability or trusted tenant entry",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/main.py:1119",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  },
+  {
+    "method": "POST",
+    "path": "/chat/stream",
+    "domain": "customer-or-tenant",
+    "authentication": "customer capability or trusted tenant entry",
+    "tenant_derivation": "authenticated credential; ops may explicitly select authorized target",
+    "ownership": "tenant/resource predicates and PostgreSQL RLS; customer additionally customer_ref",
+    "business_state": "expiry/revocation/disabled/paused gates; operation-specific state transitions",
+    "side_effect": true,
+    "denials": [
+      401,
+      403,
+      404,
+      409
+    ],
+    "source": "/home/venkat/projects/D2C-backend-release/gateway/main.py:1149",
+    "regression_reference": "tests/api/test_phase3_security.py; existing route/resource suites; postgres-security.json",
+    "coverage": "family and representative resource controls; exhaustive per-route positive/negative journey coverage NOT CLAIMED"
+  }
+]

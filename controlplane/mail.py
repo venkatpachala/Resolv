@@ -6,6 +6,9 @@ from email.message import EmailMessage
 
 
 def send_email(to: str, subject: str, text: str = "", sealed_text: str = "") -> None:
+    from controlplane.provenance import current
+    if current() != "LIVE":
+        raise ValueError("Notification delivery requires qualified LIVE provenance")
     if sealed_text:
         from controlplane.vault import open_seal
         text = open_seal(sealed_text)

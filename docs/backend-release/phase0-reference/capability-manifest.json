@@ -1,0 +1,3100 @@
+{
+  "schema_version": "1.0",
+  "scope": "Phase0; grouped workflows; unresolved schema fields explicitly UNVERIFIED",
+  "local_head": "d278ab0d20cde0862cf0ccd59027e8e3f7ae9709",
+  "design_head": "c8be4209f00fad31cf5904b1ff4e399b04e779b2",
+  "capabilities": [
+    {
+      "workflow": "1.1",
+      "screen_ids": [
+        "1-shopper/1.1-ask-and-answer/01-store-page",
+        "1-shopper/1.1-ask-and-answer/02-greeting",
+        "1-shopper/1.1-ask-and-answer/03-writing",
+        "1-shopper/1.1-ask-and-answer/04-streaming",
+        "1-shopper/1.1-ask-and-answer/05-answer",
+        "1-shopper/1.1-ask-and-answer/06-something-else",
+        "1-shopper/1.1-ask-and-answer/07-returning"
+      ],
+      "persona": "shopper",
+      "ui_actions": "Widget settings, start/return session, send, follow-up, switch, history",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/widget.js",
+          "source": "gateway/routers/widget.py:12",
+          "request_signature": "tenant: str='zepto'"
+        },
+        {
+          "method": "POST",
+          "path": "/w/{tenant}/session",
+          "source": "gateway/routers/sessions.py:55",
+          "request_signature": "tenant: str, body: SessionBody, request: Request"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/chat",
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/customer/cases/{case_id}/messages",
+          "source": "gateway/routers/customer.py:125",
+          "request_signature": "case_id: str, request: Request"
+        }
+      ],
+      "authentication": "Customer session capability cookie",
+      "authorization": "Tenant and case/session ownership",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: V3 1000-character limit differs from backend 8000; configuration and returning-session discovery incomplete",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: V3 1000-character limit differs from backend 8000; configuration and returning-session discovery incomplete",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/widget.py:12",
+        "gateway/routers/sessions.py:55",
+        "gateway/routers/control.py:69",
+        "gateway/routers/customer.py:125"
+      ],
+      "existing_test_candidates": [
+        "tests/identity/test_no_client_verified.py",
+        "tests/api/test_control_plane.py",
+        "tests/pilot/test_pilot_flows.py",
+        "tests/platform/test_launch_integration.py",
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "Widget settings, start/return session, send, follow-up, switch, history end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "V3 1000-character limit differs from backend 8000; configuration and returning-session discovery incomplete",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/widget.py:12",
+          "request_signature": "tenant: str='zepto'",
+          "local_models": {},
+          "response_expressions": [
+            "Response(content=script, media_type='application/javascript')"
+          ]
+        },
+        {
+          "source": "gateway/routers/sessions.py:55",
+          "request_signature": "tenant: str, body: SessionBody, request: Request",
+          "local_models": {
+            "SessionBody": "class SessionBody(BaseModel):\n    tenant_id: Optional[str] = None\n    customer_ref: str"
+          },
+          "response_expressions": [
+            "_session_response(row)"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "payload"
+          ]
+        },
+        {
+          "source": "gateway/routers/customer.py:125",
+          "request_signature": "case_id: str, request: Request",
+          "local_models": {
+            "VerificationBody": "class VerificationBody(BaseModel):\n    case_id: str\n    order_id: str = Field(min_length=1, max_length=64)",
+            "CodeBody": "class CodeBody(BaseModel):\n    code: str = Field(pattern=r\"^\\d{6}$\")"
+          },
+          "response_expressions": [
+            "{'items': [{'id': row.id, 'role': row.role, 'text': row.content} for row in rows]}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "1.2",
+      "screen_ids": [
+        "1-shopper/1.2-handoff/01-not-covered",
+        "1-shopper/1.2-handoff/02-handoff-form",
+        "1-shopper/1.2-handoff/03-sent",
+        "1-shopper/1.2-handoff/04-person-joined",
+        "1-shopper/1.2-handoff/05-resolved",
+        "1-shopper/1.2-handoff/06-reply-while-closed"
+      ],
+      "persona": "shopper",
+      "ui_actions": "Not covered, human handoff, email and optional order, operator joined/reply/resolution",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/chat",
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/customer/cases/{case_id}/messages",
+          "source": "gateway/routers/customer.py:125",
+          "request_signature": "case_id: str, request: Request"
+        }
+      ],
+      "authentication": "Customer session capability cookie",
+      "authorization": "Tenant and case/session ownership",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No dedicated shopper handoff/contact contract or guaranteed email reply delivery",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No dedicated shopper handoff/contact contract or guaranteed email reply delivery",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/control.py:69",
+        "gateway/routers/customer.py:125"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_control_plane.py",
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Not covered, human handoff, email and optional order, operator joined/reply/resolution end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "No dedicated shopper handoff/contact contract or guaranteed email reply delivery",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "payload"
+          ]
+        },
+        {
+          "source": "gateway/routers/customer.py:125",
+          "request_signature": "case_id: str, request: Request",
+          "local_models": {
+            "VerificationBody": "class VerificationBody(BaseModel):\n    case_id: str\n    order_id: str = Field(min_length=1, max_length=64)",
+            "CodeBody": "class CodeBody(BaseModel):\n    code: str = Field(pattern=r\"^\\d{6}$\")"
+          },
+          "response_expressions": [
+            "{'items': [{'id': row.id, 'role': row.role, 'text': row.content} for row in rows]}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "1.3",
+      "screen_ids": [
+        "1-shopper/1.3-errors/01-message-failed",
+        "1-shopper/1.3-errors/02-answer-timeout",
+        "1-shopper/1.3-errors/03-connection-lost",
+        "1-shopper/1.3-errors/04-paused-offline",
+        "1-shopper/1.3-errors/05-too-fast",
+        "1-shopper/1.3-errors/06-busy",
+        "1-shopper/1.3-errors/07-chat-ended",
+        "1-shopper/1.3-errors/08-too-long"
+      ],
+      "persona": "shopper",
+      "ui_actions": "Network/model retry, offline/paused, quota errors",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/chat",
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/tenant/kill",
+          "source": "gateway/routers/control.py:232",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Customer session capability cookie",
+      "authorization": "Tenant and case/session ownership",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Buffered completion; idempotent retry and paused contact behavior require qualification",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Buffered completion; idempotent retry and paused contact behavior require qualification",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/control.py:69",
+        "gateway/routers/control.py:232"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_control_plane.py"
+      ],
+      "missing_tests": [
+        "Network/model retry, offline/paused, quota errors end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 4,
+      "gap": "Buffered completion; idempotent retry and paused contact behavior require qualification",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "payload"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:232",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'killed': True, 'tenant_id': principal.tenant_id}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "1.4",
+      "screen_ids": [
+        "1-shopper/1.4-photo/01-photo-asked",
+        "1-shopper/1.4-photo/02-photo-attached",
+        "1-shopper/1.4-photo/03-photo-sent",
+        "1-shopper/1.4-photo/04-photo-rejected",
+        "1-shopper/1.4-photo/05-photo-limit"
+      ],
+      "persona": "shopper",
+      "ui_actions": "Photo upload, upload errors, private evidence",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/customer/cases/{case_id}/evidence",
+          "source": "gateway/routers/customer.py:134",
+          "request_signature": "case_id: str, request: Request, file: UploadFile=File(...)"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/customer/evidence/{evidence_id}",
+          "source": "gateway/routers/customer.py:156",
+          "request_signature": "evidence_id: str, request: Request"
+        }
+      ],
+      "authentication": "Customer session capability cookie",
+      "authorization": "Tenant and case/session ownership",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Five-file count race and limited image validation need review",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Five-file count race and limited image validation need review",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/customer.py:134",
+        "gateway/routers/customer.py:156"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Photo upload, upload errors, private evidence end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Five-file count race and limited image validation need review",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/customer.py:134",
+          "request_signature": "case_id: str, request: Request, file: UploadFile=File(...)",
+          "local_models": {
+            "VerificationBody": "class VerificationBody(BaseModel):\n    case_id: str\n    order_id: str = Field(min_length=1, max_length=64)",
+            "CodeBody": "class CodeBody(BaseModel):\n    code: str = Field(pattern=r\"^\\d{6}$\")"
+          },
+          "response_expressions": [
+            "{'id': evidence_id, 'case_id': case_id, 'received': True}"
+          ]
+        },
+        {
+          "source": "gateway/routers/customer.py:156",
+          "request_signature": "evidence_id: str, request: Request",
+          "local_models": {
+            "VerificationBody": "class VerificationBody(BaseModel):\n    case_id: str\n    order_id: str = Field(min_length=1, max_length=64)",
+            "CodeBody": "class CodeBody(BaseModel):\n    code: str = Field(pattern=r\"^\\d{6}$\")"
+          },
+          "response_expressions": [
+            "Response(row.content, media_type='application/octet-stream', headers={'Content-Disposition': 'attachment; filename=\"customer-image\"', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store'})"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "1.5",
+      "screen_ids": [
+        "1-shopper/1.5-verify-order/01-order-number",
+        "1-shopper/1.5-verify-order/02-enter-code",
+        "1-shopper/1.5-verify-order/03-wrong-code",
+        "1-shopper/1.5-verify-order/04-verified",
+        "1-shopper/1.5-verify-order/05-code-expired",
+        "1-shopper/1.5-verify-order/06-too-many-codes",
+        "1-shopper/1.5-verify-order/07-checks-unavailable"
+      ],
+      "persona": "shopper",
+      "ui_actions": "Order verification, wrong/expired code, verified tracking",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/customer/verification",
+          "source": "gateway/routers/customer.py:54",
+          "request_signature": "body: VerificationBody, request: Request"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/customer/verification/{challenge_id}",
+          "source": "gateway/routers/customer.py:95",
+          "request_signature": "challenge_id: str, body: CodeBody, request: Request"
+        }
+      ],
+      "authentication": "Customer session capability cookie",
+      "authorization": "Tenant and case/session ownership",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Mock-only baseline does not qualify SMTP or Shopify; attempt cap implemented",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Mock-only baseline does not qualify SMTP or Shopify; attempt cap implemented",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/customer.py:54",
+        "gateway/routers/customer.py:95"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Order verification, wrong/expired code, verified tracking end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Mock-only baseline does not qualify SMTP or Shopify; attempt cap implemented",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/customer.py:54",
+          "request_signature": "body: VerificationBody, request: Request",
+          "local_models": {
+            "VerificationBody": "class VerificationBody(BaseModel):\n    case_id: str\n    order_id: str = Field(min_length=1, max_length=64)",
+            "CodeBody": "class CodeBody(BaseModel):\n    code: str = Field(pattern=r\"^\\d{6}$\")"
+          },
+          "response_expressions": [
+            "{'challenge_id': challenge_id, 'message': 'If the order has a registered email, a code will be sent there.'}"
+          ]
+        },
+        {
+          "source": "gateway/routers/customer.py:95",
+          "request_signature": "challenge_id: str, body: CodeBody, request: Request",
+          "local_models": {
+            "VerificationBody": "class VerificationBody(BaseModel):\n    case_id: str\n    order_id: str = Field(min_length=1, max_length=64)",
+            "CodeBody": "class CodeBody(BaseModel):\n    code: str = Field(pattern=r\"^\\d{6}$\")"
+          },
+          "response_expressions": [
+            "{'verified': True}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "1.6",
+      "screen_ids": [
+        "1-shopper/1.6-phone/01-greeting",
+        "1-shopper/1.6-phone/02-answer",
+        "1-shopper/1.6-phone/03-code-keypad"
+      ],
+      "persona": "shopper",
+      "ui_actions": "Phone widget presentation",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/chat",
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request"
+        }
+      ],
+      "authentication": "Customer session capability cookie",
+      "authorization": "Tenant and case/session ownership",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Same buffered API; mobile behavior belongs to frontend",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Same buffered API; mobile behavior belongs to frontend",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/control.py:69"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_control_plane.py"
+      ],
+      "missing_tests": [
+        "Phone widget presentation end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 1,
+      "gap": "Same buffered API; mobile behavior belongs to frontend",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/control.py:69",
+          "request_signature": "body: ChatBody, request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "payload"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "A1",
+      "screen_ids": [
+        "2-brand-owner/A1-sign-up/02-sign-up",
+        "2-brand-owner/A1-sign-up/03-email-taken",
+        "2-brand-owner/A1-sign-up/04-short-password",
+        "2-brand-owner/A1-sign-up/05-creating",
+        "2-brand-owner/A1-sign-up/06-server-error"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Signup and duplicate/invalid forms",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/signup",
+          "source": "gateway/routers/console.py:171",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Form route exists; V3 setup landing and JSON errors need agreement",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Form route exists; V3 setup landing and JSON errors need agreement",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:171"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_owner_signup.py",
+        "tests/platform/test_launch_integration.py",
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "Signup and duplicate/invalid forms end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Form route exists; V3 setup landing and JSON errors need agreement",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:171",
+          "request_signature": "request: Request",
+          "local_models": {},
+          "response_expressions": [
+            "_owner_cookie(response, account['tenant_id'], request)",
+            "_render(request, 'signup.html', status_code=429, error=reason)",
+            "JSONResponse({'detail': reason}, status_code=429)",
+            "_render(request, 'signup.html', status_code=400, error=str(exc))",
+            "JSONResponse({'detail': str(exc)}, status_code=400)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "A2",
+      "screen_ids": [
+        "2-brand-owner/A2-log-in/01-log-in",
+        "2-brand-owner/A2-log-in/02-wrong-details",
+        "2-brand-owner/A2-log-in/03-too-many"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Login, generic failure, throttling",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/login",
+          "source": "gateway/routers/console.py:141",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Existing owner account login; recovery and full return-to contract incomplete",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Existing owner account login; recovery and full return-to contract incomplete",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:141"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_owner_signup.py",
+        "tests/pilot/test_pilot_flows.py",
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "Login, generic failure, throttling end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Existing owner account login; recovery and full return-to contract incomplete",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:141",
+          "request_signature": "request: Request",
+          "local_models": {},
+          "response_expressions": [
+            "_owner_cookie(response, tenant, request)",
+            "_render(request, 'login.html', status_code=429, error=reason)",
+            "_render(request, 'login.html', status_code=401, error='Invalid email or password')",
+            "JSONResponse({'detail': reason}, status_code=429)",
+            "JSONResponse({'detail': 'invalid credentials'}, status_code=401)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "A3",
+      "screen_ids": [
+        "2-brand-owner/A3-reset-password/01-forgot",
+        "2-brand-owner/A3-reset-password/02-link-sent",
+        "2-brand-owner/A3-reset-password/03-new-password",
+        "2-brand-owner/A3-reset-password/04-mismatch",
+        "2-brand-owner/A3-reset-password/05-link-expired",
+        "2-brand-owner/A3-reset-password/06-home"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Forgot/reset password and expired/used reset link",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No reset token lifecycle or endpoints",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No reset token lifecycle or endpoints",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Forgot/reset password and expired/used reset link end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "No reset token lifecycle or endpoints",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "A4",
+      "screen_ids": [
+        "2-brand-owner/A4-session-expired/01-logged-out",
+        "2-brand-owner/A4-session-expired/02-back-with-draft"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Expired session and return to prior page",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/login",
+          "source": "gateway/routers/console.py:141",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Preserve safe return path and search state",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Preserve safe return path and search state",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:141"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_owner_signup.py",
+        "tests/pilot/test_pilot_flows.py",
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "Expired session and return to prior page end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 1,
+      "gap": "Preserve safe return path and search state",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:141",
+          "request_signature": "request: Request",
+          "local_models": {},
+          "response_expressions": [
+            "_owner_cookie(response, tenant, request)",
+            "_render(request, 'login.html', status_code=429, error=reason)",
+            "_render(request, 'login.html', status_code=401, error='Invalid email or password')",
+            "JSONResponse({'detail': reason}, status_code=429)",
+            "JSONResponse({'detail': 'invalid credentials'}, status_code=401)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "A5",
+      "screen_ids": [
+        "2-brand-owner/A5-log-out/01-account-menu",
+        "2-brand-owner/A5-log-out/02-logged-out"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Owner logout",
+      "status": "IMPLEMENTED",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/logout",
+          "source": "gateway/routers/console.py:204",
+          "request_signature": ""
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Clears owner cookie; session revocation semantics need qualification",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Clears owner cookie; session revocation semantics need qualification",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:204"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Owner logout end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Clears owner cookie; session revocation semantics need qualification",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:204",
+          "request_signature": "",
+          "local_models": {},
+          "response_expressions": [
+            "response"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "B1",
+      "screen_ids": [
+        "2-brand-owner/B1-brand/01-brand",
+        "2-brand-owner/B1-brand/02-errors"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Brand profile and save/exit setup",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/desk/settings",
+          "source": "gateway/routers/desk.py:50",
+          "request_signature": "request: Request"
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/desk/settings",
+          "source": "gateway/routers/desk.py:65",
+          "request_signature": "body: BrandSettings, request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Website, logo, hours and full widget profile absent",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Website, logo, hours and full widget profile absent",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:50",
+        "gateway/routers/desk.py:65"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Brand profile and save/exit setup end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Website, logo, hours and full widget profile absent",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:50",
+          "request_signature": "request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'brand_name': account.name if account else principal.tenant_id, 'tone': contract.tone or 'professional, polite, concise', 'support_email': data.get('support_email', ''), 'auto_refund_max': contract.limits.auto_refund_max, 'manager_refund_max': contract.limits.manager_refund_max}"
+          ]
+        },
+        {
+          "source": "gateway/routers/desk.py:65",
+          "request_signature": "body: BrandSettings, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'ok': True}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "B2",
+      "screen_ids": [
+        "2-brand-owner/B2-policies/01-paste",
+        "2-brand-owner/B2-policies/02-importing",
+        "2-brand-owner/B2-policies/03-imported",
+        "2-brand-owner/B2-policies/04-import-blocked",
+        "2-brand-owner/B2-policies/05-upload",
+        "2-brand-owner/B2-policies/06-scanned-pdf",
+        "2-brand-owner/B2-policies/07-missing-topic",
+        "2-brand-owner/B2-policies/08-saving"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Paste/store/PDF, coverage and missing-topic answers",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/knowledge",
+          "source": "gateway/routers/control.py:174",
+          "request_signature": "request: Request, file: UploadFile=File(...)"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/knowledge",
+          "source": "gateway/routers/control.py:196",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: PDF supported; paste/import/coverage contracts missing",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: PDF supported; paste/import/coverage contracts missing",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/control.py:174",
+        "gateway/routers/control.py:196"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Paste/store/PDF, coverage and missing-topic answers end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "PDF supported; paste/import/coverage contracts missing",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/control.py:174",
+          "request_signature": "request: Request, file: UploadFile=File(...)",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "view"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:196",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'documents': list_documents(principal.tenant_id), 'uploads_open': uploads_allowed(principal.tenant_id)}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "B3",
+      "screen_ids": [
+        "2-brand-owner/B3-test/01-suggested",
+        "2-brand-owner/B3-test/02-answered",
+        "2-brand-owner/B3-test/03-model-error"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Setup test and fix policy",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/app/sandbox/send",
+          "source": "gateway/routers/console.py:356",
+          "request_signature": "request: Request, message: str=Form(...)"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/sandbox/run",
+          "source": "gateway/routers/control.py:146",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Test isolation from customer inbox/stats not established",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Test isolation from customer inbox/stats not established",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:356",
+        "gateway/routers/control.py:146"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_control_plane.py"
+      ],
+      "missing_tests": [
+        "Setup test and fix policy end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Test isolation from customer inbox/stats not established",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:356",
+          "request_signature": "request: Request, message: str=Form(...)",
+          "local_models": {},
+          "response_expressions": [
+            "_render(request, 'sandbox.html', section='sandbox', passed=bool(row and row.sandbox_passed_at), turn={'message': message, 'response': turn.get('response') or turn.get('error') or ''}, steps=None, citations=', '.join((str(item) for item in turn.get('citations') or [])), workflow_status=turn.get('workflow_status') or '', missing=', '.join((str(item) for item in turn.get('missing_inputs') or [])), tools=_tool_names(turn))"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:146",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "report"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "B4",
+      "screen_ids": [
+        "2-brand-owner/B4-install-go-live/01-snippet",
+        "2-brand-owner/B4-install-go-live/02-checking",
+        "2-brand-owner/B4-install-go-live/03-not-detected",
+        "2-brand-owner/B4-install-go-live/04-detected",
+        "2-brand-owner/B4-install-go-live/05-confirm",
+        "2-brand-owner/B4-install-go-live/06-live"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Install detection, skip, go live",
+      "status": "INCOMPATIBLE",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/app/install/live",
+          "source": "gateway/routers/console.py:646",
+          "request_signature": "request: Request, ops_password: str=Form('')"
+        },
+        {
+          "method": "POST",
+          "path": "/app/install/live-key",
+          "source": "gateway/routers/console.py:612",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Existing live shop control asks ops password; V3 policy go-live must be separate",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Existing live shop control asks ops password; V3 policy go-live must be separate",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:646",
+        "gateway/routers/console.py:612"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Install detection, skip, go live end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Existing live shop control asks ops password; V3 policy go-live must be separate",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:646",
+          "request_signature": "request: Request, ops_password: str=Form('')",
+          "local_models": {},
+          "response_expressions": [
+            "_json_or_redirect(request, {'ok': True, 'live_enabled': enabled, 'tenant_id': tenant}, '/app/install')",
+            "_json_or_redirect(request, {'detail': 'Admin password required'}, '/app/install?error=Admin+password+required', 403)",
+            "_json_or_redirect(request, {'detail': str(exc)[:180]}, f'/app/install?error={str(exc)[:180]}', 400)"
+          ]
+        },
+        {
+          "source": "gateway/routers/console.py:612",
+          "request_signature": "request: Request",
+          "local_models": {},
+          "response_expressions": [
+            "_json_or_redirect(request, {'ok': True, 'tenant_id': tenant, 'live_key': secret}, '/app/install')",
+            "_json_or_redirect(request, {'detail': 'Available after sandbox pass'}, '/app/install?error=Available+after+sandbox+pass', 403)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "B5",
+      "screen_ids": [
+        "2-brand-owner/B5-resume-setup/01-home-unfinished",
+        "2-brand-owner/B5-resume-setup/02-back-on-step",
+        "2-brand-owner/B5-resume-setup/03-install-later"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Resume saved setup and step gating",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No versioned setup progress resource",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No versioned setup progress resource",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Resume saved setup and step gating end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "No versioned setup progress resource",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "C1",
+      "screen_ids": [
+        "2-brand-owner/C1-home/01-live",
+        "2-brand-owner/C1-home/02-empty",
+        "2-brand-owner/C1-home/03-coverage-gap",
+        "2-brand-owner/C1-home/04-paused",
+        "2-brand-owner/C1-home/05-limit-80",
+        "2-brand-owner/C1-home/06-limit-reached"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Dashboard, needs-you, coverage, daily usage 80/100 percent",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/desk/cases",
+          "source": "gateway/routers/desk.py:129",
+          "request_signature": "request: Request, limit: int=100"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/analytics/intents",
+          "source": "gateway/routers/intelligence.py:85",
+          "request_signature": "request: Request, tenant_id: Optional[str]=None, since: Optional[str]=None, x_tenant_id: Optional[str]=Header(default=None)"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/me",
+          "source": "gateway/routers/control.py:25",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No complete dashboard aggregate or usage warning response",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No complete dashboard aggregate or usage warning response",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:129",
+        "gateway/routers/intelligence.py:85",
+        "gateway/routers/control.py:25"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_intelligence.py",
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Dashboard, needs-you, coverage, daily usage 80/100 percent end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "No complete dashboard aggregate or usage warning response",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:129",
+          "request_signature": "request: Request, limit: int=100",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'items': [_case_view(db, case) for case in rows]}"
+          ]
+        },
+        {
+          "source": "gateway/routers/intelligence.py:85",
+          "request_signature": "request: Request, tenant_id: Optional[str]=None, since: Optional[str]=None, x_tenant_id: Optional[str]=Header(default=None)",
+          "local_models": {},
+          "response_expressions": [
+            "_call(lambda: intent_rollup(tenant, since))"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:25",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'tenant_id': principal.tenant_id, 'name': principal.tenant_id if row is None or not row.name else row.name, 'role': principal.role, 'mode': principal.mode, 'killed': principal.killed_at is not None, 'sandbox_passed_at': None if row is None or row.sandbox_passed_at is None else row.sandbox_passed_at.isoformat(), 'live_enabled': live_enabled, 'refund_cap': __import__('config.tenant_contract', fromlist=['load_platform_tenant']).load_platform_tenant(principal.tenant_id).limits.auto_refund_max, 'connections': list_cards(principal.tenant_id, sandbox_passed=sandbox_passed, live_enabled=live_enabled)}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "C2",
+      "screen_ids": [
+        "2-brand-owner/C2-answer-handoff/01-open",
+        "2-brand-owner/C2-answer-handoff/02-taken-over",
+        "2-brand-owner/C2-answer-handoff/03-sent",
+        "2-brand-owner/C2-answer-handoff/04-send-failed",
+        "2-brand-owner/C2-answer-handoff/05-resolved",
+        "2-brand-owner/C2-answer-handoff/06-source",
+        "2-brand-owner/C2-answer-handoff/07-search",
+        "2-brand-owner/C2-answer-handoff/08-all-caught-up"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Takeover, handback, reply, resolve, failed send",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/desk/cases/{case_id}",
+          "source": "gateway/routers/desk.py:138",
+          "request_signature": "case_id: str, request: Request"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/desk/cases/{case_id}/action",
+          "source": "gateway/routers/desk.py:185",
+          "request_signature": "case_id: str, body: ActionBody, request: Request"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/desk/cases/{case_id}/reply",
+          "source": "gateway/routers/desk.py:166",
+          "request_signature": "case_id: str, body: ReplyBody, request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Actions exist; durable shopper-email delivery and explicit handoff reason incomplete",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Actions exist; durable shopper-email delivery and explicit handoff reason incomplete",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:138",
+        "gateway/routers/desk.py:185",
+        "gateway/routers/desk.py:166"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Takeover, handback, reply, resolve, failed send end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Actions exist; durable shopper-email delivery and explicit handoff reason incomplete",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:138",
+          "request_signature": "case_id: str, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'conversation': _case_view(db, case), 'messages': [{'id': row.id, 'author': row.role, 'body': row.content, 'citation': None, 'createdAt': row.created_at.isoformat() + 'Z'} for row in messages]}"
+          ]
+        },
+        {
+          "source": "gateway/routers/desk.py:185",
+          "request_signature": "case_id: str, body: ActionBody, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'ok': True, 'status': case.status}"
+          ]
+        },
+        {
+          "source": "gateway/routers/desk.py:166",
+          "request_signature": "case_id: str, body: ReplyBody, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'ok': True, 'status': 'human_owned'}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "C3",
+      "screen_ids": [
+        "2-brand-owner/C3-someone-else-replying/01-locked",
+        "2-brand-owner/C3-someone-else-replying/02-take-over-anyway"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Another teammate replying and ownership conflict",
+      "status": "DEFERRED",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/desk/cases/{case_id}/action",
+          "source": "gateway/routers/desk.py:185",
+          "request_signature": "case_id: str, body: ActionBody, request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Owner teammate model undecided; no optimistic version contract",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Owner teammate model undecided; no optimistic version contract",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:185"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Another teammate replying and ownership conflict end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 4,
+      "gap": "Owner teammate model undecided; no optimistic version contract",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:185",
+          "request_signature": "case_id: str, body: ActionBody, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'ok': True, 'status': case.status}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "C4",
+      "screen_ids": [
+        "2-brand-owner/C4-review-bot-answers/01-bot-handled"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Review bot answers and checked sources",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/desk/cases/{case_id}",
+          "source": "gateway/routers/desk.py:138",
+          "request_signature": "case_id: str, request: Request"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/cases/{case_id}/timeline",
+          "source": "gateway/routers/intelligence.py:74",
+          "request_signature": "case_id: str, request: Request, x_tenant_id: Optional[str]=Header(default=None)"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Desk message projection emits citation null; preserve evidence in storage",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Desk message projection emits citation null; preserve evidence in storage",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:138",
+        "gateway/routers/intelligence.py:74"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_approval_resume.py",
+        "tests/api/test_intelligence.py",
+        "tests/api/test_copilot.py",
+        "tests/api/test_control_plane.py",
+        "tests/platform/test_launch_integration.py",
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "Review bot answers and checked sources end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Desk message projection emits citation null; preserve evidence in storage",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:138",
+          "request_signature": "case_id: str, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'conversation': _case_view(db, case), 'messages': [{'id': row.id, 'author': row.role, 'body': row.content, 'citation': None, 'createdAt': row.created_at.isoformat() + 'Z'} for row in messages]}"
+          ]
+        },
+        {
+          "source": "gateway/routers/intelligence.py:74",
+          "request_signature": "case_id: str, request: Request, x_tenant_id: Optional[str]=Header(default=None)",
+          "local_models": {},
+          "response_expressions": [
+            "_call(lambda: case_timeline(case_id, tenant))"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "C5",
+      "screen_ids": [
+        "2-brand-owner/C5-reopen/01-resolved",
+        "2-brand-owner/C5-reopen/02-reopened"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Reopen resolved conversation",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/desk/cases/{case_id}/action",
+          "source": "gateway/routers/desk.py:185",
+          "request_signature": "case_id: str, body: ActionBody, request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Claim/release/resolve only; explicit reopen semantics missing",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Claim/release/resolve only; explicit reopen semantics missing",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:185"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Reopen resolved conversation end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 1,
+      "gap": "Claim/release/resolve only; explicit reopen semantics missing",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:185",
+          "request_signature": "case_id: str, body: ActionBody, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'ok': True, 'status': case.status}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "D1",
+      "screen_ids": [
+        "2-brand-owner/D1-add-policy/01-policies",
+        "2-brand-owner/D1-add-policy/02-add-dialog",
+        "2-brand-owner/D1-add-policy/03-ingesting",
+        "2-brand-owner/D1-add-policy/04-failed"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Add policy, ingestion status/failure",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/knowledge",
+          "source": "gateway/routers/control.py:174",
+          "request_signature": "request: Request, file: UploadFile=File(...)"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/knowledge",
+          "source": "gateway/routers/control.py:196",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: PDF ingestion exists; text/store paths absent",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: PDF ingestion exists; text/store paths absent",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/control.py:174",
+        "gateway/routers/control.py:196"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Add policy, ingestion status/failure end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "PDF ingestion exists; text/store paths absent",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/control.py:174",
+          "request_signature": "request: Request, file: UploadFile=File(...)",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "view"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:196",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'documents': list_documents(principal.tenant_id), 'uploads_open': uploads_allowed(principal.tenant_id)}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "D2",
+      "screen_ids": [
+        "2-brand-owner/D2-edit-policy/01-editor",
+        "2-brand-owner/D2-edit-policy/02-leave-unsaved",
+        "2-brand-owner/D2-edit-policy/03-saved",
+        "2-brand-owner/D2-edit-policy/04-replace"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Edit/replace with failure rollback",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/app/knowledge/{snapshot_id}/reingest",
+          "source": "gateway/routers/console.py:485",
+          "request_signature": "request: Request, snapshot_id: str"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Reingestion is not immutable versioned edit/replace",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Reingestion is not immutable versioned edit/replace",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:485"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Edit/replace with failure rollback end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Reingestion is not immutable versioned edit/replace",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:485",
+          "request_signature": "request: Request, snapshot_id: str",
+          "local_models": {},
+          "response_expressions": [
+            "RedirectResponse('/app/knowledge', status_code=303)",
+            "RedirectResponse(f'/app/knowledge?error={str(exc)[:180]}', status_code=303)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "D3",
+      "screen_ids": [
+        "2-brand-owner/D3-restore-version/01-history",
+        "2-brand-owner/D3-restore-version/02-confirm",
+        "2-brand-owner/D3-restore-version/03-restored"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Version list and restore",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Snapshot storage does not establish restore contract",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Snapshot storage does not establish restore contract",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Version list and restore end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 2,
+      "gap": "Snapshot storage does not establish restore contract",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "D4",
+      "screen_ids": [
+        "2-brand-owner/D4-delete-policy/01-row-menu",
+        "2-brand-owner/D4-delete-policy/02-confirm",
+        "2-brand-owner/D4-delete-policy/03-undo"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Delete policy and undo",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "DELETE",
+          "path": "/v1/knowledge/{snapshot_id}",
+          "source": "gateway/routers/control.py:202",
+          "request_signature": "snapshot_id: str, request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Delete exists; timed undo missing",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Delete exists; timed undo missing",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/control.py:202"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Delete policy and undo end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 2,
+      "gap": "Delete exists; timed undo missing",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/control.py:202",
+          "request_signature": "snapshot_id: str, request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'deleted': True}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "D5",
+      "screen_ids": [
+        "2-brand-owner/D5-coverage-gap/01-coverage",
+        "2-brand-owner/D5-coverage-gap/02-add-answer",
+        "2-brand-owner/D5-coverage-gap/03-covered"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Coverage and answer missing topic",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No coverage API",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No coverage API",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Coverage and answer missing topic end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "No coverage API",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "D6",
+      "screen_ids": [
+        "2-brand-owner/D6-unanswered/01-list",
+        "2-brand-owner/D6-unanswered/02-add-answer",
+        "2-brand-owner/D6-unanswered/03-added",
+        "2-brand-owner/D6-unanswered/04-dismissed"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Unanswered list/count, add answer, dismiss",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No unanswered lifecycle API",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No unanswered lifecycle API",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Unanswered list/count, add answer, dismiss end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 1,
+      "gap": "No unanswered lifecycle API",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "E1",
+      "screen_ids": [
+        "2-brand-owner/E1-test-and-fix/01-start",
+        "2-brand-owner/E1-test-and-fix/02-answer-retrieved",
+        "2-brand-owner/E1-test-and-fix/03-model-error",
+        "2-brand-owner/E1-test-and-fix/04-new-conversation"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Test, reset conversation, suggestions, retrieved text",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/app/sandbox/send",
+          "source": "gateway/routers/console.py:356",
+          "request_signature": "request: Request, message: str=Form(...)"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/sandbox/run",
+          "source": "gateway/routers/control.py:146",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No proven test-only partition or reset API",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No proven test-only partition or reset API",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:356",
+        "gateway/routers/control.py:146"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_control_plane.py"
+      ],
+      "missing_tests": [
+        "Test, reset conversation, suggestions, retrieved text end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "No proven test-only partition or reset API",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:356",
+          "request_signature": "request: Request, message: str=Form(...)",
+          "local_models": {},
+          "response_expressions": [
+            "_render(request, 'sandbox.html', section='sandbox', passed=bool(row and row.sandbox_passed_at), turn={'message': message, 'response': turn.get('response') or turn.get('error') or ''}, steps=None, citations=', '.join((str(item) for item in turn.get('citations') or [])), workflow_status=turn.get('workflow_status') or '', missing=', '.join((str(item) for item in turn.get('missing_inputs') or [])), tools=_tool_names(turn))"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:146",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "report"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "E2",
+      "screen_ids": [
+        "2-brand-owner/E2-install-check/01-install",
+        "2-brand-owner/E2-install-check/02-not-detected",
+        "2-brand-owner/E2-install-check/03-detected"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Check installation and report checked URL",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Snippet exists; detection endpoint absent; outbound fetch needs SSRF controls",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Snippet exists; detection endpoint absent; outbound fetch needs SSRF controls",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Check installation and report checked URL end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Snippet exists; detection endpoint absent; outbound fetch needs SSRF controls",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "E3",
+      "screen_ids": [
+        "2-brand-owner/E3-order-checks/01-ready",
+        "2-brand-owner/E3-order-checks/02-missing",
+        "2-brand-owner/E3-order-checks/03-waiting",
+        "2-brand-owner/E3-order-checks/04-on",
+        "2-brand-owner/E3-order-checks/05-declined",
+        "2-brand-owner/E3-order-checks/06-turn-off"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Request order checks, status, retry, turn off",
+      "status": "INCOMPATIBLE",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/app/install/live",
+          "source": "gateway/routers/console.py:646",
+          "request_signature": "request: Request, ops_password: str=Form('')"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Replace merchant ops-password flow with separate request and ops decision",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Replace merchant ops-password flow with separate request and ops decision",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:646"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Request order checks, status, retry, turn off end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Replace merchant ops-password flow with separate request and ops decision",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:646",
+          "request_signature": "request: Request, ops_password: str=Form('')",
+          "local_models": {},
+          "response_expressions": [
+            "_json_or_redirect(request, {'ok': True, 'live_enabled': enabled, 'tenant_id': tenant}, '/app/install')",
+            "_json_or_redirect(request, {'detail': 'Admin password required'}, '/app/install?error=Admin+password+required', 403)",
+            "_json_or_redirect(request, {'detail': str(exc)[:180]}, f'/app/install?error={str(exc)[:180]}', 400)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "F1",
+      "screen_ids": [
+        "2-brand-owner/F1-brand-widget/01-settings",
+        "2-brand-owner/F1-brand-widget/02-unsaved",
+        "2-brand-owner/F1-brand-widget/03-low-contrast",
+        "2-brand-owner/F1-brand-widget/04-leave",
+        "2-brand-owner/F1-brand-widget/05-saved"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Widget name/logo/greeting/colour/position/hours settings",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/desk/settings",
+          "source": "gateway/routers/desk.py:50",
+          "request_signature": "request: Request"
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/desk/settings",
+          "source": "gateway/routers/desk.py:65",
+          "request_signature": "body: BrandSettings, request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Existing schema stores only subset",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Existing schema stores only subset",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:50",
+        "gateway/routers/desk.py:65"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Widget name/logo/greeting/colour/position/hours settings end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "Existing schema stores only subset",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:50",
+          "request_signature": "request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'brand_name': account.name if account else principal.tenant_id, 'tone': contract.tone or 'professional, polite, concise', 'support_email': data.get('support_email', ''), 'auto_refund_max': contract.limits.auto_refund_max, 'manager_refund_max': contract.limits.manager_refund_max}"
+          ]
+        },
+        {
+          "source": "gateway/routers/desk.py:65",
+          "request_signature": "body: BrandSettings, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'ok': True}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "F2",
+      "screen_ids": [
+        "2-brand-owner/F2-shopify/01-not-connected",
+        "2-brand-owner/F2-shopify/02-connect",
+        "2-brand-owner/F2-shopify/03-connected",
+        "2-brand-owner/F2-shopify/04-sync-failed",
+        "2-brand-owner/F2-shopify/05-disconnect"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Shopify status/connect/reimport/disconnect",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/app/connections/{provider}",
+          "source": "gateway/routers/console.py:522",
+          "request_signature": "request: Request, provider: str, shop_domain: str=Form(''), token: str=Form('')"
+        },
+        {
+          "method": "POST",
+          "path": "/app/connections/{provider}/test",
+          "source": "gateway/routers/console.py:537",
+          "request_signature": "request: Request, provider: str"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/me",
+          "source": "gateway/routers/control.py:25",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Credential connection is not policy import; disconnect/reimport incomplete",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Credential connection is not policy import; disconnect/reimport incomplete",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:522",
+        "gateway/routers/console.py:537",
+        "gateway/routers/control.py:25"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "Shopify status/connect/reimport/disconnect end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 1,
+      "gap": "Credential connection is not policy import; disconnect/reimport incomplete",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:522",
+          "request_signature": "request: Request, provider: str, shop_domain: str=Form(''), token: str=Form('')",
+          "local_models": {},
+          "response_expressions": [
+            "_json_or_redirect(request, {'ok': True, 'provider': provider, 'tenant_id': tenant}, '/app/connections')",
+            "_json_or_redirect(request, {'detail': str(exc)}, f'/app/connections?error={exc}', 400)"
+          ]
+        },
+        {
+          "source": "gateway/routers/console.py:537",
+          "request_signature": "request: Request, provider: str",
+          "local_models": {},
+          "response_expressions": [
+            "_json_or_redirect(request, result, f'/app/connections?check={detail}')"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:25",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'tenant_id': principal.tenant_id, 'name': principal.tenant_id if row is None or not row.name else row.name, 'role': principal.role, 'mode': principal.mode, 'killed': principal.killed_at is not None, 'sandbox_passed_at': None if row is None or row.sandbox_passed_at is None else row.sandbox_passed_at.isoformat(), 'live_enabled': live_enabled, 'refund_cap': __import__('config.tenant_contract', fromlist=['load_platform_tenant']).load_platform_tenant(principal.tenant_id).limits.auto_refund_max, 'connections': list_cards(principal.tenant_id, sandbox_passed=sandbox_passed, live_enabled=live_enabled)}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "F3",
+      "screen_ids": [
+        "2-brand-owner/F3-email-alerts/01-test-sent",
+        "2-brand-owner/F3-email-alerts/02-off"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Alert address, send test email, turn alerts off",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "PUT",
+          "path": "/v1/desk/settings",
+          "source": "gateway/routers/desk.py:65",
+          "request_signature": "body: BrandSettings, request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Address exists; test/disable and delivery lifecycle contract incomplete",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Address exists; test/disable and delivery lifecycle contract incomplete",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:65"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Alert address, send test email, turn alerts off end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 5,
+      "gap": "Address exists; test/disable and delivery lifecycle contract incomplete",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:65",
+          "request_signature": "body: BrandSettings, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'ok': True}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "F4",
+      "screen_ids": [
+        "2-brand-owner/F4-change-password/01-account",
+        "2-brand-owner/F4-change-password/02-wrong-current",
+        "2-brand-owner/F4-change-password/03-updated"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Authenticated password change",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Current/new password API absent",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Current/new password API absent",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Authenticated password change end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Current/new password API absent",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "F5",
+      "screen_ids": [
+        "2-brand-owner/F5-delete-brand/01-typing",
+        "2-brand-owner/F5-delete-brand/02-matched",
+        "2-brand-owner/F5-delete-brand/03-deleted"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Delete brand and terminate account",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/privacy/delete",
+          "source": "gateway/routers/console.py:683",
+          "request_signature": "request: Request, email: str=Form(...), note: str=Form('')"
+        },
+        {
+          "method": "POST",
+          "path": "/app/install/purge",
+          "source": "gateway/routers/console.py:600",
+          "request_signature": "request: Request, ops_password: str=Form('')"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Intake/purge is not confirmed complete tenant deletion with audit",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Intake/purge is not confirmed complete tenant deletion with audit",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:683",
+        "gateway/routers/console.py:600"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Delete brand and terminate account end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 2,
+      "gap": "Intake/purge is not confirmed complete tenant deletion with audit",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:683",
+          "request_signature": "request: Request, email: str=Form(...), note: str=Form('')",
+          "local_models": {},
+          "response_expressions": [
+            "_render(request, 'privacy.html', error='Deletion request received. A person will process it. Stripe is not called.')"
+          ]
+        },
+        {
+          "source": "gateway/routers/console.py:600",
+          "request_signature": "request: Request, ops_password: str=Form('')",
+          "local_models": {},
+          "response_expressions": [
+            "_json_or_redirect(request, {'ok': True, 'tenant_id': tenant, 'purged': True}, '/app/install')",
+            "_json_or_redirect(request, {'detail': 'Admin password required'}, '/app/install?error=Admin+password+required', 403)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "G1",
+      "screen_ids": [
+        "2-brand-owner/G1-pause-resume/01-live",
+        "2-brand-owner/G1-pause-resume/02-confirm",
+        "2-brand-owner/G1-pause-resume/03-paused",
+        "2-brand-owner/G1-pause-resume/04-resumed",
+        "2-brand-owner/G1-pause-resume/05-paused-by-resolv"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "Owner pause/resume, ops-only resume with reason",
+      "status": "INCOMPATIBLE",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/tenant/kill",
+          "source": "gateway/routers/control.py:232",
+          "request_signature": "request: Request"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/tenant/restore",
+          "source": "gateway/routers/control.py:241",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Single flag does not distinguish pausing actor or reason",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Single flag does not distinguish pausing actor or reason",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/control.py:232",
+        "gateway/routers/control.py:241"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Owner pause/resume, ops-only resume with reason end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Single flag does not distinguish pausing actor or reason",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/control.py:232",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'killed': True, 'tenant_id': principal.tenant_id}"
+          ]
+        },
+        {
+          "source": "gateway/routers/control.py:241",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatBody": "class ChatBody(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_ref: Optional[str] = None\n    tenant_id: Optional[str] = None\n    auth_level: Optional[str] = None\n    verified: Optional[bool] = None\n    verified_customer: Optional[bool] = None\n    verified_order_ids: Optional[list] = None",
+            "WebhookBody": "class WebhookBody(BaseModel):\n    url: str"
+          },
+          "response_expressions": [
+            "{'killed': False, 'tenant_id': principal.tenant_id}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "G2",
+      "screen_ids": [
+        "2-brand-owner/G2-error-pages/01-not-found",
+        "2-brand-owner/G2-error-pages/02-server-error"
+      ],
+      "persona": "brand-owner",
+      "ui_actions": "404/500/session error states and retry",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/login",
+          "source": "gateway/routers/console.py:141",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Owner cookie or tenant supervisor bearer; console forms require owner cookie",
+      "authorization": "Credential-derived tenant and staff role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Stable JSON error envelope and correlation id need contract",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Stable JSON error envelope and correlation id need contract",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:141"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_owner_signup.py",
+        "tests/pilot/test_pilot_flows.py",
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "404/500/session error states and retry end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 1,
+      "gap": "Stable JSON error envelope and correlation id need contract",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:141",
+          "request_signature": "request: Request",
+          "local_models": {},
+          "response_expressions": [
+            "_owner_cookie(response, tenant, request)",
+            "_render(request, 'login.html', status_code=429, error=reason)",
+            "_render(request, 'login.html', status_code=401, error='Invalid email or password')",
+            "JSONResponse({'detail': reason}, status_code=429)",
+            "JSONResponse({'detail': 'invalid credentials'}, status_code=401)"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O1.1",
+      "screen_ids": [
+        "3-resolv-team/O1.1-log-in/01-log-in",
+        "3-resolv-team/O1.1-log-in/02-logging-in",
+        "3-resolv-team/O1.1-log-in/03-wrong",
+        "3-resolv-team/O1.1-log-in/04-locked",
+        "3-resolv-team/O1.1-log-in/05-not-configured",
+        "3-resolv-team/O1.1-log-in/06-health"
+      ],
+      "persona": "ops",
+      "ui_actions": "Ops login and five-failure/15-minute lockout",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/ops/login",
+          "source": "gateway/routers/ops.py:29",
+          "request_signature": "body: LoginBody"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Login exists without lockout; secure cookie flag absent in this route",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Login exists without lockout; secure cookie flag absent in this route",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/ops.py:29"
+      ],
+      "existing_test_candidates": [
+        "tests/pilot/test_pilot_flows.py"
+      ],
+      "missing_tests": [
+        "Ops login and five-failure/15-minute lockout end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Login exists without lockout; secure cookie flag absent in this route",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/ops.py:29",
+          "request_signature": "body: LoginBody",
+          "local_models": {
+            "LoginBody": "class LoginBody(BaseModel):\n    username: str\n    password: str"
+          },
+          "response_expressions": [
+            "response"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O1.2",
+      "screen_ids": [
+        "3-resolv-team/O1.2-session-expired/01-expired",
+        "3-resolv-team/O1.2-session-expired/02-back"
+      ],
+      "persona": "ops",
+      "ui_actions": "Ops expiry and safe return",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v1/ops/login",
+          "source": "gateway/routers/ops.py:29",
+          "request_signature": "body: LoginBody"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Eight-hour signed cookie exists; redirect preservation incomplete",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Eight-hour signed cookie exists; redirect preservation incomplete",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/ops.py:29"
+      ],
+      "existing_test_candidates": [
+        "tests/pilot/test_pilot_flows.py"
+      ],
+      "missing_tests": [
+        "Ops expiry and safe return end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 3,
+      "gap": "Eight-hour signed cookie exists; redirect preservation incomplete",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/ops.py:29",
+          "request_signature": "body: LoginBody",
+          "local_models": {
+            "LoginBody": "class LoginBody(BaseModel):\n    username: str\n    password: str"
+          },
+          "response_expressions": [
+            "response"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O1.3",
+      "screen_ids": [
+        "3-resolv-team/O1.3-log-out/01-menu",
+        "3-resolv-team/O1.3-log-out/02-logged-out"
+      ],
+      "persona": "ops",
+      "ui_actions": "Ops logout",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No ops logout endpoint",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No ops logout endpoint",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Ops logout end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "No ops logout endpoint",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "O2.1",
+      "screen_ids": [
+        "3-resolv-team/O2.1-check-health/01-all-ok",
+        "3-resolv-team/O2.1-check-health/02-retrying",
+        "3-resolv-team/O2.1-check-health/03-nothing-failed",
+        "3-resolv-team/O2.1-check-health/04-slow",
+        "3-resolv-team/O2.1-check-health/05-down",
+        "3-resolv-team/O2.1-check-health/06-stale"
+      ],
+      "persona": "ops",
+      "ui_actions": "Health/provider/worker/queue/error refresh; failed delivery retry",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/health",
+          "source": "gateway/main.py:409",
+          "request_signature": ""
+        },
+        {
+          "method": "GET",
+          "path": "/ready",
+          "source": "gateway/main.py:391",
+          "request_signature": ""
+        },
+        {
+          "method": "GET",
+          "path": "/metrics",
+          "source": "gateway/main.py:380",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Readiness/metrics exist; unified authorized ops view and delivery requeue missing",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Readiness/metrics exist; unified authorized ops view and delivery requeue missing",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/main.py:409",
+        "gateway/main.py:391",
+        "gateway/main.py:380"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_health_boot.py",
+        "tests/api/test_control_plane.py"
+      ],
+      "missing_tests": [
+        "Health/provider/worker/queue/error refresh; failed delivery retry end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 5,
+      "gap": "Readiness/metrics exist; unified authorized ops view and delivery requeue missing",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/main.py:409",
+          "request_signature": "",
+          "local_models": {
+            "ChatRequest": "class ChatRequest(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_id: str = \"default\"\n    tenant_id: str = \"zepto\"\n    session_id: Optional[str] = None\n\n    auth_level: str = \"anonymous\"  # anonymous | identified | verified\n    verified: bool = False\n    verified_order_ids: List[str] = Field(default_factory=list)\n\n    verified_customer: bool = False\n    contact: Optional[str] = None"
+          },
+          "response_expressions": [
+            "{'status': 'ok' if db_status == 'ok' else 'degraded', 'service': 'd2c-support-agent', 'tools_mode': os.getenv('TOOLS_MODE', 'mock'), 'db': db_status}"
+          ]
+        },
+        {
+          "source": "gateway/main.py:391",
+          "request_signature": "",
+          "local_models": {
+            "ChatRequest": "class ChatRequest(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_id: str = \"default\"\n    tenant_id: str = \"zepto\"\n    session_id: Optional[str] = None\n\n    auth_level: str = \"anonymous\"  # anonymous | identified | verified\n    verified: bool = False\n    verified_order_ids: List[str] = Field(default_factory=list)\n\n    verified_customer: bool = False\n    contact: Optional[str] = None"
+          },
+          "response_expressions": [
+            "JSONResponse(status_code=200 if ok else 503, content={'ready': ok, **checks})",
+            "JSONResponse(status_code=503, content={'ready': False, 'db': 'unavailable'})"
+          ]
+        },
+        {
+          "source": "gateway/main.py:380",
+          "request_signature": "request: Request",
+          "local_models": {
+            "ChatRequest": "class ChatRequest(BaseModel):\n    message: str = Field(min_length=1, max_length=8000)\n    customer_id: str = \"default\"\n    tenant_id: str = \"zepto\"\n    session_id: Optional[str] = None\n\n    auth_level: str = \"anonymous\"  # anonymous | identified | verified\n    verified: bool = False\n    verified_order_ids: List[str] = Field(default_factory=list)\n\n    verified_customer: bool = False\n    contact: Optional[str] = None"
+          },
+          "response_expressions": [
+            "metrics_endpoint()",
+            "JSONResponse(status_code=401, content={'detail': 'metrics credential required'})"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O3.1",
+      "screen_ids": [
+        "3-resolv-team/O3.1-find-and-view/01-brands",
+        "3-resolv-team/O3.1-find-and-view/02-filter-limit",
+        "3-resolv-team/O3.1-find-and-view/03-no-match",
+        "3-resolv-team/O3.1-find-and-view/04-view"
+      ],
+      "persona": "ops",
+      "ui_actions": "Brand listing/search/filter/drawer and daily cap",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No cross-tenant ops listing API",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No cross-tenant ops listing API",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Brand listing/search/filter/drawer and daily cap end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 1,
+      "gap": "No cross-tenant ops listing API",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "O3.2",
+      "screen_ids": [
+        "3-resolv-team/O3.2-pause/01-confirm",
+        "3-resolv-team/O3.2-pause/02-reason",
+        "3-resolv-team/O3.2-pause/03-paused",
+        "3-resolv-team/O3.2-pause/04-view-paused"
+      ],
+      "persona": "ops",
+      "ui_actions": "Pause with reason, actor, audit and owner notification",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Tenant kill exists but does not satisfy ops pause contract",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Tenant kill exists but does not satisfy ops pause contract",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Pause with reason, actor, audit and owner notification end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Tenant kill exists but does not satisfy ops pause contract",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "O3.3",
+      "screen_ids": [
+        "3-resolv-team/O3.3-resume/01-confirm",
+        "3-resolv-team/O3.3-resume/02-resumed"
+      ],
+      "persona": "ops",
+      "ui_actions": "Resume only ops-paused brand and notify",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Actor-specific transition absent",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Actor-specific transition absent",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Resume only ops-paused brand and notify end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Actor-specific transition absent",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "O4.1",
+      "screen_ids": [
+        "3-resolv-team/O4.1-go-live/01-ready",
+        "3-resolv-team/O4.1-go-live/02-approve",
+        "3-resolv-team/O4.1-go-live/03-approved",
+        "3-resolv-team/O4.1-go-live/04-missing",
+        "3-resolv-team/O4.1-go-live/05-decline"
+      ],
+      "persona": "ops",
+      "ui_actions": "Order-check checklist, approve or decline with reason",
+      "status": "MISSING",
+      "endpoints": [],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: No intake decision state machine; never share ops password",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: No intake decision state machine; never share ops password",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Order-check checklist, approve or decline with reason end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 5,
+      "gap": "No intake decision state machine; never share ops password",
+      "existing_schema_evidence": []
+    },
+    {
+      "workflow": "O4.2",
+      "screen_ids": [
+        "3-resolv-team/O4.2-deletion/01-request",
+        "3-resolv-team/O4.2-deletion/02-type",
+        "3-resolv-team/O4.2-deletion/03-matched",
+        "3-resolv-team/O4.2-deletion/04-deleted"
+      ],
+      "persona": "ops",
+      "ui_actions": "Deletion list, confirmed execution and completion attribution",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/privacy/delete",
+          "source": "gateway/routers/console.py:683",
+          "request_signature": "request: Request, email: str=Form(...), note: str=Form('')"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Intake saved; ops processing contract absent",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Intake saved; ops processing contract absent",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:683"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Deletion list, confirmed execution and completion attribution end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 5,
+      "gap": "Intake saved; ops processing contract absent",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:683",
+          "request_signature": "request: Request, email: str=Form(...), note: str=Form('')",
+          "local_models": {},
+          "response_expressions": [
+            "_render(request, 'privacy.html', error='Deletion request received. A person will process it. Stripe is not called.')"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O4.3",
+      "screen_ids": [
+        "3-resolv-team/O4.3-support/01-request",
+        "3-resolv-team/O4.3-support/02-done"
+      ],
+      "persona": "ops",
+      "ui_actions": "Support list, mark done and undo",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/support",
+          "source": "gateway/routers/console.py:712",
+          "request_signature": "request: Request, email: str=Form(...), note: str=Form(...)"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/desk/support",
+          "source": "gateway/routers/desk.py:27",
+          "request_signature": "body: SupportRequest, request: Request"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Intake creation exists; list/close/undo missing",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Intake creation exists; list/close/undo missing",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:712",
+        "gateway/routers/desk.py:27"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Support list, mark done and undo end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 5,
+      "gap": "Intake creation exists; list/close/undo missing",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:712",
+          "request_signature": "request: Request, email: str=Form(...), note: str=Form(...)",
+          "local_models": {},
+          "response_expressions": [
+            "_render(request, 'support.html', error='Received. This does not retry a payment.')"
+          ]
+        },
+        {
+          "source": "gateway/routers/desk.py:27",
+          "request_signature": "body: SupportRequest, request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'id': identity, 'status': 'received'}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O5.1",
+      "screen_ids": [
+        "3-resolv-team/O5.1-trace/01-empty",
+        "3-resolv-team/O5.1-trace/02-timeline",
+        "3-resolv-team/O5.1-trace/03-copied",
+        "3-resolv-team/O5.1-trace/04-by-brand",
+        "3-resolv-team/O5.1-trace/05-not-found"
+      ],
+      "persona": "ops",
+      "ui_actions": "Request/case/brand search, timeline, masked trace export",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/cases/{case_id}/timeline",
+          "source": "gateway/routers/intelligence.py:74",
+          "request_signature": "case_id: str, request: Request, x_tenant_id: Optional[str]=Header(default=None)"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/interactions",
+          "source": "gateway/routers/intelligence.py:48",
+          "request_signature": "request: Request, tenant_id: Optional[str]=None, customer_id: Optional[str]=None, case_id: Optional[str]=None, outcome: Optional[str]=None, intent: Optional[str]=None, escalated: Optional[bool]=None, limit: int=Query(20, ge=1, le=100), x_tenant_id: Optional[str]=Header(default=None)"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Tenant read API is not cross-tenant authorized masked trace search",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Tenant read API is not cross-tenant authorized masked trace search",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/intelligence.py:74",
+        "gateway/routers/intelligence.py:48"
+      ],
+      "existing_test_candidates": [
+        "tests/api/test_approval_resume.py",
+        "tests/api/test_intelligence.py",
+        "tests/api/test_copilot.py",
+        "tests/api/test_control_plane.py",
+        "tests/platform/test_launch_integration.py",
+        "tests/platform/test_production_controls.py"
+      ],
+      "missing_tests": [
+        "Request/case/brand search, timeline, masked trace export end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 3,
+      "gap": "Tenant read API is not cross-tenant authorized masked trace search",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/intelligence.py:74",
+          "request_signature": "case_id: str, request: Request, x_tenant_id: Optional[str]=Header(default=None)",
+          "local_models": {},
+          "response_expressions": [
+            "_call(lambda: case_timeline(case_id, tenant))"
+          ]
+        },
+        {
+          "source": "gateway/routers/intelligence.py:48",
+          "request_signature": "request: Request, tenant_id: Optional[str]=None, customer_id: Optional[str]=None, case_id: Optional[str]=None, outcome: Optional[str]=None, intent: Optional[str]=None, escalated: Optional[bool]=None, limit: int=Query(20, ge=1, le=100), x_tenant_id: Optional[str]=Header(default=None)",
+          "local_models": {},
+          "response_expressions": [
+            "{'items': items, 'count': len(items), 'order': 'newest_first'}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O6.1",
+      "screen_ids": [
+        "3-resolv-team/O6.1-quality/01-blocked",
+        "3-resolv-team/O6.1-quality/02-ready",
+        "3-resolv-team/O6.1-quality/03-no-report"
+      ],
+      "persona": "ops",
+      "ui_actions": "Read latest quality report, date, gate and known gaps",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v1/desk/quality",
+          "source": "gateway/routers/desk.py:241",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Heuristic turn checks differ from saved retrieval evaluation report",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Heuristic turn checks differ from saved retrieval evaluation report",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/desk.py:241"
+      ],
+      "existing_test_candidates": [
+        "tests/platform/test_launch_integration.py"
+      ],
+      "missing_tests": [
+        "Read latest quality report, date, gate and known gaps end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P1",
+      "implementation_phase": 1,
+      "gap": "Heuristic turn checks differ from saved retrieval evaluation report",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/desk.py:241",
+          "request_signature": "request: Request",
+          "local_models": {
+            "SupportRequest": "class SupportRequest(BaseModel):\n    email: str = Field(min_length=3, max_length=256, pattern=r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\")\n    note: str = Field(min_length=5, max_length=2000)",
+            "BrandSettings": "class BrandSettings(BaseModel):\n    brand_name: str = Field(min_length=1, max_length=128)\n    tone: str = Field(default=\"professional, polite, concise\", max_length=256)\n    support_email: str = Field(default=\"\", max_length=256)\n    auto_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)\n    manager_refund_max: Decimal = Field(default=Decimal(\"0\"), ge=0, max_digits=8, decimal_places=2)",
+            "ReplyBody": "class ReplyBody(BaseModel):\n    body: str = Field(min_length=1, max_length=4000)",
+            "ActionBody": "class ActionBody(BaseModel):\n    action: Literal[\"claim\", \"release\", \"resolve\"]"
+          },
+          "response_expressions": [
+            "{'items': items}"
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "O7.1",
+      "screen_ids": [
+        "3-resolv-team/O7.1-incident/01-status",
+        "3-resolv-team/O7.1-incident/02-post-empty",
+        "3-resolv-team/O7.1-incident/03-post-filled",
+        "3-resolv-team/O7.1-incident/04-live",
+        "3-resolv-team/O7.1-incident/05-public",
+        "3-resolv-team/O7.1-incident/06-update",
+        "3-resolv-team/O7.1-incident/07-resolved"
+      ],
+      "persona": "ops",
+      "ui_actions": "Create/update/resolve incident and public status",
+      "status": "PARTIAL",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/status",
+          "source": "gateway/routers/console.py:702",
+          "request_signature": "request: Request"
+        }
+      ],
+      "authentication": "Separate ops signed cookie required; incomplete ops API",
+      "authorization": "Internal ops only; never infer from merchant supervisor role",
+      "request_schema": "See endpoint inventory signatures, handler body and local model declarations; missing fields: Static public template; no incident persistence or ops mutation API",
+      "response_schema": "Existing handlers are largely untyped dict/form responses; exact code in endpoint inventory; V3 DTO UNVERIFIED",
+      "persistence": "Existing mapped service transactions where endpoints exist; missing lifecycle persistence: Static public template; no incident persistence or ops mutation API",
+      "error_states": [
+        "401 unauthenticated",
+        "403 unauthorized or paused",
+        "404 missing resource",
+        "422 invalid request",
+        "429 throttled",
+        "provider/network error; retry contract UNVERIFIED"
+      ],
+      "services_models": [
+        "gateway/routers/console.py:702"
+      ],
+      "existing_test_candidates": [],
+      "missing_tests": [
+        "Create/update/resolve incident and public status end-to-end V3 success/error/tenant isolation acceptance test"
+      ],
+      "release_priority": "P0",
+      "implementation_phase": 5,
+      "gap": "Static public template; no incident persistence or ops mutation API",
+      "existing_schema_evidence": [
+        {
+          "source": "gateway/routers/console.py:702",
+          "request_signature": "request: Request",
+          "local_models": {},
+          "response_expressions": [
+            "_render(request, 'status.html')"
+          ]
+        }
+      ]
+    }
+  ]
+}

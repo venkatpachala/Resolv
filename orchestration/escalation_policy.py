@@ -99,10 +99,21 @@ def evaluate_escalation(state: Dict[str, Any]) -> Tuple[bool, Optional[str], Lis
     if any(s in text for s in FRAUD_SIGNALS):
         matched.append("fraud_suspicion")
 
-    # 5) high value refund
-    if amount >= high_value_limit and any(k in intent for k in ["refund", "return", "cancel"]):
-        matched.append("high_value_refund")
-    elif amount >= high_value_limit and any(k in text for k in ["refund", "return"]):
+    # 5) Financial review applies to action decisions, not policy explanations.
+    # A zero allowance still requires review for action requests (including an
+    # unspecified amount). Explicit actions win over a model's policy label.
+    from identity.service import is_action_request, is_policy_or_info_query
+    from orchestration.routing import ACTION_INTENTS, KNOWLEDGE_INTENTS
+    plan_intent = str((state.get("current_plan") or {}).get("intent") or "").lower()
+    import re
+    explicit_action = is_action_request(text) or bool(re.search(r"\b(?:refund|return|cancel)\s+(?:(?:my|this|the)\s+)?(?:order|purchase|payment|money)\b", text))
+    action_context = intent in ACTION_INTENTS or plan_intent in ACTION_INTENTS
+    informational = (is_policy_or_info_query(text) or intent in KNOWLEDGE_INTENTS) and not explicit_action and not action_context
+    financial_intent = any(k in intent or k in plan_intent for k in ["refund", "return", "cancel"])
+    financial_request = financial_intent or (
+        not informational and any(k in text for k in ["refund", "return"])
+    )
+    if amount >= high_value_limit and financial_request:
         matched.append("high_value_refund")
 
     # 6) VIP

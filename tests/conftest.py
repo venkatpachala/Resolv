@@ -35,3 +35,11 @@ def pytest_sessionfinish(session, exitstatus):
     database = sys.modules.get("db.session")
     if database is not None:
         database.engine.dispose()
+
+
+@pytest.fixture
+def live_provenance():
+    """Explicit trusted LIVE scope for mocked transport/worker contract tests."""
+    from controlplane.provenance import provenance_scope
+    with provenance_scope("LIVE"):
+        yield

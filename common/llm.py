@@ -42,3 +42,16 @@ def get_qa_llm(temperature: float = 0.1):
 
 def get_chat_llm(temperature: float = 0.0):
     return _client("QA", temperature)
+
+
+def invoke_model(client, prompt, **kwargs):
+    from runtime.turn import checkpoint, current_turn
+    import time
+    checkpoint('model invocation')
+    turn = current_turn()
+    if turn and isinstance(client, ChatOpenAI):
+        kwargs['timeout'] = min(float(os.getenv('LLM_TIMEOUT_SECONDS', '20')),
+                                max(.001, turn.context.deadline - time.monotonic()))
+    result = client.invoke(prompt, **kwargs)
+    checkpoint('model response')
+    return result

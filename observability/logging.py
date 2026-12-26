@@ -6,19 +6,24 @@ from typing import Any, Dict, Optional
 import uuid
 import re
 
-_PRIVATE = {"message", "query", "response", "prompt", "content", "text", "message_preview", "contact", "email", "phone", "token", "password", "authorization", "secret", "api_key"}
+_PRIVATE = {"message", "query", "response", "prompt", "content", "text", "message_preview", "contact", "email", "phone", "token", "password", "authorization", "secret", "api_key", "reset_token", "reset_url", "sealed_text", "code", "code_hash", "cookie", "set-cookie", "order_id", "order_number", "customer_id", "session_id", "session_token", "customer_session_id", "csrf_token", "error", "error_message", "exception", "database_url", "migration_database_url"}
 
 
 def redact(value, key: str = ""):
-    if key.lower() in _PRIVATE or any(part in key.lower() for part in ("access_token", "secret_key", "password")):
+    if key.lower() in _PRIVATE or any(part in key.lower() for part in ("access_token", "secret_key", "password", "reset_token", "reset_url")):
         return "[redacted]"
     if isinstance(value, dict):
         return {str(k): redact(v, str(k)) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [redact(item) for item in value]
     if isinstance(value, str):
+        value = re.sub(r"([?#&](?:token|reset_token|password|api_key|code)=)[^\s&]+",r"\1[redacted]",value,flags=re.I)
+        value = re.sub(r"(/(?:sessions|verification)/)[A-Za-z0-9_-]{32,128}",r"\1[redacted]",value)
         value = re.sub(r"(?:sk|pk)_(?:live|test)_[A-Za-z0-9_-]+", "[redacted]", value)
         value = re.sub(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", "[email]", value)
+        value=re.sub(r"\bsk-[A-Za-z0-9_-]{16,}","[redacted]",value)
+        value=re.sub(r"\bd2c_(?:test|live)_[A-Za-z0-9_-]{16,}","[redacted]",value)
+        value=re.sub(r"(?i)\b(?:Bearer|Session)\s+[A-Za-z0-9_.-]{16,}","[redacted]",value)
         return value[:1000]
     return value
 
@@ -35,7 +40,7 @@ class JsonFormatter(logging.Formatter):
         if hasattr(record, "extra_data"):
             log_record.update(record.extra_data)
 
-        return json.dumps(log_record, default=str)
+        return json.dumps(redact(log_record), default=str)
 
 def get_logger(name: str = "d2c_agent"):
     logger = logging.getLogger(name)

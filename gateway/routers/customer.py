@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, Request, HTTPException, UploadFile, File
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
+from gateway.contracts import SessionResult, HandoffInput, HandoffResult
 from sqlalchemy import select, update, func
 
 from db.models import CaseRow, MessageRow, VerificationChallengeRow, EvidenceFileRow
@@ -28,8 +29,8 @@ def customer(request: Request):
 
 
 def own_case(db, case_id: str, session):
-    case = db.get(CaseRow, case_id)
-    if case is None or case.tenant_id != session.tenant_id or case.customer_id != session.customer_ref:
+    case = db.execute(select(CaseRow).where(CaseRow.case_id == case_id, CaseRow.tenant_id == session.tenant_id).with_for_update()).scalar_one_or_none()
+    if case is None or case.provenance == "TEST" or case.tenant_id != session.tenant_id or case.customer_id != session.customer_ref:
         raise HTTPException(404, "case not found")
     return case
 
@@ -60,6 +61,8 @@ def request_verification(body: VerificationBody, request: Request):
             VerificationChallengeRow.created_at > datetime.utcnow() - timedelta(hours=1))).scalar_one()
         if count >= 5:
             raise HTTPException(429, "verification request limit reached")
+    if __import__("controlplane.settings",fromlist=["production"]).production():
+        raise HTTPException(503,"Order verification awaits provider qualification")
     if not os.getenv("SMTP_HOST"):
         raise HTTPException(503, "email verification is not configured; contact support")
     from tools.base.context import ToolContext
@@ -85,7 +88,7 @@ def request_verification(body: VerificationBody, request: Request):
             from controlplane.outbox import enqueue
             from controlplane.vault import seal
             enqueue(db, tenant_id=session.tenant_id, key="verify:" + challenge_id, kind="email",
-                    payload={"to": recipient, "subject": "Verify your support request",
+                    payload={"case_id": body.case_id, "to": recipient, "subject": "Verify your support request",
                              "sealed_text": seal(f"Your code is {code}. It expires in 10 minutes. Do not share it with anyone.")})
         db.commit()
     return {"challenge_id": challenge_id, "message": "If the order has a registered email, a code will be sent there."}
@@ -163,3 +166,67 @@ def read_evidence(evidence_id: str, request: Request):
             raise HTTPException(404, "evidence not found")
         return Response(row.content, media_type="application/octet-stream",
             headers={"Content-Disposition": 'attachment; filename="customer-image"', "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+
+
+@router.get("/session", response_model=SessionResult)
+def current_customer_session(request: Request):
+    session = customer(request)
+    return {"session_id": session.id, "tenant_id": session.tenant_id,
+            "expires_at": session.expires_at.isoformat() + "Z"}
+
+
+@router.post("/cases/{case_id}/handoff", response_model=HandoffResult)
+def handoff(case_id: str, body: HandoffInput, request: Request):
+    from db.models import OperatorCaseRow, PlatformEventRow
+    session = customer(request)
+    if len(case_id) > 64:
+        raise HTTPException(422, "invalid case identifier")
+    with SessionLocal() as db:
+        # Lock the parent before updating its handoff; unique case identity is the
+        # idempotency boundary. SQLite concurrency remains unqualified.
+        db.execute(select(CaseRow).where(CaseRow.case_id == case_id,
+            CaseRow.tenant_id == session.tenant_id).with_for_update()).scalar_one_or_none()
+        case = own_case(db, case_id, session)
+        owner = db.get(OperatorCaseRow, case_id)
+        if case.status == "resolved" or (owner and owner.resolved):
+            raise HTTPException(409, "resolved case cannot be handed off")
+        summary = dict(case.tool_results_summary or {})
+        previous = summary.get("handoff")
+        if previous:
+            if previous["email"] != body.email.lower() or previous["order_number"] != body.order_number:
+                raise HTTPException(409, "handoff contact already submitted")
+            return {"id": previous["id"], "case_id": case_id,
+                    "status": "human_owned", "created_at": previous["created_at"],
+                    "notification_status": previous.get("notification_status", "unavailable")}
+        entry = {"id": uuid.uuid4().hex, "email": body.email.lower(),
+                 "order_number": body.order_number, "reason": "customer_requested",
+                 "created_at": datetime.utcnow().isoformat() + "Z",
+                 "request_id": getattr(request.state, "request_id", "")}
+        entry["notification_status"] = "unavailable"
+        if case.provenance == "LIVE":
+            from controlplane.profile import profile
+            from controlplane.outbox import enqueue
+            config, _ = profile(db, session.tenant_id)
+            recipient = config.get("brand_settings", {}).get("support_email")
+            if recipient:
+                enqueue(db, tenant_id=session.tenant_id, key="handoff:" + entry["id"], kind="email",
+                    payload={"case_id": case_id, "to": recipient, "subject": "Customer requests support", "text": "A customer requested human support. Review case " + case_id + " in the authenticated inbox."})
+                entry["notification_status"] = "queued"
+        summary["handoff"] = entry
+        case.tool_results_summary = summary
+        case.escalated = True
+        case.escalation_reason = "customer_requested"
+        case.status = "escalated"
+        if owner is None:
+            owner = OperatorCaseRow(id=case_id, tenant_id=session.tenant_id)
+            db.add(owner)
+        owner.human_owned = True
+        owner.resolved = False
+        db.add(PlatformEventRow(id=uuid.uuid4().hex, tenant_id=session.tenant_id,
+            case_id=case_id, event_type="customer.handoff",
+            payload_json={"handoff_id": entry["id"], "request_id": entry["request_id"]}))
+        db.commit()
+        # Queued is not delivered; SMTP qualification is separate.
+        return {"id": entry["id"], "case_id": case_id,
+                "status": "human_owned", "created_at": entry["created_at"],
+                "notification_status": entry["notification_status"]}

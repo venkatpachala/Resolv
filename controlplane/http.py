@@ -28,15 +28,21 @@ def session_principal(request: Request) -> Optional[Principal]:
     principal = bearer_principal(request)
     if principal is not None:
         return principal
-    from identity.owner_session import COOKIE_NAME, read_owner
+    from identity.owner_session import COOKIE_NAME
+    from identity.security_sessions import lookup
     from controlplane.keys import tenant_record
 
-    tenant_id = read_owner(request.cookies.get(COOKIE_NAME))
-    if not tenant_id:
+    owner = lookup(request.cookies.get(COOKIE_NAME),'owner')
+    if not owner:
         return None
+    tenant_id=owner['tenant_id']
+    from identity.request_auth import cached,remember
+    from datetime import datetime,timedelta
+    previous=cached('owner-principal',owner['id'])
+    if previous is not None:return previous
     row = tenant_record(tenant_id)
-    return Principal(
-        key_id="owner-session",
+    result = Principal(
+        key_id="owner:"+owner["actor_id"],
         tenant_id=tenant_id,
         role="supervisor",
         mode="test",
@@ -44,6 +50,10 @@ def session_principal(request: Request) -> Optional[Principal]:
         sandbox_passed_at=None if row is None else row.sandbox_passed_at,
         killed_at=None if row is None else row.killed_at,
     )
+    # Only GET/HEAD request scopes retain this snapshot. Mutable writes resolve
+    # authority again; the owner session itself is checked before every hit.
+    remember('owner-principal',owner['id'],result,datetime.utcnow()+timedelta(minutes=30))
+    return result
 
 
 def require_principal(request: Request) -> Principal:

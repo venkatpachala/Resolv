@@ -8,9 +8,14 @@ _override: contextvars.ContextVar[str | None] = contextvars.ContextVar("d2c_tool
 
 
 def current_tools_mode() -> str:
+    from controlplane.provenance import current
+    if current() == "TEST":
+        return "mock"
     forced = _override.get()
     if forced:
         return forced
+    if current() == "LEGACY":
+        return "mock"
     return os.getenv("TOOLS_MODE", "mock").strip().lower() or "mock"
 
 

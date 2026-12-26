@@ -2,7 +2,7 @@ name: release-gate
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/backend-release]
   pull_request:
 
 jobs:
@@ -16,6 +16,8 @@ jobs:
       - name: Install
         run: pip install uv
       - run: uv sync --frozen
+      - name: Full regression suite
+        run: uv run --frozen pytest tests -q --disable-warnings
       - name: Dependency scan
         run: |
           pip install pip-audit
@@ -26,3 +28,31 @@ jobs:
           OPS_PASSWORD: test-ops-password
           OPS_SESSION_SECRET: test-ops-secret
         run: uv run python -m evaluation.release_gate
+
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: testadmin
+          POSTGRES_PASSWORD: integration-only
+          POSTGRES_DB: d2c_test
+        ports: ["55432:5432"]
+        options: --health-cmd "pg_isready -U testadmin -d d2c_test" --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv sync --frozen
+      - name: Restricted-role migrations, RLS and API checks
+        env:
+          POSTGRES_TEST_ADMIN_URL: postgresql+psycopg2://testadmin:integration-only@127.0.0.1:55432/d2c_test
+        run: |
+          uv run --frozen python -m evaluation.check_postgres_phase2
+          uv run --frozen python -m evaluation.check_postgres_phase3
+      - name: Phase 4B execution fencing
+        run: uv run --frozen python -m evaluation.check_phase4b --target local --authorize-synthetic-writes --label ci-phase4b

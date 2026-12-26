@@ -155,6 +155,10 @@ class ShopifyGetOrder(BaseTool):
         from controlplane.mode import current_tools_mode
 
         tools_mode = current_tools_mode()
+        from controlplane.settings import production
+        if production() and tools_mode=='live':
+            from tools.base.exceptions import BusinessRuleError
+            raise BusinessRuleError('Live order checks remain unavailable until provider qualification')
 
         def mock_order():
             return {
