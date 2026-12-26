@@ -1,26 +1,27 @@
 {
   "schema_version": 1,
   "release": "resolv-edge-v2",
-  "status": "VERIFIED_PRIVATE_INITIAL_RELEASE",
+  "status": "VERIFIED_PUBLIC_RELEASE",
   "model": {
     "repo_id": "Venkatpachala/resolv-edge-v2",
     "revision": "e19167691ab960d4ee9e7c5bfcc8e29ff08bdb1b",
     "url": "https://huggingface.co/Venkatpachala/resolv-edge-v2",
-    "private": true,
-    "access": "Private; authenticated authorized credentials required. External account access has not been independently verified; see docs/handoff.md."
+    "private": false,
+    "access": "Public and ungated; anonymous downloads supported. No Hugging Face account or token required."
   },
   "dataset": {
     "repo_id": "Venkatpachala/resolv-edge-dataset-v2",
     "revision": "875e5a8db3dc12422aec655771e445131cccdb8b",
     "url": "https://huggingface.co/datasets/Venkatpachala/resolv-edge-dataset-v2",
-    "private": true,
-    "access": "Private; authenticated authorized credentials required. External account access has not been independently verified; see docs/handoff.md."
+    "private": false,
+    "access": "Public and ungated; anonymous downloads supported. No Hugging Face account or token required."
   },
   "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
   "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
   "limitations": [
     "Research/shadow only; V2 accepted false proceeds 18/60",
     "Synthetic validation; independent human review not established",
-    "Private release requires account authentication and access grants; no public model release authorized"
-  ]
+    "Public availability does not change the documented research/shadow reliability limits or incomplete clean GPU qualification."
+  ],
+  "public_access_verified_on": "2026-12-26"
 }

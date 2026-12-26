@@ -2,6 +2,8 @@
 
 Authoritative development lives in this directory inside the Resolv repository, on `feat/resolv-edge`. The standalone `resolv-edge-slm` repository is a downstream research distribution. Historical datasets, predictions, checkpoints and exports live in ignored `artifacts/resolv-edge/` at the repository root; do not commit that runtime directory.
 
+The [V2 model](https://huggingface.co/Venkatpachala/resolv-edge-v2) and [dataset](https://huggingface.co/datasets/Venkatpachala/resolv-edge-dataset-v2) are public and ungated. Downloads require no Hugging Face login, token or owner access grant. `resolv-edge download model --component gguf` and `resolv-edge download dataset` use the existing immutable revisions and SHA-256 manifests; public visibility did not change the artifact bytes.
+
 Install this scoped package without the product backend stack:
 
 ```bash

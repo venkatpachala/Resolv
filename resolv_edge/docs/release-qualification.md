@@ -1,5 +1,7 @@
 # Resolv Edge V2 release qualification — 2026-12-26
 
+> **Public availability update, 2026-12-26:** the owner subsequently made both Hugging Face repositories public and ungated. Anonymous metadata/manifest access and unchanged revisions/checksums were verified with lightweight checks. No full qualification was repeated. See [the current handoff](handoff.md) and [registry](../release/registry.json). The initial private-release qualification below remains a historical record; its access restrictions do not describe current availability.
+
 ## Scope and verdict
 
 This qualifies the existing V2 research implementation and a private initial artifact distribution. D2C remains the authoritative development repository on `feat/resolv-edge`; `resolv-edge-slm` is its downstream public research distribution. No product-main merge, V3 work, retraining, paid inference or public Hugging Face release was performed.

@@ -2,7 +2,7 @@
 
 Source: [venkatpachala/resolv-edge-slm](https://github.com/venkatpachala/resolv-edge-slm). Authoritative development: [Resolv, feat/resolv-edge](https://github.com/venkatpachala/Resolv/tree/feat/resolv-edge).
 
-Verified initial artifact distribution (**both private**):
+Verified artifact distribution (**both public and ungated; anonymous downloads supported**):
 
 - [Model: Venkatpachala/resolv-edge-v2](https://huggingface.co/Venkatpachala/resolv-edge-v2), immutable commit `e19167691ab960d4ee9e7c5bfcc8e29ff08bdb1b`.
 - [Dataset: Venkatpachala/resolv-edge-dataset-v2](https://huggingface.co/datasets/Venkatpachala/resolv-edge-dataset-v2), immutable commit `875e5a8db3dc12422aec655771e445131cccdb8b`.
@@ -11,7 +11,7 @@ The model has 19 payload files plus `manifest.json` and `SHA256SUMS.txt`; the da
 
 ## CPU quick start
 
-Prerequisites: Python 3.12, compatible x86-64 Linux/WSL, enough physical host disk space/RAM, and authorized private artifact credentials. See [the complete guide](reproduction.md) for the tested pinned llama.cpp CPU download/hash, GPU alternative, memory/platform limits and troubleshooting.
+Prerequisites: Python 3.12, compatible x86-64 Linux/WSL, enough physical host disk space/RAM, and network access. No Hugging Face login or token is required. See [the complete guide](reproduction.md) for the tested pinned llama.cpp CPU download/hash, GPU alternative, memory/platform limits and troubleshooting.
 
 ```bash
 git clone https://github.com/venkatpachala/resolv-edge-slm.git
@@ -21,7 +21,6 @@ source .venv/bin/activate
 python -m pip install '.[gguf,test]'
 resolv-edge doctor
 resolv-edge info
-hf auth login
 resolv-edge download model --component gguf
 resolv-edge download dataset
 # Set LLAMA_SERVER to the tested llama.cpp executable, keeping adjacent libraries.
@@ -35,7 +34,7 @@ python -m pytest -q
 python -m evaluation.summarize_results --check
 ```
 
-The three packaged smoke examples are development checks, not representative validation or safety coverage. All commands use configurable local paths. Download defaults resolve the exact private revisions above and verify SHA-256; no moving `main` model revision is used. Existing different files are not overwritten.
+The three packaged smoke examples are development checks, not representative validation or safety coverage. All commands use configurable local paths. Download defaults resolve the exact immutable public revisions above and verify SHA-256; no moving `main` model revision is used. Existing different files are not overwritten.
 
 ## Validation benchmark and API
 
@@ -58,11 +57,13 @@ resolv-edge infer --backend adapter --base-model ./base-qwen --offline --message
 
 The CUDA NF4 path was loaded in the existing historical ML environment. A separate fresh GPU installation was interrupted by host storage exhaustion and is not claimed as qualified. No additional Torch/CUDA installation was attempted after recovery. Authenticated metadata acquisition through the actual CLI and streamed adapter/validation/root-manifest checksums passed. A fresh multi-GB GGUF download was not repeated under the owner storage restriction. The clean lightweight CPU workflow and 45 unit tests passed; native Windows/macOS/ARM and CPU float32 adapter inference remain unexecuted.
 
-## Initial private access: owner action
+## Public access verification
 
-Private URLs return authorization errors/404 to unauthenticated users. These are personal-namespace repositories, so do not assume arbitrary external accounts can be added as private collaborators. The owner must arrange approved access, for example an organization with a read-role membership and an approved artifact copy, or deliver the existing verified bundle through an approved private channel. Creating an organization/copy or publishing the repositories is not part of this completed upload. Never share an owner write token. The external engineer's actual credentials and access grant have not been tested by this task.
+The owner made both repositories public after the initial private release. On 2026-12-26, repository metadata and the pinned manifest/checksum files were fetched without credentials. Both repositories are public and ungated; their current heads still equal the immutable commits above. All 19 model and 17 dataset payload entries match the original sizes/checksums and remote object identities. Only 9,322 bytes of manifest/checksum content were fetched; no model weights or dataset rows were downloaded.
 
-The existing qualified local model/dataset folders can be shared privately if Hub access cannot be arranged; no Google Drive upload or link is claimed. Preserve supplied manifests and verify hashes. Private dataset hosting does not override recipients' CDLA-Sharing-1.0 redistribution rights.
+No account, token or manual owner grant is required for the quick start. The immutable artifact cards still describe the initial private distribution; they were retained unchanged to preserve the existing revisions. Use the registry and this handoff for current availability. Previously documented clean GPU/platform and full cold-download qualification limits remain unchanged; this visibility update did not repeat model inference or full release qualification.
+
+For offline use, retain the existing verified local artifacts and checksums. The dataset remains subject to CDLA-Sharing-1.0, including recipient redistribution rights.
 
 ## Reliability boundary
 

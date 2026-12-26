@@ -2,9 +2,9 @@
 
 Resolv Edge is a research/shadow supervisor, not an autonomous transaction agent. The model predicts eight fields; unchanged application code validates and routes them. V2 improved historical task scores but accepted 18/60 false proceeds. Do not grant authority or execute merchant tools from model output.
 
-## Five-minute path after artifact access and prerequisites
+## Five-minute path after prerequisites
 
-The short path assumes Python 3.12, a compatible `llama-server`, access to the approved artifacts, and sufficient download bandwidth. Obtaining credentials, compiling native dependencies and downloading weights may take longer. This guide does not promise a five-minute cold installation on every platform.
+The short path assumes Python 3.12, a compatible `llama-server`, sufficient disk space and download bandwidth. Compiling native dependencies and downloading weights may take longer. This guide does not promise a five-minute cold installation on every platform.
 
 ```bash
 git clone https://github.com/venkatpachala/resolv-edge-slm.git
@@ -20,16 +20,15 @@ resolv-edge info
 
 ### Obtain artifacts
 
-For private Hub access, use `hf auth login` interactively and an account granted access to the repositories listed by `resolv-edge info`. Never put a token in a command, notebook, issue or committed file. Private repositories require an authorized account/token. These initial repositories are in a personal namespace: do not assume arbitrary per-user collaborator grants are available. For individual engineer access, the owner must arrange an approved organization/read-role distribution or another approved private delivery channel. Never share an owner write token. With authorized credentials, acquisition uses the following commands:
-
+The [V2 model](https://huggingface.co/Venkatpachala/resolv-edge-v2) and [V1/V2 dataset](https://huggingface.co/datasets/Venkatpachala/resolv-edge-dataset-v2) are **public and ungated**. No Hugging Face account, token, login or owner access grant is required. Anonymous repository and manifest access was verified on 2026-12-26; the existing immutable revisions and all artifact checksums are unchanged. Download directly:
 ```bash
 resolv-edge download model --component gguf
 resolv-edge download dataset
 ```
 
-Downloads use immutable Hub revisions, an explicit packaged allowlist and SHA-256 verification. They do not overwrite different local files. `--offline` permits already cached Hub files only. `--repo OWNER/REPOSITORY --revision FULL_40_CHARACTER_COMMIT` can select an authorized mirror, but its bytes must still match the trusted manifest. A moving `main` revision is rejected.
+Downloads use immutable Hub revisions, an explicit packaged allowlist and SHA-256 verification. They do not overwrite different local files. `--offline` permits already cached Hub files only. `--repo OWNER/REPOSITORY --revision FULL_40_CHARACTER_COMMIT` can select a compatible mirror, but its bytes must still match the trusted manifest. A moving `main` revision is rejected.
 
-For an owner-shared ZIP/Drive bundle, unpack the model folder to `artifacts/resolv-edge/models/resolv-edge-v2-targeted/adapter/` and the dataset folder to `artifacts/resolv-edge/data/`, or use arbitrary local paths with the options below. No Google Drive upload/link is implied by the fallback instructions.
+For an already acquired local bundle, unpack the model folder to `artifacts/resolv-edge/models/resolv-edge-v2-targeted/adapter/` and the dataset folder to `artifacts/resolv-edge/data/`, or use arbitrary local paths with the options below. No Google Drive upload/link is implied by the fallback instructions.
 
 ```bash
 resolv-edge verify --directory artifacts/resolv-edge/models/resolv-edge-v2-targeted/adapter --manifest resolv_edge/release/model-manifest.json --component gguf
@@ -37,6 +36,8 @@ resolv-edge verify --directory artifacts/resolv-edge/data --manifest resolv_edge
 ```
 
 The model bundle contains the adapter/tokenizer and optional `gguf/resolv-edge-v2-q8_0.gguf`; the dataset bundle contains V1/V2 train and shared validation, metadata, schemas, licenses and lineage. The held-out 200-example test is not released. JSONL release derivatives add only a licensing notice; historical source bytes remain unchanged and have different, preserved hashes.
+
+The immutable artifact cards retain their initial private-release wording as historical evidence. Current public availability is recorded in the registry and this guide; visibility changed without modifying the frozen artifact commits.
 
 ### CPU GGUF inference
 
@@ -134,7 +135,7 @@ Research-only installation is `pip install '.[research,test]'`. The legacy `expe
 - **Linux/WSL:** see the release report for the exact tested WSL/Linux CPU, GPU, binary and Python environments. WSL GPU inference requires the working host NVIDIA driver and compatible CUDA libraries.
 - **Windows native:** the lightweight Python CLI and native llama.cpp can be used with Windows executable paths; activation is `.venv\Scripts\Activate.ps1`. Native Windows, macOS, ARM and container workflows are not qualified unless explicitly listed in the report. WSL is the tested Windows-host route.
 - **Memory:** historical training used a 6 GB laptop GPU; that is not a promise for every serving configuration. Q8 weights alone are about 1.53 GiB, plus KV cache, runtime and process memory. Budget several GB of system RAM (8 GB is a practical starting point). Adapter CPU float32 weights alone need over 6 GB, plus activations/runtime. Qualify your own hardware.
-- **Missing model/private 401 or 403:** authenticate securely and obtain the required repository access. An unpublished/blocked registry is not an available download.
+- **Public download 401/403 or network error:** verify the public repository ID, immutable revision and network/proxy settings. No access grant is required. To avoid sending stale cached credentials, use `HF_HUB_DISABLE_IMPLICIT_TOKEN=1 resolv-edge download model --component gguf`. Do not bypass checksum validation.
 - **Checksum mismatch:** do not bypass the check or overwrite historical files. Confirm manifest/revision and use a clean download destination.
 - **Missing `llama-server` or shared libraries:** preserve the native release's libraries, use the correct platform build, and set `LLAMA_SERVER`/`--llama-server` explicitly.
 - **CUDA/BF16 or bitsandbytes errors:** verify the driver and torch CUDA build. Use the GGUF CPU route when CUDA is unavailable; do not claim the NF4 path passed from a CPU-only check.
