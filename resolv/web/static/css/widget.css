@@ -59,7 +59,7 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 /* The conversation replaces the greeting once there is one */
 .widget.has-messages .w-body > .greet, .widget.has-messages .w-body > .chips,
 .widget.has-messages .w-body > .spacer, .widget.has-messages .w-body > .notice { display: none; }
-#problem .greet { display: grid !important; }
+#problem .greet, [data-when-offline] > .greet { display: grid !important; }
 .log { display: flex; flex-direction: column; gap: var(--space-4); }
 .log:empty { display: none; }
 .log .msg { flex: none; }
@@ -68,3 +68,8 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 .linkish { border: 0; background: none; padding: 0 2px; font: 600 12.5px var(--font-sans); color: var(--ink); text-decoration: underline; cursor: pointer; }
 .failed-row .linkish { margin-left: var(--space-1); }
 .chatbar textarea { overflow-y: hidden; }
+
+/* A team reply carries a name above it; the buttons under an answer keep their size */
+.from-person .stack { display: grid; gap: 6px; min-width: 0; justify-items: start; }
+.log .followups, .log .notice, .log .divider { flex: none; }
+.followups a.chip { text-decoration: none; display: inline-flex; align-items: center; }

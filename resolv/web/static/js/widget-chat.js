@@ -3,7 +3,9 @@
    Retrying follows the server's receipts: every message carries a key, and sending the same text with
    the same key returns the first answer instead of doing the work twice. So a retry keeps its key. */
 window.resolvChat = function (tenant, host) {
-  var LIMIT = 1000, WAITS = 5;
+  var LIMIT = 1000, WAITS = 5, POLL = 10000;
+  // The server has no label for "the policy doesn't cover this", only the bot's fixed sentence.
+  var NOT_COVERED = "The uploaded policy does not specify this. Please contact the support team for confirmation.";
   var panel = document.getElementById("panel");
   var talk = document.getElementById("talk");
   var log = document.getElementById("log");
@@ -13,6 +15,11 @@ window.resolvChat = function (tenant, host) {
   var caseKey = "resolv:" + tenant + ":case";
   var draftKey = "resolv:" + tenant + ":draft";
   var pendingKey = "resolv:" + tenant + ":pending";
+  var teamKey = "resolv:" + tenant + ":team";  // set while the team has this conversation
+  var withTeam = false;
+  var told = false, joined = false;  // the notice and the divider are shown once
+  var seen = {};                     // team replies already on screen
+  var next = null;                   // the buttons under the latest answer
   var ready = false;    // there is a session and any earlier messages are on screen
   var busy = false;     // a message is on its way
   var failed = null;    // {text, key} of a message the server has not confirmed
@@ -48,15 +55,78 @@ window.resolvChat = function (tenant, host) {
   }
   function message(role, text) {
     var shopper = role === "user";
-    var row = element("div", "msg " + (shopper ? "from-shopper" : role === "assistant" ? "from-bot" : "from-person"));
-    if (!shopper) {
-      var face = panel.querySelector(".w-head .avatar").cloneNode(true);
-      face.classList.add("sm");
-      face.setAttribute("aria-hidden", "true");
-      row.appendChild(face);
+    var person = !shopper && role !== "assistant";
+    var row = element("div", "msg " + (shopper ? "from-shopper" : person ? "from-person" : "from-bot"));
+    var bubble = element("div", "bubble", text);
+    if (shopper) {
+      row.appendChild(bubble);
+      return add(row);
     }
-    row.appendChild(element("div", "bubble", text));
+    // The server doesn't say who on the team wrote a reply, so no name is made up.
+    var face = person ? element("span", "avatar person", "T") : panel.querySelector(".w-head .avatar").cloneNode(true);
+    face.classList.add("sm");
+    face.setAttribute("aria-hidden", "true");
+    row.appendChild(face);
+    if (person) {
+      var stack = element("div", "stack");
+      stack.appendChild(element("span", "name", "Team"));
+      stack.appendChild(bubble);
+      row.appendChild(stack);
+    } else row.appendChild(bubble);
     return add(row);
+  }
+
+  // The team has the conversation: say so once, and watch for their replies.
+  function toTeam() {
+    withTeam = true;
+    write("localStorage", teamKey, "1");
+    if (!told) {
+      told = true;
+      var notice = element("div", "notice is-done");
+      notice.appendChild(element("span", "", "Sent to the team. Their replies will show here."));
+      add(notice);
+    }
+    host.team(joined ? "joined" : "waiting");
+  }
+  function toBot() {
+    withTeam = false;
+    write("localStorage", teamKey, null);
+    host.team(null);
+  }
+  function teamReply(row) {
+    seen[row.id] = true;
+    if (!joined) {
+      joined = true;
+      var divider = element("div", "divider");
+      divider.appendChild(element("span", "", "The team joined the chat"));
+      add(divider);
+    }
+    message("operator", row.text);
+  }
+
+  // After "the policy doesn't cover this": what the shopper can do instead.
+  function dropNext() {
+    if (next) next.remove();
+    next = null;
+  }
+  function offerNext() {
+    dropNext();
+    next = element("div", "followups");
+    var email = host.email();
+    if (email) {
+      var link = element("a", "chip is-strong", "Email the team");
+      link.href = "mailto:" + email;
+      link.target = "_top";
+      next.appendChild(link);
+    }
+    var other = element("button", "chip is-else", "Something else");
+    other.type = "button";
+    other.addEventListener("click", function () {
+      dropNext();
+      box.focus();
+    });
+    next.appendChild(other);
+    add(next);
   }
   function typing() {
     var row = message("assistant", "");
@@ -77,6 +147,9 @@ window.resolvChat = function (tenant, host) {
   function clear() {
     log.replaceChildren();
     panel.classList.remove("has-messages");
+    told = joined = false;
+    seen = {};
+    next = null;
   }
   function toEnd() {
     talk.scrollTop = talk.scrollHeight;
@@ -138,8 +211,9 @@ window.resolvChat = function (tenant, host) {
 
   function deliver(item) {
     var mine = turn;
+    dropNext();
     var asked = message("user", item.text);
-    var writing = typing();
+    var writing = withTeam ? element("div") : typing();  // the team isn't typing just because we sent
     busy = true;
     write("sessionStorage", pendingKey, JSON.stringify(item));
     toEnd();
@@ -168,7 +242,14 @@ window.resolvChat = function (tenant, host) {
           if (response.ok && typeof data.response === "string") {
             write("sessionStorage", pendingKey, null);
             if (data.case_id) write("localStorage", caseKey, data.case_id);
-            message("assistant", data.response);
+            var kind = data.disposition || data.status;
+            // With a person, the server's reply is only a receipt: it isn't the bot speaking.
+            if (kind !== "human_owned") message("assistant", data.response);
+            if (kind === "human_owned" || kind === "handoff") toTeam();
+            else {
+              if (withTeam) toBot();
+              if (data.response === NOT_COVERED) offerNext();
+            }
             talk.scrollTop = asked.offsetTop - talk.offsetTop - 8;
             return refresh();
           }
@@ -209,6 +290,34 @@ window.resolvChat = function (tenant, host) {
     try { return JSON.parse(read("sessionStorage", pendingKey)); } catch (e) { return null; }
   }
 
+  // Stored answers end with the sources they came from, which the live answer leaves out: shoppers don't see them.
+  function shown(text) {
+    return text.replace(/\n\nSources: [^\n]*$/, "");
+  }
+
+  // While the team has the conversation and the window is open, look for their replies.
+  function poll() {
+    var id = read("localStorage", caseKey);
+    if (!withTeam || !ready || busy || panel.hidden || !id) return;
+    var mine = turn;
+    window.fetch("/v1/customer/cases/" + encodeURIComponent(id) + "/messages", { cache: "no-store" })
+      .then(function (response) {
+        if (response.status === 401) { if (mine === turn) { toBot(); host.expired(); } return null; }
+        return response.ok ? response.json() : null;
+      })
+      .then(function (data) {
+        if (!data || mine !== turn || busy) return;
+        data.items.forEach(function (row) {
+          if (row.role !== "operator" || seen[row.id]) return;
+          teamReply(row);
+          host.team("joined");
+          toEnd();
+        });
+      })
+      .catch(function () { /* the next look will try again */ });
+  }
+  window.setInterval(poll, POLL);
+
   // Earlier messages of this conversation, then anything that was still unconfirmed.
   function load() {
     if (busy || failed) return;
@@ -241,10 +350,23 @@ window.resolvChat = function (tenant, host) {
       .then(function (data) {
         if (!data || mine !== turn) return;
         clear();
-        // Stored answers end with the sources they came from, which the live answer leaves out: shoppers don't see them.
+        var last = "", lastReply = "";
         data.items.forEach(function (row) {
-          message(row.role, row.role === "assistant" ? row.text.replace(/\n\nSources: [^\n]*$/, "") : row.text);
+          if (row.role === "operator") {
+            if (!told) toTeam();
+            teamReply(row);
+          } else message(row.role, row.role === "assistant" ? shown(row.text) : row.text);
+          if (row.role !== "user") {
+            last = row.role;
+            lastReply = row.text;
+          }
         });
+        if (last === "operator" || read("localStorage", teamKey)) toTeam();
+        else {
+          host.team(null);
+          var end = data.items[data.items.length - 1];
+          if (end && end.role === "assistant" && shown(lastReply) === NOT_COVERED) offerNext();
+        }
         finish(data.items);
       })
       .catch(function () {
@@ -264,6 +386,7 @@ window.resolvChat = function (tenant, host) {
     lastUnsent = null;
     ready = false;
     clear();
+    toBot();
     write("localStorage", caseKey, null);
     write("sessionStorage", pendingKey, null);
     draft(keepDraft ? box.value : "");

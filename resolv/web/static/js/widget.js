@@ -21,10 +21,20 @@
   var moving = false;
   var active = false;
   var session = window.resolvSession(tenant);
+  var teamState = null;  // null: the assistant; "waiting" or "joined": the team
+  var supportEmail = "";
   var chat = window.resolvChat(tenant, {
     expired: function () { showProblem("expired"); },
-    unavailable: function () { showProblem("unavailable"); }
+    unavailable: function () { showProblem("unavailable"); },
+    email: function () { return supportEmail; },
+    team: function (state) { teamState = state; showStatus(); }
   });
+  function showStatus() {
+    text("[data-status]", !active ? "Offline"
+      : teamState === "joined" ? "With the team"
+      : teamState === "waiting" ? "Waiting for the team" : "Answers from our policies");
+    document.getElementById("head").classList.toggle("is-person", !active || !!teamState);
+  }
   var problemBox = document.getElementById("problem");
   var problemAction = document.getElementById("problem-action");
   var restart = document.getElementById("restart");
@@ -114,7 +124,10 @@
       label();
       tellHost();
       if (byUser) (open ? panel : launcher).focus();
-      if (open && active) connect();  // only a shopper who opens the chat gets a session
+      if (!open) return;
+      // The shop may have paused since the page loaded, so a shopper opening the chat asks again.
+      if (byUser) refresh();
+      else if (active) connect();
     }
 
     if (!byUser || !changes) return settle();
@@ -131,6 +144,21 @@
         panel.style.visibility = "";
         settle();
       });
+    });
+  }
+
+  function settings() {
+    return fetch("/w/" + encodeURIComponent(tenant) + "/config", { credentials: "omit" }).then(function (response) {
+      if (!response.ok) throw new Error("unavailable");
+      return response.json();
+    });
+  }
+  function refresh() {
+    settings().then(fill, function () { /* keep what we already have */ }).then(function () {
+      if (active) return connect();  // only a shopper who opens the chat gets a session
+      problemBox.hidden = true;
+      panel.classList.remove("has-problem");
+      restart.hidden = true;
     });
   }
 
@@ -181,8 +209,7 @@
     }
 
     active = brand.state === "active";
-    text("[data-status]", active ? "Answers from our policies" : "Offline");
-    document.getElementById("head").classList.toggle("is-person", !active);
+    showStatus();
     each("[data-when-active]", function (node) { node.hidden = !active; });
     each("[data-when-offline]", function (node) { node.hidden = active; });
 
@@ -190,7 +217,7 @@
     var hours = brand.support_hours ? brand.support_hours + (zone ? " " + zone : "") : "";
     each("[data-hours-row]", function (node) { node.hidden = !hours; });
     text("[data-hours]", hours);
-    var email = brand.support_email;
+    var email = supportEmail = brand.support_email;
     each("[data-email-row]", function (node) { node.hidden = !email; });
     text("[data-email]", email);
     each("a[data-mailto]", function (link) { link.href = "mailto:" + email; });
@@ -225,11 +252,7 @@
     }
   });
 
-  fetch("/w/" + encodeURIComponent(tenant) + "/config", { credentials: "omit" })
-    .then(function (response) {
-      if (!response.ok) throw new Error("unavailable");
-      return response.json();
-    })
+  settings()
     .then(function (brand) {
       fill(brand);
       root.hidden = false;
