@@ -6,8 +6,9 @@
     "brand": "node scripts/brand.mjs",
     "studio": "remotion studio src/index.tsx",
     "typecheck": "tsc --noEmit",
-    "render": "remotion render src/index.tsx Hook out/hook.mp4 --crf=13 --log=error",
-    "sheet": "node scripts/sheet.mjs"
+    "render": "remotion render src/index.tsx Hook out/hook.mp4 --crf=13 --pixel-format=yuv420p --color-space=bt709 --log=error",
+    "sheet": "node scripts/sheet.mjs",
+    "music": "node scripts/music.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.549",

@@ -43,7 +43,7 @@
   },
   "headline": "Live chat that answers only from your policy.",
   "shout": "Your policy. Plain answers.",
-  "footer": "resolv-landing-xi.vercel.app",
+  "footer": "for Shopify",
   "intro": [
     "Returns",
     "Refunds",
@@ -76,7 +76,7 @@
     "Cancellations"
   ],
   "ends": "for Shopify",
-  "command": "$ open resolv-landing-xi.vercel.app",
+  "command": "How long does a refund take?",
   "rows": [
     {
       "title": "Policy only",

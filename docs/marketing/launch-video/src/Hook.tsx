@@ -52,15 +52,6 @@ const LogoTile = () => brand.logo.kind === 'badge'
 
 type P = { f: number; g: number; len: number }; // f: frames into the scene, g: frames into the film
 
-const Build = () => (
-  <Fill bg={color.canvas}>
-    {[-124, 124].map((d) => <div key={d} style={{ position: 'absolute', left: CX + d, top: 170, width: 2, height: 740, background: color.line }} />)}
-    {[-124, 124].map((d) => <div key={d} style={{ position: 'absolute', top: CY + d, left: 320, width: 1280, height: 2, background: color.line }} />)}
-    <At><LogoTile /></At>
-    <div style={{ ...named(fitName(66, 440), color.ink), ...middle, right: 1920 - CX + 180, top: CY }}>{brand.name}</div>
-    <div style={{ ...middle, left: CX + 184, top: CY, display: 'grid', gap: 13 }}>{brand.intro.map((w, i) => <span key={w} style={text(31, i ? color.faint : color.ink, i ? 500 : 600)}>{w}</span>)}</div>
-  </Fill>
-);
 const Field = () => (
   <Fill bg={color.canvas}>
     <div style={{ position: 'absolute', left: LEFT - 74, top: CY - 118, width: 1000, height: 236, borderRadius: 118, background: '#fff', boxShadow: '0 0 0 2px #0000000f, 0 14px 40px #0000000d' }} />
@@ -78,7 +69,7 @@ const Chips = () => (
 const Keys = () => {
   const own = Math.max(196, HALF * 2 + 30);
   return (
-    <Fill bg={dawn()}>
+    <Fill bg={color.accent}>
       <div style={{ ...middle, right: 1920 - CX - own / 2 - 20, top: CY, height: 248, padding: 20, boxSizing: 'border-box', borderRadius: 50, display: 'flex', gap: 16, background: '#141416', boxShadow: '0 0 0 2px #ffffff1f, 0 24px 60px #0000006b' }}>
         {brand.keys.map((k, i) => <div key={i} style={{ ...type(86), width: 190, borderRadius: 34, background: 'linear-gradient(#38383c, #2a2a2d)', boxShadow: 'inset 0 2px 0 #ffffff24, 0 6px 0 #0a0a0b', display: 'grid', placeItems: 'center' }}>{k}</div>)}
         <div style={{ width: own, borderRadius: 34, background: color.accent, boxShadow: `inset 0 2px 0 #ffffff4d, 0 6px 0 ${color.dark}` }} />
@@ -105,7 +96,7 @@ const Wave = ({ g, bright }: P & { bright?: boolean }) => {
 };
 const Marquee = ({ g }: P) => (
   <Fill bg={color.accent}>
-    {[-1, 1].map((side) => <div key={side} style={{ ...type(330, color.deep), position: 'absolute', whiteSpace: 'pre', top: side < 0 ? -170 : 890, left: side < 0 ? -520 - g * 4 : -1400 + g * 4 }}>{`${brand.domain}  `.repeat(5)}</div>)}
+    {[-1, 1].map((side) => <div key={side} style={{ ...type(330, color.deep), position: 'absolute', whiteSpace: 'pre', top: side < 0 ? -170 : 890, left: side < 0 ? -520 - g * 4 : -1400 + g * 4 }}>{`${brand.ends}  `.repeat(7)}</div>)}
   </Fill>
 );
 const Lines = ({ g }: P) => (
@@ -155,7 +146,7 @@ const List = ({ f, len }: P) => {
         return (
           <div key={i}>
             {row.icon && <At y={y}><Tile icon={row.icon} size={row.icon.includes('.') ? 176 : 136} {...tile(i > 2 ? i - 1 : i)} /></At>}
-            <div style={{ ...middle, left: x, top: y, display: 'grid', gap: 20 }}><span style={text(50, '#fff', 600)}>{row.title}</span><span style={text(fit(row.text, 36, 1880 - x, brand.fonts.body, 500), '#98989f')}>{row.text}</span></div>
+            <div style={{ ...middle, left: x, top: y, display: 'grid', gap: 20 }}><span style={text(56, '#fff', 600)}>{row.title}</span></div>
           </div>
         );
       })}
@@ -200,7 +191,7 @@ const Phone = ({ f }: P) => {
 /** The product so close that it fills the frame: its own first screen, tilted and lit in the brand colour. */
 const Closeup = ({ f, len }: P) => (
   <Fill bg={color.accent}>
-    <AbsoluteFill style={{ perspective: 1600 }}><Img src={file(brand.closeup)} style={{ position: 'absolute', left: -260, top: -240, width: 2440, maxWidth: 'none', transform: `rotateX(24deg) rotateZ(-9deg) scale(${1.12 + (0.05 * f) / len})`, filter: `grayscale(1) ${brand.dark ? 'invert(1) ' : ''}contrast(1.15)` }} /></AbsoluteFill>
+    <AbsoluteFill style={{ perspective: 1600 }}><Img src={file(brand.closeup)} style={{ position: 'absolute', left: -420, top: -240, width: 2440, maxWidth: 'none', transform: `rotateX(24deg) rotateZ(-9deg) scale(${1.12 + (0.05 * f) / len})`, filter: `grayscale(1) ${brand.dark ? 'invert(1) ' : ''}contrast(1.15)` }} /></AbsoluteFill>
     <AbsoluteFill style={{ background: color.accent, mixBlendMode: 'multiply' }} />
     <At><div style={{ width: 300, height: 300, borderRadius: 68, background: color.accent }} /></At>
   </Fill>
@@ -219,7 +210,7 @@ const Laptop = () => {
         <div style={{ position: 'absolute', left: 150, top: 72, width: inner, height: 740, borderRadius: 24, overflow: 'hidden', background: '#fff', boxShadow: '0 0 0 1px #0003, 0 34px 70px #0000008c' }}>
           <div style={{ height: 56, display: 'flex', alignItems: 'center', gap: 11, padding: '0 22px', background: '#f0f0f2' }}>
             {lights.map((k) => <span key={k} style={{ width: 16, height: 16, borderRadius: 8, background: k }} />)}
-            <span style={{ ...text(20, color.muted), margin: '0 auto', padding: '9px 90px', borderRadius: 10, background: '#fff', transform: 'translateX(-35px)' }}>{brand.domain}</span>
+            <span style={{ ...text(20, color.muted), margin: '0 auto', padding: '9px 90px', borderRadius: 10, background: '#fff', transform: 'translateX(-35px)' }}>{brand.name}</span>
           </div>
           <Split size={70} room={inner - 120} ink={color.ink} style={{ position: 'absolute', top: 106, width: '100%', textAlign: 'center', lineHeight: 1.12 }} second={color.onIsWhite ? color.accent : color.deep} />
           <Img src={file(brand.screen)} style={{ position: 'absolute', left: 90, top: 470, width: inner - 180, maxWidth: 'none', borderRadius: 14, boxShadow: '0 0 0 1px #e5e5e5' }} />
@@ -270,9 +261,9 @@ const Cards = ({ f }: P) => {
         const centre = r === 0 && k === 0;
         const x = CX + (k + (r ? 0.5 : 0)) * (CARD.w + CARD.gap) + (centre ? 0 : f * 3 - 20);
         const y = CY + r * (CARD.h + CARD.gap);
-        const roll = random(`${r}${i}${Math.floor(f / 4)}`);
+        const roll = random(`${r}${i}`);
         const skin = centre ? { bg: dark ? '#151517' : color.accent, ink: dark ? '#55555a' : color.dark } : skins(i)[Math.floor(roll * 3)];
-        if (r === 0 && !centre && Math.abs(x - CX) < CARD.w * 0.9) return null;
+        if (r === 0 && !centre && Math.abs(x - CX) < CARD.w * (x < CX ? 1.03 : 0.9)) return null; // never under the logo's card
         if (dark && !centre && roll > 0.42) {
           return roll > 0.78 ? null : <At key={`${r}${i}`} x={x} y={y}>{roll > 0.6 ? ripple(roll > 0.7 ? color.bright : '#77777d', 200) : <span style={{ ...text(fit(brand.words[i % 4], 42, 190), color.night, 600), padding: '12px 24px', background: roll > 0.5 ? color.bright : '#8e8e93' }}>{brand.words[i % 4]}</span>}</At>;
         }
@@ -318,19 +309,19 @@ const Name = ({ f }: P) => (
   </Fill>
 );
 
-const words = brand.words.map((w, i) => () => <Lockup bg={[color.accent, color.night, color.canvas, color.accent][i]} ink={[color.on, '#fff', color.ink, color.on][i]}>{w}</Lockup>);
+const words = brand.words.map((w, i) => () => <Lockup bg={[color.accent, color.pale, color.canvas, color.accent][i]} ink={[color.on, color.on, color.ink, color.on][i]}>{w}</Lockup>);
 const Dawn = () => <Fill bg={dawn()} />;
 /** Each scene, and what the pinned logo stands on there. null: the scene shows the logo in that spot itself. */
 const scenes: Record<SceneId, [scene: (p: P & { ascii: string[] }) => ReactNode, on: Ground | null]> = {
-  build: [Build, null], dawn: [Dawn, 'accent'], field: [Field, 'light'], chips: [Chips, 'light'], night: [() => <Lockup bg={color.night} wordmark>{brand.name}</Lockup>, 'dark'], keys: [Keys, 'accent'],
-  wave: [Wave, 'dark'], marquee: [Marquee, 'accent'], lines: [Lines, 'dark'], word1: [words[0], 'accent'], word2: [words[1], 'dark'], word3: [words[2], 'light'], word4: [words[3], 'accent'],
+  dawn: [Dawn, 'accent'], field: [Field, 'light'], chips: [Chips, 'light'], night: [() => <Lockup bg={color.night} wordmark>{brand.name}</Lockup>, 'dark'], keys: [Keys, 'accent'],
+  wave: [Wave, 'dark'], marquee: [Marquee, 'accent'], lines: [Lines, 'dark'], word1: [words[0], 'accent'], word2: [words[1], 'light'], word3: [words[2], 'light'], word4: [words[3], 'accent'],
   waveBright: [(p) => <Wave {...p} bright />, 'accent'], hills: [({ f, len }) => <Fill bg={color.deep}><Hills zoom={1.01 + (0.02 * f) / len} /></Fill>, 'accent'], words: [Words, 'accent'], orbit: [Orbit, 'dark'],
-  terminal: [Terminal, 'dark'], list: [List, 'dark'], ends: [() => <Lockup bg={color.accent} ink={color.on}>{brand.ends}</Lockup>, 'accent'], dock: [Dock, null], phone: [Phone, null], dawnAgain: [Dawn, 'accent'],
+  terminal: [Terminal, 'dark'], list: [List, 'dark'], ends: [() => <Lockup bg={color.accent} ink={color.on}>{brand.ends}</Lockup>, 'accent'], dock: [Dock, null], phone: [Phone, null],
   closeup: [Closeup, 'accent'], laptop: [Laptop, 'light'], tagline: [Tagline, 'dark'], ascii: [Ascii, 'accent'], cards: [Cards, 'dark'], strips: [Strips, 'accent'], name: [Name, 'dark'],
 };
 
 /** Which of the palette's accents a scene stands on: 0 is the brand colour, and the rest take turns. Without a palette they are all the brand colour. */
-const turns: Partial<Record<SceneId, number>> = { word4: 1, waveBright: 2, hills: 3, terminal: 1, dock: 3, phone: 2, dawnAgain: 1, closeup: 1, ascii: 2 };
+const turns: Partial<Record<SceneId, number>> = { word4: 1, waveBright: 2, hills: 3, terminal: 1, dock: 3, phone: 2, closeup: 1, ascii: 2 };
 
 export function Hook() {
   const g = useCurrentFrame();
