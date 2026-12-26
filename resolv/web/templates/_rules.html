@@ -1,0 +1,21 @@
+<form class="form" method="post" action="/app/knowledge/review/{{ found.id }}" data-once>
+  <input type="hidden" name="flow" value="{{ flow }}">
+  {% if answers and open_keys %}<div class="banner" role="alert"><span class="text">Answer the marked question{{ 's' if open_keys|length > 1 }} first.</span></div>{% endif %}
+  <p class="field-msg">{{ counts.found }} rules found. {{ counts.ask }} need your answer. Change anything that's wrong; nothing reaches the bot until you confirm.</p>
+  {% for t in topics %}
+  <div class="card"><div class="card-title"><span style="color:var(--ink);font-weight:600">{{ t.title }}</span></div>
+    {% macro line(r) %}
+      <div class="field k-rule{{ ' is-error' if r.key in open_keys }}">
+        <label class="field-label" for="{{ r.key }}">{{ r.question }}</label>
+        {% if r.state == "conflict" %}<p class="field-msg"><b>Your pages give different answers.</b> Pick one, or type the right one.</p>
+          {% for o in r.options %}<label class="k-pick"><input type="radio" name="pick:{{ r.key }}" value="{{ loop.index0 }}"><span><b>{{ o.value }}</b><small>“{{ o.quote }}” · {{ o.source }}</small></span></label>{% endfor %}{% endif %}
+        <input class="control" id="{{ r.key }}" name="{{ r.key }}" maxlength="400" placeholder="{{ r.example }}" value="{{ answers[r.key] if answers else (r.value if r.state == 'found' else '') }}">
+        {% if r.state == "found" and r.options %}<small class="field-msg">“{{ r.options[0].quote }}” · {{ r.options[0].source }}</small>{% endif %}
+      </div>
+    {% endmacro %}
+    {% for r in t.rules %}{{ line(r) }}{% endfor %}
+    {% if t.more %}<details class="more"><summary class="btn-link">Add {{ t.more|length }} more</summary>{% for r in t.more %}{{ line(r) }}{% endfor %}</details>{% endif %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary" type="submit" style="justify-self:start">These are my rules</button>
+</form>

@@ -1,0 +1,6 @@
+<div class="widget test-chat" data-chat>
+  <div class="w-head"><span class="avatar"><svg width="20" height="20"><use href="#mark"/></svg></span><div class="who"><b>{{ shell.brand }} · Test</b><span>Not shown to customers</span></div>
+    <button class="btn btn-outline btn-sm" type="button" data-chat-new>New conversation</button></div>
+  <div class="w-body" data-chat-body><div class="chips stacked" data-chat-suggest>{% for q in questions %}<button class="chip" type="button" data-ask="{{ q }}">{{ q }}</button>{% endfor %}</div></div>
+  <form class="w-foot" data-chat-form><div class="chatbar"><textarea rows="1" maxlength="500" placeholder="Ask like a shopper would…" aria-label="Question"></textarea><button class="send" type="submit" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div></form>
+</div>
