@@ -131,6 +131,14 @@ app.include_router(ops_router)
 app.include_router(widget_router)
 
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.gzip import GZipMiddleware
+from gateway.v3 import V3_STATIC
+
+app.mount(
+    "/_resolv/static",
+    GZipMiddleware(StaticFiles(directory=V3_STATIC), minimum_size=1000),
+    name="resolv-v3-static",
+)
 
 from gateway.routers.desk import router as desk_router
 app.include_router(desk_router)

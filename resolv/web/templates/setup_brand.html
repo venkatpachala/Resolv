@@ -1,0 +1,11 @@
+{% extends "_wizard.html" %}
+{% block body %}
+<form method="post" action="/app/brand" enctype="multipart/form-data" style="display:contents">
+<input type="hidden" name="flow" value="setup">
+<div class="body is-one"><div class="stack-4">
+  <div class="intro"><span class="eyebrow">Step 1 of 4</span><h2>Tell us about your brand</h2><p>Shoppers see this in the chat, and handoff emails use your support address.</p></div>
+  {% include "_brand_fields.html" %}
+</div></div>
+<div class="wizard-foot"><div class="right"><button class="btn btn-primary" type="submit">Continue</button></div></div>
+</form>
+{% endblock %}

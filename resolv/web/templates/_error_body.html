@@ -1,0 +1,19 @@
+{% set home = "/app" if owner else "/" %}
+<div class="err-page">
+{% if code == 404 %}
+  <span class="err-code">404</span>
+  <h2>We couldn't find that page.</h2>
+  <p>The link may be old, or the page was moved.</p>
+{% elif code == 500 %}
+  <span class="err-code">500</span>
+  <h2>Something went wrong on our side.</h2>
+  <p>{% if notified %}We've been notified. {% endif %}Please try again.</p>
+{% else %}
+  <h2>Something went wrong</h2>
+  <p>{{ error or "That didn't work." }}</p>
+{% endif %}
+  <div class="btn-row">
+  {% if code == 500 %}<a class="btn btn-primary" href="{{ request.url.path }}">Try again</a><a class="btn btn-outline" href="{{ home }}">Go to Home</a>
+  {% else %}<a class="btn btn-primary" href="{{ home }}">Go to Home</a>{% endif %}
+  </div>
+</div>

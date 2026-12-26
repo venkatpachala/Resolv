@@ -1,0 +1,12 @@
+{% include "_head.html" %}
+{% from "_ui.html" import ic %}
+<script src="/_resolv/static/js/welcome.js"></script>
+<div class="wiz"><div class="card">
+  <div class="wizard-top"><span class="brand"><svg width="22" height="22"><use href="#mark"/></svg><b>resolv</b></span><div class="btn-row"><a class="btn-link" href="/">Back to website</a><a class="btn-link" href="/app">Save and exit</a></div></div>
+  <div class="stepper">{% for label, href in [("Brand","/app/brand?setup=1"), ("Policies","/app/setup/policies"), ("Test","/app/setup/test"), ("Install","/app/setup/install")] %}
+    <a class="step {{ 'is-done' if loop.index0 < step else 'is-current' if loop.index0 == step }}"{% if loop.index0 < step %} href="{{ href }}"{% endif %}><span class="bar"></span><span class="lbl">{{ label }}</span></a>{% endfor %}</div>
+  {% block body %}{% endblock %}
+</div></div>
+<script src="/_resolv/static/js/ui.js?v={{ assets }}" defer></script>
+<script src="/_resolv/static/js/draft.js" defer></script>
+</body></html>

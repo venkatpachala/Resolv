@@ -1,0 +1,13 @@
+{% extends "_auth.html" %}
+{% block card %}
+<h1>You're already logged in</h1>
+<p class="lede">This browser is using <b>{{ email }}</b>.</p>
+<div class="form">
+  <a class="btn btn-primary btn-block" href="{{ console }}">Open console</a>
+  <form method="post" action="/logout"><input type="hidden" name="next" value="/signup">
+    <button class="btn btn-outline btn-block" type="submit">Create another account</button></form>
+  <form method="post" action="/logout"><input type="hidden" name="next" value="/login">
+    <button class="btn btn-ghost btn-block" type="submit">Log in with a different account</button></form>
+</div>
+<p class="alt">Creating or switching logs this browser out first. Your current account is kept.</p>
+{% endblock %}

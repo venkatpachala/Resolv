@@ -1,0 +1,13 @@
+{% set covered = cover | selectattr("ok") | list | length %}
+<div class="card"><div class="card-title"><span style="color:var(--ink);font-weight:600">Coverage check</span><span>{{ covered }} of {{ cover|length }} topics</span></div>
+  <ul class="check-list">{% for c in cover %}<li class="{{ '' if c.ok else 'is-miss' }}"><span class="mk">{% if c.ok %}<svg class="icon"><use href="#i-check"/></svg>{% else %}!{% endif %}</span>{{ c.title }}<span class="note">{{ 'Covered' if c.ok else 'Missing' }}</span></li>{% endfor %}</ul>
+  {% if missing %}<button class="btn btn-outline" type="button" data-open="missing">Answer {{ cover|length - covered }} missing topic{{ 's' if cover|length - covered != 1 }}</button>{% endif %}
+</div>
+{% if missing %}
+<dialog class="dialog is-wide" id="missing"><h3>Answer the missing topics</h3><p>A short answer is enough. You can edit it later in Knowledge.</p>
+  <form method="post" action="/app/knowledge/answers" class="form">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="dialog-scroll">{% for r in missing %}<div class="field"><label class="field-label" for="m-{{ r.key }}">{{ r.question }}</label><input class="control" id="m-{{ r.key }}" name="{{ r.key }}" maxlength="400" placeholder="{{ r.example }}"></div>{% endfor %}</div>
+    <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Save answers</button></div>
+  </form></dialog>
+{% endif %}

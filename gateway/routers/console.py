@@ -9,7 +9,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from controlplane.connections import list_cards, probe_connection, save_connection
@@ -44,6 +44,7 @@ from identity.session import create_customer_session
 from interactions.intelligence import IntelligenceError, case_timeline, list_interactions
 from sqlalchemy import select
 from workflows.approvals import ApprovalError, approve_task, list_tasks, reject_task
+from gateway.v3 import V3_STATIC
 
 router = APIRouter(tags=["console"])
 _TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
@@ -63,15 +64,19 @@ def _require(request: Request) -> str:
 
 def _render(request: Request, template: str, status_code: int = 200, **context) -> HTMLResponse:
     from security.browser import csrf
-    context.setdefault("csrf_proof", csrf(request.cookies.get(COOKIE_NAME, "")))
+    token = request.cookies.get(COOKIE_NAME)
+    context.setdefault("csrf_proof", csrf(token) if token else "")
     context.setdefault("error", request.query_params.get("error"))
     context.setdefault("section", "")
-    return _TEMPLATES.TemplateResponse(
+    response = _TEMPLATES.TemplateResponse(
         request,
         template,
         {"request": request, **context},
         status_code=status_code,
     )
+    if token:
+        response.headers["cache-control"] = "no-store"
+    return response
 
 
 def _wants_json(request: Request) -> bool:
@@ -127,8 +132,13 @@ def _client_ip(request: Request) -> str:
 
 
 @router.get("/", response_class=HTMLResponse)
-def home(request: Request):
-    return _render(request, "home.html")
+def home():
+    return FileResponse(V3_STATIC / "landing.html", media_type="text/html")
+
+
+@router.get("/enter", include_in_schema=False)
+def legacy_entry():
+    return RedirectResponse("/login", status_code=302)
 
 
 @router.get("/docs", response_class=HTMLResponse)
@@ -692,9 +702,9 @@ def terms_page(request: Request):
     return _render(request, "terms.html")
 
 
-@router.get("/pricing", response_class=HTMLResponse)
-def pricing_page(request: Request):
-    return _render(request, "pricing.html")
+@router.get("/pricing", include_in_schema=False)
+def pricing_page():
+    return RedirectResponse("/#pricing", status_code=302)
 
 
 @router.get("/status", response_class=HTMLResponse)

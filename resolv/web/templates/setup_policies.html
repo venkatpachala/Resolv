@@ -1,0 +1,43 @@
+{% extends "_wizard.html" %}
+{% from "_ui.html" import ic %}
+{% block body %}
+<div class="body"><div class="stack-4">
+  <div class="intro"><span class="eyebrow">Step 2 of 4</span><h2>Add your policies</h2><p>Paste them, import them from your store, or upload a PDF. Shoppers only get answers from what you add here.</p></div>
+  {% if problem %}<div class="banner" role="alert">{{ ic("alert") }}<span class="text">{{ problem }}</span></div>{% endif %}
+  {% if reading %}
+    <div class="card" id="reading" data-import="{{ reading }}" data-then="/app/setup/policies/review/{{ reading }}">
+      <ul class="check-list"><li class="is-wait"><span class="mk">…</span>Your policy pages<span class="note" data-state>Reading…</span></li></ul>
+      <span class="field-msg">We read public pages only. Nothing is changed on your store.</span></div>
+  {% else %}
+    <div class="seg" role="tablist">{% for key, label in [("paste","Paste text"), ("link","Import from store"), ("pdf","Upload PDF")] %}
+      <button type="button" role="tab" data-tab="{{ key }}" class="{{ 'is-active' if tab == key }}">{{ label }}</button>{% endfor %}</div>
+    <form class="form" id="paste-form" method="post" action="/app/knowledge/import" data-panel="paste" data-once {{ 'hidden' if tab != 'paste' }}>
+      <input type="hidden" name="kind" value="paste"><input type="hidden" name="flow" value="setup">
+      {% for key, label, optional in [("returns","Returns & refunds",False), ("shipping","Shipping",True)] %}
+      <div class="field"><label class="field-label" for="t-{{ key }}">{{ label }}{% if optional %} <span class="opt">Optional</span>{% endif %}</label>
+        <textarea class="control" id="t-{{ key }}" name="text_{{ key }}" rows="3" placeholder="Paste your {{ label|lower }} policy"></textarea></div>{% endfor %}
+      <details class="more"><summary class="btn-link">{{ ic("plus") }} Add Cancellation, Exchange, Contact or Other</summary>
+        {% for key in ["cancellation","exchange","contact","other"] %}<div class="field"><label class="field-label" for="t-{{ key }}">{{ key|capitalize }}</label>
+          <textarea class="control" id="t-{{ key }}" name="text_{{ key }}" rows="3"></textarea></div>{% endfor %}</details>
+    </form>
+    <form class="card" method="post" action="/app/knowledge/import" data-panel="link" data-once {{ 'hidden' if tab != 'link' }}>
+      <input type="hidden" name="kind" value="link"><input type="hidden" name="flow" value="setup">
+      <div class="field"><label class="field-label" for="link">Store address</label>
+        <div style="display:flex;gap:var(--space-2)"><input class="control" id="link" name="link" value="{{ typed.link }}" placeholder="mybrand.com" required><button class="btn btn-primary" style="flex:none">Import policies</button></div>
+        <span class="field-msg">We read your store's public policy pages. Nothing is changed on your store.</span></div>
+      {% if pages %}<ul class="check-list">{% for p in pages %}<li><span class="mk">{{ ic("check") }}</span>{{ p.title }}<span class="note">{{ p.source }}</span></li>{% endfor %}</ul>{% endif %}
+    </form>
+    <form class="form" method="post" action="/app/knowledge/import" enctype="multipart/form-data" data-panel="pdf" data-once {{ 'hidden' if tab != 'pdf' }}>
+      <input type="hidden" name="kind" value="pdf"><input type="hidden" name="flow" value="setup">
+      {% include "_drop.html" %}
+      <button class="btn btn-primary" type="submit" style="justify-self:start">Read this PDF</button>
+    </form>
+  {% endif %}
+</div>
+{% set next = "/app/setup/policies" %}{% include "_coverage.html" %}
+</div>
+<div class="wizard-foot"><a class="btn btn-outline" href="/app/brand?setup=1">{{ ic("back") }} Back</a>
+  <div class="right"><a class="btn-link" href="/app/setup/test">Skip for now</a>
+  {% if not reading and tab == "paste" %}<button class="btn btn-primary" type="submit" form="paste-form" data-continue{% if cover | selectattr("ok") | list %} data-next="/app/setup/test"{% endif %}>Continue</button>
+  {% elif cover | selectattr("ok") | list %}<a class="btn btn-primary" href="/app/setup/test">Continue</a>{% else %}<button class="btn btn-primary" disabled>Continue</button>{% endif %}</div></div>
+{% endblock %}

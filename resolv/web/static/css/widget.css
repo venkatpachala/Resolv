@@ -1,0 +1,77 @@
+/* Page-level layout for the widget inside its frame. The parts themselves come from chat.css,
+   which is the shopper design (docs/product-design/v3/screens/1-shopper). */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+[hidden] { display: none !important; }
+
+.dock { position: fixed; right: 24px; bottom: 24px; display: flex; align-items: center; gap: var(--space-3); }
+.dock.is-left { right: auto; left: 24px; flex-direction: row-reverse; }
+/* Open: the window sits above the button, which stays put and closes it again */
+.dock.is-open { flex-direction: column-reverse; align-items: flex-end; }
+.dock.is-open.is-left { align-items: flex-start; }
+.launcher.bounce { animation: bounce 520ms ease-out; }
+@keyframes bounce { 0%, 100% { translate: 0 0; } 30% { translate: 0 -14px; } 55% { translate: 0 0; } 75% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .launcher.bounce { animation: none; } }
+.genie { position: absolute; pointer-events: none; }
+.genie > div { position: fixed; overflow: hidden; transform-origin: 0 0; }
+.dock .widget { width: 400px; max-width: calc(100vw - 48px); height: min(680px, calc(100vh - 120px)); animation: none; }
+.dock .widget:focus { outline: none; }
+.nudge { border: 0; font-family: inherit; cursor: pointer; white-space: nowrap; }
+
+/* The brand's colour fills the button and avatar; its logo, if it has one, sits on a white disc inside */
+.launcher { background: var(--brand, var(--ink)); color: var(--on-brand, var(--lime)); }
+.avatar { background: var(--brand, var(--ink)); color: var(--on-brand, var(--lime)); }
+.launcher.has-logo img, .avatar.has-logo img { border-radius: 50%; object-fit: contain; background: #fff; }
+.launcher.has-logo img { width: 42px; height: 42px; padding: 4px; }
+.avatar.has-logo img { width: 30px; height: 30px; padding: 2px; }
+
+.offline-card .btn { text-align: center; text-decoration: none; justify-content: center; }
+.notice a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.notice a:hover { text-decoration: underline; }
+.notice .hours { display: block; color: var(--muted); }
+.w-body .spacer { flex: 1; }
+.dock .w-body { gap: var(--space-3); scrollbar-width: thin; }
+.dock .chips.stacked { gap: 6px; }
+.dock .chips.stacked .chip { height: 40px; flex: none; }
+.greet .fine { font-size: 12px; color: var(--muted); margin-top: var(--space-1); }
+.greet .fine a { color: var(--ink-800); }
+
+/* The shop's page is phone sized: fill the screen, close button only */
+.is-phone .dock.is-open { inset: 0; }
+.is-phone .dock.is-open .widget { width: 100%; max-width: none; height: 100%; border-radius: 0; box-shadow: none; }
+.is-phone #minimise { display: none; }
+/* No room for the button under a full screen window; it stays in the corner, unseen, for the effect to aim at */
+.is-phone .dock.is-open .launcher { position: absolute; right: 20px; bottom: 20px; visibility: hidden; }
+.is-phone .w-foot { padding-bottom: var(--space-5); }
+.is-phone .chatbar textarea { font-size: 16px; }
+
+/* Session problems take the body's place; a new conversation is confirmed first */
+.dock .widget { position: relative; }
+.widget.has-problem [data-when-active] { display: none !important; }
+.problem-action { align-self: flex-start; }
+#problem .fine { font-size: 13px; color: var(--muted); }
+#problem .fine a { color: var(--ink); font-weight: 600; }
+.confirm { position: absolute; inset: 0; z-index: 2; display: grid; align-content: end; padding: var(--space-4); background: rgba(15, 15, 15, .4); }
+.confirm .sheet { display: grid; gap: var(--space-2); padding: var(--space-5); background: var(--paper); border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+.confirm h4 { margin: 0; font: 600 16px/1.3 var(--font-sans); color: var(--ink); }
+.confirm p { margin: 0 0 var(--space-2); font-size: 14px; color: var(--muted); }
+.confirm .btn { justify-content: center; }
+
+/* The conversation replaces the greeting once there is one */
+.widget.has-messages .w-body > .greet, .widget.has-messages .w-body > .chips,
+.widget.has-messages .w-body > .spacer, .widget.has-messages .w-body > .notice { display: none; }
+#problem .greet, [data-when-offline] > .greet { display: grid !important; }
+.log { display: flex; flex-direction: column; gap: var(--space-4); }
+.log:empty { display: none; }
+.log .msg { flex: none; }
+.log .bubble { white-space: pre-line; }
+.note { font-size: 13px; color: var(--muted); text-align: center; }
+.linkish { border: 0; background: none; padding: 0 2px; font: 600 12.5px var(--font-sans); color: var(--ink); text-decoration: underline; cursor: pointer; }
+.failed-row { flex-wrap: wrap; }
+.failed-row .linkish { margin-left: var(--space-1); }
+.linkish:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.chatbar textarea { overflow-y: hidden; }
+
+/* A team reply carries a name above it; the buttons under an answer keep their size */
+.from-person .stack { display: grid; gap: 6px; min-width: 0; justify-items: start; }
+.log .followups, .log .notice, .log .divider { flex: none; }
+.followups a.chip { text-decoration: none; display: inline-flex; align-items: center; }

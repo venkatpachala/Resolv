@@ -1,0 +1,6 @@
+{% extends "_console.html" %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">What the bot knows</span><h1>Reading your policies</h1><p>This takes about half a minute.</p></div></div>
+<div class="k-add"><div class="card" id="reading" data-import="{{ import_id }}" data-then="/app/knowledge/review/{{ import_id }}">
+  <ul class="check-list"><li class="is-wait"><span class="mk">…</span>Your policy pages<span class="note" data-state>Reading…</span></li></ul></div></div>
+{% endblock %}

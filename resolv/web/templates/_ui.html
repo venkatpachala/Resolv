@@ -1,0 +1,2 @@
+{% macro ic(name) %}<svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{% macro toast(text) %}<div class="toast-stack" data-toast><div class="toast" role="status"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>{{ text }}{{ caller() if caller else "" }}</div></div>{% endmacro %}
