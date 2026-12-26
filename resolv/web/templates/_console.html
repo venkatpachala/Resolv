@@ -1,27 +1,38 @@
 {% include "_head.html" %}
+{% from "_ui.html" import ic %}
 <script src="/_resolv/static/js/welcome.js"></script>
 <div class="console">
 <aside class="side">
-  <a class="brand" href="/app"><svg width="28" height="28"><use href="#mark"/></svg><b>Resolv</b></a>
+  <a class="brand" href="/app"><svg width="28" height="28"><use href="#mark"/></svg><b>resolv</b></a>
+  <div class="store"><span class="avatar">{{ shell.initial }}</span><span class="store-name">{{ shell.brand }}</span><span class="bot{{ ' is-paused' if shell.state != 'live' }}">{{ shell.state_label }}</span></div>
   <nav class="nav" aria-label="Main">
-    <a href="/app" class="{{ 'is-active' if section == 'home' }}" title="Home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
-    <a href="/app/inbox" title="Inbox"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span></a>
-    <a href="/app/knowledge" class="{{ 'is-active' if section == 'knowledge' }}" title="Knowledge"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Knowledge</span></a>
-    <a href="/app/sandbox" title="Test"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg><span>Test</span></a>
-    <a href="/app/install" title="Install"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>Install</span></a>
-    <a href="/app/brand" class="{{ 'is-active' if section in ('brand', 'connections', 'account') }}" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>
+    {% for key, href, icon, label in [("home","/app","home","Home"), ("inbox","/app/inbox","inbox","Inbox"), ("knowledge","/app/knowledge","book","Knowledge"), ("test","/app/test","flask","Test"), ("install","/app/install","code","Install"), ("settings","/app/brand","gear","Settings")] %}
+    <a href="{{ href }}" title="{{ label }}" class="{{ 'is-active' if section == key or (key == 'settings' and section in ('brand','connections','account')) }}">{{ ic(icon) }}<span>{{ label }}</span></a>
+    {% endfor %}
   </nav>
   <div class="side-foot">
-    <a class="btn btn-ghost btn-sm" href="/" title="Back to website"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>Back to website</span></a>
-    <form method="post" action="/logout"><button class="btn btn-ghost btn-sm" type="submit" title="Log out"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span>Log out</span></button></form>
+    <a class="help" href="/docs">{{ ic("help") }}<span>Help &amp; docs</span></a>
+    <details class="me-menu">
+      <summary class="me"><span class="avatar">{{ shell.person[:2] | upper }}</span><div><b>{{ shell.person }}</b><span>{{ shell.email }}</span></div></summary>
+      <div class="menu">
+        <div class="menu-head"><b>{{ shell.person }}</b><span>{{ shell.email }}</span></div>
+        <a class="menu-item" href="/app/account">{{ ic("user") }}Account settings</a>
+        <a class="menu-item" href="/docs">{{ ic("help") }}Help &amp; docs</a>
+        <a class="menu-item" href="/">{{ ic("back") }}<span>Back to website</span></a>
+        <hr>
+        <form method="post" action="/logout"><button class="menu-item" type="submit" title="Log out">{{ ic("logout") }}<span>Log out</span></button></form>
+      </div>
+    </details>
   </div>
 </aside>
 <main class="main">
+{% if shell.state == "paused" %}<div class="banner is-paused flash">{{ ic("pause") }}<span class="text"><b>The bot is paused.</b> Shoppers see your support email instead of answers.</span>
+  <form method="post" action="/app/bot/resume"><button class="btn btn-accent btn-sm">Resume</button></form></div>{% endif %}
 {% if section in ('brand', 'connections', 'account') %}
 <div class="page-head"><div class="t"><span class="eyebrow">Your brand</span><h1>Settings</h1></div></div>
 <div class="settings">
 <nav class="subnav" aria-label="Settings">
-  <a class="{{ 'is-active' if section == 'brand' }}" href="/app/brand">Brand</a>
+  <a class="{{ 'is-active' if section == 'brand' }}" href="/app/brand">Brand &amp; widget</a>
   <a class="{{ 'is-active' if section == 'connections' }}" href="/app/connections">Connections</a>
   <a class="{{ 'is-active' if section == 'account' }}" href="/app/account">Account</a>
 </nav>
@@ -34,6 +45,7 @@
 {% endif %}
 </main>
 </div>
+<script src="/_resolv/static/js/ui.js?v={{ assets }}" defer></script>
 <script src="/_resolv/static/js/draft.js" defer></script>
 <script src="/_resolv/static/js/logout-confirm.js" defer></script>
 </body></html>

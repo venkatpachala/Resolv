@@ -95,3 +95,73 @@ textarea.k-body { min-height: 420px; }
 @media (max-width: 1024px) { .k-page { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) { .k-confirm .btn { padding-inline: 14px; font-size: 14px; } .k-page .table :is(th, td):is(:nth-child(2), :nth-child(4)) { display: none; } .k-page .table :is(th, td) { padding-inline: var(--space-3); } }
 @media (max-width: 480px) { .k-confirm .btn-ghost { display: none; } }
+/* ---- v3 brand owner screens ---------------------------------------------------------------- */
+[hidden] { display: none !important; }
+/* Setup wizard: one wide card on the canvas */
+.wiz { min-height: 100vh; background: var(--canvas); display: grid; place-items: start center; padding: 28px var(--space-4) var(--space-6); }
+.wiz > .card { width: min(960px, 100%); padding: var(--space-6) var(--space-7); gap: var(--space-5); }
+.wiz .wizard-top .brand { display: flex; align-items: center; gap: 8px; }
+.wiz .body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+.wiz .body.is-one { grid-template-columns: minmax(0, 1fr); }
+.wiz .intro { display: grid; gap: var(--space-2); }
+.wiz .intro h2 { font-size: 34px; }
+.wiz .intro p { color: var(--muted); }
+.wiz .fields { display: grid; gap: var(--space-4); }
+.wiz .fields.two, .fields.two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+.stack-4 { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+.btn.is-disabled { pointer-events: none; opacity: .45; }
+a.btn { text-decoration: none; }
+.more > summary { list-style: none; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; justify-self: start; margin-bottom: var(--space-3); }
+.more .field { margin-bottom: var(--space-3); }
+.seg a, .seg label { height: 34px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: var(--r-pill); text-decoration: none; color: var(--muted); cursor: pointer; font: 500 14px/1 var(--font-button); }
+.seg a.is-active, .seg label.is-active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
+.seg label input { position: absolute; opacity: 0; width: 1px; }
+.drop { cursor: pointer; position: relative; }
+.drop-input { position: absolute; width: 1px; height: 1px; opacity: 0; bottom: 12px; left: 50%; }
+.drop:focus-within { border-color: var(--ink); }
+a.tab, a.row { text-decoration: none; color: inherit; }
+/* Dialogs, drawer, menus and toasts */
+dialog.dialog { border: 0; margin: auto; max-height: calc(100vh - 48px); overflow: auto; color: var(--body, inherit); }
+dialog.dialog::backdrop { background: rgba(15, 15, 15, .42); }
+dialog.dialog:not([open]) { display: none; }
+dialog.dialog.is-drawer { margin: 0 0 0 auto; height: 100vh; max-height: 100vh; width: min(420px, 100%); border-radius: 0; padding: 0; grid-template-rows: auto 1fr; }
+.dialog-scroll { display: grid; gap: var(--space-3); max-height: 46vh; overflow: auto; padding: 2px; }
+.version-text { white-space: pre-wrap; font-size: 13px; }
+.row-menu, .me-menu { display: inline-block; position: relative; }
+.row-menu summary, .me-menu summary { list-style: none; cursor: pointer; }
+.row-menu summary::-webkit-details-marker, .me-menu summary::-webkit-details-marker { display: none; }
+.row-menu .menu { position: absolute; right: 0; top: 100%; z-index: 30; width: 210px; text-align: left; }
+.me-menu { display: block; }
+.me-menu .menu { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 30; width: 236px; }
+.me-menu .menu-head { display: grid; padding: var(--space-3); font-size: 13px; overflow-wrap: anywhere; }
+.menu .menu-item { display: flex; gap: var(--space-2); align-items: center; width: 100%; border: 0; background: none; cursor: pointer; text-decoration: none; color: inherit; font: inherit; }
+.k-acts form { display: inline; }
+.table td b { color: var(--ink); font-weight: 500; }
+.editor textarea.text { width: 100%; border: 0; resize: vertical; font: inherit; min-height: 320px; }
+.store .store-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me div { min-width: 0; } .me div span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-foot .help { display: flex; gap: var(--space-2); align-items: center; text-decoration: none; }
+/* Test, install, inbox, settings */
+.test-wrap { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.test-wrap .test-chat, .wiz .test-chat { height: 500px; width: 100%; max-width: 400px; }
+button.btn-link { border: 0; background: none; padding: 0; cursor: pointer; justify-self: start; }
+.test-chat .w-body { overflow: auto; }
+.test-chat .send:not(:disabled) { cursor: pointer; }
+.retrieved .chunk { white-space: pre-wrap; }
+.thread .empty { margin: auto; }
+.preview-pane { display: grid; justify-items: end; gap: var(--space-3); }
+.preview-pane.left { justify-items: start; }
+.preview-pane .widget { height: auto; width: min(300px, 100%); }
+.preview-pane [data-preview-colour] { background: var(--brand-colour, #0F0F0F); color: #fff; }
+.savebar { position: sticky; bottom: var(--space-4); justify-self: center; z-index: 20; }
+.danger-zone { border: 1.5px solid var(--ink); }
+@media (max-width: 900px) { .wiz .body, .test-wrap, .wiz .fields.two, .fields.two { grid-template-columns: minmax(0, 1fr); } .wiz > .card { padding: var(--space-5) var(--space-4); } .step .lbl { font-size: 12px; } }
+@media (max-width: 1024px) { .side-foot .help span, .me > div, .store .store-name, .store .bot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.home-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+@media (max-width: 900px) {
+  .home-grid, .main .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .main .grid-2 > *, .main .split > *, .page-head > *, .hero-card { min-width: 0; }
+  .main .split.home-grid { grid-template-columns: minmax(0, 1fr); }
+  .main .page-head, .main .banner, .main .hero-card, .main .todo li { flex-wrap: wrap; }
+  .code, .snippet { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+}

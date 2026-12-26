@@ -128,9 +128,22 @@ class PolicyVersionRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class SetupRow(Base):
+    """What the setup steps and settings need to remember and nothing else holds."""
+
+    __tablename__ = "resolv_setup"
+
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tested_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    installed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    greeting: Mapped[str] = mapped_column(String(140), default="")
+    position: Mapped[str] = mapped_column(String(8), default="right")
+    dismissed: Mapped[str] = mapped_column(Text, default="[]")  # JSON: unanswered questions the owner dismissed
+
+
 _TABLES = [OwnerSessionRow.__table__, AttemptRow.__table__, PasswordResetRow.__table__,
            OAuthStateRow.__table__, BrandProfileRow.__table__, PolicyImportRow.__table__,
-           PolicyRow.__table__, PolicyVersionRow.__table__]
+           PolicyRow.__table__, PolicyVersionRow.__table__, SetupRow.__table__]
 
 
 # Columns added after a table first shipped: (table, column, SQL type and default).
@@ -143,7 +156,8 @@ _LATER_COLUMNS = [
     ("resolv_brand_profiles", "logo_name", "VARCHAR(255) DEFAULT '' NOT NULL"),
 ]
 _TENANT_LOCKED = [BrandProfileRow.__tablename__, PolicyImportRow.__tablename__,
-                  PolicyRow.__tablename__, PolicyVersionRow.__tablename__]
+                  PolicyRow.__tablename__, PolicyVersionRow.__tablename__,
+                  SetupRow.__tablename__]
 
 
 def missing_schema() -> list[str]:

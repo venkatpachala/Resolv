@@ -47,6 +47,10 @@ def render(request: Request, template: str, status_code: int = 200, **context) -
     context.setdefault("owner", getattr(request.state, "owner", None))
     context.setdefault("turnstile_site_key", config.turnstile_site_key())
     context.setdefault("google_on", config.google_configured())
+    if context["owner"] is not None:
+        from resolv.web.shell import shell
+
+        context.setdefault("shell", shell(context["owner"]))
     return templates.TemplateResponse(request, template, {"request": request, **context}, status_code=status_code)
 
 

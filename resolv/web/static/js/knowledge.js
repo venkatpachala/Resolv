@@ -11,15 +11,6 @@
     };
     setTimeout(ask, 1200);
   }
-  document.querySelectorAll("form[data-once]").forEach(function (form) {
-    form.addEventListener("submit", function () {
-      var b = form.querySelector("button[type=submit]");
-      setTimeout(function () { b.disabled = true; }, 0);
-    });
-  });
-  window.addEventListener("pageshow", function () {
-    document.querySelectorAll("form[data-once] button[type=submit]").forEach(function (b) { b.disabled = false; });
-  });
   document.querySelectorAll("[data-confirm]").forEach(function (b) {
     b.addEventListener("click", function (e) { if (!confirm(b.dataset.confirm)) e.preventDefault(); });
   });
