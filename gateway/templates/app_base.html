@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block theme %}app{% endblock %}
 {% block nav %}
+<a href="/">← Back to website</a>
+<a href="/app">Home</a>
 <a href="/app/inbox" {% if section == "inbox" %}aria-current="page"{% endif %}>Inbox</a>
 <a href="/app/approvals" {% if section == "approvals" %}aria-current="page"{% endif %}>Approvals</a>
 <a href="/app/sandbox" {% if section == "sandbox" %}aria-current="page"{% endif %}>Sandbox</a>
@@ -8,4 +10,7 @@
 <a href="/app/connections" {% if section == "connections" %}aria-current="page"{% endif %}>Connections</a>
 <a href="/app/install" {% if section == "install" %}aria-current="page"{% endif %}>Install</a>
 <form method="post" action="/logout" style="margin:0"><button class="ghost" type="submit">Sign out</button></form>
+<script src="/_resolv/static/js/draft.js" defer></script>
+<script src="/_resolv/static/js/logout-confirm.js" defer></script>
+<script src="/_resolv/static/js/welcome.js"></script>
 {% endblock %}

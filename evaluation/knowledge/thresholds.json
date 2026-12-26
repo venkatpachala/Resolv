@@ -1,0 +1,20 @@
+{
+  "about": "Best retrieval numbers reached so far on evaluation/knowledge/dataset.json (BM25 path, no embeddings, final_k=4). A run worse on any number fails CI. Raise with: uv run --frozen python -m evaluation.knowledge.ratchet --update",
+  "baseline": "2026-12-24",
+  "updated": "2026-12-24",
+  "metrics": {
+    "direct.hit@1": {"value": 0.647, "better": "higher"},
+    "direct.hit@4": {"value": 0.941, "better": "higher"},
+    "direct.mrr": {"value": 0.775, "better": "higher"},
+    "direct.miss": {"value": 0.059, "better": "lower"},
+    "paraphrase.hit@1": {"value": 0.182, "better": "higher"},
+    "paraphrase.hit@4": {"value": 0.273, "better": "higher"},
+    "paraphrase.mrr": {"value": 0.227, "better": "higher"},
+    "paraphrase.miss": {"value": 0.727, "better": "lower"},
+    "all_answerable.hit@1": {"value": 0.464, "better": "higher"},
+    "all_answerable.hit@4": {"value": 0.679, "better": "higher"},
+    "all_answerable.mrr": {"value": 0.56, "better": "higher"},
+    "all_answerable.miss": {"value": 0.321, "better": "lower"},
+    "unanswerable.false_evidence_rate": {"value": 0.375, "better": "lower"}
+  }
+}

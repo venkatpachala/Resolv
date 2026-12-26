@@ -1,0 +1,20 @@
+{% extends "_console.html" %}
+{% from "_ui.html" import ic, toast %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow"><a href="/app/knowledge">Knowledge</a> · {{ policy.title }}</span><h1>{{ policy.title }}</h1><p>v{{ policy.version }} · {{ 'live' if policy.live else 'deleted' }} · updated {{ policy.updated }}</p></div>
+  <div class="btn-row"><button class="btn btn-outline" type="button" data-open="history">{{ ic("history") }} Version history</button></div></div>
+{% if problem %}<div class="banner flash" role="alert"><span class="text">{{ problem }}</span></div>{% endif %}
+<form class="editor" method="post" action="/app/knowledge/policy/{{ policy.id }}" data-unsaved>
+  <textarea class="text" name="body" rows="14" aria-label="Policy text">{{ body }}</textarea>
+  <div class="foot"><span>Saving creates v{{ policy.version + 1 }}. v{{ policy.version }} stays in history.</span><div class="btn-row"><a class="btn btn-ghost btn-sm" href="/app/knowledge">Cancel</a><button class="btn btn-primary btn-sm">Save changes</button></div></div>
+</form>
+<dialog class="dialog is-drawer" id="history"{% if history %} data-autoopen{% endif %}>
+  <div class="drawer-head"><h3>Version history · {{ policy.title }}</h3><button class="btn btn-ghost btn-icon btn-sm" type="button" data-close aria-label="Close">{{ ic("x") }}</button></div>
+  <div class="drawer-body">{% for v in policy.versions %}
+    <div class="version{{ ' is-live' if v.number == policy.version and policy.live }}"><div class="top">v{{ v.number }} {% if v.number == policy.version and policy.live %}<span class="badge badge-live">Live</span>{% else %}<button class="btn btn-outline btn-sm" type="button" data-open="restore-{{ v.number }}">Restore</button>{% endif %}</div>
+      <small>{{ v.when }} · {{ v.note }}</small><details><summary class="btn-link">Read it</summary><p class="version-text">{{ v.body }}</p></details></div>{% endfor %}</div>
+</dialog>
+{% for v in policy.versions %}<dialog class="dialog" id="restore-{{ v.number }}"><h3>Restore v{{ v.number }}?</h3><p>v{{ v.number }} becomes the live version. v{{ policy.version }} is kept in history.</p>
+  <form method="post" action="/app/knowledge/policy/{{ policy.id }}/restore/{{ v.number }}" class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Restore v{{ v.number }}</button></form></dialog>{% endfor %}
+{% if notice == "saved" %}{{ toast("Saved as v" ~ policy.version) }}{% elif notice == "restored" %}{{ toast("Version restored") }}{% endif %}
+{% endblock %}

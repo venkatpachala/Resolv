@@ -1,0 +1,8 @@
+{% extends "_console.html" %}
+{% from "_ui.html" import ic %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">Try it</span><h1>Test the bot</h1><p>Ask like a shopper. Answers come from your live policies.</p></div>
+  <div class="btn-row"><button class="btn btn-outline" type="button" data-chat-new>New conversation</button></div></div>
+<div class="banner is-test flash">{{ ic("flask") }}<span class="text">Test mode. Conversations here aren't shown to customers or counted.</span></div>
+<div class="test-wrap">{% include "_chat.html" %}<div class="retrieved" data-passages hidden></div></div>
+{% endblock %}

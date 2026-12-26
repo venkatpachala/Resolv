@@ -1,0 +1,4 @@
+{% extends "_console.html" if owner else "_auth.html" %}
+{% block error %}{% endblock %}
+{% block card %}{% include "_error_body.html" %}{% endblock %}
+{% block main %}<div class="card" style="margin-top:80px">{% include "_error_body.html" %}</div>{% endblock %}

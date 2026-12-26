@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resolv · Actions and inputs</title>
+<link rel="stylesheet" href="../foundations/tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="actions.css">
+<link rel="stylesheet" href="inputs.css">
+<style>
+  .m2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-5); align-items: start; }
+  .m2 .colname { margin-bottom: var(--space-2); }
+  .stack { display: grid; gap: var(--space-3); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+</defs></svg>
+<main class="sheet">
+  <header class="sheet-head">
+    <span class="eyebrow">Components · Batch 2</span>
+    <h1>Actions and inputs</h1>
+    <p>Every button and every field Resolv uses, in every state. Screens only ever use these, so a button looks and behaves the same in the widget, the console and the ops tools.</p>
+  </header>
+
+  <section class="group">
+    <h2>Buttons</h2>
+    <p>Ink is the main action, one per view. Lime is for sending. Outline is the safe second choice. Danger is outlined ink, and its label always says what will happen.</p>
+    <div class="matrix" style="grid-template-columns:110px repeat(6,1fr)"><div class="colname"></div><div class="colname">Default</div><div class="colname">Hover</div><div class="colname">Pressed</div><div class="colname">Focus</div><div class="colname">Loading</div><div class="colname">Disabled</div><div class="rowname">Primary</div><div><button class="btn btn-primary">Save changes</button></div><div><button class="btn btn-primary is-hover">Save changes</button></div><div><button class="btn btn-primary is-pressed">Save changes</button></div><div><button class="btn btn-primary is-focus">Save changes</button></div><div><button class="btn btn-primary is-loading">Save changes</button></div><div><button class="btn btn-primary is-disabled">Save changes</button></div><div class="rowname">Accent</div><div><button class="btn btn-accent">Send message</button></div><div><button class="btn btn-accent is-hover">Send message</button></div><div><button class="btn btn-accent is-pressed">Send message</button></div><div><button class="btn btn-accent is-focus">Send message</button></div><div><button class="btn btn-accent is-loading">Send message</button></div><div><button class="btn btn-accent is-disabled">Send message</button></div><div class="rowname">Outline</div><div><button class="btn btn-outline">Talk to a person</button></div><div><button class="btn btn-outline is-hover">Talk to a person</button></div><div><button class="btn btn-outline is-pressed">Talk to a person</button></div><div><button class="btn btn-outline is-focus">Talk to a person</button></div><div><button class="btn btn-outline is-loading">Talk to a person</button></div><div><button class="btn btn-outline is-disabled">Talk to a person</button></div><div class="rowname">Ghost</div><div><button class="btn btn-ghost">Cancel</button></div><div><button class="btn btn-ghost is-hover">Cancel</button></div><div><button class="btn btn-ghost is-pressed">Cancel</button></div><div><button class="btn btn-ghost is-focus">Cancel</button></div><div><button class="btn btn-ghost is-loading">Cancel</button></div><div><button class="btn btn-ghost is-disabled">Cancel</button></div><div class="rowname">Danger</div><div><button class="btn btn-danger">Delete document</button></div><div><button class="btn btn-danger is-hover">Delete document</button></div><div><button class="btn btn-danger is-pressed">Delete document</button></div><div><button class="btn btn-danger is-focus">Delete document</button></div><div><button class="btn btn-danger is-loading">Delete document</button></div><div><button class="btn btn-danger is-disabled">Delete document</button></div><div class="rowname">Link</div><div><button class="btn btn-link">View source</button></div><div><button class="btn btn-link is-hover">View source</button></div><div><button class="btn btn-link is-pressed">View source</button></div><div><button class="btn btn-link is-focus">View source</button></div><div class="label-mono">n/a</div><div><button class="btn btn-link is-disabled">View source</button></div></div>
+  </section>
+
+  <section class="group">
+    <h2>Sizes and icons</h2>
+    <div class="cols" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="stack"><span class="label-mono">Default · 44</span><div class="btn-row"><button class="btn btn-primary">Continue <svg class="icon"><use href="#i-arrow"/></svg></button><button class="btn btn-outline"><svg class="icon"><use href="#i-plus"/></svg> Add document</button></div></div>
+      <div class="stack"><span class="label-mono">Small · 34</span><div class="btn-row"><button class="btn btn-primary btn-sm">Approve</button><button class="btn btn-outline btn-sm">Decline</button><button class="btn btn-ghost btn-sm">Skip</button></div></div>
+      <div class="stack"><span class="label-mono">Icon only</span><div class="btn-row"><button class="btn btn-primary btn-icon" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button><button class="btn btn-outline btn-icon" aria-label="Attach"><svg class="icon"><use href="#i-clip"/></svg></button><button class="btn btn-ghost btn-icon" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button><button class="btn btn-ghost btn-icon btn-sm" aria-label="Close"><svg class="icon icon-sm"><use href="#i-x"/></svg></button></div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Text fields</h2>
+    <p>Labels sit above. Hints sit below and turn into the error message, so the layout never jumps. Errors use a dark outline and a "!" mark, never red.</p>
+    <div class="m2">
+      <div><div class="colname">Empty</div><div class="field"><label class="field-label">Work email</label><input class="control" placeholder="you@yourstore.com"><span class="field-msg">We send the sign-in link here.</span></div></div>
+      <div><div class="colname">Focus</div><div class="field"><label class="field-label">Work email</label><input class="control is-focus" value="maya@junip"><span class="field-msg">We send the sign-in link here.</span></div></div>
+      <div><div class="colname">Filled</div><div class="field"><label class="field-label">Work email</label><input class="control" value="maya@juniperandco.com"><span class="field-msg">We send the sign-in link here.</span></div></div>
+      <div><div class="colname">Error</div><div class="field is-error"><label class="field-label">Work email</label><input class="control" value="maya@juniperandco"><span class="field-msg">Add the end of the address, like .com</span></div></div>
+      <div><div class="colname">Disabled</div><div class="field is-disabled"><label class="field-label">Work email</label><input class="control" value="maya@juniperandco.com" disabled><span class="field-msg">Set by your account owner.</span></div></div>
+    </div>
+    <div class="cols" style="grid-template-columns:2fr 1fr 1fr">
+      <div class="field"><label class="field-label">Reply to customer <span class="opt">Optional</span></label><textarea class="control" placeholder="Write a reply…">Hi Sam, so sorry the mug arrived chipped. I've started a free replacement, it ships tomorrow.</textarea><span class="field-msg">The customer sees this in the chat.</span></div>
+      <div class="field"><label class="field-label">Store type</label><div class="select-wrap"><select class="control"><option>Home goods</option></select><svg class="icon"><use href="#i-down"/></svg></div><span class="field-msg">Helps us suggest policies.</span></div>
+      <div class="field is-error"><label class="field-label">Store type</label><div class="select-wrap"><select class="control"><option>Choose one</option></select><svg class="icon"><use href="#i-down"/></svg></div><span class="field-msg">Pick a store type to continue.</span></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Chat bar</h2>
+    <p>The shopper's composer. Send is the only lime-on-ink control in the widget, and it stays disabled until there is something to send.</p>
+    <div class="panel cols" style="grid-template-columns:1fr 1fr">
+      <div class="stack"><span class="label-mono">Empty</span><div class="chatbar"><textarea placeholder="Ask about orders, returns, shipping…" rows="1"></textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" disabled aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div></div>
+      <div class="stack"><span class="label-mono">Typing</span><div class="chatbar is-focus"><textarea rows="1">My mug arrived chipped, can I return it?</textarea><button class="btn btn-ghost btn-icon btn-sm" aria-label="Attach photo"><svg class="icon"><use href="#i-clip"/></svg></button><button class="send" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div></div>
+      <div class="stack"><span class="label-mono">Long message · near limit</span><div class="chatbar is-focus"><textarea rows="4" style="height:112px">I ordered two of the speckled stoneware mugs last week and one arrived with a chip on the rim. The other is fine. Can I return just the one, or do I need to send both back to get a refund?</textarea><span class="count">482 / 500</span><button class="send" aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div></div>
+      <div class="stack"><span class="label-mono">Disabled · while a person takes over</span><div class="chatbar is-disabled"><textarea rows="1" disabled placeholder="Maya is typing a reply…"></textarea><button class="send" disabled aria-label="Send"><svg class="icon"><use href="#i-send"/></svg></button></div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Choices</h2>
+    <div class="cols" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stack"><span class="label-mono">Checkbox</span><label class="check"><input type="checkbox"><span>Email me a copy</span></label><label class="check"><input type="checkbox" checked><span>Suggest follow-up questions<small>Shoppers see tap-to-ask options under each answer.</small></span></label><label class="check is-disabled"><input type="checkbox" disabled><span>Allow refunds</span></label></div>
+      <div class="stack"><span class="label-mono">Toggle</span><label class="toggle"><input type="checkbox" checked><span>Bot is answering</span></label><label class="toggle"><input type="checkbox"><span>Bot is paused</span></label><label class="toggle"><input type="checkbox" disabled><span>Voice (coming later)</span></label></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>File drop</h2>
+    <p>For policy documents. Accepts PDF, DOCX and TXT up to 10 MB, or pasted text.</p>
+    <div class="cols" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stack"><span class="label-mono">Empty</span><div class="drop"><span class="drop-ic"><svg class="icon"><use href="#i-up"/></svg></span><b>Drop your policy here</b><span>or <span class="btn-link">browse files</span> · PDF, DOCX, TXT</span></div></div>
+      <div class="stack"><span class="label-mono">Dragging over</span><div class="drop is-over"><span class="drop-ic"><svg class="icon"><use href="#i-up"/></svg></span><b>Let go to upload</b><span>returns-policy.pdf</span></div></div>
+      <div class="stack"><span class="label-mono">Error</span><div class="drop is-error"><span class="drop-ic"><svg class="icon"><use href="#i-file"/></svg></span><b>That file is too big</b><span>Keep it under 10 MB, or paste the text instead.</span></div></div>
+      <div class="stack"><span class="label-mono">Uploading</span><div class="file-row"><svg class="icon"><use href="#i-file"/></svg><span>returns-policy.pdf</span><span class="meta">64%</span></div><div class="progress"><i style="width:64%"></i></div><div class="file-row"><svg class="icon"><use href="#i-file"/></svg><span>shipping-faq.docx</span><span class="meta">Ready</span></div></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,6 +1,8 @@
 import logging
 import json
+import os
 import sys
+from pathlib import Path
 from datetime import datetime
 from typing import Any, Dict, Optional
 import uuid
@@ -37,6 +39,19 @@ class JsonFormatter(logging.Formatter):
 
         return json.dumps(log_record, default=str)
 
+def attach_log_file(logger: logging.Logger, path) -> logging.Handler:
+    """Also write this logger's JSON lines to a file (append). Asking twice for one file adds nothing."""
+    target = Path(path).resolve()
+    for existing in logger.handlers:
+        if isinstance(existing, logging.FileHandler) and Path(existing.baseFilename) == target:
+            return existing
+    target.parent.mkdir(parents=True, exist_ok=True)
+    handler = logging.FileHandler(target, mode="a", encoding="utf-8")
+    handler.setFormatter(JsonFormatter())
+    logger.addHandler(handler)
+    return handler
+
+
 def get_logger(name: str = "d2c_agent"):
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
@@ -45,6 +60,9 @@ def get_logger(name: str = "d2c_agent"):
         handler = logging.StreamHandler(sys.stdout)
         handler.setFormatter(JsonFormatter())
         logger.addHandler(handler)
+
+    if os.getenv("LOG_FILE"):  # opt in: scripts/dev.ps1 sets it so every request can be traced
+        attach_log_file(logger, os.environ["LOG_FILE"])
 
     return logger
 

@@ -29,6 +29,7 @@ from langchain_core.messages import HumanMessage
 from common.messages import get_message_content
 from config.loaders import load_tenant_config
 from observability.logging import new_request_id, log_event
+from observability.sentry import init_sentry, tag_request
 from observability.metrics import (
     REQUEST_COUNT,
     ESCALATION_COUNT,
@@ -95,6 +96,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
+init_sentry()  # does nothing unless SENTRY_DSN is set
 app = FastAPI(title="D2C AI Support Agent", lifespan=lifespan, docs_url="/swagger")
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -186,6 +188,7 @@ async def request_context(request: Request, call_next):
     tenant_id = _edge_tenant(request)
     request.state.tenant_id = tenant_id or None
     token = bind_scope(tenant_id=tenant_id, request_id=request_id)
+    tag_request(request_id, tenant_id or None)
     started = time.perf_counter()
     try:
         response = await call_next(request)

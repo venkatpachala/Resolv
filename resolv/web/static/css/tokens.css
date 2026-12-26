@@ -1,0 +1,64 @@
+/* Resolv v3 design tokens. The only file where raw values live. */
+/* Our own copies of the fonts (Open Font License, see fonts/OFL.txt) */
+@font-face { font-family: "Inter"; font-weight: 400 600; font-display: swap; src: url("fonts/inter.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Lora"; font-weight: 400 500; font-display: swap; src: url("fonts/lora.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; font-weight: 500 700; font-display: swap; src: url("fonts/manrope.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("fonts/plex-mono-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url("fonts/plex-mono-500.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  /* palette: two tones, ink and lime, in shades */
+  --ink: #0F0F0F;          /* headings, logo, primary button */
+  --ink-800: #2B2B2B;      /* body text */
+  --ink-600: #5C5C5C;      /* secondary text */
+  --ink-400: #9A9A9A;      /* placeholders, disabled */
+  --ink-200: #E3E3E3;      /* borders */
+  --ink-100: #EDEDED;      /* shopper bubbles, hover fills */
+  --canvas: #F4F5F7;       /* console background */
+  --paper: #FFFFFF;        /* cards, widget */
+
+  --lime-50: #F6FCE3;      /* soft highlight fill */
+  --lime-200: #EAF9BF;     /* selected rows, chips */
+  --lime: #DCF58F;         /* the highlight */
+  --lime-600: #B9D85C;     /* lime pressed */
+  --lime-900: #3F4D0F;     /* text on lime */
+
+  /* roles */
+  --line: var(--ink-200);
+  --muted: var(--ink-600);
+  --focus: var(--ink);
+
+  /* errors stay in the two tones: grey fill, dark text, plus an icon or outline */
+  --error: var(--ink-200);  --on-error: var(--ink);
+
+  --scrim: #0F0F0F66;
+
+  /* type */
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-button: "Manrope", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --t-display: 56px; --t-h1: 40px; --t-h2: 28px; --t-h3: 20px;
+  --t-body: 15px; --t-small: 13px; --t-label: 11px;
+
+  /* spacing (4 px grid) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 32px; --space-8: 48px;
+
+  /* radius */
+  --r-xs: 6px; --r-sm: 8px; --r-md: 20px; --r-lg: 24px; --r-xl: 36px; --r-pill: 999px;
+
+  /* elevation */
+  --shadow-1: 0 1px 2px #0F0F0F0F, 0 4px 12px #0F0F0F0A;
+  --shadow-2: 0 12px 32px -6px #0F0F0F24;
+
+  /* motion */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; }
+}

@@ -23,6 +23,28 @@ jobs:
       - run: uv run python -m evaluation.check_postgres
         env:
           POSTGRES_TEST_ADMIN_URL: postgresql+psycopg2://testadmin:integration-only@127.0.0.1:5432/d2c_test
+  suite-on-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: d2c
+          POSTGRES_PASSWORD: d2c
+          POSTGRES_DB: d2c_test
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U d2c -d d2c_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv sync --frozen
+      - run: uv run python -m pytest -q
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg2://d2c:d2c@127.0.0.1:5432/d2c_test
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 30

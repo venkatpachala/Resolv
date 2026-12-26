@@ -1,0 +1,21 @@
+{% extends "_console.html" %}
+{% from "_ui.html" import ic, toast %}
+{% block settings %}
+<div class="section">
+  <div class="srow"><div class="lab"><b>Email</b><span>Read only in this version.</span></div><div class="ctl"><input class="control" value="{{ email }}" disabled></div></div>
+  <div class="srow"><div class="lab"><b>Password</b><span>Signed up with Google? <a class="btn-link" href="/forgot-password">Set one here</a></span></div><div class="ctl"><button class="btn btn-outline" type="button" data-open="password">Change password</button></div></div>
+  <div class="srow"><div class="lab"><b>Session</b><span>Signed in on this browser.</span></div><div class="ctl"><form method="post" action="/logout"><button class="btn btn-ghost" type="submit">{{ ic("logout") }} Log out</button></form>
+    <form method="post" action="/logout"><input type="hidden" name="next" value="/signup"><button class="btn-link" type="submit">Create another account</button></form></div></div>
+</div>
+<div class="section danger-zone"><div class="srow"><div class="lab"><b>Delete brand</b><span>Asks us to remove {{ shell.brand }}, its policies and conversations. The bot stops at once.</span></div><div class="ctl" style="justify-self:end"><button class="btn btn-danger" type="button" data-open="delete">Delete brand</button></div></div></div>
+<dialog class="dialog" id="password"{% if error %} data-autoopen{% endif %}><h3>Change password</h3><form class="form" method="post" action="/app/account/password">
+  {% if error %}<div class="banner" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
+  <div class="field"><label class="field-label" for="current">Current password</label><input class="control" id="current" name="current" type="password" autocomplete="current-password" required></div>
+  <div class="field"><label class="field-label" for="new">New password</label><input class="control" id="new" name="new" type="password" minlength="8" autocomplete="new-password" required data-meter><div class="rules-list"><span>8 or more characters</span></div></div>
+  <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Update password</button></div></form></dialog>
+<dialog class="dialog" id="delete"><h3>Delete {{ shell.brand }}?</h3><p>This stops the bot now and asks us to remove the brand, its policies and conversations. Remove the snippet from your store too.</p>
+  <form class="form" method="post" action="/app/account/delete"><div class="field"><label class="field-label" for="confirm">Type <code>{{ shell.brand }}</code> to confirm</label><input class="control" id="confirm" name="confirm" autocomplete="off" data-match="{{ shell.brand }}"></div>
+  <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-danger" disabled data-match-button>Delete brand</button></div></form></dialog>
+{% if notice == "password-updated" %}<div class="banner is-setup"><span class="text">Password updated. Other devices were logged out.</span></div>{{ toast("Password updated") }}{% elif notice == "delete-requested" %}<div class="banner is-paused"><span class="text">Deletion requested. The bot is stopped.</span></div>{% endif %}
+<script src="/_resolv/static/js/password-meter.js" defer></script>
+{% endblock %}

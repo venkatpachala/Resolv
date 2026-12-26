@@ -134,6 +134,7 @@ def test_approval_decision_is_atomic_and_recoverable():
     with SessionLocal() as db:
         db.add(WorkflowRunRow(id=run_id, tenant_id=tenant, case_id=case.case_id,
             workflow_name="refund", status="waiting_approval", input_json={}))
+        db.flush()  # the run must exist before the task that points at it (PostgreSQL enforces this)
         db.add(HumanTaskRow(id=task_id, tenant_id=tenant, case_id=case.case_id,
             workflow_run_id=run_id, task_type="refund_approval", status="pending"))
         db.commit()

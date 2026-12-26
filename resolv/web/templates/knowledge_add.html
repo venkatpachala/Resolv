@@ -1,0 +1,20 @@
+{% extends "_console.html" %}
+{% from "_ui.html" import ic %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">What the bot knows</span><h1>Add your policies</h1>
+  <p>Give us your store link. We read your policy pages, you check the rules, and the bot uses them.</p></div>
+  {% if has_policies %}<div class="btn-row"><a class="btn btn-outline" href="/app/knowledge">Back to Knowledge</a></div>{% endif %}</div>
+{% if problem %}<div class="banner flash" role="alert">{{ ic("alert") }}<span class="text">{{ problem }}</span></div>{% endif %}
+<div class="k-add">
+  <nav class="seg" aria-label="How to add">{% for key, label in [("link", "Import from store"), ("paste", "Paste text"), ("pdf", "Upload PDF")] %}
+    <a class="{{ 'is-active' if tab == key }}" href="/app/knowledge/add?tab={{ key }}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <form class="form card" method="post" action="/app/knowledge/import" enctype="multipart/form-data" data-once>
+    <input type="hidden" name="kind" value="{{ tab }}">
+    {% if tab == "paste" %}<div class="field"><label class="field-label" for="text">Policy text</label><textarea class="control" id="text" name="text" rows="10" required placeholder="Paste your returns, shipping or other policy">{{ typed.text or '' }}</textarea></div>
+    {% elif tab == "pdf" %}{% include "_drop.html" %}
+    {% else %}<div class="field"><label class="field-label" for="link">Store or policy address</label><input class="control" id="link" name="link" value="{{ typed.link }}" placeholder="mybrand.com" required>
+      <span class="field-msg">We read your store's public policy pages. Nothing is changed on your store.</span></div>{% endif %}
+    <button class="btn btn-primary" type="submit" style="justify-self:start">Read my policies</button>
+  </form>
+</div>
+{% endblock %}

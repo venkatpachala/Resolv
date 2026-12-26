@@ -1,0 +1,5 @@
+{% extends "_console.html" %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">What the bot knows</span><h1>Check your rules</h1><p>This is what the bot will say. Confirm it's right.</p></div></div>
+<div class="k-add">{% set flow = "" %}{% include "_rules.html" %}</div>
+{% endblock %}

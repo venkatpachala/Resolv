@@ -1,0 +1,5 @@
+<div class="code"><pre data-snippet><span class="tag">&lt;script</span> <span class="attr">src=</span><span class="str">"{{ script_url }}"</span> <span class="attr">defer</span><span class="tag">&gt;&lt;/script&gt;</span></pre><button class="copy" type="button" data-copy>Copy</button></div>
+{% if local %}<p class="field-msg">This address only works on your computer. A real store needs the deployed address.</p>{% endif %}
+<div class="seg"><button type="button" data-tab="shopify" class="is-active">Shopify</button><button type="button" data-tab="other">Other website</button></div>
+<ol class="steps-list" data-panel="shopify"><li><span>In Shopify, open <b>Online Store → Themes → Edit code</b>.</span></li><li><span>Open <b>theme.liquid</b> and paste the snippet just before <b>&lt;/body&gt;</b>.</span></li><li><span>Click <b>Save</b>, then come back and check the installation.</span></li></ol>
+<ol class="steps-list" data-panel="other" hidden><li><span>Open the file or setting that holds your site's footer.</span></li><li><span>Paste the snippet just before <b>&lt;/body&gt;</b>.</span></li><li><span>Publish, then come back and check the installation.</span></li></ol>

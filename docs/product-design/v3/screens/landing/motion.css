@@ -1,0 +1,124 @@
+/* Landing page motion. Only transform, opacity and filter move, and nothing here applies when the
+   visitor's device asks for less motion. Same file in resolv/web/static/css. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Headline: each line rises out of a soft blur, one after the other */
+  .hero h1 .line-in { animation-name: rise-blur; animation-duration: 1100ms; animation-delay: calc(var(--i) * 180ms + 60ms); }
+  @keyframes rise-blur {
+    from { opacity: 0; transform: translateY(28px); filter: blur(14px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+  /* Top menu: frosted glass once the page has moved (motion.js adds is-scrolled) */
+  .top.is-scrolled { backdrop-filter: blur(20px) saturate(1.6); background: color-mix(in srgb, var(--ink) 45%, transparent); }
+  .top.is-scrolled.is-light { background: color-mix(in srgb, var(--paper) 68%, transparent); }
+  /* Buttons lift under the pointer and settle when pressed */
+  @media (hover: hover) {
+    .pill:hover { transform: translateY(-3px); }
+    .pill:active { transform: scale(.98); }
+  }
+  /* Chat story: one chat plays both cards' stories while it stays pinned. The cards
+     stay in the page for screen readers. */
+  .story.is-pinned { display: block; height: 250vh; }
+  .duo:has(+ .story.is-pinned) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .story-in { position: sticky; top: 0; height: 100vh; padding-top: calc(64 * var(--u)); display: grid; grid-template-columns: minmax(0, 1fr) calc(760 * var(--u)); gap: calc(56 * var(--u)); align-items: center; }
+  .story-steps { display: grid; gap: calc(40 * var(--u)); }
+  .st { display: grid; gap: calc(10 * var(--u)); }
+  .st .bar { height: 2px; margin-bottom: calc(10 * var(--u)); background: var(--ink-200); overflow: hidden; }
+  .st .bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+  .st b { font: 400 calc(32 * var(--u))/1.25 var(--font-serif); color: var(--ink); }
+  .st > span:last-child { font-size: calc(18 * var(--u)); line-height: 1.45; color: var(--muted); }
+  .story-stage { position: relative; height: min(calc(620 * var(--u)), calc(100vh - calc(112 * var(--u)))); border-radius: var(--r-xl); overflow: hidden; background: linear-gradient(150deg, var(--lime-50), var(--lime-200) 60%, var(--lime)); }
+  .talk { position: absolute; left: calc(28 * var(--u)); top: calc(32 * var(--u)); bottom: calc(32 * var(--u)); width: calc(400 * var(--u)); display: flex; flex-direction: column; }
+  .talk-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .talk-run { position: absolute; inset: 0 0 auto; display: grid; gap: calc(20 * var(--u)); padding: calc(18 * var(--u)) calc(16 * var(--u)); }
+  .talk-run :is(.bub-me, .bub-bot) { font-size: calc(16 * var(--u)); line-height: calc(23 * var(--u)); }
+  .talk-run .m { display: grid; gap: calc(12 * var(--u)); }
+  .talk-run .bub-me.m { display: block; }
+  .talk-run .code6 { gap: calc(6 * var(--u)); }
+  .talk-run .code6 i { position: relative; flex: 1; width: auto; min-width: 0; height: calc(50 * var(--u)); }
+  .code6 u, .code6 s { position: absolute; inset: -1px; border-radius: calc(12 * var(--u)); opacity: 0; }
+  .code6 u { background: var(--lime-200); }
+  .code6 s { box-shadow: inset 0 0 0 2px var(--ink); }
+  .code6 b { position: relative; font-weight: 400; }
+  .talk-run .ph, .fly .ph { width: calc(200 * var(--u)); height: calc(140 * var(--u)); }
+  .case { position: absolute; right: calc(28 * var(--u)); top: 50%; width: calc(256 * var(--u)); margin-top: calc(-190 * var(--u)); display: grid; gap: calc(8 * var(--u)); padding: calc(16 * var(--u)); border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); box-shadow: var(--shadow-2); font-size: max(12px, calc(15 * var(--u))); line-height: 1.45; color: var(--muted); }
+  .case > b { font: 400 calc(22 * var(--u))/1.25 var(--font-serif); color: var(--ink); }
+  .case .lbl { font-size: max(12px, calc(14 * var(--u))); }
+  .case .slot { height: calc(157 * var(--u)); margin-top: calc(6 * var(--u)); border-radius: calc(16 * var(--u)); border: 1px dashed var(--ink-400); background: var(--canvas); }
+  .case .tick { display: flex; align-items: center; gap: calc(6 * var(--u)); color: var(--lime-900); }
+  .case .tick .icon { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+  .fly { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: 0 0; }
+  /* The pinned stages may also shrink a little, so they fit short windows. motion.js adds is-pinned on
+     wide screens only. */
+  :is(.story, .wide-track, .gr, .wear-track).is-pinned { --u: clamp(.74px, min(100vw / 1440, 100vh / 820), 1.5px); margin-inline: calc(50% - 656 * var(--u)); }
+
+  /* Policy sheet: the lines an answer comes from light up as it is written (motion.js drives --lit) */
+  .policy .is-used::before { transform: scaleX(var(--lit, 1)); transform-origin: left; }
+  .wide-track.is-pinned { height: 300vh; }
+  .is-pinned > .wide { position: sticky; top: calc(64px + (100vh - 64px - 716 * var(--u)) / 2); height: calc(716 * var(--u)); min-height: 0; grid-template: auto auto minmax(0, 1fr) / 1fr 1fr; gap: 0 calc(28 * var(--u)); padding: calc(36 * var(--u)); }
+  .is-pinned > .wide .txt { display: contents; }
+  .is-pinned > .wide .over { grid-column: 1 / -1; font-size: max(12px, calc(15 * var(--u))); }
+  .is-pinned > .wide .txt > div:last-child { grid-area: 2 / 1 / auto / -1; display: flex; align-items: center; justify-content: space-between; gap: calc(48 * var(--u)); margin: calc(6 * var(--u)) 0 calc(26 * var(--u)); }
+  .is-pinned > .wide h3 { flex: none; font-size: calc(46 * var(--u)); letter-spacing: -.02em; }
+  .is-pinned > .wide h3 span { display: inline; }
+  .is-pinned > .wide h3 span + span::before { content: " "; }
+  .is-pinned > .wide .txt > div:last-child p { max-width: calc(560 * var(--u)); margin: 0; font-size: calc(17 * var(--u)); }
+  .is-pinned > .wide .policy { grid-area: 3 / 1; max-width: none; align-content: center; gap: calc(16 * var(--u)); padding: calc(28 * var(--u)) calc(32 * var(--u)); border-radius: calc(28 * var(--u)); font-size: calc(21 * var(--u)); line-height: calc(30 * var(--u)); }
+  .is-pinned > .wide .policy > b { font-size: calc(30 * var(--u)); }
+  .is-pinned > .wide .policy ul { gap: calc(8 * var(--u)); margin: 0 calc(-12 * var(--u)); }
+  .is-pinned > .wide .policy li { padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(12 * var(--u)); }
+  .is-pinned > .wide .shot { grid-area: 3 / 2; align-content: center; gap: calc(24 * var(--u)); padding: calc(24 * var(--u)) calc(32 * var(--u)); border-radius: calc(28 * var(--u)); }
+  .is-pinned > .wide :is(.bub-me, .bub-bot) { font-size: calc(19 * var(--u)); line-height: calc(28 * var(--u)); }
+  .is-pinned > .wide .bub-me { max-width: calc(420 * var(--u)); padding: calc(13 * var(--u)) calc(18 * var(--u)); border-radius: calc(24 * var(--u)); }
+  .is-pinned > .wide .bub-bot { gap: calc(16 * var(--u)) !important; }
+  .is-pinned > .wide .done { gap: calc(14 * var(--u)); }
+  .is-pinned > .wide .done li { gap: calc(14 * var(--u)); }
+  .is-pinned > .wide .done .icon { width: calc(28 * var(--u)); height: calc(28 * var(--u)); padding: calc(6 * var(--u)); }
+  .is-pinned > .wide .chips { gap: calc(8 * var(--u)); }
+  .is-pinned > .wide .chip { padding: calc(10 * var(--u)) calc(16 * var(--u)); font-size: calc(16 * var(--u)); }
+
+  /* Guardrails: one check at a time beside a rail that fills. The five cards stay for screen readers. */
+  .gr.is-pinned { display: block; height: 320vh; }
+  .guards:has(+ .gr.is-pinned) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gr-in { position: sticky; top: 0; height: 100vh; padding-top: 64px; display: grid; grid-template-columns: minmax(0, 1fr) calc(760 * var(--u)); gap: calc(64 * var(--u)); align-items: center; }
+  .gr-rail { position: relative; list-style: none; padding: 0; display: grid; gap: calc(34 * var(--u)); }
+  .gr-rail li { position: relative; display: grid; gap: calc(6 * var(--u)); padding-left: calc(64 * var(--u)); }
+  .gr-rail b { font: 400 calc(30 * var(--u))/calc(38 * var(--u)) var(--font-serif); color: var(--ink); }
+  .gr-rail li > span:last-child { font-size: calc(18 * var(--u)); line-height: 1.4; color: var(--muted); }
+  .gr-rail .line { position: absolute; left: calc(18 * var(--u)); top: calc(19 * var(--u)); bottom: calc(48 * var(--u)); width: calc(2 * var(--u)); padding: 0; background: var(--ink-200); }
+  .gr-rail .line i { position: absolute; inset: 0; background: var(--ink); transform-origin: top; }
+  .gr-rail .dot { position: absolute; left: 0; top: 0; width: calc(38 * var(--u)); height: calc(38 * var(--u)); border-radius: 50%; border: 2px solid var(--ink-200); background: var(--canvas); }
+  .gr-rail .dot .icon { position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px); padding: 24%; border-radius: 50%; background: var(--ink); color: var(--lime); stroke-width: 3; }
+  .gr-stage { position: relative; display: grid; height: calc(660 * var(--u)); border-radius: calc(36 * var(--u)); overflow: hidden; background: var(--ink); }
+  .gr-stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 65% at 80% 20%, color-mix(in srgb, var(--lime) 30%, transparent), transparent 70%), radial-gradient(45% 50% at 10% 100%, color-mix(in srgb, var(--lime) 14%, transparent), transparent 70%); }
+  .gr-card { grid-area: 1 / 1; place-self: center; position: relative; width: calc(620 * var(--u)); display: grid; gap: calc(28 * var(--u)); padding: calc(32 * var(--u)); border-radius: calc(28 * var(--u)); background: var(--paper); box-shadow: var(--shadow-2); }
+  .gr-top { display: flex; align-items: center; gap: calc(10 * var(--u)); font-size: calc(17 * var(--u)); color: var(--muted); }
+  .gr-top .icon { width: calc(24 * var(--u)); height: calc(24 * var(--u)); color: var(--ink-600); }
+  .gr-top b { margin-left: auto; font-weight: 500; color: var(--ink); }
+  .gr-body { display: grid; gap: calc(24 * var(--u)); min-height: calc(230 * var(--u)); align-content: center; }
+  .gr-body .bub-me { max-width: none; padding: calc(14 * var(--u)) calc(20 * var(--u)); border-radius: calc(26 * var(--u)); font-size: calc(20 * var(--u)); line-height: calc(28 * var(--u)); }
+  .gr-body .bub-bot { font: 400 calc(26 * var(--u))/calc(40 * var(--u)) var(--font-serif); color: var(--ink); }
+  .gr mark { position: relative; display: inline-block; isolation: isolate; margin: 0 -.03em; padding: 0 .03em; background: none; color: var(--ink); }
+  .gr mark::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: .2em; background: var(--lime); transform: scaleX(var(--sweep, 0)); transform-origin: left; }
+  .gr-pass { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(16 * var(--u)) calc(18 * var(--u)); border-radius: calc(18 * var(--u)); border: 1px solid var(--lime-200); background: var(--lime-50); font-size: calc(19 * var(--u)); color: var(--lime-900); }
+  .gr-pass .icon { width: calc(30 * var(--u)); height: calc(30 * var(--u)); padding: calc(7 * var(--u)); border-radius: 50%; background: var(--lime); color: var(--ink); stroke-width: 3; }
+
+  /* Brand controls: the preview wears three brands in turn (motion.js swaps them) */
+  .minis[data-look="ink"] :is(.av, .swatch, .mine) { background: var(--ink); color: var(--lime); }
+  .minis[data-look="ink"] .av svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .wear-track.is-pinned { height: 200vh; }
+  .is-pinned > .side2 { position: sticky; top: 0; height: 100vh; padding-top: 64px; align-items: center; gap: calc(56 * var(--u)); }
+  .is-pinned > .side2 .txt { flex: 1; max-width: none; gap: calc(24 * var(--u)); }
+  .is-pinned > .side2 h2 { font-size: calc(58 * var(--u)); line-height: 1.16; }
+  .is-pinned > .side2 .txt > p { font-size: calc(18 * var(--u)); line-height: 1.5; }
+  .is-pinned > .side2 .panelx { width: calc(800 * var(--u)); max-width: none; padding: 0; border: 0; background: none; }
+  .is-pinned > .side2 .cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-pinned > .side2 .shot { position: relative; isolation: isolate; height: calc(660 * var(--u)); border: 0; border-radius: calc(36 * var(--u)); background: linear-gradient(150deg, var(--lime-50), var(--lime-200) 60%, var(--lime)); }
+  .is-pinned > .side2 .shot::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 900ms var(--ease); }
+  .is-pinned > .side2 .shot::before { background: radial-gradient(60% 70% at 80% 20%, color-mix(in srgb, var(--lime) 26%, transparent), transparent 70%), var(--ink); }
+  .is-pinned > .side2 .shot:has([data-look="ink"])::before { opacity: 1; }
+  .is-pinned > .side2 .wear-list { list-style: none; display: grid; gap: calc(6 * var(--u)); margin-top: calc(20 * var(--u)); padding: 0; }
+  .wear-list li { position: relative; padding: calc(8 * var(--u)) calc(22 * var(--u)); font: 400 calc(24 * var(--u))/1.35 var(--font-serif); color: var(--ink); opacity: .35; transition: opacity 600ms var(--ease); }
+  .wear-list li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(4 * var(--u)); border-radius: 2px; background: var(--lime-600); transform: scaleY(0); transition: transform 600ms var(--ease); }
+  .wear-list li.is-on { opacity: 1; }
+  .wear-list li.is-on::before { transform: none; }
+}

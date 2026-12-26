@@ -1,0 +1,55 @@
+/* Feedback and overlays: toast, banner, dialog, skeleton, tooltip, menu. */
+
+/* Toast: bottom right, three words or fewer, optional action (Undo) */
+.toast-stack { position: fixed; right: var(--space-6); bottom: var(--space-6); display: grid; gap: var(--space-2); z-index: 50; }
+.toast { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: 0 6px 0 var(--space-4); border-radius: var(--r-pill); background: var(--ink); color: var(--paper); font: 500 14px/1 var(--font-sans); box-shadow: var(--shadow-2); animation: rise var(--dur-base) var(--ease) both; width: max-content; max-width: 360px; }
+.toast .icon { color: var(--lime); width: 16px; height: 16px; }
+.toast .act { height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--ink-800); color: var(--lime); font: 600 13px/1 var(--font-button); cursor: pointer; }
+.toast .act:hover { background: var(--ink-600); }
+.toast.is-error { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-2), inset 0 0 0 1.5px var(--ink); }
+.toast.is-error .icon { color: var(--ink); }
+.toast.is-error .act { background: var(--ink-100); color: var(--ink); }
+.toast .timer { position: relative; width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--lime) 65%, var(--ink-600) 0); }
+.toast .timer::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--ink); }
+
+/* Banner: one at a time, under the page header */
+.banner { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border-radius: var(--r-md); font-size: 14px; color: var(--ink); border: 1px solid var(--line); background: var(--paper); }
+.banner .icon { flex: none; }
+.banner .text { flex: 1; min-width: 0; }
+.banner b { font-weight: 600; }
+.banner.is-setup { background: var(--lime-50); border-color: var(--lime-200); }
+.banner.is-paused { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.banner.is-paused .icon { color: var(--lime); }
+.banner.is-gap { background: var(--canvas); }
+.banner.is-test { background: var(--canvas); border-style: dashed; border-color: var(--ink-400); }
+
+/* Dialog */
+.scrim { position: fixed; inset: 0; background: var(--scrim); display: grid; place-items: center; padding: var(--space-5); z-index: 60; }
+.dialog { width: 440px; max-width: 100%; background: var(--paper); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: var(--space-6); display: grid; gap: var(--space-4); animation: rise var(--dur-base) var(--ease) both; }
+.dialog h3 { font-size: 22px; }
+.dialog p { color: var(--ink-800); font-size: 14.5px; }
+.dialog .actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+.dialog .close { position: absolute; }
+.dialog.is-wide { width: 560px; }
+
+/* Drawer (from the right, e.g. conversation details) */
+.drawer { width: 400px; max-width: 100%; height: 100%; background: var(--paper); box-shadow: var(--shadow-2); display: flex; flex-direction: column; }
+
+/* Skeleton: never a spinner on a blank page */
+.skel { display: block; height: 12px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--ink-100) 25%, var(--canvas) 50%, var(--ink-100) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.skel.circle { width: 36px; height: 36px; border-radius: 50%; flex: none; }
+.skel.block { height: 88px; border-radius: var(--r-md); }
+
+/* Tooltip */
+.tip { display: inline-block; padding: 6px 10px; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); font-size: 12.5px; line-height: 1.35; max-width: 240px; box-shadow: var(--shadow-1); }
+
+/* Menu (account menu, row actions) */
+.menu { width: 220px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-2); padding: 6px; display: grid; }
+.menu-item { display: flex; align-items: center; gap: var(--space-3); height: 38px; padding: 0 10px; border-radius: var(--r-sm); font-size: 14px; color: var(--ink); cursor: pointer; }
+.menu-item:hover { background: var(--ink-100); }
+.menu-item .icon { color: var(--ink-600); width: 16px; height: 16px; }
+.menu hr { border: 0; height: 1px; background: var(--line); margin: 6px 0; }
+.menu-head { padding: 8px 10px 10px; display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.menu-head b { color: var(--ink); font-weight: 600; font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) { .toast, .dialog { animation: none; } .skel { animation: none; } }

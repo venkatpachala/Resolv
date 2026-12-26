@@ -99,10 +99,13 @@ def evaluate_escalation(state: Dict[str, Any]) -> Tuple[bool, Optional[str], Lis
     if any(s in text for s in FRAUD_SIGNALS):
         matched.append("fraud_suspicion")
 
-    # 5) high value refund
-    if amount >= high_value_limit and any(k in intent for k in ["refund", "return", "cancel"]):
+    # 5) high value refund. A question about the policy names no amount, so it is not a refund:
+    # without this, a brand whose limit is 0 (every new brand) sent "what is your return policy?" to a human.
+    from identity.service import is_policy_or_info_query
+    over_limit = amount >= high_value_limit and (amount > 0 or not is_policy_or_info_query(text))
+    if over_limit and any(k in intent for k in ["refund", "return", "cancel"]):
         matched.append("high_value_refund")
-    elif amount >= high_value_limit and any(k in text for k in ["refund", "return"]):
+    elif over_limit and any(k in text for k in ["refund", "return"]):
         matched.append("high_value_refund")
 
     # 6) VIP
@@ -118,7 +121,6 @@ def evaluate_escalation(state: Dict[str, Any]) -> Tuple[bool, Optional[str], Lis
         matched.append("low_confidence")
 
     # 9) policy ambiguity: only when QA already ran with no citations on an action/policy question
-    from identity.service import is_policy_or_info_query
     citations = state.get("citations") or []
     prefetched_docs = state.get("prefetched_docs") or []
     tool_results = state.get("tool_results") or {}

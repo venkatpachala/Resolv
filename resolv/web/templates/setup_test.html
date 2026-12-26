@@ -1,0 +1,12 @@
+{% extends "_wizard.html" %}
+{% from "_ui.html" import ic %}
+{% block body %}
+<div class="body is-one"><div class="stack-4">
+  <div class="intro"><span class="eyebrow">Step 3 of 4</span><h2>Try it like a shopper</h2><p>These questions come from your own policies. Nothing here reaches real shoppers.</p></div>
+  {% if not has_policies %}<div class="banner">{{ ic("alert") }}<span class="text">You haven't added policies yet, so the bot will hand questions to you.</span><a class="btn btn-outline btn-sm" href="/app/setup/policies">Add them</a></div>{% endif %}
+  <div class="test-wrap">{% include "_chat.html" %}<div class="retrieved" data-passages hidden></div></div>
+</div></div>
+<div class="wizard-foot"><a class="btn btn-outline" href="/app/setup/policies">{{ ic("back") }} Fix a policy</a>
+  <div class="right"><a class="btn-link" href="/app/setup/install">Skip for now</a>
+  <a class="btn btn-primary{{ ' is-disabled' if not tested }}" href="/app/setup/install" data-looks-good>Looks good</a></div></div>
+{% endblock %}
