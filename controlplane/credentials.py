@@ -11,6 +11,7 @@ from db.models import ConnectionRow
 from db.session import SessionLocal
 
 _DROP = {
+    "tenant_id", "role", "auth_level", "verified", "verified_customer", "verified_order_ids", "tools_mode",
     "token",
     "api_key",
     "access_token",

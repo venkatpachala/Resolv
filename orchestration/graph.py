@@ -51,17 +51,29 @@ def after_identity_route(state):
     return "hitl_check"
 
 
+def _turn_boundary(node):
+    from functools import wraps
+    @wraps(node)
+    def invoke(state):
+        from runtime.turn import checkpoint
+        checkpoint(node.__name__)
+        result = node(state)
+        checkpoint(node.__name__)
+        return result
+    return invoke
+
+
 def build_graph():
     graph = StateGraph(AgentState)
 
-    graph.add_node("guardrails", apply_guardrails)
-    graph.add_node("supervisor", supervisor_with_rag_node)
-    graph.add_node("identity_gate", identity_gate_node)
-    graph.add_node("planner", planner_node)
-    graph.add_node("executor", execution_engine_node)
-    graph.add_node("verifier", verifier_node)
-    graph.add_node("hitl_check", check_escalation)
-    graph.add_node("qa", qa_node)
+    graph.add_node("guardrails", _turn_boundary(apply_guardrails))
+    graph.add_node("supervisor", _turn_boundary(supervisor_with_rag_node))
+    graph.add_node("identity_gate", _turn_boundary(identity_gate_node))
+    graph.add_node("planner", _turn_boundary(planner_node))
+    graph.add_node("executor", _turn_boundary(execution_engine_node))
+    graph.add_node("verifier", _turn_boundary(verifier_node))
+    graph.add_node("hitl_check", _turn_boundary(check_escalation))
+    graph.add_node("qa", _turn_boundary(qa_node))
 
     graph.set_entry_point("guardrails")
 
@@ -125,4 +137,4 @@ def build_graph():
     return graph.compile()
 
 
-compiled_graph = build_graph()
+compiled_graph = build_graph()

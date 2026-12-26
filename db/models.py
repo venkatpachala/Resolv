@@ -27,6 +27,7 @@ class CustomerSessionRow(Base):
     """Public widget session. The client cannot choose its auth level."""
 
     __tablename__ = "customer_sessions"
+    provenance: Mapped[str] = mapped_column(String(16), default="LIVE", server_default="LEGACY", index=True)
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
@@ -37,6 +38,7 @@ class CustomerSessionRow(Base):
 
 class SessionRow(Base):
     __tablename__ = "sessions"
+    provenance: Mapped[str] = mapped_column(String(16), default="LIVE", server_default="LEGACY", index=True)
 
     session_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
@@ -51,6 +53,7 @@ class SessionRow(Base):
 
 class CaseRow(Base):
     __tablename__ = "cases"
+    provenance: Mapped[str] = mapped_column(String(16), default="LIVE", server_default="LEGACY", index=True)
 
     case_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     session_id: Mapped[str] = mapped_column(ForeignKey("sessions.session_id"), index=True)
@@ -83,6 +86,7 @@ class CaseRow(Base):
 
 class MessageRow(Base):
     __tablename__ = "messages"
+    provenance: Mapped[str] = mapped_column(String(16), default="LIVE", server_default="LEGACY", index=True)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     session_id: Mapped[str] = mapped_column(ForeignKey("sessions.session_id"), index=True)
@@ -96,6 +100,7 @@ class MessageRow(Base):
 
 class InteractionRow(Base):
     __tablename__ = "interactions"
+    provenance: Mapped[str] = mapped_column(String(16), default="LIVE", server_default="LEGACY", index=True)
     __table_args__ = (
         Index("ix_interactions_tenant_created", "tenant_id", "created_at"),
     )
@@ -263,6 +268,7 @@ class WorkflowRunRow(Base):
     """
 
     __tablename__ = "workflow_runs"
+    provenance: Mapped[str] = mapped_column(String(16), default="LIVE", server_default="LEGACY", index=True)
     __table_args__ = (
         Index("ix_workflow_runs_tenant_case", "tenant_id", "case_id"),
         Index("ix_workflow_runs_status", "status"),
@@ -525,6 +531,7 @@ class ExecutionLeaseRow(Base):
 
 class OutboxRow(Base):
     __tablename__ = "delivery_outbox"
+    provenance: Mapped[str] = mapped_column(String(16), default="LIVE", server_default="LEGACY", index=True)
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
     dedup_key: Mapped[str] = mapped_column(String(256), unique=True)
@@ -621,3 +628,84 @@ class RefundReservationRow(Base):
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
     budget_id: Mapped[str] = mapped_column(String(128))
     amount_minor: Mapped[int] = mapped_column(Integer)
+
+
+class KnowledgeDocumentRow(Base):
+    """Stable tenant-owned document; active pointer changes through compare-and-swap."""
+    __tablename__ = "knowledge_documents"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    title: Mapped[str] = mapped_column(String(256))
+    active_version_id: Mapped[Optional[str]] = mapped_column(ForeignKey("knowledge_snapshots.id"), nullable=True)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+class KnowledgeVersionRow(Base):
+    """Immutable content identity; lifecycle status is stored on the snapshot."""
+    __tablename__ = "knowledge_versions"
+    id: Mapped[str] = mapped_column(ForeignKey("knowledge_snapshots.id"), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("knowledge_documents.id"), index=True)
+    source_type: Mapped[str] = mapped_column(String(16))
+    content_digest: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+class SecuritySessionRow(Base):
+    __tablename__ = 'security_sessions'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    domain: Mapped[str] = mapped_column(String(16), index=True)
+    actor_id: Mapped[str] = mapped_column(String(128), index=True)
+    tenant_id: Mapped[Optional[str]] = mapped_column(String(64), index=True)
+    credential_digest: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+class PasswordResetRow(Base):
+    __tablename__ = 'password_resets'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    account_id: Mapped[str] = mapped_column(ForeignKey('owner_accounts.id'), index=True)
+    credential_digest: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+class AuthLockRow(Base):
+    __tablename__ = 'auth_locks'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    window_start: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime)
+    disabled: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class SecurityAuditRow(Base):
+    __tablename__ = 'security_audit'
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[Optional[str]] = mapped_column(String(64), index=True)
+    actor_type: Mapped[str] = mapped_column(String(16))
+    actor_id: Mapped[str] = mapped_column(String(128))
+    operation: Mapped[str] = mapped_column(String(64))
+    resource_id: Mapped[str] = mapped_column(String(128))
+    request_id: Mapped[str] = mapped_column(String(128), default='')
+    outcome: Mapped[str] = mapped_column(String(32))
+    reason: Mapped[str] = mapped_column(String(128), default='')
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow, index=True)
+
+
+class TenantPauseRow(Base):
+    __tablename__ = 'tenant_pauses'
+    __table_args__ = (UniqueConstraint('tenant_id','source',name='uq_tenant_pause_source'),)
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True)
+    source: Mapped[str] = mapped_column(String(16))
+    active: Mapped[bool] = mapped_column(Boolean, default=False)
+    actor_id: Mapped[str] = mapped_column(String(128))
+    reason: Mapped[str] = mapped_column(String(256))
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)

@@ -5,9 +5,11 @@ from typing import Optional, Dict, Any, List
 import uuid
 
 from sqlalchemy import select, desc
+from controlplane.provenance import current as current_provenance
 
 from memory.models import SessionMemory, CaseMemory
 from db.session import SessionLocal
+from runtime.turn import persistence_session
 from db.models import (
     OPEN_CASE_STATUSES,
     CaseRow,
@@ -174,9 +176,10 @@ class MemoryService:
                 status="active",
             )
             db.add(row)
+            db.flush()
+            result = self._session_from_row(row, messages=[])
             db.commit()
-            db.refresh(row)
-            return self._session_from_row(row, messages=[])
+            return result
 
     def get_or_create_session(
         self,
@@ -201,6 +204,7 @@ class MemoryService:
                 select(SessionRow)
                 .where(SessionRow.customer_id == customer_id)
                 .where(SessionRow.tenant_id == tenant_id)
+                .where(SessionRow.provenance == "TEST" if current_provenance() == "TEST" else SessionRow.provenance != "TEST")
                 .order_by(desc(SessionRow.updated_at))
                 .limit(1)
             ).scalars().first()
@@ -253,12 +257,13 @@ class MemoryService:
                 policy_citations=[],
             )
             db.add(row)
+            db.flush()
+            result = self._case_from_row(row)
             db.commit()
-            db.refresh(row)
-            return self._case_from_row(row)
+            return result
 
     def save_case(self, case: CaseMemory):
-        with SessionLocal() as db:
+        with persistence_session() as db:
             row = db.get(CaseRow, case.case_id)
             if not row:
                 row = CaseRow(
@@ -301,6 +306,7 @@ class MemoryService:
             stmt = (
                 select(CaseRow)
                 .where(CaseRow.tenant_id == tenant_id)
+                .where(CaseRow.provenance == "TEST" if current_provenance() == "TEST" else CaseRow.provenance != "TEST")
                 .where(CaseRow.customer_id == customer_id)
                 .where(CaseRow.status.in_(OPEN_CASE_STATUSES))
             )
@@ -438,15 +444,24 @@ class MemoryService:
         channel: str = "chat",
     ) -> None:
         session.active_case_id = case.case_id
-        self.save_session(session)
         channel_name = (channel or "chat").strip() or "chat"
+        # Persist the session metadata and its case link in one short unit of work.
+        # No transaction remains open when the caller invokes a model or tool.
         with SessionLocal() as db:
+            stored = db.get(SessionRow, session.session_id)
+            if stored is None or stored.tenant_id != session.tenant_id or stored.customer_id != session.customer_id:
+                raise ValueError("Session scope mismatch")
+            if case.tenant_id != stored.tenant_id or case.customer_id != stored.customer_id:
+                raise ValueError("Case scope mismatch")
+            stored.status = getattr(session, "status", stored.status) or stored.status
+            stored.updated_at = datetime.utcnow()
             existing = db.execute(
                 select(PlatformConversationRow)
                 .where(PlatformConversationRow.session_id == session.session_id)
                 .where(PlatformConversationRow.case_id == case.case_id)
             ).scalars().first()
             if existing is not None:
+                db.commit()
                 return
             db.add(
                 PlatformConversationRow(
@@ -481,7 +496,7 @@ class MemoryService:
 
     # ---------------- Helpers ----------------
     def append_message(self, session: SessionMemory, role: str, content: str):
-        with SessionLocal() as db:
+        with persistence_session() as db:
             db.add(
                 MessageRow(
                     session_id=session.session_id,

@@ -131,7 +131,7 @@ def list_interactions(
     """Newest first. Items are a fixed field set, never tool payloads."""
     limit = max(1, min(int(limit or 20), 100))
     with session_factory() as db:
-        stmt = select(InteractionRow).where(InteractionRow.tenant_id == tenant_id)
+        stmt = select(InteractionRow).where(InteractionRow.tenant_id == tenant_id, InteractionRow.provenance != "TEST")
         if customer_id:
             stmt = stmt.where(InteractionRow.customer_id == customer_id)
         if case_id:
@@ -164,7 +164,7 @@ def case_timeline(case_id: str, tenant_id: str, session_factory=SessionLocal) ->
         interactions = db.execute(
             select(InteractionRow)
             .where(InteractionRow.case_id == case_id)
-            .where(InteractionRow.tenant_id == tenant_id)
+            .where(InteractionRow.tenant_id == tenant_id, InteractionRow.provenance != "TEST")
             .order_by(InteractionRow.created_at.asc())
         ).scalars().all()
         runs = db.execute(
@@ -276,7 +276,7 @@ def intent_rollup(
     with session_factory() as db:
         rows = db.execute(
             select(InteractionRow)
-            .where(InteractionRow.tenant_id == tenant_id)
+            .where(InteractionRow.tenant_id == tenant_id, InteractionRow.provenance != "TEST")
             .where(InteractionRow.created_at >= cutoff)
         ).scalars().all()
     by_intent: Dict[str, int] = {}

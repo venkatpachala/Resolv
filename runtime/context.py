@@ -37,6 +37,8 @@ class RequestContext:
     # Voice/adapter pending identity (merged into graph memory_context)
     memory_context: Dict[str, Any] = field(default_factory=dict)
 
+    execution_context: Optional[Any] = None  # trusted TurnContext; never serialized to model input
+
     def to_graph_seed(self) -> Dict[str, Any]:
         """Fields merged into LangGraph initial state."""
         return {

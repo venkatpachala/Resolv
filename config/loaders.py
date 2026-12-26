@@ -12,15 +12,20 @@ def load_tenant_config(tenant_id: str) -> TenantConfig:
         from controlplane.keys import tenant_record
         from config.schema import BrandConfig, ApprovalThresholds, ToolEndpoints, EscalationConfig
 
-        row = tenant_record(tenant_id)
-        if row is None:
-            raise FileNotFoundError(f"Unknown tenant '{tenant_id}'")
-        platform = load_platform_tenant(tenant_id)
-        from db.models import PlatformTenantRow
+        from sqlalchemy import select
+        from db.models import PlatformTenantRow, TenantAccountRow
         from db.session import SessionLocal
+        from config.tenant_contract import platform_tenant_from_storage
         with SessionLocal() as db:
-            stored = db.get(PlatformTenantRow, tenant_id)
-            settings = (stored.config_json or {}).get("brand_settings", {}) if stored else {}
+            found = db.execute(select(TenantAccountRow, PlatformTenantRow).outerjoin(
+                PlatformTenantRow, PlatformTenantRow.tenant_id == TenantAccountRow.id
+            ).where(TenantAccountRow.id == tenant_id)).first()
+            if found is None:
+                raise FileNotFoundError(f"Unknown tenant '{tenant_id}'")
+            row, stored = found
+            settings = dict((stored.config_json or {}).get("brand_settings", {})) if stored else {}
+            platform = (load_platform_tenant(tenant_id) if platform_tenant_yaml_path(tenant_id).is_file()
+                        else platform_tenant_from_storage(tenant_id, stored, row))
         return TenantConfig(
             tenant_id=tenant_id,
             brand=BrandConfig(brand_name=row.name or tenant_id, support_email=settings.get("support_email", ""), tone=platform.tone or "professional, polite, concise"),

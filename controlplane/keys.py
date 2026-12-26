@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from db.models import ApiKeyRow, TenantAccountRow
 from db.session import SessionLocal
@@ -81,7 +81,7 @@ def issue_key(
         key_hash=_hash(secret),
         role=role,
         mode=mode,
-        reveal_once=secret,
+        reveal_once=__import__("controlplane.vault",fromlist=["seal"]).seal(secret),
     )
     with session_factory() as db:
         db.add(row)
@@ -134,14 +134,15 @@ def list_keys(tenant_id: str, session_factory=SessionLocal) -> list[dict]:
 def reveal_key(key_id: str, tenant_id: str, session_factory=SessionLocal) -> Optional[str]:
     """Return the one-time secret and clear it."""
     with session_factory() as db:
-        row = db.get(ApiKeyRow, key_id)
+        row = db.get(ApiKeyRow, key_id, with_for_update=True)
         if row is None or row.tenant_id != tenant_id:
             return None
         secret = row.reveal_once
         if secret:
-            row.reveal_once = None
+            changed=db.execute(update(ApiKeyRow).where(ApiKeyRow.id==row.id,ApiKeyRow.reveal_once==secret).values(reveal_once=None)).rowcount
             db.commit()
-        return secret
+            if changed!=1:return None
+        return _open_reveal(secret,row.created_at) if secret else None
 
 
 def take_unrevealed(tenant_id: str, *, role: str, mode: str, session_factory=SessionLocal) -> Optional[str]:
@@ -158,9 +159,18 @@ def take_unrevealed(tenant_id: str, *, role: str, mode: str, session_factory=Ses
         if row is None:
             return None
         secret = row.reveal_once
-        row.reveal_once = None
+        changed=db.execute(update(ApiKeyRow).where(ApiKeyRow.id==row.id,ApiKeyRow.reveal_once==secret).values(reveal_once=None)).rowcount
         db.commit()
-        return secret
+        if changed!=1:return None
+        return _open_reveal(secret,row.created_at) if secret else None
+
+
+def _open_reveal(value,created):
+    if (datetime.utcnow()-created).total_seconds()>600:return None
+    if value.startswith('enc:'):
+        from controlplane.vault import open_seal
+        return open_seal(value)
+    return value  # Legacy pre004 material: authorized one-time compatibility read.
 
 
 def _public_key(row: ApiKeyRow) -> dict:
@@ -191,27 +201,29 @@ def rotate_key(
     session_factory=SessionLocal,
 ) -> tuple[ApiKeyRow, str]:
     """Issue a new key and revoke every older key with the same role and mode."""
+    ensure_tenant(tenant_id,session_factory=session_factory)
     with session_factory() as db:
-        rows = db.execute(
-            select(ApiKeyRow)
-            .where(ApiKeyRow.tenant_id == tenant_id)
-            .where(ApiKeyRow.role == role)
-            .where(ApiKeyRow.mode == mode)
-            .where(ApiKeyRow.revoked_at.is_(None))
-        ).scalars().all()
-        now = datetime.utcnow()
+        db.get(TenantAccountRow,tenant_id,with_for_update=True)
+        rows=db.execute(select(ApiKeyRow).where(ApiKeyRow.tenant_id==tenant_id,ApiKeyRow.role==role,ApiKeyRow.mode==mode,ApiKeyRow.revoked_at.is_(None))).scalars().all()
         for row in rows:
-            row.revoked_at = now
-            row.reveal_once = None
-        db.commit()
-    return issue_key(tenant_id, role=role, mode=mode, session_factory=session_factory)
+            row.revoked_at=datetime.utcnow();row.reveal_once=None
+        if role not in {'widget','supervisor'} or mode not in {'test','live'}:raise ValueError('Invalid key role/mode')
+        secret=(PREFIX_TEST if mode=='test' else PREFIX_LIVE)+secrets.token_urlsafe(24)
+        row=ApiKeyRow(id=str(uuid.uuid4()),tenant_id=tenant_id,prefix=secret[:15],key_hash=_hash(secret),role=role,mode=mode,reveal_once=__import__("controlplane.vault",fromlist=["seal"]).seal(secret))
+        db.add(row)
+        from identity.security_sessions import audit
+        audit(db,'merchant','key-service','api_key_rotate',row.id,tenant_id)
+        db.commit();db.refresh(row);db.expunge(row)
+        return row,secret
 
 
-def set_killed(tenant_id: str, killed: bool, session_factory=SessionLocal) -> None:
+
+def set_killed(tenant_id: str, killed: bool, session_factory=SessionLocal, *, actor_id='legacy-merchant-service') -> None:
     ensure_tenant(tenant_id, session_factory=session_factory)
     with session_factory() as db:
         row = db.get(TenantAccountRow, tenant_id)
-        row.killed_at = datetime.utcnow() if killed else None
+        from controlplane.security_controls import pause
+        pause(db,tenant_id,'merchant',killed,actor_id,'merchant_request')
         db.commit()
 
 
@@ -224,6 +236,12 @@ def tenant_tools_live(tenant_id: str, *, key_mode: str, session_factory=SessionL
         return False
     if row.killed_at is not None:
         return False
+    from db.models import PlatformTenantRow
+    with session_factory() as db:
+        profile = db.get(PlatformTenantRow, tenant_id)
+        if profile and "policy_assistant_active" in (profile.config_json or {}):
+            # New policy activation never grants legacy live-tool authority.
+            return False
     return True
 
 

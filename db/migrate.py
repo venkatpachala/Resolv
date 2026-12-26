@@ -1,127 +1,90 @@
-"""Apply db/migrations once. A non-empty schema_migrations table means already applied."""
-from __future__ import annotations
-
+"""Ordered, serialized migration lifecycle. Application startup only verifies in production."""
 from pathlib import Path
-
-from sqlalchemy import text
-
+from sqlalchemy import inspect, text
 from db.session import engine
 
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 _BOOT = "001_pilot"
+VERSIONS = (_BOOT, "002_conversation_provenance", "003_integrity_and_documents", "004_security_lifecycle")
 
 
-def _statements(sql: str) -> list[str]:
-    statements = []
-    for chunk in sql.split(";"):
-        lines = [
-            line for line in chunk.splitlines()
-            if line.strip() and not line.strip().startswith("--")
-        ]
-        statement = "\n".join(lines).strip()
-        if statement:
-            statements.append(statement)
-    return statements
+def _statements(sql):
+    return ["\n".join(line for line in part.splitlines() if line.strip() and not line.strip().startswith("--"))
+            for part in sql.split(';') if any(line.strip() and not line.strip().startswith('--') for line in part.splitlines())]
 
 
-def apply_migrations() -> None:
-    sql_path = MIGRATIONS / "001_pilot.sql"
-    with engine.begin() as conn:
-        conn.execute(text(
-            "CREATE TABLE IF NOT EXISTS schema_migrations ("
-            "version VARCHAR(64) PRIMARY KEY, applied_at TIMESTAMP)"
-        ))
-        count = conn.execute(text("SELECT COUNT(*) FROM schema_migrations")).scalar() or 0
-        if int(count) == 0 and sql_path.is_file():
-            for statement in _statements(sql_path.read_text(encoding="utf-8")):
-                conn.execute(text(statement))
-            conn.execute(
-                text("INSERT INTO schema_migrations (version, applied_at) VALUES (:version, CURRENT_TIMESTAMP)"),
-                {"version": _BOOT},
-            )
-    ensure_tenant_live_column()
-    relax_interaction_text_columns()
-    from db.rls import apply_tenant_rls
-
-    apply_tenant_rls()
+def _bootstrap(conn):
+    from db.session import Base
+    import db.models
+    Base.metadata.create_all(conn)
+    for statement in _statements((MIGRATIONS / "001_pilot.sql").read_text()):
+        conn.execute(text(statement))
 
 
-def ensure_tenant_live_column() -> None:
-    """create_all does not add columns to an existing tenants table."""
-    from sqlalchemy import inspect
-
-    if "tenants" not in set(inspect(engine).get_table_names()):
-        return
-    names = {column["name"] for column in inspect(engine).get_columns("tenants")}
-    with engine.begin() as conn:
-        if "live_enabled_at" not in names:
-            conn.execute(text("ALTER TABLE tenants ADD COLUMN live_enabled_at TIMESTAMP"))
-        if "purge_requested_at" not in names:
-            conn.execute(text("ALTER TABLE tenants ADD COLUMN purge_requested_at TIMESTAMP"))
+def migration_steps():
+    from db.migrations_v2 import migrate_provenance
+    from db.migrations_v3 import migrate_integrity
+    from db.migrations_v4 import migrate_security
+    return [(_BOOT, _bootstrap), (VERSIONS[1], migrate_provenance), (VERSIONS[2], migrate_integrity), (VERSIONS[3], migrate_security)]
 
 
-def relax_interaction_text_columns() -> None:
-    """create_all does not drop NOT NULL on an existing interactions table.
-
-    The 90-day sweep sets message and response to NULL. Rebuild the SQLite
-    table when those columns are still required. Postgres can drop the
-    constraint in place. Workflow and approval tables are not touched.
-    """
-    from sqlalchemy import inspect
-
-    if "interactions" not in set(inspect(engine).get_table_names()):
-        return
-    if engine.dialect.name == "postgresql":
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE interactions ALTER COLUMN message DROP NOT NULL"))
-            conn.execute(text("ALTER TABLE interactions ALTER COLUMN response DROP NOT NULL"))
-        return
-    if engine.dialect.name != "sqlite":
-        return
-    with engine.begin() as conn:
-        info = list(conn.execute(text("PRAGMA table_info(interactions)")).mappings())
-        locked = [
-            row for row in info
-            if row["name"] in {"message", "response"} and int(row["notnull"] or 0) == 1
-        ]
-        if not locked:
-            return
-        index_sql = [
-            row[0]
-            for row in conn.execute(text(
-                "SELECT sql FROM sqlite_master "
-                "WHERE type = 'index' AND tbl_name = 'interactions' AND sql IS NOT NULL"
-            )).all()
-            if row[0]
-        ]
-        defs: list[str] = []
-        names: list[str] = []
-        for row in info:
-            name = str(row["name"])
-            names.append(name)
-            quoted = '"' + name.replace('"', '""') + '"'
-            parts = [quoted, str(row["type"] or "TEXT")]
-            if int(row["pk"] or 0):
-                parts.append("PRIMARY KEY")
-            elif name not in {"message", "response"} and int(row["notnull"] or 0):
-                parts.append("NOT NULL")
-            if row["dflt_value"] is not None:
-                parts.append(f"DEFAULT {row['dflt_value']}")
-            defs.append(" ".join(parts))
-        col_list = ", ".join('"' + name.replace('"', '""') + '"' for name in names)
-        conn.exec_driver_sql(
-            "CREATE TABLE interactions__text_nullable (" + ", ".join(defs) + ")"
-        )
-        conn.exec_driver_sql(
-            f"INSERT INTO interactions__text_nullable ({col_list}) "
-            f"SELECT {col_list} FROM interactions"
-        )
-        conn.exec_driver_sql("DROP TABLE interactions")
-        conn.exec_driver_sql("ALTER TABLE interactions__text_nullable RENAME TO interactions")
-        for statement in index_sql:
-            conn.exec_driver_sql(statement)
+def apply_migrations(target_engine=None):
+    target = target_engine or engine
+    with target.connect() as conn:
+        if conn.dialect.name == 'sqlite':
+            conn.exec_driver_sql('BEGIN IMMEDIATE')
+        else:
+            conn.begin()
+            conn.execute(text('SELECT pg_advisory_xact_lock(20261224)'))
+        try:
+            conn.execute(text('CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(64) PRIMARY KEY, applied_at TIMESTAMP)'))
+            existing = set(conn.execute(text('SELECT version FROM schema_migrations')).scalars())
+            unknown = existing - set(VERSIONS)
+            if unknown:
+                raise RuntimeError('Database has unsupported migration revisions')
+            if existing and existing != set(VERSIONS[:len(existing)]):
+                raise RuntimeError('Database migration ledger is not an ordered prefix')
+            for version, migrate in migration_steps():
+                if version not in existing:
+                    migrate(conn)
+                    conn.execute(text('INSERT INTO schema_migrations (version, applied_at) VALUES (:version, CURRENT_TIMESTAMP)'), {'version': version})
+            conn.commit()
+        except BaseException:
+            conn.rollback()
+            raise
 
 
-if __name__ == "__main__":
-    from db.session import init_db
-    init_db()
+def verify_schema(target_engine=None):
+    from db.session import Base
+    import db.models
+    target = target_engine or engine
+    with target.connect() as conn:
+        inspector = inspect(conn)
+        if 'schema_migrations' not in inspector.get_table_names():
+            raise RuntimeError('Database migrations required')
+        versions = set(conn.execute(text('SELECT version FROM schema_migrations')).scalars())
+        if versions != set(VERSIONS):
+            raise RuntimeError('Database schema revision is incomplete or incompatible')
+        for table in Base.metadata.sorted_tables:
+            if table.name not in inspector.get_table_names():
+                raise RuntimeError('Database table missing: ' + table.name)
+            present = {c['name'] for c in inspector.get_columns(table.name)}
+            if set(table.columns.keys()) - present:
+                raise RuntimeError('Database columns missing: ' + table.name)
+
+
+# Kept for old callers; now always uses the ordered lifecycle.
+def apply_ordered_migrations():
+    apply_migrations()
+
+
+if __name__ == '__main__':
+    import os
+    from db.session import build_database_engine
+    target = build_database_engine(os.getenv('MIGRATION_DATABASE_URL') or os.getenv('DATABASE_URL'))
+    try:
+        apply_migrations(target)
+        verify_schema(target)
+        print('Database migrations verified: ' + VERSIONS[-1])
+    finally:
+        target.dispose()

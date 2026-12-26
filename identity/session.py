@@ -26,13 +26,14 @@ def create_customer_session(tenant_id: str, customer_ref: str, *, now: Optional[
         raise ValueError("tenant_id and customer_ref are required")
     current = now or datetime.utcnow()
     row = CustomerSessionRow(
-        id=str(uuid.uuid4()),
+        id=__import__("secrets").token_urlsafe(32),
         tenant_id=tenant,
         customer_ref=ref,
         expires_at=current + SESSION_TTL,
         created_at=current,
     )
-    with SessionLocal() as db:
+    from controlplane.provenance import provenance_scope, current
+    with provenance_scope("TEST" if current() == "TEST" else "LIVE"), SessionLocal() as db:
         db.add(row)
         db.commit()
         db.refresh(row)

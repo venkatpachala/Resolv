@@ -46,7 +46,7 @@ def test_seal_hides_the_token_from_cards():
     assert cleaned["idempotency_key"] == "run:execute_refund"
 
 
-def test_forged_body_key_is_ignored(monkeypatch):
+def test_forged_body_key_is_ignored(monkeypatch, live_provenance):
     monkeypatch.setenv("TOOLS_MODE", "live")
     monkeypatch.setenv("STRIPE_MODE", "test")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_hostkey")
@@ -74,7 +74,7 @@ def test_forged_body_key_is_ignored(monkeypatch):
     assert resolve_stripe_secret(tenant) == "sk_test_hostkey"
 
 
-def test_tenant_stripe_secret_beats_the_host_key(monkeypatch):
+def test_tenant_stripe_secret_beats_the_host_key(monkeypatch, live_provenance):
     monkeypatch.setenv("TOOLS_MODE", "live")
     monkeypatch.setenv("STRIPE_MODE", "test")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_hostkey")
@@ -137,11 +137,19 @@ def test_login_locks_after_repeated_failures():
     email = f"lock-{uuid.uuid4().hex[:8]}@brand.test"
     created = client.post("/signup", data={"email": email, "password": "correct-horse"}, follow_redirects=False)
     assert created.status_code == 303
-    for _ in range(8):
+    for attempt in range(5):
         denied = client.post("/login", data={"email": email, "password": "wrong-password"})
         assert denied.status_code == 401
+        if attempt==4:assert 1<=int(denied.headers['Retry-After'])<=60
     locked = client.post("/login", data={"email": email, "password": "correct-horse"})
-    assert locked.status_code == 429
+    assert locked.status_code == 401
+    assert 1<=int(locked.headers['Retry-After'])<=60
+    from db.session import SessionLocal
+    from db.models import AuthLockRow
+    from identity.security_sessions import digest
+    with SessionLocal() as db:
+        state=db.get(AuthLockRow,digest('login:owner:'+email))
+        assert state.failures==5 and state.locked_until is not None
 
 
 def test_retrieval_without_a_tenant_filter_is_empty():

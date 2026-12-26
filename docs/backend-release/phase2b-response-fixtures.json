@@ -1,0 +1,49 @@
+{
+  "label": "Actual synthetic staging responses; graph/provider outputs doubled, DB/API real",
+  "source_evidence": "docs/backend-release/evidence/phase2b/p2b_0b77cbed84e2-qualification.json",
+  "responses": {
+    "setup": {
+      "current_step": "install",
+      "profile_saved": true,
+      "policies_available": true,
+      "completed": true,
+      "blockers": [],
+      "test_accepted": true,
+      "installation_state": "skipped",
+      "policy_active": false
+    },
+    "activation": {
+      "policy_assistant_active": true,
+      "order_checks_enabled": false,
+      "financial_actions_enabled": false
+    },
+    "test_evidence": {
+      "items": [
+        {
+          "interaction_id": "ec36ab2a-eb25-4a8f-8e24-e02ef2a703f3",
+          "citations": [
+            "Returns, Page , Clause 1"
+          ],
+          "projection_status": "historical_unstructured",
+          "chunks": []
+        }
+      ]
+    },
+    "shopper_response": {
+      "answer_delivery": "buffered",
+      "disposition": "answered"
+    },
+    "operator_reply": {
+      "ok": true,
+      "status": "human_owned",
+      "reply_status": "persisted",
+      "message_id": 14,
+      "email_status": "queued"
+    }
+  },
+  "takeover_request": {
+    "action": "claim"
+  },
+  "known_limitation": "Observed evidence projection is historical_unstructured: citation available, no structured chunk/document projection invented.",
+  "response_scope": "Setup, activation, evidence and reply are actual responses; shopper_response is a selected-field projection."
+}

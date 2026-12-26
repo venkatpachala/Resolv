@@ -148,10 +148,13 @@ class WorkflowEngine:
         with ExecutionLease(run_id, self.session_factory) as lease:
             if not lease.acquired:
                 return self._load_view(run_id)
-            if slots:
-                self._merge_slots(run_id, slots)
+            from workflows.lease import workflow_execution_fence
             ctx = self._context_for(run_id)
-            return self._walk(run_id, ctx, lease)
+            with workflow_execution_fence(lease, ctx, run_id, self.session_factory):
+                if slots:
+                    self._merge_slots(run_id, slots)
+                ctx = self._context_for(run_id)
+                return self._walk(run_id, ctx, lease)
 
     def _execute(self, run_id: str, ctx: WorkflowContext) -> WorkflowRunView:
         from workflows.lease import ExecutionLease
@@ -161,9 +164,25 @@ class WorkflowEngine:
             return self._walk(run_id, ctx, lease)
 
     def _walk(self, run_id: str, ctx: WorkflowContext, lease) -> WorkflowRunView:
+        if lease is None:
+            # Preserve trusted internal/restart callers while acquiring the same
+            # persisted lease used by ordinary resume; never accept an unfenced walk.
+            from workflows.lease import ExecutionLease
+            with ExecutionLease(run_id, self.session_factory) as acquired:
+                if not acquired.acquired: return self._load_view(run_id)
+                return self._walk(run_id, ctx, acquired)
+        from controlplane.keys import tenant_record
+        account=tenant_record(ctx.tenant_id,session_factory=self.session_factory)
+        if account and account.killed_at is not None:
+            return self._load_view(run_id)  # Durable state retained for authorized resume.
         from controlplane.mode import force_tools_mode, reset_tools_mode, current_tools_mode
         from controlplane.settings import production
-        mode = ctx.tools_mode
+        with self.session_factory() as provenance_db:
+            persisted = provenance_db.get(WorkflowRunRow, run_id)
+            provenance = persisted.provenance if persisted is not None else "LEGACY"
+            if persisted is not None and (ctx.tenant_id != persisted.tenant_id or ctx.case_id != persisted.case_id):
+                raise ValueError("workflow context differs from persisted owner")
+        mode = ctx.tools_mode if provenance == "LIVE" else "mock"
         if mode not in {"live", "mock"}:
             if production():
                 raise ValueError("workflow tools mode is unknown; operator review required")
@@ -173,8 +192,11 @@ class WorkflowEngine:
             if not tenant_tools_live(ctx.tenant_id, key_mode="live"):
                 raise ValueError("live connection is disabled; workflow remains held")
         token = force_tools_mode(mode)
+        from controlplane.provenance import provenance_scope
         try:
-            return self._walk_steps(run_id, ctx, lease)
+            from workflows.lease import workflow_execution_fence
+            with provenance_scope(provenance), workflow_execution_fence(lease, ctx, run_id, self.session_factory):
+                return self._walk_steps(run_id, ctx, lease)
         finally:
             reset_tools_mode(token)
 
@@ -188,6 +210,9 @@ class WorkflowEngine:
                 continue
             def guarded(rt):
                 lease.assert_owned()
+                from workflows.lease import current_workflow_fence
+                fence = current_workflow_fence()
+                if fence: fence.check()
                 result = fn(rt)
                 lease.assert_owned()
                 return result
@@ -215,8 +240,11 @@ class WorkflowEngine:
     def _run_step(self, run_id: str, ctx: WorkflowContext, index: int, step_name: str, fn) -> StepResult:
         attempt = self._current_attempt(run_id, step_name)
         while True:
+            from runtime.turn import checkpoint
+            checkpoint('workflow step')
             runtime = self._runtime(run_id, ctx, attempt)
             result = fn(runtime)
+            checkpoint('workflow step response')
             self._save_step(run_id, index, step_name, attempt, result)
             if result.status != STEP_RETRY:
                 return result
