@@ -1,0 +1,122 @@
+{
+  "name": "Resolv",
+  "domain": "resolv-landing-xi.vercel.app",
+  "accent": "#dcf58f",
+  "palette": {
+    "paper": "#ffffff",
+    "ink": "#0f0f0f",
+    "accents": []
+  },
+  "dark": true,
+  "logo": {
+    "from": "navbar",
+    "kind": "flat",
+    "light": true,
+    "ratio": 0.9811320754716981
+  },
+  "phoneLogo": {
+    "x": 32,
+    "y": 32
+  },
+  "fonts": {
+    "display": "Lora",
+    "body": "Inter",
+    "weight": 400,
+    "faces": [
+      {
+        "family": "Inter",
+        "file": "font-0.woff2",
+        "weight": "400 600"
+      },
+      {
+        "family": "Lora",
+        "file": "font-1.woff2",
+        "weight": "400 500"
+      },
+      {
+        "family": "Manrope",
+        "file": "wordmark.woff2",
+        "weight": "200 800"
+      }
+    ],
+    "wordmark": "Manrope"
+  },
+  "headline": "Live chat that answers only from your policy.",
+  "shout": "Your policy. Plain answers.",
+  "footer": "resolv-landing-xi.vercel.app",
+  "intro": [
+    "Returns",
+    "Refunds",
+    "Shipping"
+  ],
+  "prompt": "How long does a refund take?",
+  "chips": [
+    "Returns",
+    "Refunds",
+    "Exchanges"
+  ],
+  "keys": [
+    "r",
+    "e"
+  ],
+  "words": [
+    "Answers",
+    "Photos",
+    "Guardrails",
+    "Handoffs"
+  ],
+  "topics": [
+    "Returns",
+    "Refunds",
+    "Shipping times",
+    "Exchanges",
+    "Damaged items",
+    "Warranty",
+    "Order status",
+    "Cancellations"
+  ],
+  "ends": "for Shopify",
+  "command": "$ open resolv-landing-xi.vercel.app",
+  "rows": [
+    {
+      "title": "Policy only",
+      "text": "Answers come only from your documents",
+      "icon": "FileText"
+    },
+    {
+      "title": "Says when it doesn't know",
+      "text": "A gap in your policy is a handoff, not a guess",
+      "icon": "MessageCircle"
+    },
+    {
+      "title": "Orders need a code",
+      "text": "No order details until the shopper verifies",
+      "icon": "Lock"
+    },
+    {
+      "title": "A person on request",
+      "text": "\"Talk to a person\" always works, at any point",
+      "icon": "Hand"
+    }
+  ],
+  "icons": [
+    "FileText",
+    "MessageCircle",
+    "Package",
+    "Camera",
+    "Truck",
+    "Lock",
+    "Undo2",
+    "ShieldCheck",
+    "Hand"
+  ],
+  "shots": [
+    "page-0.png",
+    "page-1.png",
+    "page-2.png",
+    "page-3.png"
+  ],
+  "screen": "screen.png",
+  "closeup": "page-0.png",
+  "sound": null
+}
