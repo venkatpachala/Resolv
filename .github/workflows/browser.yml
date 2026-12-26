@@ -12,6 +12,9 @@ jobs:
     env:
       DATABASE_URL: sqlite:///./data/browser.db
       TOOLS_MODE: mock
+      # Throwaway values for this run only; the app refuses to start a session without them
+      OPS_PASSWORD: browser-check-only
+      OPS_SESSION_SECRET: browser-check-only-not-a-real-secret
       BASE_URL: http://127.0.0.1:8000
     steps:
       - uses: actions/checkout@v4
