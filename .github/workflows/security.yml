@@ -1,0 +1,26 @@
+# Known vulnerabilities in the libraries we ship. Weekly too, because new ones appear without a code change.
+name: security
+on:
+  pull_request:
+  push:
+    branches: [main, PRITAM.EXE/main-test]
+  schedule:
+    - cron: "30 2 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  libraries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pip-audit
+      # The four ignored ids are orjson advisories with no fixed release yet (latest affected: 3.13.0).
+      # Remove them as soon as a fixed orjson exists.
+      - run: >
+          pip-audit -r requirements.txt --require-hashes --disable-pip
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
