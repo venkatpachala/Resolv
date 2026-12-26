@@ -141,7 +141,7 @@ def request_order_checks(request: Request):
                 pending = db.get(IntakeRequestRow, hashlib.sha256(("order-checks:" + principal.tenant_id).encode()).hexdigest())
                 if pending is None or pending.tenant_id != principal.tenant_id:
                     raise HTTPException(409, "order-check request conflict")
-        return {"id": pending.id, "status": "PENDING", "enabled": False,
+        return {"id": pending.id, "status": pending.kind.removeprefix("order_checks_").upper(), "enabled": False,
             "blockers": ["PROVIDER_QUALIFICATION_REQUIRED", "OPS_APPROVAL_UNAVAILABLE"]}
 
 
@@ -150,7 +150,7 @@ def order_check_status(request: Request):
     principal = staff(request)
     with SessionLocal() as db:
         rows = db.execute(select(IntakeRequestRow).where(IntakeRequestRow.tenant_id == principal.tenant_id,
-            IntakeRequestRow.kind == "order_checks_pending").order_by(IntakeRequestRow.created_at.desc())).scalars().all()
+            IntakeRequestRow.kind.in_(["order_checks_pending", "order_checks_approved", "order_checks_declined", "order_checks_cancelled"])).order_by(IntakeRequestRow.created_at.desc())).scalars().all()
         return {"items": [{"id": r.id, "status": r.kind.removeprefix("order_checks_").upper(), "enabled": False} for r in rows]}
 
 

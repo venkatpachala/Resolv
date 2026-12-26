@@ -19,11 +19,11 @@
       {% endif %}
     </div>
     <div class="row-actions">
-      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="What is the return policy for damaged products?" /><button type="submit">1. Damaged policy</button></form>
-      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="My order #12345 is damaged. I want to return it." /><button type="submit">2. Damaged order</button></form>
-      <form method="post" action="/app/sandbox/send"><input type="hidden" name="message" value="Order 12345, phone 9999900000, refund 2500, photos uploaded." /><button type="submit">3. Hold ₹2500</button></form>
+      <form method="post" action="/app/sandbox/send"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" /><input type="hidden" name="message" value="What is the return policy for damaged products?" /><button type="submit">1. Damaged policy</button></form>
+      <form method="post" action="/app/sandbox/send"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" /><input type="hidden" name="message" value="My order #12345 is damaged. I want to return it." /><button type="submit">2. Damaged order</button></form>
+      <form method="post" action="/app/sandbox/send"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" /><input type="hidden" name="message" value="Order 12345, phone 9999900000, refund 2500, photos uploaded." /><button type="submit">3. Hold ₹2500</button></form>
     </div>
-    <form method="post" action="/app/sandbox/run" style="margin-top:0.8rem"><button type="submit">Run pilot script</button></form>
+    <form method="post" action="/app/sandbox/run" style="margin-top:0.8rem"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" /><button type="submit">Run pilot script</button></form>
     {% if steps %}
     <ul>
       {% for step in steps %}
@@ -82,7 +82,7 @@
     status.className = "state-loading";
     var response = await fetch("/app/sandbox/voice", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      headers: {"Content-Type": "application/json", "X-CSRF-Token": {{ csrf_proof|tojson }}},
       body: JSON.stringify({message: message})
     });
     var payload = await response.json();

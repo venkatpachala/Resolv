@@ -31,6 +31,19 @@ class BrowserSecurity(BaseHTTPMiddleware):
         if mutating and token and not bearer:
             proof=request.headers.get('x-csrf-token','')
             valid_origin=origin in origins() or (not production() and origin in {None,str(request.base_url).rstrip('/')})
+            # Native server-rendered forms cannot set a custom header. Accept
+            # the same session-bound proof in a hidden field, only after origin
+            # validation and with a bounded body. JSON APIs still require headers.
+            content_type=request.headers.get('content-type','').split(';',1)[0]
+            length=request.headers.get('content-length','')
+            form_limit=8*1024*1024+65536
+            if (not proof and valid_origin and request.method=='POST'
+                    and content_type in {'application/x-www-form-urlencoded','multipart/form-data'}
+                    and length.isdigit() and 0<int(length)<=form_limit):
+                body=await request.body()  # BaseHTTPMiddleware replays this to the route.
+                if len(body)<=form_limit:
+                    async with request.form() as form:
+                        proof=str(form.get('_csrf',''))
             # Development browser compatibility still rejects explicit cross-origin requests.
             if not valid_origin or (production() and not hmac.compare_digest(proof,csrf(token))):
                 return JSONResponse({'detail':'CSRF validation failed','error':{'code':'CSRF_FAILED','message':'CSRF validation failed','retryable':False}},status_code=403)

@@ -62,6 +62,8 @@ def _require(request: Request) -> str:
 
 
 def _render(request: Request, template: str, status_code: int = 200, **context) -> HTMLResponse:
+    from security.browser import csrf
+    context.setdefault("csrf_proof", csrf(request.cookies.get(COOKIE_NAME, "")))
     context.setdefault("error", request.query_params.get("error"))
     context.setdefault("section", "")
     return _TEMPLATES.TemplateResponse(

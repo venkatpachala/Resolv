@@ -16,7 +16,10 @@ def account(monkeypatch):
     init_db()
     monkeypatch.setenv('PUBLIC_APP_URL','https://testserver')
     email=uuid.uuid4().hex+'@example.test'
-    c=TestClient(app,base_url='https://testserver')
+    # Each account fixture is a separate synthetic browser. Keep source-rate
+    # windows isolated while exercising real per-account lockouts unchanged.
+    peer=uuid.uuid4().int
+    c=TestClient(app,base_url='https://testserver',client=(f'198.18.{(peer>>8)%256}.{peer%256}',49152))
     assert c.post('/signup',json={'email':email,'password':'first-password'},follow_redirects=False).status_code==201
     with SessionLocal()as db:
         row=db.execute(select(OwnerAccountRow).where(OwnerAccountRow.email==email)).scalar_one()
@@ -87,6 +90,34 @@ def test_csrf_production_cookie_proof(account,monkeypatch):
     assert c.post(path,json=body,headers={'Origin':'https://evil.test','X-CSRF-Token':c.cookies['d2c_csrf']}).status_code==403
     result=c.post(path,json=body,headers={'Origin':'https://testserver','X-CSRF-Token':c.cookies['d2c_csrf']})
     assert result.status_code==200
+
+
+def test_production_native_console_forms_require_session_bound_proof(account,monkeypatch):
+    c,email,actor,tenant=account
+    from controlplane.keys import list_keys
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv('CREDENTIAL_ENCRYPTION_KEYS',Fernet.generate_key().decode())
+    monkeypatch.setenv('APP_ENV','production')
+    page=c.get('/app/install')
+    proof=c.cookies['d2c_csrf']
+    assert f'name="_csrf" value="{proof}"' in page.text
+    path='/app/install/test-key'
+    origin={'Origin':'https://testserver'}
+    before=len(list_keys(tenant))
+    for data,headers in [({},origin),({'_csrf':'wrong'},origin),({'_csrf':proof},{'Origin':'https://evil.test'})]:
+        assert c.post(path,data=data,headers=headers,follow_redirects=False).status_code==403
+    assert len(list_keys(tenant))==before
+    accepted=c.post(path,data={'_csrf':proof},headers=origin,follow_redirects=False)
+    assert accepted.status_code==303 and len(list_keys(tenant))==before+1
+    # A multipart form passes through the middleware with its fields intact.
+    response=c.post('/support',data={'_csrf':proof,'email':email},files={'note':(None,'Synthetic multipart body')},headers=origin,follow_redirects=False)
+    assert response.status_code==200
+    from db.models import IntakeRequestRow
+    with SessionLocal()as db:
+        row=db.scalars(select(IntakeRequestRow).where(IntakeRequestRow.email==email,IntakeRequestRow.kind=='stuck_case')).one()
+        assert row.note=='Synthetic multipart body'
+    # Body tokens cannot substitute for the header on JSON APIs.
+    assert c.post('/v1/auth/password',json={'_csrf':proof},headers=origin).status_code==403
 
 
 def test_ops_lockout_and_logout(account,monkeypatch):
@@ -259,6 +290,23 @@ def test_order_check_ops_decision_and_replay_conflict(account,monkeypatch):
     assert approved.status_code==200 and approved.json()['enabled']is False
     assert c.post(endpoint,json=body,headers={'x-ops-tenant':tenant}).status_code==200
     assert c.post(endpoint,json={**body,'reason':'other'},headers={'x-ops-tenant':tenant}).status_code==409
+
+
+@pytest.mark.parametrize('status',['APPROVED','DECLINED','CANCELLED'])
+def test_merchant_order_check_retry_preserves_decision(account,status):
+    c,email,actor,tenant=account
+    from controlplane.security_controls import decide
+    path='/v1/desk/order-check-requests'
+    identity=c.post(path).json()['id']
+    with SessionLocal()as db:
+        decide(db,identity,status,'synthetic-ops','review',checklist={
+            'owner_contact_verified':True,'scope_reviewed':True,'provider_remains_disabled':True})
+        db.commit()
+    retry=c.post(path)
+    assert retry.status_code==200 and retry.json()['status']==status
+    assert retry.json()['id']==identity and retry.json()['enabled']is False
+    listing=c.get(path).json()['items']
+    assert len(listing)==1 and listing[0]['id']==identity and listing[0]['status']==status
 
 
 def test_key_reveal_is_encrypted_at_rest_and_one_time(account):
