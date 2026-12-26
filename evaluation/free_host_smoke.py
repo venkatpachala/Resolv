@@ -7,6 +7,12 @@ import requests
 
 
 def main():
+    from db.session import engine
+    from sqlalchemy import text
+
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()")).scalar_one() is True
+        assert connection.execute(text("SELECT current_user")).scalar_one() == "d2c_app"
     base = "http://127.0.0.1:8000"
     landing = requests.get(base + "/", timeout=10)
     landing.raise_for_status()

@@ -1,6 +1,18 @@
 name: ${D2C_PROJECT:-d2c_free}
 
+x-db-tls: &db-tls
+  environment:
+    DB_SSLMODE: verify-full
+    DB_SSLROOTCERT: /run/resolv-db-ca.crt
+  volumes:
+    - type: bind
+      source: ${D2C_CONFIG_DIR:?set the host configuration directory}/db-tls/server.crt
+      target: /run/resolv-db-ca.crt
+      read_only: true
+      bind: {create_host_path: false}
+
 x-app: &app
+  <<: *db-tls
   image: d2c-api:${D2C_RELEASE:?set an immutable release identifier}
   build:
     context: ../..
@@ -16,10 +28,17 @@ x-app: &app
 services:
   db:
     image: postgres:16-alpine
+    entrypoint: [sh, /usr/local/bin/resolv-postgres-tls]
     restart: unless-stopped
     env_file: ${D2C_CONFIG_DIR}/database.env
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./postgres-tls-entrypoint.sh:/usr/local/bin/resolv-postgres-tls:ro
+      - type: bind
+        source: ${D2C_CONFIG_DIR}/db-tls
+        target: /run/resolv-db-cert
+        read_only: true
+        bind: {create_host_path: false}
       - ../init-postgres.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
     healthcheck:
       test: [CMD-SHELL, pg_isready -U d2c_migrator -d d2c]
@@ -29,6 +48,7 @@ services:
     mem_limit: 1g
     logging: *logging
   migrate:
+    <<: *db-tls
     image: d2c-api:${D2C_RELEASE}
     env_file: ${D2C_CONFIG_DIR}/migration.env
     command: [python, -m, db.migrate]

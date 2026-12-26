@@ -33,6 +33,7 @@ rollback() {
     exit 1
 }
 trap rollback ERR
+bash "$release/deployments/free/provision-db-tls.sh" "$D2C_CONFIG_DIR"
 "${compose[@]}" config --quiet
 "${compose[@]}" build api
 "${compose[@]}" up -d --wait --wait-timeout 900

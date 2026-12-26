@@ -47,6 +47,7 @@ jobs:
           python deployments/free/init_config.py --directory "$RUNNER_TEMP/d2c-config" \
             --hostname ci.example.org --email ci@example.org \
             --backup-recipient "age1$(printf 'q%.0s' {1..58})"
+          bash deployments/free/provision-db-tls.sh "$RUNNER_TEMP/d2c-config"
           echo "D2C_CONFIG_DIR=$RUNNER_TEMP/d2c-config" >> "$GITHUB_ENV"
           echo "D2C_RELEASE=$GITHUB_SHA" >> "$GITHUB_ENV"
           echo "D2C_PROJECT=d2c_free_ci" >> "$GITHUB_ENV"
