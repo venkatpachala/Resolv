@@ -56,6 +56,7 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     const email = `${randomUUID()}@example.test`;
     const password = randomUUID();
     await page.getByRole("link", { name: "Start free", exact: true }).first().click();
+    await page.getByLabel("Brand name").fill("Synthetic pilot store");
     await page.getByLabel("Work email").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);
     const signup = await clickAndRespond(page, page.getByRole("button", { name: "Create account", exact: true }), "/signup", "POST");
@@ -82,7 +83,7 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     await page.goto(`${base}/login`);
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(password);
-    const login = await clickAndRespond(page, page.getByRole("button", { name: "Sign in", exact: true }), "/login", "POST");
+    const login = await clickAndRespond(page, page.getByRole("button", { name: "Log in", exact: true }), "/login", "POST");
     assert.equal(login.status(), 303);
     await page.waitForURL("**/app/inbox");
     assert.notEqual((await owner.cookies()).find((cookie) => cookie.name === "d2c_owner").value, ownerCookie.value);

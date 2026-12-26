@@ -71,7 +71,9 @@ jobs:
       - name: V3 landing and canonical HTTP/browser journeys
         run: |
           mkdir -p artifacts
-          uv run --frozen python tests/browser_server.py > artifacts/browser-api.log 2>&1 &
+          export BROWSER_FIXTURE_STATE_FILE="$RUNNER_TEMP/resolv-browser-state.json"
+          export E2E_PYTHON="$PWD/.venv/bin/python"
+          .venv/bin/python tests/browser_server.py > artifacts/browser-api.log 2>&1 &
           curl --retry 45 --retry-delay 2 --retry-all-errors --fail http://127.0.0.1:18080/health
           uv run --frozen python tests/make_browser_pdf.py
           npm --prefix tests/browser-v3 test
