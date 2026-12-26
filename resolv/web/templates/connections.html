@@ -1,52 +1,25 @@
 {% extends "_console.html" %}
+{% from "_ui.html" import ic, toast %}
 {% block settings %}
-{% if notice %}<div class="banner is-setup"><span class="text">{{ notice | capitalize }} connected.</span></div>{% endif %}
-<div class="conn">
-  <div class="logo"><b>S</b></div>
-  <div class="t"><b>Shopify</b>
-  {% if cards.shopify.connected %}<span><span class="badge badge-resolved">Connected</span> {{ cards.shopify.shop }}</span>
-  {% else %}<span>Let shoppers check their orders in chat.</span>{% endif %}</div>
-  <div class="acts">
-  {% if cards.shopify.connected %}
-    <button class="btn btn-outline btn-sm" type="button" data-test="shopify">Test</button>
-    <form method="post" action="/app/connections/shopify/disconnect" onsubmit="return confirm('Disconnect Shopify? Order checks stop until you connect again.')">
-      <button class="btn btn-outline btn-sm" type="submit">Disconnect</button></form>
-  {% elif shopify_on %}
-    <form method="get" action="/app/connections/shopify/start" class="conn-form">
-      <label class="conn-field"><span class="field-label">Store address</span><input class="control" name="shop" placeholder="your-store.myshopify.com" required></label>
-      <button class="btn btn-primary btn-sm" type="submit">Connect</button></form>
-  {% else %}<span class="badge badge-needs">Not set up on this server</span>{% endif %}
-  </div>
-</div>
-<div class="conn">
-  <div class="logo"><b>$</b></div>
-  <div class="t"><b>Stripe</b>
-  {% if cards.stripe.connected %}<span><span class="badge badge-resolved">Connected</span> key ending {{ cards.stripe.last4 }}</span>
-  {% else %}<span>For refunds on orders paid through Stripe. Test keys only while you're in test mode.</span>{% endif %}</div>
-  <div class="acts">
-  {% if cards.stripe.connected %}
-    <button class="btn btn-outline btn-sm" type="button" data-test="stripe">Test</button>
-    <form method="post" action="/app/connections/stripe/disconnect"><button class="btn btn-outline btn-sm" type="submit">Disconnect</button></form>
-  {% else %}
-    <form method="post" action="/app/connections/stripe" class="conn-form">
-      <label class="conn-field"><span class="field-label">Stripe test key</span><input class="control" name="key" type="password" placeholder="sk_test_… or rk_test_…" autocomplete="off" required></label>
-      <button class="btn btn-primary btn-sm" type="submit">Connect</button></form>
-  {% endif %}
-  </div>
-</div>
+{% if notice in ("shopify","stripe") %}<div class="banner is-setup"><span class="text">{{ notice | capitalize }} connected.</span></div>{% endif %}
+<div class="conn"><span class="logo">{{ ic("store") }}</span><div class="t"><b>Shopify</b>
+  {% if cards.shopify.connected %}<span><span class="badge badge-live">Connected · {{ cards.shopify.shop }}</span></span>{% else %}<span>Import your policy pages, and let shoppers check orders in chat.</span>{% endif %}</div>
+  <div class="acts">{% if cards.shopify.connected %}<a class="btn btn-ghost btn-sm" href="/app/knowledge/add?tab=link">Re-import policies</a><button class="btn btn-ghost btn-sm" type="button" data-test="shopify">Test</button><button class="btn btn-danger btn-sm" type="button" data-open="off-shopify">Disconnect</button>
+    {% elif shopify_on %}<button class="btn btn-primary btn-sm" type="button" data-open="connect">Connect</button>{% else %}<span class="badge badge-needs">Not set up on this server</span>{% endif %}</div></div>
+<dialog class="dialog" id="connect"><h3>Connect Shopify</h3><p>You approve access on Shopify. Then import your policy pages and let shoppers check orders.</p>
+  <form method="get" action="/app/connections/shopify/start" class="form"><div class="field"><label class="field-label" for="shop">Store address</label><input class="control" id="shop" name="shop" placeholder="your-store.myshopify.com" required></div>
+  <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Continue to Shopify</button></div></form></dialog>
+<dialog class="dialog" id="off-shopify"><h3>Disconnect Shopify?</h3><p>Imported policies stay in Knowledge. Shoppers can no longer check orders in chat.</p>
+  <form method="post" action="/app/connections/shopify/disconnect" class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-danger">Disconnect</button></form></dialog>
+<div class="conn"><span class="logo">{{ ic("mail") }}</span><div class="t"><b>Email alerts</b>
+  {% if shell.support_email %}<span><span class="badge badge-working">Address: {{ shell.support_email }}</span> Handoff alerts aren't sending yet.</span>{% else %}<span>Add a support email under Brand &amp; widget.</span>{% endif %}</div>
+  <div class="acts"><form method="post" action="/app/connections/email/test-send"><button class="btn btn-ghost btn-sm" {{ 'disabled' if not shell.support_email }}>Send test email</button></form></div></div>
+<div class="conn"><span class="logo">{{ ic("lock") }}</span><div class="t"><b>Order checks</b><span>Lets shoppers verify an order with an emailed code and see its status. Not open for requests yet.</span></div><div class="acts"><button class="btn btn-primary btn-sm" disabled>Request order checks</button></div></div>
+<ul class="checklist">{% for name, ok, detail in order_needs %}<li class="{{ 'is-ok' if ok else 'is-miss' }}"><span class="mk">{% if ok %}{{ ic("check") }}{% else %}!{% endif %}</span><span><b>{{ name }}</b><small>{{ detail }}</small></span></li>{% endfor %}</ul>
+<div class="conn"><span class="logo"><b>$</b></span><div class="t"><b>Stripe</b>
+  {% if cards.stripe.connected %}<span><span class="badge badge-live">Connected</span> key ending {{ cards.stripe.last4 }}</span>{% else %}<span>Optional. Not needed until refunds are switched on. Test keys only.</span>{% endif %}</div>
+  <div class="acts">{% if cards.stripe.connected %}<button class="btn btn-ghost btn-sm" type="button" data-test="stripe">Test</button><form method="post" action="/app/connections/stripe/disconnect"><button class="btn btn-danger btn-sm">Disconnect</button></form>
+  {% else %}<form method="post" action="/app/connections/stripe" class="conn-form"><label class="conn-field"><span class="field-label">Stripe test key</span><input class="control" name="key" type="password" placeholder="sk_test_… or rk_test_…" autocomplete="off" required></label><button class="btn btn-primary btn-sm">Connect</button></form>{% endif %}</div></div>
 <p class="field-msg" id="test-result" role="status" aria-live="polite"></p>
-<script>
-document.querySelectorAll("[data-test]").forEach(function (button) {
-  button.addEventListener("click", async function () {
-    var out = document.getElementById("test-result");
-    out.textContent = "Checking…";
-    try {
-      var reply = await fetch("/app/connections/" + button.dataset.test + "/test",
-        {method: "POST", headers: {"accept": "application/json", "content-type": "application/json"}, body: "{}"});
-      var data = await reply.json();
-      out.textContent = (data.ok ? "Working. " : "Not working. ") + (data.detail || "");
-    } catch (e) { out.textContent = "Couldn't reach Resolv. Try again."; }
-  });
-});
-</script>
+{% if notice == "test-sent" %}{{ toast("Test sent to " ~ shell.support_email) }}{% endif %}
 {% endblock %}
