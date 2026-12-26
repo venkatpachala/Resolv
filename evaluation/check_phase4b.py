@@ -35,7 +35,7 @@ def main():
     if args.target == "staging" and args.project_ref != PROJECT:
         parser.error("Pinned staging required")
     out = Path("docs/backend-release/evidence/phase4b") / args.label
-    out.mkdir(exist_ok=False)
+    out.mkdir(parents=True, exist_ok=False)
     if args.target == "staging":
         values = environment("resolv_app")
     else:

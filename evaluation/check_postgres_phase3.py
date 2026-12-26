@@ -39,6 +39,7 @@ def main():
     SessionLocal.configure(bind=app)
     report={'scope':'local PostgreSQL16.16 d2c_test','checks':{},'remote_applied':False}
     out=Path(os.getenv('POSTGRES_SECURITY_OUTPUT','docs/backend-release/evidence/phase3/postgres-security.json'))
+    out.parent.mkdir(parents=True, exist_ok=True)
     def check(name,fn):
         started=time.monotonic();value=fn()
         report['checks'][name]={'status':'PASS','actual':value,'seconds':round(time.monotonic()-started,3)}
