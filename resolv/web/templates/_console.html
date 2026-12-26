@@ -6,7 +6,7 @@
   <nav class="nav" aria-label="Main">
     <a href="/app" class="{{ 'is-active' if section == 'home' }}" title="Home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
     <a href="/app/inbox" title="Inbox"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg><span>Inbox</span></a>
-    <a href="/app/knowledge" title="Knowledge"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Knowledge</span></a>
+    <a href="/app/knowledge" class="{{ 'is-active' if section == 'knowledge' }}" title="Knowledge"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Knowledge</span></a>
     <a href="/app/sandbox" title="Test"><svg class="icon" aria-hidden="true"><use href="#i-flask"/></svg><span>Test</span></a>
     <a href="/app/install" title="Install"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>Install</span></a>
     <a href="/app/brand" class="{{ 'is-active' if section in ('brand', 'connections', 'account') }}" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></a>

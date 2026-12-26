@@ -1,0 +1,38 @@
+{% extends "_console.html" %}
+{% macro line(rule) %}
+{% set typed = answers[rule.key] if answers is not none and rule.key in answers else rule.value %}
+<div class="k-rule is-{{ rule.state }}{{ ' is-error' if rule.key in open_keys }}">
+  <label class="field-label" for="{{ rule.key }}">{{ rule.question }}</label>
+  {% if rule.state == "conflict" %}
+  <p class="k-note"><b>Your pages give different answers.</b> Pick the right one, or type it below.</p>
+  {% for option in rule.options %}
+  <label class="k-pick"><input type="radio" name="pick:{{ rule.key }}" value="{{ loop.index0 }}"><span>{{ option.value }}<small>{{ option.source }}{% if option.quote %}: “{{ option.quote }}”{% endif %}</small></span></label>
+  {% endfor %}
+  {% endif %}
+  <input class="control" id="{{ rule.key }}" name="{{ rule.key }}" value="{{ typed }}" maxlength="400"
+         placeholder="{{ 'Or type your own answer' if rule.state == 'conflict' else 'Example: ' ~ rule.example }}">
+  {% if rule.state == "found" and rule.options %}<span class="field-msg k-quote">{{ rule.options[0].source }}{% if rule.options[0].quote %}: “{{ rule.options[0].quote }}”{% endif %}</span>
+  {% elif rule.state == "missing" and rule.must %}<span class="field-msg">We didn't find this. Leave it empty if you're not sure, and the bot will hand the question to you.</span>{% endif %}
+</div>
+{% endmacro %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">Check before it goes live</span><h1>Are these your rules?</h1>
+  <p>{{ counts.found }} found{% if counts.ask %}, {{ counts.ask }} need{{ 's' if counts.ask == 1 }} you{% endif %}. Fix anything that's wrong. The bot uses nothing until you confirm.</p></div></div>
+{% if open_keys %}<div class="banner flash" role="alert"><span class="text">Answer the marked question{{ 's' if open_keys|length > 1 }} to continue.</span></div>{% endif %}
+<form class="k-review" method="post" action="/app/knowledge/review/{{ found.id }}" data-once>
+  {% if ask %}<section class="card k-ask"><h2>We need you for {{ counts.ask }}</h2>{% for rule in ask %}{{ line(rule) }}{% endfor %}</section>{% endif %}
+  {% set asked = ask | map(attribute="key") | list %}
+  {% for topic in topics %}
+  {% set rest = topic.rules | rejectattr("key", "in", asked) | list %}
+  {% if rest or topic.more %}
+  <section class="card"><h2>{{ topic.title }}</h2>
+    {% for rule in rest %}{{ line(rule) }}{% endfor %}
+    {% if topic.more %}<details class="k-more"><summary>Add more ({{ topic.more|length }})</summary>{% for rule in topic.more %}{{ line(rule) }}{% endfor %}</details>{% endif %}
+  </section>{% endif %}
+  {% endfor %}
+  <p class="field-msg">Read from: {% for s in found.sources %}{% if s.url %}<a class="btn-link" href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>{% else %}{{ s.label }}{% endif %}{{ ", " if not loop.last }}{% endfor %}. The bot also uses the rest of this text for smaller questions.</p>
+  <div class="k-confirm"><a class="btn btn-ghost" href="/app/knowledge/add">Start over</a>
+    <button class="btn btn-primary" type="submit">Confirm and use these rules</button></div>
+</form>
+<script src="/_resolv/static/js/knowledge.js?v={{ assets }}" defer></script>
+{% endblock %}

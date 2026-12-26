@@ -1,0 +1,30 @@
+{% extends "_console.html" %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">What the bot knows</span><h1>Add your policies</h1>
+  <p>Give us your store link. We read your policy pages, you check the rules, and the bot uses them.</p></div>
+  {% if has_policies %}<div class="btn-row"><a class="btn btn-outline" href="/app/knowledge">Back to Knowledge</a></div>{% endif %}</div>
+{% if problem %}<div class="banner flash" role="alert"><span class="text">{{ problem }}</span></div>{% endif %}
+<div class="k-add">
+  <nav class="tabs" aria-label="How to add">
+    {% for key, label in [("link", "Store link"), ("paste", "Paste text"), ("pdf", "Upload PDF")] %}
+    <a class="tab{{ ' is-active' if tab == key }}" href="/app/knowledge/add?tab={{ key }}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <form class="form card" method="post" action="/app/knowledge/import" enctype="multipart/form-data" data-once>
+    <input type="hidden" name="kind" value="{{ tab }}">
+    {% if tab == "paste" %}
+    <div class="field"><label class="field-label" for="text">Your policy</label>
+      <textarea class="control k-paste" id="text" name="text" required placeholder="Paste returns, refunds, shipping: any order, any format.">{{ typed.text or '' }}</textarea></div>
+    {% elif tab == "pdf" %}
+    <div class="field"><label class="field-label" for="file">PDF file</label>
+      <input class="control k-file" id="file" name="file" type="file" accept="application/pdf,.pdf" required>
+      <span class="field-msg">Up to 8 MB and 200 pages. It needs real text, not a photo of a page.</span></div>
+    {% else %}
+    <div class="field"><label class="field-label" for="link">Store address or policy link</label>
+      <input class="control" id="link" name="link" value="{{ typed.link or '' }}" placeholder="mybrand.com" required autocomplete="url">
+      <span class="field-msg">We only read public pages. Nothing changes on your store.</span></div>
+    {% endif %}
+    <button class="btn btn-primary" type="submit" style="justify-self:start">Read my policies</button>
+  </form>
+</div>
+<script src="/_resolv/static/js/knowledge.js?v={{ assets }}" defer></script>
+{% endblock %}

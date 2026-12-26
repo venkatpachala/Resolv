@@ -17,6 +17,15 @@ templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent / "tem
 HOME = "/app"
 
 
+def _assets_version() -> str:
+    """Changes whenever a stylesheet or script does, so browsers never mix an old one with a new page."""
+    files = (Path(__file__).resolve().parent / "static").rglob("*.*")
+    return format(int(max(f.stat().st_mtime for f in files if f.suffix in {".css", ".js"})), "x")
+
+
+templates.env.globals["assets"] = _assets_version()
+
+
 def wants_json(request: Request) -> bool:
     kind = (request.headers.get("content-type") or "").lower()
     accept = (request.headers.get("accept") or "").lower()

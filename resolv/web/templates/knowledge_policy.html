@@ -1,0 +1,23 @@
+{% extends "_console.html" %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">{{ policy.source }}</span><h1>{{ policy.title }}</h1>
+  <p>Version {{ policy.version }}{{ ', live now' if policy.live else ', deleted' }}</p></div>
+  <div class="btn-row"><a class="btn btn-outline" href="/app/knowledge">Back to Knowledge</a></div></div>
+{% if notice %}<div class="banner is-setup flash" role="status"><span class="text">{{ 'Restored. The bot uses this version now.' if notice == 'restored' else 'Saved. The bot uses this version now.' }}</span></div>{% endif %}
+{% if problem %}<div class="banner flash" role="alert"><span class="text">{{ problem }}</span></div>{% endif %}
+<div class="k-page">
+<form class="form card" method="post" action="/app/knowledge/policy/{{ policy.id }}" data-once>
+  <div class="field"><label class="field-label" for="body">What the bot reads</label>
+    <textarea class="control k-body" id="body" name="body" required>{{ body }}</textarea>
+    {% if policy.kind == "topic" %}<span class="field-msg">Keep each question at the start of its line and change the answer after it. Add extra lines for anything else.</span>{% endif %}</div>
+  <button class="btn btn-primary" type="submit" style="justify-self:start">Save new version</button>
+</form>
+<aside class="card"><div class="card-title">History</div>
+  {% for v in policy.versions %}<details class="k-more"><summary>Version {{ v.number }}{{ ' (current)' if v.number == policy.version }}<small>{{ v.when }}. {{ v.note }}</small></summary>
+    <pre class="k-old">{{ v.body }}</pre>
+    {% if v.number != policy.version or not policy.live %}<form method="post" action="/app/knowledge/policy/{{ policy.id }}/restore/{{ v.number }}"><button class="btn btn-outline btn-sm">Restore version {{ v.number }}</button></form>{% endif %}
+  </details>{% endfor %}
+  {% if policy.live %}<form method="post" action="/app/knowledge/policy/{{ policy.id }}/delete"><button class="btn btn-ghost btn-sm" data-confirm="Delete {{ policy.title }}? The bot stops using it now. You can undo it.">Delete policy</button></form>{% endif %}
+</aside></div>
+<script src="/_resolv/static/js/knowledge.js?v={{ assets }}" defer></script>
+{% endblock %}

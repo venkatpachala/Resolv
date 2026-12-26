@@ -1,0 +1,10 @@
+{% extends "_console.html" %}
+{% block main %}
+<div class="card k-reading" data-import="{{ import_id }}">
+  <span class="badge badge-working">Reading</span>
+  <h2>Reading your policies</h2>
+  <p role="status">Finding the pages and picking out your rules. This usually takes under a minute.</p>
+  <noscript><a class="btn btn-outline" href="/app/knowledge/review/{{ import_id }}">Check again</a></noscript>
+</div>
+<script src="/_resolv/static/js/knowledge.js?v={{ assets }}" defer></script>
+{% endblock %}

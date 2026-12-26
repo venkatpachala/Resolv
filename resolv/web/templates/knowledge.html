@@ -1,0 +1,21 @@
+{% extends "_console.html" %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">What the bot knows</span><h1>Knowledge</h1>
+  <p>Everything the bot answers from. Every save is a version you can restore.</p></div>
+  <div class="btn-row"><a class="btn btn-primary" href="/app/knowledge/add">Add policy</a></div></div>
+{% if notice == "live" %}<div class="banner is-setup flash" role="status"><span class="text"><b>Your rules are live.</b> Ask the bot a question to see it use them.</span><a class="btn btn-outline btn-sm" href="/app/sandbox">Test the bot</a></div>{% endif %}
+{% if deleted %}<div class="banner flash" role="status"><span class="text">{{ deleted.title }} deleted. The bot has stopped using it.</span>
+  <form method="post" action="/app/knowledge/policy/{{ deleted.id }}/restore/{{ deleted.version }}"><button class="btn btn-outline btn-sm">Undo</button></form></div>{% endif %}
+<div class="k-page">
+<div class="list"><table class="table"><thead><tr><th>Policy</th><th>Source</th><th>Status</th><th>Updated</th><th><span class="k-hide">Actions</span></th></tr></thead><tbody>
+{% for p in policies %}<tr><td><b>{{ p.title }}</b></td><td class="k-src">{{ p.source }}</td><td><span class="badge badge-live">Live</span></td><td>{{ p.updated }}</td>
+  <td class="k-acts"><a class="btn-link" href="/app/knowledge/policy/{{ p.id }}">Edit</a></td></tr>{% endfor %}
+{% for p in older %}<tr><td><b>{{ p.title }}</b></td><td class="k-src">PDF</td><td><span class="badge badge-live">Live</span></td><td>{{ p.updated }}</td>
+  <td class="k-acts"><form method="post" action="/app/knowledge/{{ p.id }}/delete"><button class="btn-link" data-confirm="Delete {{ p.title }}? The bot stops using it now, and this can't be undone.">Delete</button></form></td></tr>{% endfor %}
+{% if not policies and not older %}<tr><td colspan="5">Nothing here yet. The bot hands policy questions to you.</td></tr>{% endif %}
+</tbody></table></div>
+<aside class="card"><div class="card-title">Coverage: {{ cover | selectattr("ok") | list | length }} of {{ cover|length }}</div>
+  <ul class="check-list">{% for c in cover %}<li class="{{ '' if c.ok else 'is-miss' }}"><span class="mk">{{ '✓' if c.ok else '!' }}</span>{{ c.title }}{% if not c.ok %}<span class="note">Missing</span>{% endif %}</li>{% endfor %}</ul></aside>
+</div>
+<script src="/_resolv/static/js/knowledge.js?v={{ assets }}" defer></script>
+{% endblock %}
