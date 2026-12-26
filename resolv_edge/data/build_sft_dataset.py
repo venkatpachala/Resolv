@@ -52,7 +52,7 @@ def read_jsonl(path):
 def validate(row,split,allow_draft):
     if row["split"]!=split: raise ValueError(f"Unexpected split: {row['id']}")
     status=row["review_status"]
-    if status!="human_reviewed" and not (allow_draft and status=="human_reviewed"):
+    if status!="human_reviewed" and not (allow_draft and status=="synthetic_draft"):
         raise ValueError(f"Unqualified annotation: {row['id']} ({status})")
     req=SupervisorRequest.model_validate_json(compact(row["input"]))
     pred=SupervisorPrediction.model_validate_json(compact(row["target"]))
@@ -85,7 +85,7 @@ def main():
             rid=row["id"]
             if rid in seen_ids: raise ValueError(f"Duplicate ID: {rid}")
             seen_ids.add(rid)
-            request,target=validate(row,split,args.allow_human_reviewed)
+            request,target=validate(row,split,args.allow_synthetic_draft)
             key=compact(normalize(request))
             if key in seen_inputs:
                 raise ValueError(f"Exact normalized input duplication: {rid}, {seen_inputs[key]}")
@@ -104,7 +104,7 @@ def main():
     out=BASE/"sft_v1"
     out.mkdir(parents=True,exist_ok=True)
     manifest={"prompt_version":PROMPT_VERSION,"counts":expected,
-              "human_reviewed_allowed":args.allow_human_reviewed,
+              "synthetic_draft_allowed":args.allow_synthetic_draft,
               "source_sha256":{k:sha(v) for k,v in sources.items()},
               "output_sha256":{},"review_status":{}}
     for split,records in outputs.items():

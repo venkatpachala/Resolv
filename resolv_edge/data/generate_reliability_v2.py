@@ -512,7 +512,7 @@ def generate():
             "dataset_version": VERSION,
             "source": "targeted_synthetic",
             "split": "train",
-            "review_status": "human_reviewed",
+            "review_status": "synthetic_draft",
             "slice": category,
             "scenario_group": f"v2-b-{family}",
             "input": input_json,
@@ -914,7 +914,7 @@ def write_review(records):
                     row["input"]["context"]
                 ),
                 **targets,
-                "review_status": "human_reviewed",
+                "review_status": "synthetic_draft",
                 "review_notes": "",
             })
 
@@ -990,7 +990,7 @@ def main():
 
     print("\nSaved:", OUTPUT)
     print("Review sheet:", REVIEW)
-    print("Review status: human_reviewed")
+    print("Review status: synthetic_draft")
 
 
 if __name__ == "__main__":

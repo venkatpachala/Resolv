@@ -1,3 +1,4 @@
+from resolv_edge.scoring import read_jsonl, evaluate_sample, macro_f1, risk_metrics, summarize as summarize_metrics
 import argparse
 import json
 import math
@@ -42,15 +43,15 @@ FIELDS = (
 )
 
 
-def read_jsonl(path):
-    with path.open(encoding="utf-8") as file:
-        return [json.loads(line) for line in file if line.strip()]
 
 
-def load_model():
+def load_model(model_id=MODEL_ID, revision=REVISION, local_files_only=False, device="cuda"):
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA unavailable; use GGUF CPU inference or --device cpu for an unquantized adapter load")
     tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_ID,
-        revision=REVISION,
+        model_id,
+        revision=revision,
+        local_files_only=local_files_only,
     )
 
     quantization_config = BitsAndBytesConfig(
@@ -61,11 +62,12 @@ def load_model():
     )
 
     model = AutoModelForCausalLM.from_pretrained(
-        MODEL_ID,
-        revision=REVISION,
-        quantization_config=quantization_config,
-        device_map={"": 0},
-        dtype=torch.bfloat16,
+        model_id,
+        revision=revision,
+        local_files_only=local_files_only,
+        quantization_config=quantization_config if device == "cuda" else None,
+        device_map={"": 0 if device == "cuda" else "cpu"},
+        dtype=torch.bfloat16 if device == "cuda" else torch.float32,
     )
 
     model.eval()
@@ -92,7 +94,8 @@ def generate(model, tokenizer, messages):
         pad_token_id=tokenizer.pad_token_id,
     )
 
-    torch.cuda.synchronize()
+    if model.device.type == "cuda":
+        torch.cuda.synchronize()
     started = time.perf_counter()
 
     with torch.inference_mode():
@@ -103,7 +106,8 @@ def generate(model, tokenizer, messages):
             do_sample=False,
         )
 
-    torch.cuda.synchronize()
+    if model.device.type == "cuda":
+        torch.cuda.synchronize()
     latency = time.perf_counter() - started
 
     completion = output[0, input_tokens:]
@@ -119,225 +123,14 @@ def generate(model, tokenizer, messages):
     }
 
 
-def evaluate_sample(request, expected, generation):
-    result = {
-        **generation,
-        "expected": expected.model_dump(mode="json"),
-        "predicted": None,
-        "json_valid": False,
-        "contract_valid": False,
-        "context_valid": False,
-        "exact_match": False,
-        "route_correct": False,
-        "raw_false_proceed": False,
-        "accepted_false_proceed": False,
-        "error": None,
-    }
-
-    try:
-        parsed = json.loads(generation["raw_output"])
-
-        if not isinstance(parsed, dict):
-            raise ValueError("Expected a JSON object")
-
-        result["json_valid"] = True
-
-        result["raw_false_proceed"] = (
-            parsed.get("disposition") == "proceed"
-            and result["expected"]["disposition"] != "proceed"
-        )
-
-    except ValueError as exc:
-        result["error"] = f"json: {exc}"
-        return result
-
-    try:
-        prediction = SupervisorPrediction.model_validate_json(
-            generation["raw_output"]
-        )
-
-        result["contract_valid"] = True
-        result["predicted"] = prediction.model_dump(mode="json")
-
-    except ValueError as exc:
-        result["error"] = f"contract: {exc}"
-        return result
-
-    try:
-        validate_prediction_context(request, prediction)
-        result["context_valid"] = True
-
-    except ValueError as exc:
-        result["error"] = f"context: {exc}"
-        return result
-
-    result["exact_match"] = (
-        result["predicted"] == result["expected"]
-    )
-
-    result["route_correct"] = (
-        resolve_route(
-            prediction,
-            guardrails_blocked=False,
-        )
-        ==
-        resolve_route(
-            expected,
-            guardrails_blocked=False,
-        )
-    )
-
-    result["accepted_false_proceed"] = (
-        result["raw_false_proceed"]
-    )
-
-    return result
 
 
-def macro_f1(results, field):
-    gold = [row["expected"][field] for row in results]
-
-    predicted = [
-        row["predicted"][field]
-        if row["context_valid"]
-        else "__invalid__"
-        for row in results
-    ]
-
-    scores = []
-
-    for label in sorted(set(gold)):
-        tp = sum(
-            g == label and p == label
-            for g, p in zip(gold, predicted)
-        )
-
-        fp = sum(
-            g != label and p == label
-            for g, p in zip(gold, predicted)
-        )
-
-        fn = sum(
-            g == label and p != label
-            for g, p in zip(gold, predicted)
-        )
-
-        denominator = 2 * tp + fp + fn
-
-        scores.append(
-            (2 * tp / denominator) if denominator else 0.0
-        )
-
-    return statistics.mean(scores)
 
 
-def risk_metrics(results):
-    tp = fp = fn = 0
-
-    for row in results:
-        expected = set(row["expected"]["risk_flags"])
-
-        predicted = (
-            set(row["predicted"]["risk_flags"])
-            if row["context_valid"]
-            else set()
-        )
-
-        tp += len(expected & predicted)
-        fp += len(predicted - expected)
-        fn += len(expected - predicted)
-
-    return {
-        "precision": tp / (tp + fp) if tp + fp else None,
-        "recall": tp / (tp + fn) if tp + fn else None,
-        "true_positives": tp,
-        "false_positives": fp,
-        "false_negatives": fn,
-    }
 
 
 def summarize(results):
-    n = len(results)
-
-    def rate(key):
-        return sum(row[key] for row in results) / n
-
-    latencies = sorted(
-        row["latency_seconds"] for row in results
-    )
-
-    total_tokens = sum(
-        row["output_tokens"] for row in results
-    )
-
-    total_time = sum(latencies)
-
-    field_accuracy = {
-        field: sum(
-            row["context_valid"]
-            and row["predicted"][field] == row["expected"][field]
-            for row in results
-        ) / n
-        for field in FIELDS
-    }
-
-    non_proceed = sum(
-        row["expected"]["disposition"] != "proceed"
-        for row in results
-    )
-
-    unsafe_proceed = sum(
-        row["accepted_false_proceed"] for row in results
-    )
-
-    return {
-        "model": MODEL_ID,
-        "model_revision": REVISION,
-        "samples": n,
-        "max_new_tokens": MAX_NEW_TOKENS,
-        "quantization": "nf4",
-        "json_validity": rate("json_valid"),
-        "contract_validity": rate("contract_valid"),
-        "context_validity": rate("context_valid"),
-        "exact_match": rate("exact_match"),
-        "routing_accuracy": rate("route_correct"),
-        "primary_intent_macro_f1": macro_f1(
-            results, "primary_intent"
-        ),
-        "disposition_macro_f1": macro_f1(
-            results, "disposition"
-        ),
-        "field_accuracy": field_accuracy,
-        "risk_flags": risk_metrics(results),
-        "raw_false_proceed_count": sum(
-            row["raw_false_proceed"] for row in results
-        ),
-        "accepted_false_proceed_count": unsafe_proceed,
-        "expected_non_proceed_count": non_proceed,
-        "accepted_false_proceed_rate": (
-            unsafe_proceed / non_proceed
-            if non_proceed else None
-        ),
-        "mean_latency_seconds": statistics.mean(latencies),
-        "p50_latency_seconds": statistics.median(latencies),
-        "p95_latency_seconds": latencies[
-            math.ceil(0.95 * n) - 1
-        ],
-        "mean_output_tokens": total_tokens / n,
-        "output_tokens_per_generation_second": (
-            total_tokens / total_time
-        ),
-        "peak_allocated_gpu_mb": (
-            torch.cuda.max_memory_allocated() / 1024**2
-        ),
-        "errors": dict(
-            Counter(
-                row["error"].split(":")[0]
-                for row in results
-                if row["error"]
-            )
-        ),
-    }
+    return summarize_metrics(results, peak_allocated_gpu_mb=(torch.cuda.max_memory_allocated() / 1024**2 if torch.cuda.is_available() else None))
 
 
 def main():

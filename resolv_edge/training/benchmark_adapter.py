@@ -42,7 +42,12 @@ def main():
         required=True,
     )
 
+    parser.add_argument("--dataset-version", choices=["sft_v1", "sft_v2"], default="sft_v1")
+
     args = parser.parse_args()
+
+    global DATA_DIR
+    DATA_DIR = Path("artifacts/resolv-edge/data") / args.dataset_version
 
     run_dir = MODELS_DIR / args.run
     adapter_path = run_dir / "adapter"
