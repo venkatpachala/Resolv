@@ -1,6 +1,8 @@
 """Shopper handoff qualification through actual HTTP routes and compiled graph."""
 import uuid
 from datetime import datetime, timedelta
+from time import time
+from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 from evaluation.shopper_fixture import deterministic_models, POLICY, ANSWER
@@ -106,11 +108,14 @@ def test_shopper_boundaries(shopper_brand, monkeypatch):
         assert c.get("/v1/customer/session").status_code == 401
 
 
-def test_widget_session_creation_limit(shopper_brand):
+def test_widget_session_creation_limit(shopper_brand, monkeypatch):
+    from controlplane import shared_limits
     from gateway.main import app
     tenant, _ = shopper_brand
-    # A unique synthetic peer avoids altering limits for another fixture. The
-    # real fixed-window limiter is exercised; no limit or clock is patched.
+    # Hold the limiter in one window regardless of how slowly the requests run.
+    next_window = (int(time()) // 60 + 1) * 60
+    bucket_time = next_window - 1
+    monkeypatch.setattr(shared_limits, "time", SimpleNamespace(time=lambda: bucket_time))
     peer = ("198.18.231.119", 49152)
     with TestClient(app, client=peer) as c:
         for _ in range(30):
@@ -119,6 +124,8 @@ def test_widget_session_creation_limit(shopper_brand):
         c.cookies.clear()
         denied = c.post(f"/w/{tenant}/session", json={"customer_ref": "ignored"})
         assert denied.status_code == 429 and denied.json()["error"]["code"] == "RATE_LIMITED"
+        bucket_time = next_window
+        assert c.post(f"/w/{tenant}/session", json={"customer_ref": "ignored"}).status_code == 200
 
 
 def test_production_shopper_origin_and_cookie_rules(shopper_brand, monkeypatch):
