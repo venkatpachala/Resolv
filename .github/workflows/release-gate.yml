@@ -16,6 +16,8 @@ jobs:
       - name: Install
         run: pip install uv
       - run: uv sync --frozen
+      - name: Full regression suite
+        run: uv run --frozen pytest tests -q --disable-warnings
       - name: Dependency scan
         run: |
           pip install pip-audit
