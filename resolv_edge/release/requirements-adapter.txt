@@ -1,0 +1,9 @@
+# Historical primary ML packages; Python 3.12 recommended.
+# Install a compatible PyTorch CUDA build (historically cu128).
+torch==2.8.0
+transformers==4.56.2
+peft==0.17.1
+bitsandbytes==0.47.0
+accelerate==1.10.1
+huggingface-hub==0.36.2
+pydantic>=2.13,<3

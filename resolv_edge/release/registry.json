@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "release": "resolv-edge-v2",
+  "status": "LOCAL_QUALIFICATION_IN_PROGRESS_NOT_PUBLISHED",
+  "model": {"repo_id": null, "revision": null, "access": "No successful private Hub upload recorded"},
+  "dataset": {"repo_id": null, "revision": null, "access": "No successful private Hub upload recorded"},
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "limitations": ["Research/shadow only; V2 accepted false proceeds 18/60", "Synthetic validation; independent human review not established", "Private release requires account authentication and access grants; no public model release authorized"]
+}

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=78"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resolv-edge-slm"
+version = "0.2.0"
+description = "Resolv Edge V2 research supervisor and verified artifact tooling"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.13,<3"]
+license = {file = "LICENSE"}
+
+[project.scripts]
+resolv-edge = "resolv_edge.cli:main"
+
+[project.optional-dependencies]
+gguf = ["huggingface-hub==0.36.2", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<1"]
+adapter = ["torch==2.8.0", "transformers==4.56.2", "peft==0.17.1", "bitsandbytes==0.47.0", "accelerate==1.10.1", "huggingface-hub==0.36.2", "fastapi>=0.115,<1", "uvicorn>=0.30,<1", "httpx>=0.27,<1"]
+research = ["resolv-edge-slm[adapter]", "datasets==4.0.0", "scikit-learn>=1.5", "tensorboard>=2.18", "openai>=1,<3"]
+experiment = ["resolv-edge-slm[research]"]
+test = ["pytest>=8,<10", "httpx>=0.27,<1", "fastapi>=0.115,<1"]
+
+[tool.setuptools]
+packages = ["resolv_edge", "resolv_edge.data", "resolv_edge.training", "resolv_edge.serving"]
+package-dir = {resolv_edge = "."}
+
+[tool.setuptools.package-data]
+resolv_edge = ["release/*.json", "release/*.md", "release/*.txt", "release/*.sh", "release/*.py", "docs/*.md", "LICENSE"]
