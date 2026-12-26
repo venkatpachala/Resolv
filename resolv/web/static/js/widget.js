@@ -19,6 +19,52 @@
 
   var name = "us";
   var moving = false;
+  var active = false;
+  var session = window.resolvSession(tenant);
+  var problemBox = document.getElementById("problem");
+  var problemAction = document.getElementById("problem-action");
+  var restart = document.getElementById("restart");
+  var confirmBox = document.getElementById("confirm");
+
+  // What the shopper is told when there is no session, and what the button does about it.
+  var PROBLEMS = {
+    expired: ["Your chat timed out", "Chats close after 12 hours. Start a new one to carry on.", "Start new chat", "start"],
+    unavailable: ["Chat isn't available right now", "Please try again later.", "Try again", "ensure"],
+    busy: ["Too many new chats from here", "Wait a few minutes, then try again.", "Try again", "ensure"],
+    blocked: ["Your browser is blocking the chat", "Allow cookies for this chat, then try again.", "Try again", "start"],
+    network: ["We couldn't connect", "Check your internet connection and try again.", "Try again", "ensure"],
+    server: ["We couldn't connect", "Something went wrong on our side. Try again.", "Try again", "ensure"]
+  };
+  var fix = "ensure";
+
+  function showProblem(kind) {
+    var message = PROBLEMS[kind] || PROBLEMS.server;
+    text("#problem-title", message[0]);
+    text("#problem-text", message[1]);
+    problemAction.textContent = message[2];
+    fix = message[3];
+    problemBox.hidden = false;
+    panel.classList.add("has-problem");
+    restart.hidden = true;
+  }
+
+  function connect(how) {
+    problemAction.disabled = true;
+    session[how || "ensure"]().then(function () {
+      problemAction.disabled = false;
+      problemBox.hidden = true;
+      panel.classList.remove("has-problem");
+      restart.hidden = false;
+    }, function (error) {
+      problemAction.disabled = false;
+      showProblem(error.kind);
+    });
+  }
+
+  function askToRestart(asking) {
+    confirmBox.hidden = !asking;
+    if (asking) document.getElementById("confirm-no").focus();
+  }
 
   function tellHost() {
     if (!framed) return;
@@ -52,6 +98,7 @@
     if (moving) return;
     if (state !== "new") nudge.hidden = true;
     remember("state", state);
+    if (!open) confirmBox.hidden = true;
 
     function settle() {
       moving = false;
@@ -61,6 +108,7 @@
       label();
       tellHost();
       if (byUser) (open ? panel : launcher).focus();
+      if (open && active) connect();  // only a shopper who opens the chat gets a session
     }
 
     if (!byUser || !changes) return settle();
@@ -126,7 +174,7 @@
       });
     }
 
-    var active = brand.state === "active";
+    active = brand.state === "active";
     text("[data-status]", active ? "Answers from our policies" : "Offline");
     document.getElementById("head").classList.toggle("is-person", !active);
     each("[data-when-active]", function (node) { node.hidden = !active; });
@@ -147,8 +195,23 @@
   nudge.addEventListener("click", function () { show("open", true); });
   document.getElementById("minimise").addEventListener("click", function () { show("minimised", true); });
   document.getElementById("close").addEventListener("click", function () { show("closed", true); });
+  problemAction.addEventListener("click", function () { connect(fix); panel.focus(); });
+  restart.addEventListener("click", function () { askToRestart(true); });
+  document.getElementById("confirm-no").addEventListener("click", function () {
+    askToRestart(false);
+    restart.focus();
+  });
+  document.getElementById("confirm-yes").addEventListener("click", function () {
+    askToRestart(false);
+    each("textarea", function (box) { box.value = ""; });
+    connect("start");
+    panel.focus();
+  });
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && !panel.hidden) show("closed", true);
+    if (event.key !== "Escape" || panel.hidden) return;
+    if (confirmBox.hidden) return show("closed", true);
+    askToRestart(false);
+    restart.focus();
   });
   window.addEventListener("message", function (event) {
     var data = event.data || {};

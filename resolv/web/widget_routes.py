@@ -9,7 +9,6 @@ from pathlib import Path
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from resolv import config
 from resolv.web.common import render
 from resolv.widget import public_config
 
@@ -40,12 +39,3 @@ def window(request: Request, tenant: str):
     if public_config(tenant) is None:
         return _not_found()
     return render(request, "shopper_widget.html", tenant=tenant, owner=None)
-
-
-@router.get("/_resolv/dev/store")
-def sample_store(request: Request, tenant: str = ""):
-    """A stand-in shop page for trying the widget on your own computer."""
-    found = public_config(tenant)
-    if config.env("APP_ENV").lower() == "production" or found is None:
-        return JSONResponse({"detail": "Not Found"}, status_code=404)
-    return render(request, "dev_store.html", tenant=tenant, brand=found.display_name, owner=None)

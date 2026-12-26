@@ -18,6 +18,8 @@
     <div class="w-head" id="head">
       <span class="avatar" data-logo>{{ mark }}</span>
       <div class="who"><b data-name></b><span data-status></span></div>
+      <button class="btn btn-ghost btn-icon btn-sm" id="restart" type="button" aria-label="New conversation" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
       <button class="btn btn-ghost btn-icon btn-sm" id="minimise" type="button" aria-label="Minimise">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
       <button class="btn btn-ghost btn-icon btn-sm" id="close" type="button" aria-label="Close">
@@ -59,6 +61,15 @@
       </div>
     </div>
 
+    <div class="w-body" id="problem" role="alert" hidden>
+      <div class="greet">
+        <h3 id="problem-title"></h3>
+        <p id="problem-text"></p>
+      </div>
+      <button class="btn btn-primary btn-sm problem-action" id="problem-action" type="button"></button>
+      <p class="fine" data-email-row>Or <a data-mailto target="_top">email the team</a>.</p>
+    </div>
+
     <div class="w-foot">
       <div class="chatbar" data-when-active>
         <textarea rows="1" placeholder="Ask a question…" aria-label="Your question" maxlength="1000"></textarea>
@@ -69,10 +80,20 @@
       </div>
       <a class="powered" href="/" target="_blank" rel="noopener"><span>Powered by</span>{{ mark }}<b>resolv</b></a>
     </div>
+
+    <div class="confirm" id="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text" hidden>
+      <div class="sheet">
+        <h4 id="confirm-title">Start a new conversation?</h4>
+        <p id="confirm-text">You won't be able to come back to this one.</p>
+        <button class="btn btn-primary btn-sm" id="confirm-yes" type="button">Start new</button>
+        <button class="btn btn-ghost btn-sm" id="confirm-no" type="button">Keep this one</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script src="/_resolv/static/js/widget-genie.js?v={{ assets }}"></script>
+<script src="/_resolv/static/js/widget-session.js?v={{ assets }}"></script>
 <script src="/_resolv/static/js/widget.js?v={{ assets }}"></script>
 </body>
 </html>

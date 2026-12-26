@@ -58,7 +58,6 @@ def main(folder: Path) -> None:
                         brand.get("website", ""), text, "Added for local testing")
             db.commit()
     print(f"brand id: {tenant}")
-    print(f"sample shop: http://127.0.0.1:8000/_resolv/dev/store?tenant={tenant}")
     if password:
         print(f"owner log in: {email} / {password}  (shown once)")
 

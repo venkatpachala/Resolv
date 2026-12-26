@@ -131,13 +131,6 @@ def test_the_widget_page_never_asks_who_the_shopper_is(client, brand):
         assert secret not in page.text
 
 
-def test_the_sample_store_page_exists_only_outside_production(client, brand, monkeypatch):
-    page = client.get(f"/_resolv/dev/store?tenant={brand}")
-    assert page.status_code == 200 and f"/widget.js?tenant={brand}" in page.text
-    monkeypatch.setenv("APP_ENV", "production")
-    assert client.get(f"/_resolv/dev/store?tenant={brand}").status_code == 404
-
-
 def test_the_landing_page_shows_the_widget_only_when_a_brand_is_set_for_it(client, brand, monkeypatch):
     monkeypatch.delenv("LANDING_WIDGET_TENANT", raising=False)
     assert "/widget.js" not in client.get("/").text

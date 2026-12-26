@@ -108,6 +108,25 @@ def _with_legacy_pass(request: Request, tenant_id: str) -> None:
 
 
 @app.middleware("http")
+async def shopper_cookie(request: Request, call_next):
+    """The chat sits in a frame on the shop's own site. In production its session cookie must say so,
+    or the browser never sends it back and the shopper cannot carry on after a refresh."""
+    response = await call_next(request)
+    path = request.url.path
+    if request.method == "POST" and path.startswith("/w/") and path.endswith("/session") and _production():
+        response.raw_headers = [
+            (name, _for_a_frame(value)) if name == b"set-cookie" and value.startswith(b"d2c_session=") else (name, value)
+            for name, value in response.raw_headers]
+    return response
+
+
+def _for_a_frame(cookie: bytes) -> bytes:
+    parts = [part.strip() for part in cookie.split(b";")]
+    parts = [part for part in parts if part.split(b"=")[0].lower() not in {b"samesite", b"secure", b"partitioned"}]
+    return b"; ".join(parts + [b"SameSite=None", b"Secure", b"Partitioned"])
+
+
+@app.middleware("http")
 async def gate(request: Request, call_next):
     started = time.perf_counter()
     request.state.request_id = request.headers.get("x-request-id") or new_request_id()
