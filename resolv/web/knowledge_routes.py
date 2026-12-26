@@ -4,12 +4,15 @@ The old PDF page's own actions (/app/knowledge/<snapshot>/delete and so on) stil
 """
 from __future__ import annotations
 
+import json
+
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from resolv.auth.limits import take_slot
-from resolv.brand import profile
+from resolv.brand import profile, setup
+from resolv.support import conversations
 from resolv.knowledge import clean, sheet, store
 from resolv.web.common import render, reply, wants_json
 
@@ -40,22 +43,17 @@ def _add_page(request: Request, status: int = 200, tab: str = "link", error: str
 
 
 @router.get("")
-def knowledge(request: Request, notice: str = "", undo: str = ""):
+def knowledge(request: Request, notice: str = "", undo: str = "", view: str = "policies"):
     tenant = _tenant(request)
     live, older = store.policies(tenant), store.older_uploads(tenant)
-    if not live and not older and not undo:
+    if not live and not older and not undo and view == "policies":
         return _add_page(request)
-    cover = sheet_coverage(tenant)
     deleted = store.policy(tenant, undo) if undo else None
-    return render(request, "knowledge.html", section="knowledge", policies=live, older=older, cover=cover,
-                  notice=notice, deleted=deleted if deleted and not deleted["live"] else None)
-
-
-def sheet_coverage(tenant: str) -> list:
-    from resolv.knowledge.check import coverage
-
-    covered = coverage(store.live_answers(tenant))
-    return [{"title": title, "ok": covered.get(topic, False)} for topic, title in sheet.TOPICS.items()]
+    return render(request, "knowledge.html", section="knowledge", policies=live, older=older, notice=notice,
+                  deleted=deleted, view=view if view in {"policies", "coverage", "unanswered"} else "policies",
+                  cover=setup.coverage(tenant), rules=sheet.RULES, topics=sheet.TOPICS,
+                  website=profile.load(tenant)["website"].removeprefix("https://"),
+                  questions=conversations.unanswered(tenant, setup.load(tenant)["dismissed"]))
 
 
 @router.get("/add")
@@ -63,49 +61,68 @@ def add(request: Request, tab: str = "link"):
     return _add_page(request, tab=tab if tab in {"link", "paste", "pdf"} else "link")
 
 
+def _refuse(request: Request, flow: str, status: int, tab: str, error: str, **typed):
+    if flow and not wants_json(request):
+        from resolv.web.pages_routes import _policies_step
+
+        return _policies_step(request, tab=tab, problem=error, status_code=status)
+    return _add_page(request, status, tab, error, **typed)
+
+
 @router.post("/import")
 async def start(request: Request):
     tenant = _tenant(request)
     form = await request.form()
     kind = str(form.get("kind") or "link")
+    flow = "setup" if form.get("flow") == "setup" else ""
+    boxes = [(name, clean.tidy(str(form.get(f"text_{name}") or "")))
+             for name in ("returns", "shipping", "cancellation", "exchange", "contact", "other")]
     link, text, sources = str(form.get("link") or "").strip(), str(form.get("text") or ""), []
     if kind == "paste":
         text = clean.tidy(text)
-        if len(text) < 40:
-            return _add_page(request, 400, "paste", "Paste a little more: at least a sentence or two of your policy.", text=text)
-        if len(text) > PASTE_MAX:
-            return _add_page(request, 400, "paste", "That's too much text for one go. Paste one policy at a time.")
-        sources = [{"label": "Pasted policy", "url": "", "text": text}]
+        sources = [{"label": "Pasted policy" if name == "other" else f"Pasted {name} policy", "url": "", "text": words}
+                   for name, words in boxes if words] + ([{"label": " ".join(str(form.get("name") or "").split())[:80] or "Pasted policy", "url": "", "text": text}] if text else [])
+        total = sum(len(source["text"]) for source in sources)
+        if total < 40:
+            return _refuse(request, flow, 400, "paste", "Paste a little more: at least a sentence or two of your policy.", text=text)
+        if total > PASTE_MAX:
+            return _refuse(request, flow, 400, "paste", "That's too much text for one go. Paste one policy at a time.")
     elif kind == "pdf":
         upload = form.get("file")
         if upload is None or isinstance(upload, str) or not upload.filename:
-            return _add_page(request, 400, "pdf", "Choose a PDF first.")
+            return _refuse(request, flow, 400, "pdf", "Choose a PDF first.")
         data = await upload.read(clean.PDF_MAX_BYTES + 1)
         try:
             words = await run_in_threadpool(clean.pdf, data)
         except ValueError as exc:
-            return _add_page(request, 400, "pdf", str(exc))
+            return _refuse(request, flow, 400, "pdf", str(exc))
         sources = [{"label": upload.filename[-120:], "url": "", "text": words}]
     elif not profile.clean_website(link):
-        return _add_page(request, 400, "link", "Enter your store address, like mybrand.com", link=link)
+        return _refuse(request, flow, 400, "link", "Enter your store address, like mybrand.com", link=link)
     if not take_slot("policy-import", tenant, IMPORTS_PER_HOUR, 3600):
-        return _add_page(request, 429, kind, "That's a lot of imports. Wait an hour, then try again.")
+        return _refuse(request, flow, 429, kind, "That's a lot of imports. Wait an hour, then try again.")
     import_id = store.start_import(tenant, link="" if sources else link, sources=sources)
     if wants_json(request):
         return JSONResponse({"ok": True, "import": import_id})
-    return _go(f"/app/knowledge/review/{import_id}")
+    return _go(f"/app/setup/policies?reading={import_id}" if flow else f"/app/knowledge/review/{import_id}")
 
 
-def _review_page(request: Request, found: dict, status: int = 200, answers: dict | None = None, open_keys=()):
+def review_context(found: dict) -> dict:
     topics = []
     for topic, title in sheet.TOPICS.items():
         rules = [line for line in found["rules"] if line["topic"] == topic]
         topics.append({"title": title, "rules": [r for r in rules if r["must"] or r["state"] != "missing"],
                        "more": [r for r in rules if not r["must"] and r["state"] == "missing"]})
     ask = [line for line in found["rules"] if line["state"] == "conflict" or (line["must"] and line["state"] == "missing")]
-    return render(request, "knowledge_review.html", status_code=status, section="knowledge", found=found, topics=topics,
-                  ask=ask, counts={"found": sum(r["state"] == "found" for r in found["rules"]), "ask": len(ask)},
-                  answers=answers, open_keys=set(open_keys))
+    return {"topics": topics, "ask": ask,
+            "counts": {"found": sum(r["state"] == "found" for r in found["rules"]), "ask": len(ask)}}
+
+
+def _review_page(request: Request, found: dict, status: int = 200, answers: dict | None = None, open_keys=(), flow: str = ""):
+    page = {"found": found, "answers": answers, "open_keys": set(open_keys), **review_context(found)}
+    if flow:
+        return render(request, "setup_review.html", status_code=status, step=1, **page)
+    return render(request, "knowledge_review.html", status_code=status, section="knowledge", **page)
 
 
 @router.get("/import/{import_id}")
@@ -141,6 +158,7 @@ async def confirm(request: Request, import_id: str):
     if found["status"] != "ready":
         return _go(f"/app/knowledge/review/{import_id}")
     form = await request.form()
+    flow = "setup" if form.get("flow") == "setup" else ""
     answers = {}
     for line in found["rules"]:
         typed, picked = str(form.get(line["key"]) or "").strip(), str(form.get("pick:" + line["key"]) or "")
@@ -149,19 +167,52 @@ async def confirm(request: Request, import_id: str):
         answers[line["key"]] = typed
     undecided = [line["key"] for line in found["rules"] if line["state"] == "conflict" and not answers[line["key"]]]
     if undecided:
-        return _review_page(request, found, 400, answers, undecided)
+        return _review_page(request, found, 400, answers, undecided, flow)
     if not any(answers.values()):
-        return _review_page(request, found, 400, answers, [line["key"] for line in found["rules"] if line["must"]])
+        return _review_page(request, found, 400, answers, [line["key"] for line in found["rules"] if line["must"]], flow)
     await run_in_threadpool(store.confirm, tenant, import_id, answers)
-    return _go("/app/knowledge?notice=live")
+    if not flow:
+        return _go("/app/knowledge?notice=live")
+    return _go("/app/setup/policies?tab=link" if any(source.get("url") for source in found["sources"]) else "/app/setup/policies")
+
+
+@router.post("/answers")
+async def save_answers(request: Request):
+    tenant, form = _tenant(request), await request.form()
+    await run_in_threadpool(store.answer, tenant, {key: str(value) for key, value in form.items() if key in sheet.BY_KEY})
+    target = str(form.get("next") or "")
+    return _go(target if target.startswith("/app/") else "/app/knowledge")
+
+
+@router.post("/note")
+async def save_note(request: Request):
+    form = await request.form()
+    try:
+        await run_in_threadpool(store.add_note, _tenant(request), str(form.get("topic")), str(form.get("question") or ""),
+                                str(form.get("answer") or ""))
+    except ValueError as exc:
+        return reply(request, status=400, detail=str(exc), template="error.html")
+    setup_dismiss(_tenant(request), str(form.get("question") or ""))
+    return _go("/app/knowledge?view=unanswered&notice=answered")
+
+
+def setup_dismiss(tenant: str, question: str) -> None:
+    seen = json.loads(setup.load(tenant)["dismissed"])
+    setup.save(tenant, dismissed=json.dumps((seen + [question.lower()])[-500:]))
+
+
+@router.post("/dismiss")
+async def dismiss(request: Request):
+    setup_dismiss(_tenant(request), str((await request.form()).get("question") or ""))
+    return _go("/app/knowledge?view=unanswered&notice=dismissed")
 
 
 @router.get("/policy/{policy_id}")
-def policy_page(request: Request, policy_id: str, notice: str = ""):
+def policy_page(request: Request, policy_id: str, notice: str = "", history: str = ""):
     found = store.policy(_tenant(request), policy_id)
     if found is None:
         return _missing(request)
-    return render(request, "knowledge_policy.html", section="knowledge", policy=found, notice=notice, body=found["body"])
+    return render(request, "knowledge_policy.html", section="knowledge", policy=found, notice=notice, body=found["body"], history=bool(history))
 
 
 @router.post("/policy/{policy_id}")

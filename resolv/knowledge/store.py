@@ -331,3 +331,33 @@ def remove(tenant_id: str, policy_id: str) -> str:
         db.commit()
         return row.title
 
+
+
+# ---- answers typed by the owner ---------------------------------------------------------------
+
+def answer(tenant_id: str, answers: Dict[str, str]) -> int:
+    """Rules the owner typed (a missing topic). Merged into what is already live."""
+    typed = {k: " ".join(v.split())[:400] for k, v in answers.items() if k in sheet.BY_KEY and (v or "").strip()}
+    with use_tenant(tenant_id), SessionLocal() as db:
+        for topic in {sheet.topic_of(k) for k in typed}:
+            row = _find(db, tenant_id, f"topic:{topic}")
+            have, extra = sheet.read_body(_body(db, row)) if row is not None and row.snapshot_id else ({}, "")
+            merged = {**have, **{k: v for k, v in typed.items() if sheet.topic_of(k) == topic}}
+            _save(db, tenant_id, f"topic:{topic}", sheet.TOPICS[topic], "Typed by you",
+                  sheet.topic_body(merged, topic, extra), "Answered by you")
+        db.commit()
+    return len(typed)
+
+
+def add_note(tenant_id: str, topic: str, question: str, text: str) -> None:
+    """An answer to a shopper's question, kept in the policy the owner picked."""
+    text = " ".join((text or "").split())[:800]
+    if not text or topic not in sheet.TOPICS:
+        raise ValueError("Write an answer and pick a policy.")
+    with use_tenant(tenant_id), SessionLocal() as db:
+        row = _find(db, tenant_id, f"topic:{topic}")
+        old = _body(db, row) if row is not None and row.snapshot_id else ""
+        line = f"{' '.join(question.split())[:200]} {text}".strip()
+        _save(db, tenant_id, f"topic:{topic}", sheet.TOPICS[topic], "Typed by you",
+              (old + "\n" + line).strip(), "Answer added by you")
+        db.commit()

@@ -1,21 +1,65 @@
 {% extends "_console.html" %}
+{% from "_ui.html" import ic, toast %}
 {% block main %}
 <div class="page-head"><div class="t"><span class="eyebrow">What the bot knows</span><h1>Knowledge</h1>
   <p>Everything the bot answers from. Every save is a version you can restore.</p></div>
-  <div class="btn-row"><a class="btn btn-primary" href="/app/knowledge/add">Add policy</a></div></div>
-{% if notice == "live" %}<div class="banner is-setup flash" role="status"><span class="text"><b>Your rules are live.</b> Ask the bot a question to see it use them.</span><a class="btn btn-outline btn-sm" href="/app/sandbox">Test the bot</a></div>{% endif %}
-{% if deleted %}<div class="banner flash" role="status"><span class="text">{{ deleted.title }} deleted. The bot has stopped using it.</span>
-  <form method="post" action="/app/knowledge/policy/{{ deleted.id }}/restore/{{ deleted.version }}"><button class="btn btn-outline btn-sm">Undo</button></form></div>{% endif %}
-<div class="k-page">
-<div class="list"><table class="table"><thead><tr><th>Policy</th><th>Source</th><th>Status</th><th>Updated</th><th><span class="k-hide">Actions</span></th></tr></thead><tbody>
-{% for p in policies %}<tr><td><b>{{ p.title }}</b></td><td class="k-src">{{ p.source }}</td><td><span class="badge badge-live">Live</span></td><td>{{ p.updated }}</td>
-  <td class="k-acts"><a class="btn-link" href="/app/knowledge/policy/{{ p.id }}">Edit</a></td></tr>{% endfor %}
-{% for p in older %}<tr><td><b>{{ p.title }}</b></td><td class="k-src">PDF</td><td><span class="badge badge-live">Live</span></td><td>{{ p.updated }}</td>
-  <td class="k-acts"><form method="post" action="/app/knowledge/{{ p.id }}/delete"><button class="btn-link" data-confirm="Delete {{ p.title }}? The bot stops using it now, and this can't be undone.">Delete</button></form></td></tr>{% endfor %}
-{% if not policies and not older %}<tr><td colspan="5">Nothing here yet. The bot hands policy questions to you.</td></tr>{% endif %}
-</tbody></table></div>
-<aside class="card"><div class="card-title">Coverage: {{ cover | selectattr("ok") | list | length }} of {{ cover|length }}</div>
-  <ul class="check-list">{% for c in cover %}<li class="{{ '' if c.ok else 'is-miss' }}"><span class="mk">{{ '✓' if c.ok else '!' }}</span>{{ c.title }}{% if not c.ok %}<span class="note">Missing</span>{% endif %}</li>{% endfor %}</ul></aside>
+  <div class="btn-row"><button class="btn btn-primary" type="button" data-open="add">{{ ic("plus") }} Add policy</button></div></div>
+{% set covered = cover | selectattr("ok") | list | length %}
+{% if view == "coverage" %}{% for c in cover if not c.ok %}{% if loop.first %}<div class="banner is-gap flash">{{ ic("alert") }}<span class="text"><b>{{ c.title }} policy is missing.</b> Shoppers asking about it are sent to you.</span><button class="btn btn-outline btn-sm" type="button" data-open="answer-{{ c.topic }}">Add it</button></div>{% endif %}{% endfor %}{% endif %}
+{% if notice == "live" %}<div class="banner is-setup flash" role="status"><span class="text"><b>Your rules are live.</b> Ask the bot a question to see it use them.</span><a class="btn btn-outline btn-sm" href="/app/test">Test the bot</a></div>{% endif %}
+<div class="list">
+  <div class="list-head"><div class="tabs">
+    <a class="tab{{ ' is-active' if view == 'policies' }}" href="/app/knowledge">Policies</a>
+    <a class="tab{{ ' is-active' if view == 'coverage' }}" href="/app/knowledge?view=coverage">Coverage {{ covered }}/{{ cover|length }}</a>
+    <a class="tab{{ ' is-active' if view == 'unanswered' }}" href="/app/knowledge?view=unanswered">Unanswered{% if questions %} <span class="count">{{ questions|length }}</span>{% endif %}</a></div></div>
+  {% if view == "policies" %}
+  <table class="table"><thead><tr><th>Policy</th><th>Source</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>
+  {% for p in policies %}<tr><td><b>{{ p.title }}</b></td><td class="k-src">{{ p.source }}</td><td><span class="badge badge-live">Live</span></td><td>{{ p.updated }}</td>
+    <td class="k-acts"><a class="btn-link" href="/app/knowledge/policy/{{ p.id }}">Edit</a>
+      <details class="row-menu"><summary class="btn btn-ghost btn-icon btn-sm" aria-label="More for {{ p.title }}">{{ ic("dots") }}</summary><div class="menu">
+        <a class="menu-item" href="/app/knowledge/policy/{{ p.id }}?history=1">{{ ic("history") }}Version history</a><hr>
+        <button class="menu-item" type="button" data-open="del-{{ p.id }}">{{ ic("trash") }}Delete</button></div></details>
+      <dialog class="dialog" id="del-{{ p.id }}"><h3>Delete {{ p.title }}?</h3><p>Shoppers stop getting answers from this policy. You can undo it.</p>
+        <form method="post" action="/app/knowledge/policy/{{ p.id }}/delete" class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-danger">Delete policy</button></form></dialog></td></tr>{% endfor %}
+  {% for p in older %}<tr><td><b>{{ p.title }}</b></td><td class="k-src">PDF</td><td><span class="badge badge-live">Live</span></td><td>{{ p.updated }}</td>
+    <td class="k-acts"><form method="post" action="/app/knowledge/{{ p.id }}/delete"><button class="btn-link" data-confirm="Delete {{ p.title }}? The bot stops using it now, and this can't be undone.">Delete</button></form></td></tr>{% endfor %}
+  {% if not policies and not older %}<tr><td colspan="5">Nothing here yet. The bot hands policy questions to you.</td></tr>{% endif %}
+  </tbody></table>
+  {% elif view == "coverage" %}
+  <table class="table"><thead><tr><th>Topic</th><th>Status</th><th>From</th><th></th></tr></thead><tbody>
+  {% for c in cover %}<tr><td><b>{{ c.title }}</b></td><td><span class="badge badge-{{ 'live' if c.ok else 'needs' }}">{{ 'Covered' if c.ok else 'Missing' }}</span></td><td>{{ 'Your rules' if c.ok else 'Shoppers asking this are sent to you' }}</td>
+    <td style="text-align:right">{% if not c.ok %}<button class="btn btn-outline btn-sm" type="button" data-open="answer-{{ c.topic }}">Add answer</button>{% endif %}</td></tr>{% endfor %}</tbody></table>
+  {% else %}
+  {% if questions %}<table class="table"><thead><tr><th>Question shoppers asked</th><th>Times</th><th>Last asked</th><th></th></tr></thead><tbody>
+  {% for q in questions %}<tr><td>{{ q.question }}</td><td class="num">{{ q.times }}</td><td>{{ q.last }}</td><td class="k-acts">
+    <form method="post" action="/app/knowledge/dismiss"><input type="hidden" name="question" value="{{ q.question }}"><button class="btn-link">Dismiss</button></form>
+    <button class="btn btn-primary btn-sm" type="button" data-open="q-{{ loop.index }}">Add answer</button>
+    <dialog class="dialog" id="q-{{ loop.index }}"><h3>Add an answer</h3><form method="post" action="/app/knowledge/note" class="form"><input type="hidden" name="question" value="{{ q.question }}">
+      <div class="field"><label class="field-label">Shoppers asked</label><div class="quote">{{ q.question }}</div></div>
+      <div class="field"><label class="field-label" for="a-{{ loop.index }}">Answer</label><textarea class="control" id="a-{{ loop.index }}" name="answer" rows="4" required placeholder="What should the bot say?"></textarea></div>
+      <div class="field"><label class="field-label" for="p-{{ loop.index }}">Add to policy</label><select class="control" id="p-{{ loop.index }}" name="topic">{% for key, title in topics.items() %}<option value="{{ key }}">{{ title }}</option>{% endfor %}</select></div>
+      <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Save answer</button></div></form></dialog></td></tr>{% endfor %}</tbody></table>
+  {% else %}<div class="empty"><span class="art">{{ ic("check") }}</span><h3>No unanswered questions</h3><p>Questions the bot has to hand to you show up here.</p></div>{% endif %}
+  {% endif %}
 </div>
+{% for c in cover if not c.ok %}
+<dialog class="dialog" id="answer-{{ c.topic }}"><h3>Add an answer: {{ c.title }}</h3><form method="post" action="/app/knowledge/answers" class="form"><input type="hidden" name="next" value="/app/knowledge?view=coverage&notice=answered">
+  <div class="dialog-scroll">{% for r in rules if r.key.split('.')[0] == c.topic %}<div class="field"><label class="field-label" for="c-{{ r.key }}">{{ r.question }}</label><input class="control" id="c-{{ r.key }}" name="{{ r.key }}" maxlength="400" placeholder="{{ r.example }}"></div>{% endfor %}</div>
+  <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Save answer</button></div></form></dialog>
+{% endfor %}
+<dialog class="dialog is-wide" id="add"><h3>Add a policy</h3>
+  <div class="seg">{% for key, label in [("paste","Paste text"), ("link","Import from store"), ("pdf","Upload PDF")] %}<button type="button" data-tab="{{ key }}" class="{{ 'is-active' if key == 'paste' }}">{{ label }}</button>{% endfor %}</div>
+  <form class="form" method="post" action="/app/knowledge/import" data-panel="paste" data-once><input type="hidden" name="kind" value="paste">
+    <div class="field"><label class="field-label" for="add-name">Policy name</label><input class="control" id="add-name" name="name" maxlength="80" placeholder="Exchanges"></div>
+    <div class="field"><label class="field-label" for="add-text">Policy text</label><textarea class="control" id="add-text" name="text" rows="6" required placeholder="Paste one policy"></textarea></div>
+    <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Add policy</button></div></form>
+  <form class="form" method="post" action="/app/knowledge/import" data-panel="link" data-once hidden><input type="hidden" name="kind" value="link">
+    <div class="field"><label class="field-label" for="add-link">Store or policy address</label><input class="control" id="add-link" name="link" value="{{ website }}" required placeholder="mybrand.com"></div>
+    <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Import policies</button></div></form>
+  <form class="form" method="post" action="/app/knowledge/import" enctype="multipart/form-data" data-panel="pdf" data-once hidden><input type="hidden" name="kind" value="pdf">
+    {% include "_drop.html" %}<div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary">Add policy</button></div></form>
+</dialog>
+{% if deleted %}{% call toast(deleted.title ~ " deleted") %}<form method="post" action="/app/knowledge/policy/{{ deleted.id }}/restore/{{ deleted.version }}"><button class="act">Undo</button></form>{% endcall %}{% endif %}
+{% if notice == "answered" %}{{ toast("Answer added") }}{% elif notice == "dismissed" %}{{ toast("Dismissed") }}{% endif %}
 <script src="/_resolv/static/js/knowledge.js?v={{ assets }}" defer></script>
 {% endblock %}
