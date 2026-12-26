@@ -24,11 +24,6 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 .launcher.has-logo img { width: 42px; height: 42px; padding: 4px; }
 .avatar.has-logo img { width: 30px; height: 30px; padding: 2px; }
 
-/* Sending arrives with the composer: these look as designed and do nothing yet */
-.chip[aria-disabled="true"] { cursor: default; }
-.chip[aria-disabled="true"]:hover { border-color: var(--line); transform: none; }
-.attach-button { cursor: default; }
-
 .offline-card .btn { text-align: center; text-decoration: none; justify-content: center; }
 .notice a { color: var(--ink); font-weight: 600; text-decoration: none; }
 .notice a:hover { text-decoration: underline; }
@@ -60,3 +55,16 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 .confirm h4 { margin: 0; font: 600 16px/1.3 var(--font-sans); color: var(--ink); }
 .confirm p { margin: 0 0 var(--space-2); font-size: 14px; color: var(--muted); }
 .confirm .btn { justify-content: center; }
+
+/* The conversation replaces the greeting once there is one */
+.widget.has-messages .w-body > .greet, .widget.has-messages .w-body > .chips,
+.widget.has-messages .w-body > .spacer, .widget.has-messages .w-body > .notice { display: none; }
+#problem .greet { display: grid !important; }
+.log { display: flex; flex-direction: column; gap: var(--space-4); }
+.log:empty { display: none; }
+.log .msg { flex: none; }
+.log .bubble { white-space: pre-line; }
+.note { font-size: 13px; color: var(--muted); text-align: center; }
+.linkish { border: 0; background: none; padding: 0 2px; font: 600 12.5px var(--font-sans); color: var(--ink); text-decoration: underline; cursor: pointer; }
+.failed-row .linkish { margin-left: var(--space-1); }
+.chatbar textarea { overflow-y: hidden; }

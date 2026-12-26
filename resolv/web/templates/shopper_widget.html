@@ -26,7 +26,7 @@
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
 
-    <div class="w-body" data-when-active>
+    <div class="w-body" id="talk" data-when-active>
       <div class="greet">
         <h3 data-greeting></h3>
         <p>Ask anything about your order, returns or shipping. I'm the assistant for <span data-name></span>: I answer from the store's policies, and a person can take over any time.</p>
@@ -34,10 +34,11 @@
       </div>
       <div class="chips stacked">
         {% for topic in ["Where is my order?", "Return or exchange an item", "Shipping times and costs", "Talk to a person"] %}
-        <button class="chip" type="button" aria-disabled="true">{{ topic }}
+        <button class="chip" type="button" data-say="{{ topic }}">{{ topic }}
           <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         {% endfor %}
       </div>
+      <div class="log" id="log" role="log" aria-live="polite"></div>
       <div class="spacer"></div>
       <div class="notice" data-email-row>
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
@@ -72,10 +73,9 @@
 
     <div class="w-foot">
       <div class="chatbar" data-when-active>
-        <textarea rows="1" placeholder="Ask a question…" aria-label="Your question" maxlength="1000"></textarea>
-        <button class="btn btn-ghost btn-icon btn-sm attach-button" type="button" aria-label="Attach photo" aria-disabled="true">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.6 7"/></svg></button>
-        <button class="send" type="button" aria-label="Send" disabled>
+        <textarea rows="1" id="question" placeholder="Ask a question…" aria-label="Your question" maxlength="1000"></textarea>
+        <span class="count" id="count" hidden></span>
+        <button class="send" id="send" type="button" aria-label="Send" disabled>
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
       <a class="powered" href="/" target="_blank" rel="noopener"><span>Powered by</span>{{ mark }}<b>resolv</b></a>
@@ -94,6 +94,7 @@
 
 <script src="/_resolv/static/js/widget-genie.js?v={{ assets }}"></script>
 <script src="/_resolv/static/js/widget-session.js?v={{ assets }}"></script>
+<script src="/_resolv/static/js/widget-chat.js?v={{ assets }}"></script>
 <script src="/_resolv/static/js/widget.js?v={{ assets }}"></script>
 </body>
 </html>

@@ -21,6 +21,10 @@
   var moving = false;
   var active = false;
   var session = window.resolvSession(tenant);
+  var chat = window.resolvChat(tenant, {
+    expired: function () { showProblem("expired"); },
+    unavailable: function () { showProblem("unavailable"); }
+  });
   var problemBox = document.getElementById("problem");
   var problemAction = document.getElementById("problem-action");
   var restart = document.getElementById("restart");
@@ -48,13 +52,15 @@
     restart.hidden = true;
   }
 
-  function connect(how) {
+  function connect(how, keepDraft) {
     problemAction.disabled = true;
     session[how || "ensure"]().then(function () {
       problemAction.disabled = false;
       problemBox.hidden = true;
       panel.classList.remove("has-problem");
       restart.hidden = false;
+      if (how === "start") chat.reset(keepDraft);
+      chat.load();
     }, function (error) {
       problemAction.disabled = false;
       showProblem(error.kind);
@@ -195,7 +201,7 @@
   nudge.addEventListener("click", function () { show("open", true); });
   document.getElementById("minimise").addEventListener("click", function () { show("minimised", true); });
   document.getElementById("close").addEventListener("click", function () { show("closed", true); });
-  problemAction.addEventListener("click", function () { connect(fix); panel.focus(); });
+  problemAction.addEventListener("click", function () { connect(fix, true); panel.focus(); });
   restart.addEventListener("click", function () { askToRestart(true); });
   document.getElementById("confirm-no").addEventListener("click", function () {
     askToRestart(false);
@@ -203,7 +209,6 @@
   });
   document.getElementById("confirm-yes").addEventListener("click", function () {
     askToRestart(false);
-    each("textarea", function (box) { box.value = ""; });
     connect("start");
     panel.focus();
   });
