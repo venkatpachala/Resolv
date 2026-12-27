@@ -1,5 +1,7 @@
 # Run the V3 auth application locally
 
+> **Current authentication fixture**. Use the [Batch 1B instructions](batch1b/developer-setup.md) for signup verification, recovery and synthetic email capture. The original Batch 1 commands and behaviour below are retained as qualification context.
+
 Use native Windows PowerShell or Linux Bash with Python 3.12 and `uv`. Run from the repository root on `feat/product-integration`. The browser fixture binds to `127.0.0.1:18080`, creates a fresh disposable SQLite database and captures recovery mail in the encrypted outbox. The fixture starts no delivery worker. Use a synthetic address such as `owner@example.test`, and choose a throwaway password of at least eight characters. Keep the generated state file private.
 
 ## Linux
