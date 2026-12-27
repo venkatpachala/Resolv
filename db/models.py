@@ -403,6 +403,53 @@ class OwnerAccountRow(Base):
     password_hash: Mapped[str] = mapped_column(String(256))
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+    email_verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+
+class PendingRegistrationRow(Base):
+    """A password signup request with no merchant principal or tenant."""
+
+    __tablename__ = "pending_registrations"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    email: Mapped[str] = mapped_column(String(256))
+    brand: Mapped[str] = mapped_column(String(128))
+    # Null for a duplicate registration. It follows the same public response.
+    password_hash: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+    otp_digest: Mapped[str] = mapped_column(String(64))
+    generation: Mapped[int] = mapped_column(Integer)
+    attempts: Mapped[int] = mapped_column(Integer)
+    code_expires_at: Mapped[datetime] = mapped_column(DateTime)
+    resend_after: Mapped[datetime] = mapped_column(DateTime)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+
+
+class OAuthRequestRow(Base):
+    """Single-use anonymous Google authorization request."""
+
+    __tablename__ = "oauth_requests"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    browser_digest: Mapped[str] = mapped_column(String(64))
+    nonce_digest: Mapped[str] = mapped_column(String(64))
+    sealed_verifier: Mapped[str] = mapped_column(Text)
+    return_to: Mapped[str] = mapped_column(String(512))
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+
+
+class FederatedIdentityRow(Base):
+    """Stable provider subject belonging to a canonical owner."""
+
+    __tablename__ = "federated_identities"
+    __table_args__ = (
+        UniqueConstraint("provider", "subject", name="uq_federated_subject"),
+        UniqueConstraint("provider", "owner_id", name="uq_federated_owner_provider"),
+    )
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    provider: Mapped[str] = mapped_column(String(32))
+    subject: Mapped[str] = mapped_column(String(255))
+    owner_id: Mapped[str] = mapped_column(ForeignKey("owner_accounts.id", ondelete="CASCADE"), index=True)
 
 
 class ApiKeyRow(Base):

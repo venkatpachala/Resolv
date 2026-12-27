@@ -5,7 +5,7 @@ from db.session import engine
 
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 _BOOT = "001_pilot"
-VERSIONS = (_BOOT, "002_conversation_provenance", "003_integrity_and_documents", "004_security_lifecycle")
+VERSIONS = (_BOOT, "002_conversation_provenance", "003_integrity_and_documents", "004_security_lifecycle", "005_owner_identity")
 
 
 def _statements(sql):
@@ -25,7 +25,9 @@ def migration_steps():
     from db.migrations_v2 import migrate_provenance
     from db.migrations_v3 import migrate_integrity
     from db.migrations_v4 import migrate_security
-    return [(_BOOT, _bootstrap), (VERSIONS[1], migrate_provenance), (VERSIONS[2], migrate_integrity), (VERSIONS[3], migrate_security)]
+    from db.migrations_v5 import migrate_owner_identity
+    return [(_BOOT, _bootstrap), (VERSIONS[1], migrate_provenance), (VERSIONS[2], migrate_integrity),
+            (VERSIONS[3], migrate_security), (VERSIONS[4], migrate_owner_identity)]
 
 
 def apply_migrations(target_engine=None):
