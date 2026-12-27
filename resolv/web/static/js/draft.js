@@ -15,7 +15,7 @@
 
   function fields() {
     return Array.prototype.filter.call(document.querySelectorAll("textarea, input"), function (el) {
-      return el.name && (el.tagName === "TEXTAREA" || /^(text|email|search|url|tel)$/.test(el.type));
+      return el.name && !(el.form && el.form.hasAttribute("data-brand-form")) && (el.tagName === "TEXTAREA" || /^(text|email|search|url|tel)$/.test(el.type));
     });
   }
   function keyFor(el) {

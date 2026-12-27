@@ -253,7 +253,8 @@ async def logout(request: Request):
 @router.get("/app")
 def app_home(request: Request):
     _require(request)
-    return RedirectResponse("/app/inbox", status_code=303)
+    from gateway.routers.onboarding import merchant_entry
+    return merchant_entry(request)
 
 
 @router.get("/app/inbox", response_class=HTMLResponse)

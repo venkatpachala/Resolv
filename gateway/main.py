@@ -151,6 +151,8 @@ from gateway.routers.console import router as console_router
 from gateway.routers.control import router as control_router
 
 app.include_router(console_router)
+from gateway.routers.onboarding import router as onboarding_router
+app.include_router(onboarding_router)
 app.include_router(control_router)
 from gateway.routers.authentication import router as authentication_router
 app.include_router(authentication_router)

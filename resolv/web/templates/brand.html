@@ -1,20 +1,47 @@
 {% extends "_console.html" %}
-{% from "_ui.html" import ic, toast %}
+{% from "_ui.html" import toast %}
+{% from "_brand_fields.html" import field, details, accent_colour with context %}
 {% block settings %}
-<form method="post" action="/app/brand" enctype="multipart/form-data" data-unsaved data-savebar class="stack-4">
+{% if notice %}<div class="banner is-setup" role="status"><span class="text">{{ 'Changes saved.' if notice == 'brand-saved' else notice }}</span></div>{% endif %}
+<form method="post" action="/app/brand" data-brand-form data-initial-dirty="{{ 'true' if dirty else 'false' }}" class="stack-4">
+  <input type="hidden" name="_csrf" value="{{ csrf_proof }}">
+  <input type="hidden" name="expected_revision" value="{{ profile.expected_revision if profile.expected_revision is defined else profile.revision }}">
+  <input type="hidden" name="flow" value="settings">
   <div class="section">
-    <div class="srow"><div class="lab"><b>Display name</b><span>Shown at the top of the chat.</span></div><div class="ctl"><input class="control" id="name" name="name" value="{{ brand.name }}" required maxlength="128">{% if fields and 'name' in fields %}<span class="field-msg">{{ fields['name'] }}</span>{% endif %}</div></div>
-    <div class="srow"><div class="lab"><b>Greeting</b><span>The first thing shoppers read. Up to 140 characters.</span></div><div class="ctl"><input class="control" name="greeting" maxlength="140" value="{{ widget.greeting }}" data-preview-greeting data-count><span class="field-msg"><span data-counted>{{ widget.greeting|length }}</span> / 140</span></div></div>
-    <div class="srow"><div class="lab"><b>Accent colour</b><span>Launcher and your replies.</span></div><div class="ctl">{% set only = "colour" %}{% include "_brand_fields.html" %}</div></div>
-    <div class="srow"><div class="lab"><b>Position</b><span>Where the chat button sits.</span></div><div class="ctl"><div class="seg">{% for key, label in [("right","Bottom right"), ("left","Bottom left")] %}<label class="{{ 'is-active' if widget.position == key }}"><input type="radio" name="position" value="{{ key }}" {{ 'checked' if widget.position == key }}>{{ label }}</label>{% endfor %}</div></div></div>
-    <div class="srow"><div class="lab"><b>Live preview</b><span>Updates as you type. The chat on your store picks these up with the new widget.</span></div><div class="ctl"><div class="preview-pane {{ widget.position }}" data-preview style="--brand-colour:{{ brand.colour }}">
-      <div class="widget"><div class="w-head"><span class="avatar" data-preview-colour><svg width="18" height="18"><use href="#mark"/></svg></span><div class="who"><b data-preview-name>{{ brand.name }}</b><span>Answers from our policies</span></div></div>
-        <div class="w-body"><div class="greet"><h3 style="font-size:20px" data-preview-text>{{ widget.greeting }}</h3></div><div class="chips"><span class="chip">Where is my order?</span><span class="chip">Start a return</span></div></div></div>
-      <span class="launcher" data-preview-colour><svg width="24" height="24"><use href="#mark"/></svg></span></div></div></div>
+    <div class="srow"><div class="lab"><b>Display name</b><span>Shown at the top of the chat.</span></div>
+      <div class="ctl">{{ field("brand_name", "Display name", 128, required=true, autocomplete="organization", label_class="visually-hidden") }}</div></div>
+    <div class="srow"><div class="lab"><b>Greeting</b><span>The first thing shoppers read.</span></div>
+      <div class="ctl">{{ field("widget_greeting", "Greeting", 140, required=true, counter=true, label_class="visually-hidden") }}</div></div>
+    <div class="srow"><div class="lab"><b>Accent colour</b><span>Launcher and your replies.</span></div><div class="ctl">{{ accent_colour() }}</div></div>
+    {% set position_error = (fields or {}).get('widget_position') %}
+    <div class="srow"><div class="lab"><b>Position</b><span>Where the chat button sits.</span></div><div class="ctl">
+      <fieldset class="brand-position"{% if position_error %} aria-describedby="position-message"{% endif %}>
+        <legend class="visually-hidden">Widget position</legend>
+        <div class="seg">
+          {% for key, label in [("bottom_right", "Bottom right"), ("bottom_left", "Bottom left")] %}
+          <label class="{{ 'is-active' if profile.widget_position == key }}"><input type="radio" name="widget_position" value="{{ key }}"
+            {% if profile.widget_position == key %}checked{% endif %}{% if position_error %} aria-invalid="true"{% endif %} required>{{ label }}</label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      {% if position_error %}<span class="field-msg" id="position-message">{{ position_error }}</span>{% endif %}
+    </div></div>
+    <div class="srow"><div class="lab"><b>Private widget preview</b><span>See how the chat will look before you save.</span></div><div class="ctl">
+      <div class="preview-pane{% if preview.widget_position == 'bottom_left' %} left{% endif %}" data-brand-preview data-base-colour="{{ preview.widget_accent_colour }}">
+        <div class="widget"><div class="w-head"><span class="avatar" data-preview-colour><svg width="18" height="18" aria-hidden="true"><use href="#mark"/></svg></span>
+          <div class="who"><b data-preview-name data-fallback="{{ preview.brand_name }}">{{ preview.brand_name }}</b><span>Example chat</span></div></div>
+          <div class="w-body"><div class="greet"><h3 style="font-size:20px" data-preview-text data-fallback="{{ preview.widget_greeting }}">{{ preview.widget_greeting }}</h3></div>
+          <div class="chips"><span class="chip">Where is my order?</span><span class="chip">Start a return</span></div></div></div>
+        <span class="launcher" data-preview-colour aria-hidden="true"><svg width="24" height="24"><use href="#mark"/></svg></span>
+      </div>
+    </div></div>
   </div>
-  <div class="card" style="gap:var(--space-4)"><div class="card-title">Store details</div>{% set only = "store" %}{% include "_brand_fields.html" %}</div>
-  <div class="savebar" data-bar hidden>You have unsaved changes <a class="btn-link" href="/app/brand">Discard</a><button class="btn btn-accent" type="submit">Save changes</button></div>
-  <button class="btn btn-primary" type="submit" style="justify-self:start">Save</button>
+  <div class="card" style="gap:var(--space-4)"><div class="card-title">Store details</div>{{ details(include_name=false) }}</div>
+  <div class="savebar" data-brand-dirty{% if not dirty %} hidden{% endif %}>
+    <span role="status">You have unsaved changes</span><a class="btn-link" href="/app/brand" data-brand-discard>Discard</a>
+    <button class="btn btn-accent" type="submit" name="intent" value="save">Save changes</button>
+  </div>
+  <button class="btn btn-primary" type="submit" name="intent" value="save" style="justify-self:start">Save</button>
 </form>
-{% if notice == "brand-saved" %}<div class="banner is-setup" role="status"><span class="text">Saved. <a class="btn-link" href="/app">Back to Home</a></span></div>{{ toast("Changes saved") }}{% endif %}
+{% if notice == "brand-saved" %}{{ toast("Changes saved") }}{% endif %}
 {% endblock %}

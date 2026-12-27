@@ -123,9 +123,9 @@ def test_callback_rejects_wrong_browser_unissued_state_and_replay(client, monkey
     assert finish(client, secrets.token_urlsafe(32), code="synthetic-code").headers["location"] == "/login?google=unavailable"
     assert calls == []
     assert finish(client, state, code="synthetic-code").headers["location"] == "/app/install"
-    assert calls == ["/app/inbox"]
+    assert calls == ["/app"]
     assert finish(client, state, code="synthetic-code").headers["location"] == "/login?google=unavailable"
-    assert calls == ["/app/inbox"]
+    assert calls == ["/app"]
 
 
 def test_google_denial_and_disabled_configuration_do_not_issue_session(client, monkeypatch):
