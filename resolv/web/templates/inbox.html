@@ -1,0 +1,25 @@
+{% extends "_console.html" %}
+{% from "_ui.html" import ic %}
+{% block main %}
+<div class="page-head"><div class="t"><span class="eyebrow">Daily work</span><h1>Inbox</h1></div></div>
+<div class="inbox">
+  <div class="list"><div class="list-head"><div class="tabs">
+    {% for key, label in [("needs","Needs you"), ("bot","Bot handled"), ("resolved","Resolved")] %}<a class="tab{{ ' is-active' if tab == key }}" href="/app/inbox?tab={{ key }}">{{ label }}{% if key == "needs" and counts.needs %} <span class="count">{{ counts.needs }}</span>{% endif %}</a>{% endfor %}</div></div>
+    <form class="list-search" action="/app/inbox"><input type="hidden" name="tab" value="{{ tab }}"><div class="search">{{ ic("search") }}<input class="control" name="q" value="{{ q }}" placeholder="Search by email, order or text"></div></form>
+    {% for c in rows %}<a class="row{{ ' is-selected' if case and c.id == case.id }}" href="/app/inbox?tab={{ tab }}&case={{ c.id }}"><span class="avatar" style="background:var(--ink-100);color:var(--ink)">{{ c.initial }}</span>
+      <div class="row-main"><span class="row-title">{{ c.who }}</span><span class="row-sub">{{ c.title }}</span></div><div class="row-meta"><span class="row-time">{{ c.when }}</span><span class="badge badge-{{ c.bucket }}">{{ {"needs":"Needs you","bot":"Bot handled","resolved":"Resolved"}[c.bucket] }}</span></div></a>
+    {% else %}<div class="empty"><span class="art">{{ ic("inbox") }}</span><h3>{{ "Nothing needs you right now." if tab == "needs" else "Nothing here yet." }}</h3><p>When shoppers chat on your store, their conversations show up here.</p></div>{% endfor %}
+  </div>
+  <div class="thread">
+  {% if case %}
+    <div class="thread-head"><div class="t"><h3>{{ case.title }}</h3><div class="meta"><span>{{ ic("mail") }}{{ case.who }}</span>{% if case.order %}<span>{{ ic("store") }}Order {{ case.order }}</span>{% endif %}<span>{{ ic("clock") }}{{ case.when }}</span></div></div>
+      <form method="post" action="/app/inbox/{{ case.id }}/{{ 'reopen' if case.bucket == 'resolved' else 'resolve' }}"><button class="btn btn-outline btn-sm">{{ 'Reopen' if case.bucket == 'resolved' else 'Resolve' }}</button></form></div>
+    <div class="thread-body">{% for m in thread %}<div class="tmsg{{ ' is-bot' if m.role != 'user' }}"><span class="who">{{ case.who if m.role == 'user' else 'Bot' }} <time>{{ m.time }}</time></span><div class="b">{{ m.text }}</div></div>{% endfor %}
+      {% if case.why %}<div class="why"><span class="label-mono">{{ ic("alert") }} Why it handed off</span><span>{{ case.why }}</span></div>{% endif %}</div>
+    <div class="composer"><textarea class="control" disabled placeholder="Replying from here isn't connected yet. Email the shopper."></textarea><div class="bar"><span class="hint">Take over and reply arrive with the new chat.</span><button class="btn btn-primary" disabled>Reply</button></div></div>
+  {% else %}<div class="empty"><span class="art">{{ ic("check") }}</span><h3>You're all caught up</h3><p>Pick a conversation to read it.</p></div>{% endif %}
+  </div>
+</div>
+{% from "_ui.html" import toast %}
+{% if notice == "resolved" %}{% call toast("Resolved") %}<form method="post" action="/app/inbox/{{ undo }}/reopen"><button class="act">Undo</button></form>{% endcall %}{% elif notice == "reopened" %}{{ toast("Reopened") }}{% endif %}
+{% endblock %}

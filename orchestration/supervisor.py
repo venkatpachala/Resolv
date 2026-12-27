@@ -8,6 +8,7 @@ Phase 3 changes:
 - RAG runs in parallel ONLY for knowledge queries (not on identity turns, greetings, affirmations)
 """
 from __future__ import annotations
+from common.llm import invoke_model
 
 import json
 import re
@@ -143,7 +144,7 @@ def supervisor_node(state: AgentState) -> Dict:
                   data={"continued_intent": intent})
     else:
         try:
-            response = llm.invoke(supervisor_prompt.format(
+            response = invoke_model(llm, supervisor_prompt.format(
                 query=query,
                 active_intent=active_intent,
                 active_case_type=active_case_type,

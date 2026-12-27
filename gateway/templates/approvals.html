@@ -21,8 +21,8 @@
       <td>{{ "yes" if item.photos_received else "no" }}</td>
       <td>{{ item.created_at }}</td>
       <td>
-        <form method="post" action="/app/approvals/{{ item.id }}/approve"><button type="submit">Approve</button></form>
-        <form method="post" action="/app/approvals/{{ item.id }}/reject">
+        <form method="post" action="/app/approvals/{{ item.id }}/approve"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" /><button type="submit">Approve</button></form>
+        <form method="post" action="/app/approvals/{{ item.id }}/reject"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" />
           <label>Note <input name="note" required /></label>
           <button class="ghost" type="submit">Reject</button>
         </form>

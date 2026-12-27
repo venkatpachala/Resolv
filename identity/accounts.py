@@ -9,69 +9,81 @@ import uuid
 
 from sqlalchemy import select
 
-from controlplane.keys import ensure_tenant, issue_key
 from db.models import OwnerAccountRow
 from db.session import SessionLocal
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+def valid_email(value: str) -> bool:
+    return len(value) <= 256 and _EMAIL.fullmatch(value) is not None
+
+
 def hash_password(password: str, salt: str | None = None) -> str:
-    material = salt or secrets.token_hex(16)
-    digest = hashlib.pbkdf2_hmac(
-        "sha256",
-        (password or "").encode("utf-8"),
-        material.encode("utf-8"),
-        120_000,
-    ).hex()
-    return f"pbkdf2${material}${digest}"
+    material=salt or secrets.token_hex(16)
+    value=hashlib.pbkdf2_hmac('sha256',password.encode(),material.encode(),600_000).hex()
+    return f'pbkdf2$600000${material}${value}'
 
 
 def verify_password(password: str, stored: str) -> bool:
     try:
-        scheme, salt, digest = (stored or "").split("$", 2)
-    except ValueError:
-        return False
-    if scheme != "pbkdf2" or not salt or not digest:
-        return False
-    return hmac.compare_digest(hash_password(password, salt), f"pbkdf2${salt}${digest}")
+        parts=stored.split('$')
+        if len(parts)==3:
+            scheme,salt,expected=parts;rounds=120_000
+        else:
+            scheme,iterations,salt,expected=parts;rounds=int(iterations)
+        if scheme!='pbkdf2' or rounds not in {120_000,600_000} or not salt or len(password)>256:return False
+        actual=hashlib.pbkdf2_hmac('sha256',password.encode(),salt.encode(),rounds).hex()
+        return hmac.compare_digest(actual,expected)
+    except (ValueError,TypeError):return False
+
+
+_DUMMY_PASSWORD_HASH=hash_password("not-an-account-password",salt="fixed-enumeration-dummy")
+
+def stage_account(db, email, password_hash, *, brand_name="", verified_at=None):
+    """Stage owner, tenant and test keys in the caller's transaction."""
+    from controlplane.keys import PREFIX_TEST, _hash
+    from controlplane.vault import seal
+    from db.models import ApiKeyRow, TenantAccountRow
+
+    local = re.sub(r"[^a-z0-9]", "", email.partition("@")[0])[:16] or "brand"
+    tenant_id = local + secrets.token_hex(3)
+    owner = OwnerAccountRow(
+        id=str(uuid.uuid4()), email=email, password_hash=password_hash,
+        tenant_id=tenant_id, email_verified_at=verified_at,
+    )
+    db.add(TenantAccountRow(id=tenant_id, name=(brand_name.strip() or email.partition("@")[0])[:128]))
+    db.flush()
+    keys = {}
+    for role in ("widget", "supervisor"):
+        key = PREFIX_TEST + secrets.token_urlsafe(24)
+        keys[f"{role}_key"] = key
+        db.add(ApiKeyRow(id=str(uuid.uuid4()), tenant_id=tenant_id, prefix=key[:15],
+                         key_hash=_hash(key), role=role, mode="test", reveal_once=seal(key)))
+    db.add(owner)
+    db.flush()
+    return owner, keys
 
 
 def signup(email: str, password: str, session_factory=SessionLocal, *, brand_name: str = "") -> dict:
+    """Internal legacy provisioning helper. Public signup uses mailbox verification."""
+    from sqlalchemy.exc import IntegrityError
+
     cleaned = (email or "").strip().lower()
-    if not _EMAIL.match(cleaned):
+    if not valid_email(cleaned):
         raise ValueError("Enter a valid email")
-    if len(password or "") < 8:
+    if not 8 <= len(password or "") <= 256:
         raise ValueError("Password must be at least 8 characters")
-    with session_factory() as db:
-        existing = db.execute(
-            select(OwnerAccountRow).where(OwnerAccountRow.email == cleaned)
-        ).scalar_one_or_none()
-        if existing is not None:
-            raise ValueError("An account with that email already exists")
-    local = re.sub(r"[^a-z0-9]", "", cleaned.split("@", 1)[0])[:16] or "brand"
-    tenant_id = f"{local}{secrets.token_hex(3)}"
-    ensure_tenant(tenant_id, (brand_name.strip() or cleaned.split("@", 1)[0])[:128], session_factory=session_factory)
-    _widget, widget_key = issue_key(tenant_id, role="widget", mode="test", session_factory=session_factory)
-    _supervisor, supervisor_key = issue_key(
-        tenant_id, role="supervisor", mode="test", session_factory=session_factory
-    )
-    with session_factory() as db:
-        db.add(
-            OwnerAccountRow(
-                id=str(uuid.uuid4()),
-                email=cleaned,
-                password_hash=hash_password(password),
-                tenant_id=tenant_id,
-            )
-        )
-        db.commit()
-    return {
-        "email": cleaned,
-        "tenant_id": tenant_id,
-        "widget_key": widget_key,
-        "supervisor_key": supervisor_key,
-    }
+    try:
+        with session_factory() as db:
+            if db.scalar(select(OwnerAccountRow.id).where(OwnerAccountRow.email == cleaned)):
+                raise ValueError("Unable to create account with these details")
+            owner, keys = stage_account(db, cleaned, hash_password(password), brand_name=brand_name)
+            result = {"email": cleaned, "tenant_id": owner.tenant_id, **keys}
+            db.commit()
+            return result
+    except IntegrityError:
+        raise ValueError("Unable to create account with these details") from None
 
 
 def tenant_for_credentials(email: str, password: str, session_factory=SessionLocal) -> str | None:
@@ -81,9 +93,14 @@ def tenant_for_credentials(email: str, password: str, session_factory=SessionLoc
             select(OwnerAccountRow).where(OwnerAccountRow.email == cleaned)
         ).scalar_one_or_none()
         if row is not None:
-            if verify_password(password, row.password_hash):
+            if row.password_hash.startswith("oidc-only$"):
+                verify_password(password, _DUMMY_PASSWORD_HASH)
+                return None
+            from identity.security_sessions import credential
+            if credential("owner",row.id,db) and verify_password(password, row.password_hash):
                 return row.tenant_id
             return None
+    verify_password(password,_DUMMY_PASSWORD_HASH)
     from identity.owner_session import credentials_match
 
     if credentials_match(cleaned, password):

@@ -1,8 +1,11 @@
 # Free VM deployment
 
-This deployment runs the combined repository on one **existing Ubuntu 24.04 Linux VM**. Caddy serves HTTPS, the Node frontend proxies to FastAPI, the worker processes background work, PostgreSQL persists product data, and Ollama runs `qwen2.5:3b` locally. It does not require an embedding service: `KNOWLEDGE_EMBEDDINGS=none` uses the existing lexical retrieval path. Live merchant actions stay in mock mode.
+This deployment runs the combined repository on one **existing Ubuntu 24.04 Linux VM**. Caddy serves HTTPS, FastAPI serves the V3 site and API on one origin, the worker processes background work, PostgreSQL persists product data, and Ollama runs `qwen2.5:3b` locally. It does not require an embedding service: `KNOWLEDGE_EMBEDDINGS=none` uses the existing lexical retrieval path. Live merchant actions stay in mock mode.
 
 This is a continuously running **small pilot**, not a high-availability service. Docker restarts services after crashes and host reboot; a timer restarts unhealthy application services. No free provider guarantees uninterrupted availability. A single VM, its disk, network and account are failure points.
+
+
+The private PostgreSQL service uses a host-local TLS certificate for the Compose hostname `db`. Before a manual Compose start, run `bash deployments/free/provision-db-tls.sh "$D2C_CONFIG_DIR"` against the initialized host configuration. The deploy script does this automatically. Preserve the directory and mode-600 private key on reruns. An expired or inconsistent certificate fails verification and needs deliberate rotation. The PostgreSQL migration job runs the standard migrations and then applies the restricted `d2c_app` auth policies for this stack. Runtime containers mount only the public trust anchor.
 
 ## 1. Obtain an eligible free host
 
@@ -10,7 +13,7 @@ The scripts do **not** create a cloud account, VM, paid resource, DNS account, o
 
 Oracle's current [Always Free documentation](https://docs.oracle.com/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) lists an eligible Ampere A1 allowance equivalent to **2 OCPUs and 12 GB RAM**, with shared boot/block storage limits. Read your account's console eligibility before creating anything: availability, home-region restrictions, capacity and idle reclamation apply. Do not select an ineligible shape, exceed the free allocation, or upgrade to a paid plan for this procedure. Free capacity might be unavailable. The repository cannot solve an unavailable cloud allocation.
 
-Use Ubuntu 24.04, a public IP, and a public DNS hostname pointing at that IP. An existing domain or a free DNS hostname can be used; purchasing a domain is not required. Allow inbound TCP 80/443, optional UDP 443, and SSH from trusted administrative sources in both the cloud security rules and host firewall. GitHub-hosted runner addresses change; allow only the deployment access policy you are comfortable maintaining. Keep PostgreSQL 5432, Ollama 11434, API 8000 and frontend 8080 private.
+Use Ubuntu 24.04, a public IP, and a public DNS hostname pointing at that IP. An existing domain or a free DNS hostname can be used; purchasing a domain is not required. Allow inbound TCP 80/443, optional UDP 443, and SSH from trusted administrative sources in both the cloud security rules and host firewall. GitHub-hosted runner addresses change; allow only the deployment access policy you are comfortable maintaining. Keep PostgreSQL 5432, Ollama 11434, gateway 8000 private.
 
 Verify the VM SSH host fingerprint through the provider console before trusting it. Never paste a private key or environment file into chat or a GitHub issue.
 
@@ -62,13 +65,13 @@ The pipeline requires all three checks before SSH deployment:
 
 1. Backend tests, dependency vulnerability audit and Linux shell syntax checks.
 2. Existing PostgreSQL isolation checks and browser journeys with deterministic model doubles. These test behavior, not model quality.
-3. Build the actual backend and Node frontend images; start an isolated production-mode PostgreSQL/API/worker/frontend stack; test signup, tenant settings, role boundaries and worker readiness. This job does not download or invoke a model.
+3. Build the actual gateway image; start an isolated production-mode PostgreSQL/gateway/worker stack; test signup, tenant settings, role boundaries and worker readiness. This job does not download or invoke a model.
 
 Deployment uploads a Git archive of the **exact tested commit SHA**, builds on the VM and starts the inference profile, including its model download. No development `.env`, local SQLite database or untracked file is uploaded. Builds and model downloads require network and can fail. The first release can take several minutes. ARM VM execution has to be checked on that actual host; an amd64 CI run does not establish ARM compatibility.
 
 ## 4. Startup, updates and rollback
 
-`deploy.sh` serializes deployments, checks disk space, builds images, starts PostgreSQL, runs migrations with the privileged role, pulls the local model, starts the worker/API/frontend, then checks readiness and public HTTPS before switching `/opt/d2c/current` to the release.
+`deploy.sh` serializes deployments, checks disk space, builds images, starts PostgreSQL, runs migrations with the privileged role, pulls the local model, starts the worker/gateway, then checks readiness and public HTTPS before switching `/opt/d2c/current` to the release.
 
 For an initial manual deployment, upload the committed archive under `/tmp/d2c-<full-SHA>.tar.gz`, then run on the VM:
 
@@ -79,9 +82,9 @@ tar -xzf "/tmp/d2c-$sha.tar.gz" -C "/opt/d2c/releases/$sha"
 sudo bash "/opt/d2c/releases/$sha/deployments/free/deploy.sh" "$sha"
 ```
 
-`restart: unless-stopped` and enabled Docker service recover containers after host reboot. The readiness check includes the worker heartbeat. Every minute the watchdog checks application health and restarts unhealthy API/frontend/Ollama containers; an unhealthy API also triggers a worker restart. Failures are recorded in journald. This is local recovery, **not external monitoring or a notification integration**. A stopped/deleted VM needs provider/operator recovery.
+`restart: unless-stopped` and enabled Docker service recover containers after host reboot. The readiness check includes the worker heartbeat. Every minute the watchdog checks application health and restarts unhealthy gateway/Ollama containers; an unhealthy API also triggers a worker restart. Failures are recorded in journald. This is local recovery, **not external monitoring or a notification integration**. A stopped/deleted VM needs provider/operator recovery.
 
-If an update fails, the script requests the previous API, worker, frontend and edge images. It preserves PostgreSQL and never automatically reverses migrations. Application rollback only works if the migration remains compatible with the preceding release. Use additive migrations, verify readiness, and take a backup before a schema change. This is not blue/green deployment: users may see a short interruption. Failed initial deployments have no preceding version to restore.
+If an update fails, the script requests the previous gateway, worker and edge images (and the preceding frontend if that release used one). It preserves PostgreSQL and never automatically reverses migrations. Application rollback only works if the migration remains compatible with the preceding release. Use additive migrations, verify readiness, and take a backup before a schema change. This is not blue/green deployment: users may see a short interruption. Failed initial deployments have no preceding version to restore.
 
 Containers have memory limits, inference is serialized, output/context sizes are bounded, requests have timeouts, and logs rotate. Image/release storage still grows: monitor disk and remove only confirmed obsolete releases/images after retaining the current and previous working version. **Never run `docker compose down --volumes`, `docker volume prune`, or a blanket prune against production.** CI's volume deletion is confined to its isolated disposable stack.
 
@@ -92,7 +95,7 @@ After deployment, on your computer:
 ```powershell
 Invoke-RestMethod https://YOUR_HOST/health
 Invoke-RestMethod https://YOUR_HOST/ready
-Start-Process https://YOUR_HOST/enter
+Start-Process https://YOUR_HOST/
 ```
 
 Readiness should return `ready=true`, `db=ok`, `worker=ok`. Sign up as a new owner, upload your own policy PDF, confirm indexing completes, ask a policy question in the customer widget and inspect its citation. Try a question absent from the policy and confirm abstention or human handoff. Test the operator desk, reply and approval paths. Confirm refund tools are clearly mock and no real transaction is represented as paid.
@@ -108,7 +111,7 @@ sudo journalctl -u d2c-watchdog.service -n 40 --no-pager
 sudo systemctl list-timers d2c-backup.timer d2c-watchdog.timer
 ```
 
-Local CPU generation is the biggest uncertainty. The default model timeout is 25 seconds per call, frontend proxy timeout 85 seconds, context 4096 tokens and output 256 tokens. These bounds limit waiting; they do **not** prove the model can finish on a 2-core VM. Record real completion rate, citation correctness, abstention accuracy, p50/p95 latency, memory and CPU usage with representative questions before opening a public pilot. If the model is too slow, reduce the model size and re-evaluate, or use a host you already have with adequate capacity. Do not silently switch to a paid API.
+Local CPU generation is the biggest uncertainty. The default model timeout is 25 seconds per call, context 4096 tokens and output 256 tokens. These bounds limit waiting; they do **not** prove the model can finish on a 2-core VM. Record real completion rate, citation correctness, abstention accuracy, p50/p95 latency, memory and CPU usage with representative questions before opening a public pilot. If the model is too slow, reduce the model size and re-evaluate, or use a host you already have with adequate capacity. Do not silently switch to a paid API.
 
 ## 6. Backups and recovery
 
@@ -127,4 +130,4 @@ Before accepting real users, perform a recovery drill on a separate disposable P
 
 This implementation supplies deployable infrastructure and automated gates. A successful local test does not mean it is deployed. The following still require the actual host/account: verified free allocation, DNS/TLS, SSH setup, first successful Actions deployment, a reboot/restart drill, model performance/quality checks, external uptime alerts and an off-host backup/restore drill. Do not advertise 24/7 guaranteed availability, high availability, live payments or verified model quality from this configuration alone.
 
-See [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https), [Ollama Docker deployment](https://docs.ollama.com/docker) and [Nitro Node deployment](https://nitro.build/deploy/node) for the service behavior used here. Keep dependencies, model versions and database security patches maintained; a green pipeline today is not a permanent production guarantee.
+See [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https), [Ollama Docker deployment](https://docs.ollama.com/docker) for the service behavior used here. Keep dependencies, model versions and database security patches maintained; a green pipeline today is not a permanent production guarantee.

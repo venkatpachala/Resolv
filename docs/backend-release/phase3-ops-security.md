@@ -1,0 +1,14 @@
+# Phase 3 operations security
+
+POST /v1/ops/login validates bounded credentials against the configured ops identity. Five failures within15 minutes create a persisted15-minute lockout. Counters lock a unique hashed name row; unknown names receive the same generic failure behavior. A separate direct peer-IP bound caps attempts at30/15 minutes. Locked requests return401 with Retry-After; exhausted IP capacity returns429. Merchant login uses five failures and a one-minute lock, plus30 requests/minute/IP. Locks persist across process restart. No forwarded-IP header is trusted automatically.
+
+Sources: `identity/passwords.py:authenticate_attempt`, `gateway/routers/ops.py:ops_login`, `identity/security_sessions.py:25`. Actual local PostgreSQL tests use five independent concurrent attempts, verify persisted counter/lock and deny the correct password in a separate restarted process. Ops logout revokes server state. An environment password change invalidates existing sessions. There is no broad SQL administrator grant associated with the cookie.
+
+Order-check review: `controlplane/security_controls.py:28`, `gateway/routers/security_operations.py:1`. Existing pending intake is row-locked and transitions exactly once to APPROVED/DECLINED/CANCELLED. Identical status/reason/checklist replay is safe; conflicting payload/state is409. Approval requires owner_contact_verified, scope_reviewed and provider_remains_disabled true. Decision event stores actor/reason/timestamp/checklist with the state; audit shares the transaction. X-Ops-Tenant is an explicit target selector accepted only after independent ops authentication; it is not an authentication credential. Provider qualification remains required and enabled=false.
+
+Pause: `controlplane/security_controls.py:11`. Persisted merchant and ops source rows determine effective killed_at. Merchant cannot clear an active ops pause. Ops clearing its source does not clear an independently active merchant source. Actor, reason code and timestamp are persisted; HTTP legacy pause routes now pass authenticated actor/key attribution. Chat entry points reject paused tenants; workers retain durable workflow state and stop at the next checked walk boundary. Already executing effects require Phase4 fencing; no claim of instantaneous cancellation.
+
+Audit rows are append-only by trigger and runtime grants, not by convention alone. Records store correlation, actor, tenant/resource, outcome and non-sensitive codes. General read-access audit and all historical diagnostic exports are not exhaustively qualified. Account lockout abuse remains a deployment monitoring concern; lock windows are bounded and separate from request-source rate limits.
+
+
+Scope: local synthetic qualification only. Phase3 hosted migration/grants and frontend integration have NOT been executed. Financial/provider/SMTP execution remains disabled.

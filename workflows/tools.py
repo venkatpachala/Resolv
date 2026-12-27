@@ -14,6 +14,15 @@ _AUTH_ERRORS = {"unauthorized", "forbidden", "auth", "authentication", "not_auth
 def invoke_tool(registry: Any, name: str, params: Dict[str, Any], *, request_id: str, tenant_id: str, customer_id: str, case_id: str, session_id: str | None) -> Dict[str, Any]:
     from controlplane.credentials import scrub_tool_params
 
+    from runtime.turn import checkpoint, current_turn
+    checkpoint('workflow tool invocation')
+    turn = current_turn()
+    if turn:
+        from db.session import SessionLocal
+        with SessionLocal() as db: turn.fence(db)
+    from workflows.lease import current_workflow_fence
+    workflow_fence = current_workflow_fence()
+    if workflow_fence: workflow_fence.check()
     params = scrub_tool_params(params)
     started = time.perf_counter()
     tool = _lookup(registry, name)
@@ -46,6 +55,7 @@ def invoke_tool(registry: Any, name: str, params: Dict[str, Any], *, request_id:
         }
         _audit(name, params, result, request_id, tenant_id, customer_id, case_id, started)
         return result
+    checkpoint('workflow tool response')
     result = _normalize(raw)
     _audit(name, params, result, request_id, tenant_id, customer_id, case_id, started)
     return result

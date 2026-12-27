@@ -1,0 +1,72 @@
+/* Inputs. Field (label + control + hint/error), textarea, select, chat bar, checkbox, toggle, file drop.
+   States: :focus / .is-focus, .is-error (with .field-msg), [disabled] / .is-disabled. */
+.field { display: grid; gap: 6px; min-width: 0; }
+.field-label { font: 500 var(--t-small)/1.3 var(--font-sans); color: var(--ink); display: flex; justify-content: space-between; gap: var(--space-2); }
+.field-label .opt { color: var(--muted); font-weight: 400; }
+.field-msg { font-size: 12.5px; line-height: 1.4; color: var(--muted); display: flex; gap: 6px; align-items: flex-start; }
+
+.control {
+  width: 100%; height: 44px; padding: 0 var(--space-4); border-radius: var(--r-sm);
+  background: var(--paper); border: 1px solid var(--line); color: var(--ink);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  outline: none;
+}
+.control::placeholder { color: var(--ink-400); }
+.control:hover { border-color: var(--ink-400); }
+.control:focus, .control.is-focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--lime-200); }
+textarea.control { height: auto; min-height: 104px; padding: var(--space-3) var(--space-4); resize: vertical; line-height: 1.5; }
+select.control { appearance: none; padding-right: 40px; background-image: none; }
+.select-wrap { position: relative; }
+.select-wrap .icon { position: absolute; right: 14px; top: 13px; pointer-events: none; color: var(--muted); }
+
+.field.is-error .control { border-color: var(--ink); border-width: 1.5px; background: var(--canvas); }
+.field.is-error .field-msg { color: var(--ink); font-weight: 500; }
+.field.is-error .field-msg::before { content: "!"; flex: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 11px/16px var(--font-sans); text-align: center; }
+
+.control[disabled], .field.is-disabled .control { background: var(--ink-100); border-color: var(--ink-100); color: var(--ink-400); cursor: not-allowed; }
+.field.is-disabled .field-label { color: var(--ink-400); }
+
+/* Chat bar: the shopper's composer */
+.chatbar { display: flex; align-items: flex-end; gap: var(--space-2); padding: 6px 6px 6px var(--space-4); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.chatbar:focus-within, .chatbar.is-focus { border-color: var(--ink); box-shadow: 0 0 0 3px var(--lime-200); }
+.chatbar textarea { flex: 1; min-width: 0; border: 0; outline: 0; resize: none; background: none; padding: 9px 0; height: 40px; max-height: 120px; line-height: 22px; color: var(--ink); }
+.chatbar textarea::placeholder { color: var(--ink-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chatbar .send { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--ink); color: var(--lime); display: grid; place-items: center; flex: none; cursor: pointer; transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+.chatbar .send:hover { transform: translateY(-1px); }
+.chatbar .send:active { transform: scale(.94); }
+.chatbar .send[disabled] { background: var(--ink-100); color: var(--ink-400); cursor: not-allowed; transform: none; }
+.chatbar .count { align-self: center; font: 400 var(--t-label)/1 var(--font-mono); color: var(--muted); }
+.chatbar.is-disabled { align-items: center; background: var(--ink-100); border-color: var(--ink-100); }
+.chatbar.is-disabled textarea::placeholder { color: var(--ink-600); }
+
+/* Checkbox and toggle */
+.check { display: inline-flex; gap: var(--space-3); align-items: flex-start; cursor: pointer; font-size: 14px; color: var(--ink); line-height: 20px; }
+.check input { appearance: none; width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1.5px solid var(--ink-400); background: var(--paper); display: grid; place-items: center; margin: 0; cursor: pointer; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.check input::after { content: ""; width: 10px; height: 5px; border: 2px solid var(--lime); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+.check input:checked { background: var(--ink); border-color: var(--ink); }
+.check input:checked::after { opacity: 1; }
+.check input:disabled { background: var(--ink-100); border-color: var(--ink-200); }
+.check.is-disabled { color: var(--ink-400); cursor: not-allowed; }
+.check small { display: block; color: var(--muted); font-size: 12.5px; }
+
+.toggle { display: inline-flex; gap: var(--space-3); align-items: center; cursor: pointer; font-size: 14px; color: var(--ink); }
+.toggle input { appearance: none; width: 40px; height: 24px; border-radius: var(--r-pill); background: var(--ink-200); position: relative; margin: 0; cursor: pointer; transition: background-color var(--dur-base) var(--ease); flex: none; }
+.toggle input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); box-shadow: var(--shadow-1); transition: transform var(--dur-base) var(--ease); }
+.toggle input:checked { background: var(--ink); }
+.toggle input:checked::after { transform: translateX(16px); background: var(--lime); }
+.toggle input:disabled { opacity: .45; cursor: not-allowed; }
+
+/* File drop */
+.drop { display: grid; justify-items: center; gap: var(--space-2); text-align: center; padding: var(--space-7) var(--space-5); border: 1.5px dashed var(--ink-400); border-radius: var(--r-md); background: var(--paper); color: var(--muted); transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.drop b { color: var(--ink); font-weight: 500; }
+.drop .drop-ic { width: 44px; height: 44px; border-radius: 50%; background: var(--ink-100); color: var(--ink); display: grid; place-items: center; }
+.drop.is-over { border-color: var(--ink); background: var(--lime-50); }
+.drop.is-over .drop-ic { background: var(--lime); }
+.drop.is-error { border-color: var(--ink); border-style: solid; background: var(--canvas); }
+.drop.is-disabled { background: var(--ink-100); border-color: var(--ink-200); color: var(--ink-400); }
+.drop.is-disabled b { color: var(--ink-400); }
+
+.file-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--paper); font-size: 14px; color: var(--ink); }
+.file-row .meta { color: var(--muted); font-size: 12.5px; margin-left: auto; }
+.progress { height: 4px; border-radius: var(--r-pill); background: var(--ink-100); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--ink); border-radius: inherit; }

@@ -28,6 +28,12 @@ class HttpClient:
         data: Optional[Any] = None,
         timeout: Optional[float] = None,
     ) -> requests.Response:
+        from runtime.turn import checkpoint, current_turn
+        import time
+        checkpoint('provider request')
+        turn = current_turn()
+        effective_timeout = timeout or self.default_timeout
+        if turn: effective_timeout = min(effective_timeout, max(.001, turn.context.deadline-time.monotonic()))
         try:
             response = self.session.request(
                 method=method.upper(),
@@ -36,7 +42,7 @@ class HttpClient:
                 params=params,
                 json=json,
                 data=data,
-                timeout=timeout or self.default_timeout,
+                timeout=effective_timeout,
                 allow_redirects=False,
             )
         except requests.Timeout as e:
@@ -46,6 +52,7 @@ class HttpClient:
         except requests.RequestException as e:
             raise ToolError(str(e), code="http_error", retryable=True) from e
 
+        checkpoint('provider response')
         if response.status_code in (401,):
             raise AuthenticationError(f"Unauthorized: {response.text[:200]}")
         if response.status_code in (403,):

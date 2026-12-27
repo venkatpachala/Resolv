@@ -12,6 +12,9 @@ _database_dir = tempfile.TemporaryDirectory(prefix="d2c-tests-", ignore_cleanup_
 os.environ["DATABASE_URL"] = "sqlite:///" + (Path(_database_dir.name) / "tests.db").as_posix()
 os.environ["ALLOW_LEGACY_ACTOR_HEADERS"] = "1"
 os.environ["TOOLS_MODE"] = "mock"
+os.environ["APP_ENV"] = "test"
+os.environ["AUTH_EMAIL_MODE"] = "capture"
+os.environ["RESOLV_GOOGLE_OAUTH_ENABLED"] = "0"
 os.environ["KNOWLEDGE_EMBEDDINGS"] = "none"
 os.environ["PINECONE_API_KEY"] = ""
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
@@ -35,3 +38,11 @@ def pytest_sessionfinish(session, exitstatus):
     database = sys.modules.get("db.session")
     if database is not None:
         database.engine.dispose()
+
+
+@pytest.fixture
+def live_provenance():
+    """Explicit trusted LIVE scope for mocked transport/worker contract tests."""
+    from controlplane.provenance import provenance_scope
+    with provenance_scope("LIVE"):
+        yield

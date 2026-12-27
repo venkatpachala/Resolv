@@ -36,6 +36,14 @@ class BaseTool(ABC):
         attempts = 0
 
         try:
+            from controlplane.mode import current_tools_mode
+            from tools.base.exceptions import BusinessRuleError
+            if current_tools_mode() != "live" and self.name not in {"system.health", "shopify_get_order", "stripe_refund"}:
+                raise BusinessRuleError("Tool has no qualified mock implementation")
+            from controlplane.settings import production
+            from controlplane.tenant_context import current_scope
+            if production() and (not current_scope().tenant_id or current_scope().tenant_id!=context.tenant_id):
+                raise BusinessRuleError('Trusted tenant scope required')
             # 1. Validate
             validated = request
             if self.request_model is not None:
@@ -51,8 +59,16 @@ class BaseTool(ABC):
 
             def _call():
                 nonlocal attempts
+                from runtime.turn import checkpoint, current_turn
+                checkpoint('tool invocation')
+                turn = current_turn()
+                if turn:
+                    from db.session import SessionLocal
+                    with SessionLocal() as db: turn.fence(db)
                 attempts += 1
-                return self._run(validated, context)
+                result = self._run(validated, context)
+                checkpoint('tool response')
+                return result
 
             # 4. Retry wrapper
             data = self.retry_policy.run(_call)

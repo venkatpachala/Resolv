@@ -1,0 +1,38 @@
+[
+  {
+    "priority": "P0",
+    "item": "Frontend CSRF/reset-page integration and browser journeys"
+  },
+  {
+    "priority": "P0",
+    "item": "Historical plaintext key reveal reconciliation"
+  },
+  {
+    "priority": "P0",
+    "item": "Phase4 remote mocked chat latency investigation"
+  },
+  {
+    "priority": "P1",
+    "item": "Complete per-route positive/negative journey permutations"
+  },
+  {
+    "priority": "P1",
+    "item": "Populated security credential backup/restore"
+  },
+  {
+    "priority": "P1",
+    "item": "API-key expiry policy and audit/retention decisions"
+  },
+  {
+    "priority": "P0",
+    "item": "Four historical active synthetic TEST widget plaintext reveal records require separate approved reconciliation/rotation"
+  },
+  {
+    "priority": "P0",
+    "item": "Four historical active synthetic TEST widget plaintext reveal records require separate approved reconciliation/rotation"
+  },
+  {
+    "priority": "P0",
+    "item": "Four historical active synthetic TEST widget plaintext reveal records require separate approved reconciliation/rotation"
+  }
+]

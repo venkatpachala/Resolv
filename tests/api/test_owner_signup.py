@@ -8,6 +8,7 @@ os.environ.setdefault("OPS_PASSWORD", "test-ops-password")
 os.environ.setdefault("OPS_SESSION_SECRET", "test-ops-secret")
 
 from fastapi.testclient import TestClient
+from tests.registration_helpers import complete_registration
 
 from db.models import InteractionRow, OwnerAccountRow
 from db.session import SessionLocal, init_db
@@ -18,7 +19,7 @@ init_db()
 
 
 def _signup(email: str, password: str = "correct-horse"):
-    return client.post("/signup", data={"email": email, "password": password}, follow_redirects=False)
+    return complete_registration(client, email, password, form=True)
 
 
 def test_signup_sets_owner_cookie_and_shows_keys_once():

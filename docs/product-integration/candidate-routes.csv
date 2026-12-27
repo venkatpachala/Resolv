@@ -1,0 +1,56 @@
+Method,Candidate path,Source,Handler,Source line,Exact canonical match,Disposition
+GET,/,resolv/app.py,landing,191,gateway/routers/console.py:137 home,Connected through canonical console router
+GET,/pricing,resolv/app.py,pricing,215,gateway/routers/console.py:708 pricing_page,Connected through canonical console router
+HEAD,/health,resolv/app.py,health_head,221,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app,resolv/web/app_routes.py,home,41,gateway/routers/console.py:237 app_home,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/brand,resolv/web/app_routes.py,brand_page,68,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/brand,resolv/web/app_routes.py,brand_save,76,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/connections,resolv/web/app_routes.py,connections_page,117,gateway/routers/console.py:534 connections_page,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/connections/email/test-send,resolv/web/app_routes.py,email_test,132,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/connections/shopify/start,resolv/web/app_routes.py,shopify_start,147,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/connections/shopify/callback,resolv/web/app_routes.py,shopify_callback,168,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/connections/stripe,resolv/web/app_routes.py,stripe_save,198,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/connections/{provider}/test,resolv/web/app_routes.py,connection_test,211,gateway/routers/console.py:566 connections_test,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/connections/{provider}/disconnect,resolv/web/app_routes.py,connection_remove,218,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/account/delete,resolv/web/app_routes.py,delete_brand,229,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/account,resolv/web/app_routes.py,account_page,245,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/account/password,resolv/web/app_routes.py,change_password,251,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/login,resolv/web/auth_routes.py,login_page,66,gateway/routers/console.py:152 login_form,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/login,resolv/web/auth_routes.py,login,78,gateway/routers/console.py:159 login_submit,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/signup,resolv/web/auth_routes.py,signup_page,108,gateway/routers/console.py:188 signup_form,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/signup,resolv/web/auth_routes.py,signup,116,gateway/routers/console.py:195 signup_submit,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/logout,resolv/web/auth_routes.py,logout,151,gateway/routers/console.py:228 logout,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/forgot-password,resolv/web/auth_routes.py,forgot_page,166,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/forgot-password,resolv/web/auth_routes.py,forgot,171,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/reset-password,resolv/web/auth_routes.py,reset_page,191,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/reset-password,resolv/web/auth_routes.py,reset_password,200,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/auth/google/start,resolv/web/auth_routes.py,google_start,226,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/auth/google/callback,resolv/web/auth_routes.py,google_callback,259,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/brand/{tenant_id}/logo,resolv/web/auth_routes.py,brand_logo,289,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/knowledge,resolv/web/knowledge_routes.py,knowledge,46,gateway/routers/console.py:471 knowledge_page,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/knowledge/add,resolv/web/knowledge_routes.py,add,60,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/import,resolv/web/knowledge_routes.py,start,73,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/knowledge/import/{import_id},resolv/web/knowledge_routes.py,import_status,129,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/knowledge/review/{import_id},resolv/web/knowledge_routes.py,review,137,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/review/{import_id},resolv/web/knowledge_routes.py,confirm,151,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/answers,resolv/web/knowledge_routes.py,save_answers,180,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/note,resolv/web/knowledge_routes.py,save_note,188,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/dismiss,resolv/web/knowledge_routes.py,dismiss,205,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/knowledge/policy/{policy_id},resolv/web/knowledge_routes.py,policy_page,211,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/policy/{policy_id},resolv/web/knowledge_routes.py,policy_save,219,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/policy/{policy_id}/restore/{number},resolv/web/knowledge_routes.py,policy_restore,233,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/knowledge/policy/{policy_id}/delete,resolv/web/knowledge_routes.py,policy_delete,242,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/setup/policies,resolv/web/pages_routes.py,setup_policies,57,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/setup/policies/review/{import_id},resolv/web/pages_routes.py,setup_review,64,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/setup/test,resolv/web/pages_routes.py,setup_test,84,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/setup/install,resolv/web/pages_routes.py,setup_install,89,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/test,resolv/web/pages_routes.py,test_page,96,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/test/ask,resolv/web/pages_routes.py,ask,101,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/install,resolv/web/pages_routes.py,install_page,132,gateway/routers/console.py:601 install_page,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/install/check,resolv/web/pages_routes.py,install_check,148,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/app/inbox,resolv/web/pages_routes.py,inbox,166,gateway/routers/console.py:243 inbox,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/inbox/{case_id}/{action},resolv/web/pages_routes.py,inbox_action,182,,Keep canonical endpoint or adapt V3 presentation in owning batch
+POST,/app/bot/{action},resolv/web/pages_routes.py,bot_switch,192,,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/widget.js,resolv/web/widget_routes.py,script,24,gateway/routers/widget.py:13 widget_script,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/w/{tenant}/config,resolv/web/widget_routes.py,settings,30,gateway/routers/widget.py:22 widget_config,Keep canonical endpoint or adapt V3 presentation in owning batch
+GET,/w/{tenant},resolv/web/widget_routes.py,window,38,gateway/routers/console.py:729 widget_page,Keep canonical endpoint or adapt V3 presentation in owning batch

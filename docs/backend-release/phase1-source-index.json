@@ -1,0 +1,682 @@
+[
+  {
+    "name": "StrictDTO",
+    "source": "gateway/contracts.py:8"
+  },
+  {
+    "name": "ProfileFields",
+    "source": "gateway/contracts.py:12"
+  },
+  {
+    "name": "HandoffInput",
+    "source": "gateway/contracts.py:39"
+  },
+  {
+    "name": "HandoffResult",
+    "source": "gateway/contracts.py:44"
+  },
+  {
+    "name": "SetupResult",
+    "source": "gateway/contracts.py:52"
+  },
+  {
+    "name": "WidgetConfig",
+    "source": "gateway/contracts.py:60"
+  },
+  {
+    "name": "SessionResult",
+    "source": "gateway/contracts.py:74"
+  },
+  {
+    "name": "TestMessage",
+    "source": "gateway/contracts.py:80"
+  },
+  {
+    "name": "TextPolicy",
+    "source": "gateway/contracts.py:91"
+  },
+  {
+    "name": "ActivationInput",
+    "source": "gateway/contracts.py:104"
+  },
+  {
+    "name": "KnowledgeDocument",
+    "source": "gateway/contracts.py:108"
+  },
+  {
+    "name": "ActivationResult",
+    "source": "gateway/contracts.py:117"
+  },
+  {
+    "name": "OrderCheckResult",
+    "source": "gateway/contracts.py:123"
+  },
+  {
+    "name": "OrderCheckList",
+    "source": "gateway/contracts.py:130"
+  },
+  {
+    "name": "KnowledgeCapabilities",
+    "source": "gateway/contracts.py:134"
+  },
+  {
+    "name": "TestTurnResult",
+    "source": "gateway/contracts.py:144"
+  },
+  {
+    "name": "EvidenceList",
+    "source": "gateway/contracts.py:152"
+  },
+  {
+    "name": "DashboardResult",
+    "source": "gateway/contracts.py:156"
+  },
+  {
+    "name": "envelope",
+    "source": "gateway/errors.py:11"
+  },
+  {
+    "name": "install",
+    "source": "gateway/errors.py:17"
+  },
+  {
+    "name": "_owner",
+    "source": "gateway/routers/console.py:52"
+  },
+  {
+    "name": "_require",
+    "source": "gateway/routers/console.py:56"
+  },
+  {
+    "name": "_render",
+    "source": "gateway/routers/console.py:64"
+  },
+  {
+    "name": "_wants_json",
+    "source": "gateway/routers/console.py:75"
+  },
+  {
+    "name": "_json_or_redirect",
+    "source": "gateway/routers/console.py:81"
+  },
+  {
+    "name": "_email_password",
+    "source": "gateway/routers/console.py:88"
+  },
+  {
+    "name": "_require_owner_secret",
+    "source": "gateway/routers/console.py:96"
+  },
+  {
+    "name": "_owner_cookie",
+    "source": "gateway/routers/console.py:101"
+  },
+  {
+    "name": "_client_ip",
+    "source": "gateway/routers/console.py:114"
+  },
+  {
+    "name": "home",
+    "source": "gateway/routers/console.py:124"
+  },
+  {
+    "name": "docs",
+    "source": "gateway/routers/console.py:129"
+  },
+  {
+    "name": "login_form",
+    "source": "gateway/routers/console.py:134"
+  },
+  {
+    "name": "login_submit",
+    "source": "gateway/routers/console.py:141"
+  },
+  {
+    "name": "signup_form",
+    "source": "gateway/routers/console.py:164"
+  },
+  {
+    "name": "signup_submit",
+    "source": "gateway/routers/console.py:171"
+  },
+  {
+    "name": "logout",
+    "source": "gateway/routers/console.py:204"
+  },
+  {
+    "name": "app_home",
+    "source": "gateway/routers/console.py:211"
+  },
+  {
+    "name": "inbox",
+    "source": "gateway/routers/console.py:217"
+  },
+  {
+    "name": "case_page",
+    "source": "gateway/routers/console.py:230"
+  },
+  {
+    "name": "approvals_page",
+    "source": "gateway/routers/console.py:288"
+  },
+  {
+    "name": "_decide",
+    "source": "gateway/routers/console.py:299"
+  },
+  {
+    "name": "approve_from_app",
+    "source": "gateway/routers/console.py:316"
+  },
+  {
+    "name": "reject_from_app",
+    "source": "gateway/routers/console.py:321"
+  },
+  {
+    "name": "sandbox_page",
+    "source": "gateway/routers/console.py:326"
+  },
+  {
+    "name": "_owner_turn",
+    "source": "gateway/routers/console.py:343"
+  },
+  {
+    "name": "sandbox_send",
+    "source": "gateway/routers/console.py:357"
+  },
+  {
+    "name": "sandbox_script",
+    "source": "gateway/routers/console.py:376"
+  },
+  {
+    "name": "_tool_names",
+    "source": "gateway/routers/console.py:403"
+  },
+  {
+    "name": "sandbox_voice",
+    "source": "gateway/routers/console.py:421"
+  },
+  {
+    "name": "knowledge_page",
+    "source": "gateway/routers/console.py:443"
+  },
+  {
+    "name": "knowledge_upload",
+    "source": "gateway/routers/console.py:456"
+  },
+  {
+    "name": "knowledge_delete",
+    "source": "gateway/routers/console.py:476"
+  },
+  {
+    "name": "knowledge_reingest",
+    "source": "gateway/routers/console.py:486"
+  },
+  {
+    "name": "knowledge_sample",
+    "source": "gateway/routers/console.py:496"
+  },
+  {
+    "name": "connections_page",
+    "source": "gateway/routers/console.py:506"
+  },
+  {
+    "name": "connections_save",
+    "source": "gateway/routers/console.py:523"
+  },
+  {
+    "name": "connections_test",
+    "source": "gateway/routers/console.py:538"
+  },
+  {
+    "name": "_key_context",
+    "source": "gateway/routers/console.py:545"
+  },
+  {
+    "name": "install_page",
+    "source": "gateway/routers/console.py:573"
+  },
+  {
+    "name": "install_test_key",
+    "source": "gateway/routers/console.py:579"
+  },
+  {
+    "name": "install_rotate_test_key",
+    "source": "gateway/routers/console.py:590"
+  },
+  {
+    "name": "install_purge",
+    "source": "gateway/routers/console.py:601"
+  },
+  {
+    "name": "install_live_key",
+    "source": "gateway/routers/console.py:613"
+  },
+  {
+    "name": "install_webhook",
+    "source": "gateway/routers/console.py:628"
+  },
+  {
+    "name": "install_kill",
+    "source": "gateway/routers/console.py:638"
+  },
+  {
+    "name": "install_live",
+    "source": "gateway/routers/console.py:647"
+  },
+  {
+    "name": "_save_intake",
+    "source": "gateway/routers/console.py:664"
+  },
+  {
+    "name": "privacy_page",
+    "source": "gateway/routers/console.py:679"
+  },
+  {
+    "name": "privacy_delete",
+    "source": "gateway/routers/console.py:684"
+  },
+  {
+    "name": "terms_page",
+    "source": "gateway/routers/console.py:693"
+  },
+  {
+    "name": "pricing_page",
+    "source": "gateway/routers/console.py:698"
+  },
+  {
+    "name": "status_page",
+    "source": "gateway/routers/console.py:703"
+  },
+  {
+    "name": "support_page",
+    "source": "gateway/routers/console.py:708"
+  },
+  {
+    "name": "support_submit",
+    "source": "gateway/routers/console.py:713"
+  },
+  {
+    "name": "widget_page",
+    "source": "gateway/routers/console.py:719"
+  },
+  {
+    "name": "_tenant",
+    "source": "gateway/routers/workflows.py:16"
+  },
+  {
+    "name": "get_workflow",
+    "source": "gateway/routers/workflows.py:35"
+  },
+  {
+    "name": "engine_override",
+    "source": "gateway/routers/approvals.py:21"
+  },
+  {
+    "name": "DecisionBody",
+    "source": "gateway/routers/approvals.py:26"
+  },
+  {
+    "name": "_tenant",
+    "source": "gateway/routers/approvals.py:30"
+  },
+  {
+    "name": "_supervisor",
+    "source": "gateway/routers/approvals.py:46"
+  },
+  {
+    "name": "_call",
+    "source": "gateway/routers/approvals.py:60"
+  },
+  {
+    "name": "list_approvals",
+    "source": "gateway/routers/approvals.py:68"
+  },
+  {
+    "name": "approve",
+    "source": "gateway/routers/approvals.py:84"
+  },
+  {
+    "name": "reject",
+    "source": "gateway/routers/approvals.py:108"
+  },
+  {
+    "name": "_tenant",
+    "source": "gateway/routers/cases.py:16"
+  },
+  {
+    "name": "get_case",
+    "source": "gateway/routers/cases.py:35"
+  },
+  {
+    "name": "SessionBody",
+    "source": "gateway/routers/sessions.py:17"
+  },
+  {
+    "name": "_session_response",
+    "source": "gateway/routers/sessions.py:22"
+  },
+  {
+    "name": "open_session",
+    "source": "gateway/routers/sessions.py:37"
+  },
+  {
+    "name": "open_widget_session",
+    "source": "gateway/routers/sessions.py:55"
+  },
+  {
+    "name": "start_test",
+    "source": "gateway/routers/release.py:21"
+  },
+  {
+    "name": "owned_test",
+    "source": "gateway/routers/release.py:29"
+  },
+  {
+    "name": "test_message",
+    "source": "gateway/routers/release.py:38"
+  },
+  {
+    "name": "test_evidence",
+    "source": "gateway/routers/release.py:47"
+  },
+  {
+    "name": "reset_test",
+    "source": "gateway/routers/release.py:57"
+  },
+  {
+    "name": "dashboard",
+    "source": "gateway/routers/release.py:68"
+  },
+  {
+    "name": "text_policy",
+    "source": "gateway/routers/release.py:92"
+  },
+  {
+    "name": "knowledge_capabilities",
+    "source": "gateway/routers/release.py:102"
+  },
+  {
+    "name": "activation",
+    "source": "gateway/routers/release.py:109"
+  },
+  {
+    "name": "request_order_checks",
+    "source": "gateway/routers/release.py:126"
+  },
+  {
+    "name": "order_check_status",
+    "source": "gateway/routers/release.py:149"
+  },
+  {
+    "name": "SupportRequest",
+    "source": "gateway/routers/desk.py:22"
+  },
+  {
+    "name": "submit_support",
+    "source": "gateway/routers/desk.py:28"
+  },
+  {
+    "name": "BrandSettings",
+    "source": "gateway/routers/desk.py:42"
+  },
+  {
+    "name": "settings",
+    "source": "gateway/routers/desk.py:66"
+  },
+  {
+    "name": "save_settings",
+    "source": "gateway/routers/desk.py:82"
+  },
+  {
+    "name": "staff",
+    "source": "gateway/routers/desk.py:107"
+  },
+  {
+    "name": "case_for",
+    "source": "gateway/routers/desk.py:114"
+  },
+  {
+    "name": "_case_view",
+    "source": "gateway/routers/desk.py:121"
+  },
+  {
+    "name": "cases",
+    "source": "gateway/routers/desk.py:146"
+  },
+  {
+    "name": "case_detail",
+    "source": "gateway/routers/desk.py:156"
+  },
+  {
+    "name": "ReplyBody",
+    "source": "gateway/routers/desk.py:171"
+  },
+  {
+    "name": "ActionBody",
+    "source": "gateway/routers/desk.py:183"
+  },
+  {
+    "name": "_operator",
+    "source": "gateway/routers/desk.py:187"
+  },
+  {
+    "name": "reply",
+    "source": "gateway/routers/desk.py:196"
+  },
+  {
+    "name": "case_action",
+    "source": "gateway/routers/desk.py:232"
+  },
+  {
+    "name": "automations",
+    "source": "gateway/routers/desk.py:261"
+  },
+  {
+    "name": "toggle",
+    "source": "gateway/routers/desk.py:273"
+  },
+  {
+    "name": "quality",
+    "source": "gateway/routers/desk.py:293"
+  },
+  {
+    "name": "setup_status",
+    "source": "gateway/routers/desk.py:314"
+  },
+  {
+    "name": "_tenant",
+    "source": "gateway/routers/intelligence.py:19"
+  },
+  {
+    "name": "_call",
+    "source": "gateway/routers/intelligence.py:40"
+  },
+  {
+    "name": "get_interactions",
+    "source": "gateway/routers/intelligence.py:48"
+  },
+  {
+    "name": "get_case_timeline",
+    "source": "gateway/routers/intelligence.py:74"
+  },
+  {
+    "name": "get_intent_rollup",
+    "source": "gateway/routers/intelligence.py:85"
+  },
+  {
+    "name": "customer",
+    "source": "gateway/routers/customer.py:23"
+  },
+  {
+    "name": "own_case",
+    "source": "gateway/routers/customer.py:31"
+  },
+  {
+    "name": "VerificationBody",
+    "source": "gateway/routers/customer.py:38"
+  },
+  {
+    "name": "CodeBody",
+    "source": "gateway/routers/customer.py:43"
+  },
+  {
+    "name": "_digest",
+    "source": "gateway/routers/customer.py:47"
+  },
+  {
+    "name": "request_verification",
+    "source": "gateway/routers/customer.py:55"
+  },
+  {
+    "name": "confirm_verification",
+    "source": "gateway/routers/customer.py:96"
+  },
+  {
+    "name": "messages",
+    "source": "gateway/routers/customer.py:126"
+  },
+  {
+    "name": "upload_evidence",
+    "source": "gateway/routers/customer.py:135"
+  },
+  {
+    "name": "read_evidence",
+    "source": "gateway/routers/customer.py:157"
+  },
+  {
+    "name": "current_customer_session",
+    "source": "gateway/routers/customer.py:170"
+  },
+  {
+    "name": "handoff",
+    "source": "gateway/routers/customer.py:177"
+  },
+  {
+    "name": "whoami",
+    "source": "gateway/routers/control.py:25"
+  },
+  {
+    "name": "ChatBody",
+    "source": "gateway/routers/control.py:49"
+  },
+  {
+    "name": "WebhookBody",
+    "source": "gateway/routers/control.py:59"
+  },
+  {
+    "name": "_guard_chat",
+    "source": "gateway/routers/control.py:63"
+  },
+  {
+    "name": "product_chat",
+    "source": "gateway/routers/control.py:69"
+  },
+  {
+    "name": "set_turn_override",
+    "source": "gateway/routers/control.py:133"
+  },
+  {
+    "name": "_sandbox_turn",
+    "source": "gateway/routers/control.py:138"
+  },
+  {
+    "name": "sandbox_run",
+    "source": "gateway/routers/control.py:154"
+  },
+  {
+    "name": "upload_knowledge",
+    "source": "gateway/routers/control.py:182"
+  },
+  {
+    "name": "knowledge_list",
+    "source": "gateway/routers/control.py:204"
+  },
+  {
+    "name": "knowledge_delete",
+    "source": "gateway/routers/control.py:210"
+  },
+  {
+    "name": "save_webhook",
+    "source": "gateway/routers/control.py:223"
+  },
+  {
+    "name": "read_webhook",
+    "source": "gateway/routers/control.py:234"
+  },
+  {
+    "name": "kill_tenant",
+    "source": "gateway/routers/control.py:240"
+  },
+  {
+    "name": "restore_tenant",
+    "source": "gateway/routers/control.py:249"
+  },
+  {
+    "name": "LoginBody",
+    "source": "gateway/routers/ops.py:16"
+  },
+  {
+    "name": "ops_page",
+    "source": "gateway/routers/ops.py:22"
+  },
+  {
+    "name": "ops_login",
+    "source": "gateway/routers/ops.py:29"
+  },
+  {
+    "name": "_tenant",
+    "source": "gateway/routers/copilot.py:18"
+  },
+  {
+    "name": "_clip",
+    "source": "gateway/routers/copilot.py:36"
+  },
+  {
+    "name": "get_copilot",
+    "source": "gateway/routers/copilot.py:42"
+  },
+  {
+    "name": "widget_script",
+    "source": "gateway/routers/widget.py:13"
+  },
+  {
+    "name": "widget_config",
+    "source": "gateway/routers/widget.py:22"
+  },
+  {
+    "name": "_statements",
+    "source": "db/migrate.py:14"
+  },
+  {
+    "name": "apply_migrations",
+    "source": "db/migrate.py:27"
+  },
+  {
+    "name": "apply_ordered_migrations",
+    "source": "db/migrate.py:50"
+  },
+  {
+    "name": "ensure_tenant_live_column",
+    "source": "db/migrate.py:64"
+  },
+  {
+    "name": "relax_interaction_text_columns",
+    "source": "db/migrate.py:78"
+  },
+  {
+    "name": "migrate_provenance",
+    "source": "db/migrations_v2.py:5"
+  },
+  {
+    "name": "test_conversation",
+    "source": "controlplane/provenance.py:9"
+  },
+  {
+    "name": "current",
+    "source": "controlplane/provenance.py:17"
+  },
+  {
+    "name": "assign_provenance",
+    "source": "controlplane/provenance.py:21"
+  }
+]

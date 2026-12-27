@@ -103,6 +103,8 @@ class StripeCreateRefund(BaseTool):
 
         request = scrub_tool_params(request)
         tools_mode = current_tools_mode()
+        if __import__('controlplane.settings',fromlist=['production']).production() and tools_mode=='live':
+            raise BusinessRuleError('Financial execution is disabled for this release')
         stripe_mode = os.getenv("STRIPE_MODE", "test").strip().lower()
         if stripe_mode not in {"test", "live"}:
             stripe_mode = "test"

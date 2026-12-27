@@ -5,7 +5,7 @@
   <p class="kicker">Workspace</p>
   <h1>Create an account</h1>
   <p class="lede">This creates your tenant and two test keys. The raw keys are shown once on the install screen.</p>
-  <form method="post" action="/signup" class="panel">
+  <form method="post" action="/signup" class="panel"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" />
     <label>Work email <input name="email" type="email" autocomplete="username" required /></label>
     <label>Password <input name="password" type="password" minlength="8" autocomplete="new-password" required /></label>
     <button type="submit">Create account</button>

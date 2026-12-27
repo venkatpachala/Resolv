@@ -1,3 +1,4 @@
+from common.llm import invoke_model
 import time
 from pathlib import Path
 import pickle
@@ -374,7 +375,7 @@ CUSTOMER UTTERANCE
 Write your natural, spoken response to the customer:"""
 
     llm = get_qa_llm(temperature=0.1)
-    response = llm.invoke(prompt)
+    response = invoke_model(llm, prompt)
     if citations and state.get("channel", "chat") != "voice":
         response.content = str(response.content) + "\n\nSources: " + "; ".join(str(c) for c in citations if c and c != "N/A")
 

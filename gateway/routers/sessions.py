@@ -25,7 +25,7 @@ def _session_response(row):
         key=COOKIE_NAME,
         value=row.id,
         httponly=True,
-        samesite="lax",
+        samesite="none" if __import__("os").getenv("WIDGET_CROSS_SITE_COOKIE")=="1" and __import__("controlplane.settings",fromlist=["production"]).production() else "lax",
         secure=__import__("controlplane.settings", fromlist=["cookie_secure"]).cookie_secure(),
         max_age=int(SESSION_TTL.total_seconds()),
         path="/",
@@ -43,7 +43,8 @@ def open_session(body: SessionBody, request: Request):
     mismatch = reject_body_tenant(body.tenant_id, principal.tenant_id)
     if mismatch:
         raise HTTPException(status_code=400, detail=mismatch)
-    with use_tenant(principal.tenant_id):
+    from controlplane.provenance import provenance_scope
+    with use_tenant(principal.tenant_id), provenance_scope("TEST" if principal.mode == "test" else "LIVE"):
         try:
             row = create_customer_session(principal.tenant_id, body.customer_ref)
         except ValueError as exc:

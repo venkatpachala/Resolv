@@ -5,6 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
+from gateway.contracts import BufferedChatResponse
 
 from controlplane.http import require_principal, session_principal
 from controlplane.connections import list_cards
@@ -65,7 +66,7 @@ def _guard_chat(principal) -> None:
         raise HTTPException(status_code=403, detail="tenant chat is disabled")
 
 
-@router.post("/v1/chat")
+@router.post("/v1/chat", response_model=BufferedChatResponse)
 async def product_chat(body: ChatBody, request: Request):
     # Body tenant_id, auth_level, and verified are accepted and ignored.
     principal = session_principal(request)
@@ -75,7 +76,10 @@ async def product_chat(body: ChatBody, request: Request):
         customer_ref = (body.customer_ref or "").strip() or "widget"
         try:
             existing = load_customer_session(request.cookies.get(COOKIE_NAME))
-            session = existing if existing and existing.tenant_id == tenant_id and existing.customer_ref == customer_ref else create_customer_session(tenant_id, customer_ref)
+            from controlplane.provenance import provenance_scope
+            expected_provenance = "TEST" if principal.mode == "test" else "LIVE"
+            with provenance_scope(expected_provenance):
+                session = existing if existing and existing.tenant_id == tenant_id and existing.customer_ref == customer_ref and existing.provenance == expected_provenance else create_customer_session(tenant_id, customer_ref)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         session_id = session.id
@@ -90,6 +94,12 @@ async def product_chat(body: ChatBody, request: Request):
         row = tenant_record(tenant_id)
         if row is not None and row.killed_at is not None:
             raise HTTPException(status_code=403, detail="tenant chat is disabled")
+    if principal is None:
+        from gateway.contracts import TestMessage
+        try:
+            TestMessage(message=body.message)
+        except ValueError:
+            raise HTTPException(422, "shopper message must contain 1 to 1000 nonblank characters")
     # A JSON tenant_id cannot switch the brand. The key or cookie already chose it.
     mismatch = reject_body_tenant(body.tenant_id, tenant_id)
     if mismatch:
@@ -108,6 +118,7 @@ async def product_chat(body: ChatBody, request: Request):
             message=body.message,
             session_cookie=session_id,
             force_mock=not live,
+            test_mode=principal is not None and principal.mode == "test",
         )
     if payload.get("case_id"):
         from controlplane.tenant_context import set_case_id
@@ -131,7 +142,9 @@ def set_turn_override(fn) -> None:
 async def _sandbox_turn(request: Request, principal, message: str):
     if _turn_override is not None:
         return _turn_override(principal.tenant_id, message)
-    session = create_customer_session(principal.tenant_id, "sandbox")
+    from controlplane.provenance import test_conversation
+    with test_conversation():
+        session = create_customer_session(principal.tenant_id, "sandbox")
     return await run_product_chat(
         request,
         tenant_id=principal.tenant_id,
@@ -139,6 +152,7 @@ async def _sandbox_turn(request: Request, principal, message: str):
         message=message,
         session_cookie=session.id,
         force_mock=True,
+        test_mode=True,
     )
 
 
@@ -233,7 +247,7 @@ def kill_tenant(request: Request):
     principal = require_principal(request)
     if principal.role != "supervisor":
         raise HTTPException(status_code=403, detail="supervisor key required")
-    set_killed(principal.tenant_id, True)
+    set_killed(principal.tenant_id, True,actor_id=principal.key_id)
     return {"killed": True, "tenant_id": principal.tenant_id}
 
 
@@ -242,5 +256,5 @@ def restore_tenant(request: Request):
     principal = require_principal(request)
     if principal.role != "supervisor":
         raise HTTPException(status_code=403, detail="supervisor key required")
-    set_killed(principal.tenant_id, False)
+    set_killed(principal.tenant_id, False,actor_id=principal.key_id)
     return {"killed": False, "tenant_id": principal.tenant_id}

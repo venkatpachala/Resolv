@@ -1,0 +1,137 @@
+{
+  "head": "805e986a9eea0f3f6ce5f611d79e733e9a59faf0",
+  "phase3a_worktree_files": [
+    {
+      "path": "docs/backend-release/capability-manifest.json",
+      "sha256": "6a28ceffb7e3ceddaf86d305680ef8003af80c7eaf040fc3c80188a8710dde95"
+    },
+    {
+      "path": "docs/backend-release/phase3-api-contracts.md",
+      "sha256": "8b292b43b452fd0ef4c63de01f927f6c4239cd9163a07ee92aaab53e21f315ca"
+    },
+    {
+      "path": "docs/backend-release/phase3-openapi.json",
+      "sha256": "0fef407035e729752ffd7213882b50927939f52b2fee880bf5b1e19ebffa6712"
+    },
+    {
+      "path": "docs/backend-release/phase3-remaining-blockers.json",
+      "sha256": "55d6b5a966cac2bcfa70de952a39d8ee27d7e22847fa6a1e2395129e349e1671"
+    },
+    {
+      "path": "docs/backend-release/phase3-route-inventory.json",
+      "sha256": "9270fe4a86961bd643f251fadf8eb27d3a39344d516b2b0ce65e6f95a8ee01b7"
+    },
+    {
+      "path": "docs/backend-release/phase3-screen-coverage.json",
+      "sha256": "e170a01e91ed7edee22c572627ff860b8c403ad400172c4b1c8ddfc3395f94d2"
+    },
+    {
+      "path": "docs/backend-release/phase3a-credential-reconciliation.md",
+      "sha256": "95559ab1c81a1b9d4bf22e9f82b1bc37117e67ef19f40ab9c34a806c6f3e84f2"
+    },
+    {
+      "path": "docs/backend-release/phase3a-frontend-handoff/README.md",
+      "sha256": "8e4fa125af4d7e70cd5472cdf36798f00eb83dcb458751a3501ae8ba0a688de5"
+    },
+    {
+      "path": "docs/backend-release/phase3a-frontend-handoff/csrf-and-cookies.md",
+      "sha256": "f0a3729408e0a16c260ac8f7e86bd73c20ed091c31e74c5daf8bfcc70f6afae8"
+    },
+    {
+      "path": "docs/backend-release/phase3a-frontend-handoff/phase3-api-contracts.md",
+      "sha256": "8b292b43b452fd0ef4c63de01f927f6c4239cd9163a07ee92aaab53e21f315ca"
+    },
+    {
+      "path": "docs/backend-release/phase3a-frontend-handoff/phase3-openapi.json",
+      "sha256": "0fef407035e729752ffd7213882b50927939f52b2fee880bf5b1e19ebffa6712"
+    },
+    {
+      "path": "docs/backend-release/phase3a-frontend-handoff/phase3-response-fixtures.json",
+      "sha256": "419f742404dbd5d75e4277dacd376f573b1d99ed09fbef4a6b491035fdbf9068"
+    },
+    {
+      "path": "docs/backend-release/phase3a-frontend-handoff/reset-and-expiry.md",
+      "sha256": "f13f77e760d5bf00029aeb23c46dc03784c1b2bdece542516eda2d31d892df1d"
+    },
+    {
+      "path": "docs/backend-release/phase3a-git-checkpoints.md",
+      "sha256": "a6a864a2d6bb95ca34422df6a868408cca1f6d7d66907529e62a3bbcfb51d2c4"
+    },
+    {
+      "path": "docs/backend-release/phase3a-migration-results.md",
+      "sha256": "a63f440698b21438fd53937da50c30d657b392b21270b3a2921ed4651a3f0995"
+    },
+    {
+      "path": "docs/backend-release/phase3a-performance-baseline.md",
+      "sha256": "00e24023872804ebf7036073dd2d9615a72089b707faafddedfa2c88b230173d"
+    },
+    {
+      "path": "docs/backend-release/phase3a-qualification.md",
+      "sha256": "0cb777764a333c66010fa68e29da50d0e5be1d128d89e086cd1d9cfb8a5623b8"
+    },
+    {
+      "path": "docs/backend-release/phase3a-recovery-report.md",
+      "sha256": "081c62f04ec5b5b53bf5d4e7237183691bbbb509961a22791f4002f0a7222349"
+    },
+    {
+      "path": "docs/backend-release/phase3a-supabase-security.md",
+      "sha256": "4b7b1b5c5a6fc17d91031c23e64a03fbc8c983cf04a01ba11f24d43302a70be8"
+    },
+    {
+      "path": "evaluation/check_postgres_phase3.py",
+      "sha256": "6b6712ff5b1bdb470cbec89fab8cd107be5b2042bda0437c2a66f9ca14acec10"
+    },
+    {
+      "path": "evaluation/check_supabase_restart.py",
+      "sha256": "2783e05286c14ecd46f48ec3bbbf2ebc690fbf654f56dee7b69fa003d3527093"
+    },
+    {
+      "path": "evaluation/phase3a_staging.py",
+      "sha256": "92e64e1cd228da5379bde47d056506909f382323e756f14b36aacf63091a050d"
+    },
+    {
+      "path": "evaluation/profile_phase3a.py",
+      "sha256": "dca2b8b9980a203b1eb610eab0e5a4ef0af9853b1ca035c3bdba9b3b5aed1f8f"
+    },
+    {
+      "path": "evaluation/qualify_phase3a_ai.py",
+      "sha256": "4268bdc1b2d0604f1e2500f81feb2cc027b990a9913410f84b33ac201fbfa23d"
+    },
+    {
+      "path": "evaluation/qualify_phase3a_upgrade.py",
+      "sha256": "6a01137c2a25338cfc612f348d83cd8cc45b8266d6eb6a4c9d9558d58e655b0e"
+    },
+    {
+      "path": "evaluation/qualify_supabase_phase2b.py",
+      "sha256": "6e50e46e2347e35a5bcfc326afa1b14f9006c118b7e37f712ad1613e1bc19680"
+    },
+    {
+      "path": "evaluation/qualify_supabase_phase3a.py",
+      "sha256": "d60494b85d3d5b076ddfc1eca5fb46d196a9eb59711199d393097f28fdcaf1bf"
+    },
+    {
+      "path": "evaluation/reconcile_phase3a_keys.py",
+      "sha256": "e048b16547b640159dee950f4dd102bab9b857ce7223e0eec40463d91c521a1d"
+    },
+    {
+      "path": "evaluation/recover_phase3a_security.py",
+      "sha256": "72177300ec0a0f3a3ec1960cc6c14c9f43a4886ea0e713daf0fbed989c2647bc"
+    },
+    {
+      "path": "observability/logging.py",
+      "sha256": "de76eadcd258fad1ad9056270ae657fc77267e003499628f5d21009e73f320e5"
+    },
+    {
+      "path": "tests/api/test_phase3_security.py",
+      "sha256": "d3b3a54c928fb18ecd5747739d60bcc81cfb0af431a9c6cb8fff6fcac8cd4b69"
+    },
+    {
+      "path": "tests/platform/test_phase3a_guards.py",
+      "sha256": "3b6718cd878c02809bb2ba4549710e6a956f623bab21a17c1557bca54ece16b7"
+    }
+  ],
+  "excluded": "Tracked runtime DB, raw evidence/logs, private artifacts/envs/dumps; checkpoints preserve their base versions",
+  "frontend_changes": false,
+  "research_changes": false,
+  "push": false
+}

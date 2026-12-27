@@ -24,7 +24,7 @@
     <p id="notice"></p>
   </div>
   <script>
-    var tenant = {{ tenant_json }};
+    var tenant = {{ tenant|tojson }};
     var log = document.getElementById("log");
     var errorBox = document.getElementById("error");
     function showError(text) {
@@ -44,7 +44,7 @@
       var response = await fetch("/w/" + encodeURIComponent(tenant) + "/session", {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Resolv-Widget": "1" },
         body: JSON.stringify({ customer_ref: document.getElementById("customer").value })
       });
       var body = await response.json();
@@ -63,7 +63,7 @@
       var response = await fetch("/v1/chat", {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Resolv-Widget": "1" },
         body: JSON.stringify({ message: message })
       });
       var body = await response.json();

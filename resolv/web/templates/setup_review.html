@@ -1,0 +1,9 @@
+{% extends "_wizard.html" %}
+{% from "_ui.html" import ic %}
+{% block body %}
+<div class="body is-one"><div class="stack-4">
+  <div class="intro"><span class="eyebrow">Step 2 of 4</span><h2>Check your rules</h2><p>This is what the bot will say. Confirm it's right.</p></div>
+  {% set flow = "setup" %}{% include "_rules.html" %}
+</div></div>
+<div class="wizard-foot"><a class="btn btn-outline" href="/app/setup/policies">{{ ic("back") }} Back</a></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "_wizard.html" %}
+{% from "_ui.html" import ic %}
+{% block body %}
+<div class="body is-one"><div class="stack-4">
+  <div class="intro"><span class="eyebrow">Step 4 of 4</span><h2>Add the chat to your store</h2><p>One line of code. Paste it once and the chat appears on every page.</p></div>
+  {% include "_snippet.html" %}
+  <div data-check-result></div>
+</div></div>
+<div class="wizard-foot"><a class="btn btn-outline" href="/app/setup/test">{{ ic("back") }} Back</a>
+  <div class="right"><a class="btn-link" href="/app">I'll do it later</a><button class="btn btn-primary" type="button" data-check data-done="/app">Check installation</button></div></div>
+{% endblock %}

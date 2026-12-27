@@ -1,0 +1,28 @@
+# Phase3A Supabase security qualification
+
+Pinned resolv-staging ivoguqhmqfpjaobhardk; database postgres; PostgreSQL17.12; session pooler5432; verify-full TLS using the accepted CA. Hosted runtime operations use resolv_app only. Source migration identity is resolv_migrator. Admin is limited to catalog/schema export, not API runtime. No provider-managed object was modified.
+
+Command: `uv run --frozen python -m evaluation.qualify_supabase_phase3a --project-ref ivoguqhmqfpjaobhardk --authorize-synthetic-writes`; resumed only the same unique synthetic run after correcting fixture assertions. The prior attempt reports are archived beside the final report. Final evidence: evidence/phase3a/p3a_b6e7c2a0d4af-security.json. Fixture credentials and encryption key are owner-only in ignored storage, never in reports/exports.
+
+| Check | Actual status | Seconds | Actual scope |
+|---|---|---|---|
+| effective_privileges | PASS | 32.458 | {"role_flags": "NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE", "owner_update_columns": ["password_hash"], "data_api_leaks": [], "PUBLIC_table_grants": [], "forbidden_operations_denied": 8} |
+| synthetic_seed | PASS | 6.758 | {"tenants": 2, "accounts": 2} |
+| authentication_sessions | PASS | 26.021 | {"valid_invalid": "verified", "expired_revoked_wrong_domain": "denied", "logout_replay": "denied", "password_change": "all old owner sessions invalid"} |
+| password_recovery_concurrency | PASS | 33.94 | {"generic_responses": "identical", "concurrent_single_use": [200, 400], "unknown_expired_used": "400", "reset_revocation": "PASS", "transaction_rollback_retry": "PASS", "payload": "Fernet sealed; terminal payloads cleared; one pending synthetic recovery record"} |
+| ops_lockout_restart | PASS | 22.833 | {"five_failures": 5, "lockout": "15 minutes persisted; correct credentials denied in new process", "concurrent": "independent connections", "logout_replay": "denied"} |
+| authorization_browser_business | PASS | 111.172 | {"cross_tenant_customer_resource": "404", "widget_staff_live_escalation": "denied", "CSRF_valid_invalid_missing_origin": "PASS", "CORS_console_widget_separation": "PASS", "merchant_to_ops": "denied", "decision_race": [200, 409], "checklist_attribution": "PASS", "ops_pause_merchant_resume": "denied", "authorized_resume": "PASS", "provider_enabled": false} |
+| ai_and_secret_boundaries | PASS | 0.163 | {"forged_graph_tool_authority": "clamped", "approval_execution": "not inferred from graph output; hosted workflow journey separately qualified", "unauthorized_effects": 0, "log_redaction": "PASS", "model_calls": 0, "limitation": "model boundary unit doubles; hosted TEST restart/API regression reported separately"} |
+| merchant_http_key_reveal | PASS | 23.7 | {"merchant_valid_invalid_HTTP": "200/401", "key_encryption": "Fernet enc:v2", "one_time_reveal": "first returns own synthetic key, replay empty", "verification": "hash-authenticated correct tenant; no historical key mutation"} |
+
+Privilege results: NOSUPERUSER/NOBYPASSRLS/NOCREATEDB/NOCREATEROLE; no migrator membership; owner_accounts has only column-level UPDATE(password_hash), not table UPDATE. Runtime attempts to assume migrator, disable RLS, write ledger, update/delete audit, modify owner email, change session actor or reset account are denied42501. Effective table/column/function checks find no leaks to anon/authenticated/service_role; PUBLIC table ACL is empty. New trigger function execution is not inherited by those roles.
+
+Authentication includes actual valid/invalid merchant HTTP login, persistent sessions, expired/revoked/wrong-domain rejection, logout replay denial, password change/reset invalidation. Recovery checks unknown/expired/used tokens, generic HTTP responses, locked concurrent consumption, transaction rollback/retry, encrypted transient payload and terminal payload removal. One pending synthetic payload is retained for the recovery drill. Ops lockout uses five independent attempts and confirms15-minute persisted lockout in a separate Python process.
+
+Browser tests are actual ASGI HTTP requests against PostgreSQL: proof-bound cookie mutation, invalid/missing proof, foreign origins, credentialed CORS and authorized storefront separation, fixed relative redirects. They are not execution of Pritam's frontend or a real browser. User IDs/tenant IDs derive from authenticated state; substituted resources are denied. Intake checklist/state races and actor/reason/time records are checked in the database; ops pause blocks merchant resume; authorized ops resume succeeds and provider enablement remains absent.
+
+AI unit-boundary tests are explicitly distinguished from actual hosted state tests. Additional hosted adversarial graph and pending-approval state evidence: adversarial-hosted.json (when present); persisted TEST process restart: persisted-test-restart.json. The model is a deterministic double; RLS, persistence and authorization execute on PostgreSQL17. No paid model/provider/mail call is executed.
+
+A logging gap found by hosted journeys was corrected: session_id/customer_session_id/session_token/CSRF proof fields are now redacted. New logs produced by pre-correction processes were sanitized without dropping outcomes; evidence/phase3a/log-sanitization.json records the scope. Existing accepted Phase2B evidence is not rewritten. The fix has a formatter regression test.
+
+Bounded PASS does not establish complete per-route permutations, production browser compatibility, penetration testing, provider readiness or load qualification. Historical key reconciliation remains read-only and separately approval-gated.

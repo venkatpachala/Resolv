@@ -107,6 +107,9 @@ class GmailSendEmail(BaseTool):
                 raise AuthorizationError(f"Recipient not allowlisted: {email}")
 
     def _run(self, request: Dict[str, Any], context: ToolContext) -> Dict[str, Any]:
+        from controlplane.mode import current_tools_mode
+        if current_tools_mode() != "live":
+            raise ValueError("Email delivery is not permitted from TEST or unqualified scope")
         to = request["to"]
         cc = request.get("cc") or []
         bcc = request.get("bcc") or []

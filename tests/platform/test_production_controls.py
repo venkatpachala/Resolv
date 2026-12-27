@@ -9,6 +9,7 @@ os.environ.setdefault("OPS_SESSION_SECRET", "test-ops-secret")
 
 import pytest
 from fastapi.testclient import TestClient
+from tests.registration_helpers import complete_registration
 
 from controlplane.connections import list_cards, save_connection
 from controlplane.credentials import credential_for, resolve_stripe_secret, scrub_tool_params
@@ -46,7 +47,7 @@ def test_seal_hides_the_token_from_cards():
     assert cleaned["idempotency_key"] == "run:execute_refund"
 
 
-def test_forged_body_key_is_ignored(monkeypatch):
+def test_forged_body_key_is_ignored(monkeypatch, live_provenance):
     monkeypatch.setenv("TOOLS_MODE", "live")
     monkeypatch.setenv("STRIPE_MODE", "test")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_hostkey")
@@ -74,7 +75,7 @@ def test_forged_body_key_is_ignored(monkeypatch):
     assert resolve_stripe_secret(tenant) == "sk_test_hostkey"
 
 
-def test_tenant_stripe_secret_beats_the_host_key(monkeypatch):
+def test_tenant_stripe_secret_beats_the_host_key(monkeypatch, live_provenance):
     monkeypatch.setenv("TOOLS_MODE", "live")
     monkeypatch.setenv("STRIPE_MODE", "test")
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_hostkey")
@@ -135,13 +136,21 @@ def test_live_tools_need_admin_enable():
 def test_login_locks_after_repeated_failures():
     reset_auth_limits()
     email = f"lock-{uuid.uuid4().hex[:8]}@brand.test"
-    created = client.post("/signup", data={"email": email, "password": "correct-horse"}, follow_redirects=False)
+    created = complete_registration(client, email, "correct-horse", form=True)
     assert created.status_code == 303
-    for _ in range(8):
+    for attempt in range(5):
         denied = client.post("/login", data={"email": email, "password": "wrong-password"})
         assert denied.status_code == 401
+        if attempt==4:assert 1<=int(denied.headers['Retry-After'])<=60
     locked = client.post("/login", data={"email": email, "password": "correct-horse"})
-    assert locked.status_code == 429
+    assert locked.status_code == 401
+    assert 1<=int(locked.headers['Retry-After'])<=60
+    from db.session import SessionLocal
+    from db.models import AuthLockRow
+    from identity.security_sessions import digest
+    with SessionLocal() as db:
+        state=db.get(AuthLockRow,digest('login:owner:'+email))
+        assert state.failures==5 and state.locked_until is not None
 
 
 def test_retrieval_without_a_tenant_filter_is_empty():
@@ -156,20 +165,14 @@ def test_retrieval_without_a_tenant_filter_is_empty():
 def test_forged_tenant_cannot_read_another_case():
     email_a = f"iso-a-{uuid.uuid4().hex[:8]}@brand.test"
     email_b = f"iso-b-{uuid.uuid4().hex[:8]}@brand.test"
-    created_a = client.post(
-        "/signup",
-        json={"email": email_a, "password": "correct-horse"},
-        headers={"accept": "application/json"},
-    )
-    created_b = client.post(
-        "/signup",
-        json={"email": email_b, "password": "correct-horse"},
-        headers={"accept": "application/json"},
-    )
-    assert created_a.status_code == 201
-    assert created_b.status_code == 201
+    created_a = complete_registration(client, email_a, "correct-horse")
+    created_b = complete_registration(client, email_b, "correct-horse")
+    assert created_a.status_code == created_b.status_code == 200
     tenant_a = created_a.json()["tenant_id"]
-    key_b = created_b.json()["widget_key"]
+    tenant_b = created_b.json()["tenant_id"]
+    from controlplane.keys import take_unrevealed
+    key_b = take_unrevealed(tenant_b, role="widget", mode="test")
+    assert key_b
     from db.models import CaseRow, SessionRow
 
     case_id = "case-" + uuid.uuid4().hex[:10]
@@ -221,7 +224,7 @@ def test_sqlite_backup_restores_a_tenant_row(tmp_path):
 
 def test_connections_page_does_not_render_the_secret():
     email = f"html-{uuid.uuid4().hex[:8]}@brand.test"
-    created = client.post("/signup", data={"email": email, "password": "correct-horse"}, follow_redirects=False)
+    created = complete_registration(client, email, "correct-horse", form=True)
     cookie = {"d2c_owner": created.cookies.get("d2c_owner")}
     token = "sk_test_page_secret_should_not_appear_7733"
     saved = client.post(

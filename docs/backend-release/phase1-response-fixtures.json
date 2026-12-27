@@ -1,0 +1,70 @@
+{
+  "handoff_request": {
+    "email": "customer@example.com",
+    "order_number": "12345"
+  },
+  "handoff_queued": {
+    "id": "example-handoff-id",
+    "case_id": "example-case-id",
+    "status": "human_owned",
+    "created_at": "2026-12-24T00:00:00Z",
+    "notification_status": "queued"
+  },
+  "reply_request": {
+    "body": "We are reviewing your request."
+  },
+  "reply_persisted": {
+    "ok": true,
+    "status": "human_owned",
+    "reply_status": "persisted",
+    "message_id": 123,
+    "email_status": "queued"
+  },
+  "expired_session": {
+    "detail": "customer session required",
+    "error": {
+      "code": "SESSION_REQUIRED",
+      "message": "customer session required",
+      "request_id": "example-request-id",
+      "retryable": false
+    }
+  },
+  "unavailable_features": {
+    "pdf": true,
+    "text": true,
+    "store_import": false,
+    "versions": true,
+    "restore": true,
+    "coverage": "not_evaluated",
+    "replacement": "available"
+  },
+  "test_request": {
+    "message": "What is your return policy?"
+  },
+  "activation_request": {
+    "enabled": true
+  },
+  "activation_response": {
+    "policy_assistant_active": true,
+    "order_checks_enabled": false,
+    "financial_actions_enabled": false
+  },
+  "label": "Illustrative Phase2 contract fixtures; no provider qualification claimed",
+  "version_restore_request": {
+    "version_id": "example-version",
+    "expected_revision": 2
+  },
+  "version_conflict": {
+    "detail": "document changed; refresh before replacing",
+    "error": {
+      "code": "CONFLICT",
+      "message": "document changed; refresh before replacing",
+      "request_id": "example-request",
+      "retryable": false
+    }
+  },
+  "setup_request": {
+    "accept_test": true,
+    "skip_installation": true
+  }
+}

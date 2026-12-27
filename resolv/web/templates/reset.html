@@ -1,0 +1,34 @@
+{% extends "_auth.html" %}
+{% block error %}{% if not expired and not fields %}{{ super() }}{% endif %}{% endblock %}
+{% block card %}
+{% if expired %}
+<div class="sent">
+  <span class="art"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+  <h1 style="font-size:26px">This reset link is invalid or expired.</h1>
+  <p class="lede" style="margin:0">{{ error or 'Reset links work once and expire after 30 minutes. Request a new link to continue.' }}</p>
+</div>
+<a class="btn btn-primary btn-block" href="/forgot-password">Send a new link</a>
+<p class="alt"><a class="btn-link" href="/login">Back to log in</a></p>
+{% else %}
+{% set mismatch = fields.confirm if fields else "" %}
+<h1>Set a new password</h1>
+<p class="lede" id="reset-link-error" role="status" hidden>Open the link from your reset email or <a href="/forgot-password">request a new link</a>.</p>
+<noscript><p>Enable JavaScript to read the reset link from your email.</p></noscript>
+<form class="form" id="reset" hidden method="post" action="/v1/auth/reset-password">
+  <input type="hidden" name="_csrf" value="{{ csrf_proof }}">
+  <input type="hidden" name="token">
+  <div class="field"><label class="field-label" for="password">New password</label>
+    <div class="pw"><input class="control" id="password" name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required data-meter>
+      <button class="show" type="button" aria-controls="password" hidden>Show</button></div>
+    <div class="rules-list"><span>8 or more characters</span></div></div>
+  <div class="field{% if mismatch %} is-error{% endif %}"><label class="field-label" for="confirm">Confirm password</label>
+    <div class="pw"><input class="control" id="confirm" name="confirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+      <button class="show" type="button" aria-controls="confirm" hidden>Show</button></div>
+    <span class="field-msg"{% if not mismatch %} hidden{% endif %}>{{ mismatch }}</span></div>
+  <button class="btn btn-primary btn-block" type="submit" data-busy="Saving password…" disabled>Save new password</button>
+</form>
+<script src="/_resolv/static/js/password-meter.js" defer></script>
+<script src="/_resolv/static/js/show-password.js" defer></script>
+<script src="/_resolv/static/js/reset.js?v={{ assets }}" defer></script>
+{% endif %}
+{% endblock %}

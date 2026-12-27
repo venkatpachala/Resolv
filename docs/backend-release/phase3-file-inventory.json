@@ -1,0 +1,331 @@
+{
+  "comparison": "sanitized accepted pre-Phase3 checkpoint; raw evidence excluded",
+  "files": [
+    {
+      "path": "controlplane/credentials.py",
+      "change": "modified",
+      "sha256": "4c14b363dc707f2b0e9685fcda1b729f073a94d38b38f41a8499fedc2e8bf0a5"
+    },
+    {
+      "path": "controlplane/http.py",
+      "change": "modified",
+      "sha256": "198d4836c7e097768bd5a4065e91beefdf26f93f034eeb35e623bfa116d961e9"
+    },
+    {
+      "path": "controlplane/keys.py",
+      "change": "modified",
+      "sha256": "0ba03158257d6529e1be32b3dc9a00747c2f3c9faa56b653d44f6013b3abd95c"
+    },
+    {
+      "path": "controlplane/outbox.py",
+      "change": "modified",
+      "sha256": "0d6f278525bd0fd8b3d61eae99a306af23bbc6fe17c6a62580240354ed70bc59"
+    },
+    {
+      "path": "controlplane/security_controls.py",
+      "change": "new",
+      "sha256": "a12f4421af56c444f8e3efed8822b23378483be3eb9916c97d86fb5cacc17d3a"
+    },
+    {
+      "path": "db/migrate.py",
+      "change": "modified",
+      "sha256": "e99b0318f1edffe7e28711bebaa4461f490b16d8bc3168f7fe8dbd1b4cc0fa70"
+    },
+    {
+      "path": "db/migrations_v4.py",
+      "change": "new",
+      "sha256": "ffa2c10765e648c6f02b68cd3b49b01d3649c6a3387873a66257ee93526636d5"
+    },
+    {
+      "path": "db/models.py",
+      "change": "modified",
+      "sha256": "efba26737e0b5de55d83f08dfac1f194467fa746e976ed5251992eb477550fee"
+    },
+    {
+      "path": "deployments/env.example",
+      "change": "modified",
+      "sha256": "e3c77ddf9be58f5b05ae47a88c33e3a46edc83e66c0b6b4d34d133a4d050e799"
+    },
+    {
+      "path": "deployments/phase3-security.env.example",
+      "change": "new",
+      "sha256": "ccd91a9cfa83222208defd556518c148b0079ad53ae25d1c3b2048048f9457d5"
+    },
+    {
+      "path": "deployments/production.env.example",
+      "change": "new",
+      "sha256": "935bf63a6425a8ca11c171d98225fc27716fda332d18b4af3e0efa30c5d75acb"
+    },
+    {
+      "path": "deployments/supabase-phase3-grants.sql",
+      "change": "new",
+      "sha256": "992255450a05fac14108802bf24a8647a5a789610630cc377107d7c1af6e3396"
+    },
+    {
+      "path": "deployments/supabase.env.example",
+      "change": "new",
+      "sha256": "b5ef694fac8bd96b7d60e2b5895efb7bf09f0a357a8d8f070084aae73821835d"
+    },
+    {
+      "path": "docs/backend-release/capability-manifest.json",
+      "change": "modified",
+      "sha256": "454171515ed5aa9701313f45833ba808dd41a839b3987684f1e131d43803d9ce"
+    },
+    {
+      "path": "docs/backend-release/phase3-api-contracts.md",
+      "change": "new",
+      "sha256": "d127926fab5284aaeb9e63c7a494119d121a8428a8a2578b6bcf9a65820caef0"
+    },
+    {
+      "path": "docs/backend-release/phase3-authentication.md",
+      "change": "new",
+      "sha256": "b708e9f1704965c1a892e1d8f0f3b92fbc72097e454bcf109635dea365bfeb6f"
+    },
+    {
+      "path": "docs/backend-release/phase3-checkpoint-proposal.json",
+      "change": "new",
+      "sha256": "c14e50ace2b281e6237c63432740d99f0a2bcffc6acd9d41bc5c9d9350f46048"
+    },
+    {
+      "path": "docs/backend-release/phase3-database-changes.md",
+      "change": "new",
+      "sha256": "ceba23847ce432700361a5ce12f5f6b65fca1493097fc0005d23fd571aaf9e80"
+    },
+    {
+      "path": "docs/backend-release/phase3-openapi.json",
+      "change": "new",
+      "sha256": "fd863613abc9107e062881b61960eb1174c8975c134a44e353d00c182c12eac0"
+    },
+    {
+      "path": "docs/backend-release/phase3-ops-security.md",
+      "change": "new",
+      "sha256": "ed9fafc86ccfb14e4607e8b9777d86c02a5bf9f15c45cd98f87b4fb60d7dbcab"
+    },
+    {
+      "path": "docs/backend-release/phase3-qualification.md",
+      "change": "new",
+      "sha256": "d7c50c6179876eb25cbc6a087cded2bd81d556cb6a998d87353694a4dcf3e435"
+    },
+    {
+      "path": "docs/backend-release/phase3-rbac-matrix.md",
+      "change": "new",
+      "sha256": "82e350fd6cc7cd6046682ee0527ef492ebed1ca2da2ae33b8aaff0ae29ddace9"
+    },
+    {
+      "path": "docs/backend-release/phase3-remaining-blockers.json",
+      "change": "new",
+      "sha256": "3d07b5ec38a05dea942e168a08a85cc912286b6bd870774740291f2fc65a5e92"
+    },
+    {
+      "path": "docs/backend-release/phase3-response-fixtures.json",
+      "change": "new",
+      "sha256": "419f742404dbd5d75e4277dacd376f573b1d99ed09fbef4a6b491035fdbf9068"
+    },
+    {
+      "path": "docs/backend-release/phase3-route-inventory.json",
+      "change": "new",
+      "sha256": "91474a10e6384143cf59276ca4bd95ff24be89a5a6cbcaee9114764a0b224395"
+    },
+    {
+      "path": "docs/backend-release/phase3-screen-coverage.json",
+      "change": "new",
+      "sha256": "4470a6bd0e813d6d9a39ae9b088e8ff47d6e0adaf033eb1bc7b37ed8994e90d8"
+    },
+    {
+      "path": "docs/backend-release/phase3-security-tests.md",
+      "change": "new",
+      "sha256": "e35662dd6974d043a797a24bff6984181a0585f472e44f46a7a1c7f65d05f032"
+    },
+    {
+      "path": "docs/backend-release/phase3-session-security.md",
+      "change": "new",
+      "sha256": "6130c453dbe6a3f7e5eab09b71a4a64ca432e888c0f4c09d280127685ce61f50"
+    },
+    {
+      "path": "docs/backend-release/phase3-threat-model.md",
+      "change": "new",
+      "sha256": "89cf54af458571f0dfccafa1386b17fa248bfb2f02864037a6bfa1e75a64a836"
+    },
+    {
+      "path": "evaluation/check_postgres_phase3.py",
+      "change": "new",
+      "sha256": "c8e7544e67775ca90ed79e42ceb0d4cdd953d50eb48f13cb91fbbca1edcf4286"
+    },
+    {
+      "path": "evaluation/inventory_phase3_routes.py",
+      "change": "new",
+      "sha256": "64305b6a9d28751edcf1b03552b7779212af2134223c28b563308249e263dabb"
+    },
+    {
+      "path": "evaluation/profile_phase3_auth.py",
+      "change": "new",
+      "sha256": "1c0cfdfd1b27211fc82b45d7bb7cfcf1b74b365bea4d3afec47ee10af9239598"
+    },
+    {
+      "path": "evaluation/qualify_postgres_phase2a.py",
+      "change": "modified",
+      "sha256": "39c277567f34abea63bb348d3c0d79fed9b5a318b53d5ad97f2f592071602288"
+    },
+    {
+      "path": "evaluation/supabase_stage.py",
+      "change": "modified",
+      "sha256": "445a1f5e630edec1a2315c79d492cff3ae23ae2bab29737383897cd8644cfd38"
+    },
+    {
+      "path": "gateway/errors.py",
+      "change": "modified",
+      "sha256": "a4cf2f74d6ae1b505515c6144e6c34d508d9607f902b6c87800c584597e2fb7c"
+    },
+    {
+      "path": "gateway/main.py",
+      "change": "modified",
+      "sha256": "2312ffd031c4394a03ac303a338307a79cc1a99a58f070d2dcf61d78a17bf125"
+    },
+    {
+      "path": "gateway/routers/authentication.py",
+      "change": "new",
+      "sha256": "6d25518d85b0aec2d7ffc53003c7960c2e6205032ea05384d20e3346a7f34dd0"
+    },
+    {
+      "path": "gateway/routers/console.py",
+      "change": "modified",
+      "sha256": "c7d326dfb7f468d4a0ab126137690261ba2602ab50bf780fb27dec3d69b105e8"
+    },
+    {
+      "path": "gateway/routers/control.py",
+      "change": "modified",
+      "sha256": "e787623a52b4b7e7afd0021dfd995e304ba66478d68b0f91ff4b7abfe170c10d"
+    },
+    {
+      "path": "gateway/routers/customer.py",
+      "change": "modified",
+      "sha256": "ccd5f8b18113d04e2f2af0dc2dd0f4e17a35442ed3384ee53abd23b29c07005b"
+    },
+    {
+      "path": "gateway/routers/ops.py",
+      "change": "modified",
+      "sha256": "f41ed99c7f905ff8311717211ac272114e218eed46ccb4e030a7376430ffa419"
+    },
+    {
+      "path": "gateway/routers/release.py",
+      "change": "modified",
+      "sha256": "79940f0a5a5f1d12d402a54950348ccf95e574b4f16d4bf0a79fc406bfa406a8"
+    },
+    {
+      "path": "gateway/routers/security_operations.py",
+      "change": "new",
+      "sha256": "efe126897cd6ff3618b2b761a93361d9db908ce61cdb052121f787bdd5a9af07"
+    },
+    {
+      "path": "gateway/routers/sessions.py",
+      "change": "modified",
+      "sha256": "57f8af417b20ac76b67ba79f23ab0d5eceff6bbaf89d3cc8d651a2e50ef6823b"
+    },
+    {
+      "path": "identity/accounts.py",
+      "change": "modified",
+      "sha256": "db5a2577b491ada5df5514b7f8956f3a28e9f2b87cc8566a7fde004e7777e003"
+    },
+    {
+      "path": "identity/ops_session.py",
+      "change": "modified",
+      "sha256": "9462642384fbb8d5bc36427241834aa92884c025239d818b056916616565be37"
+    },
+    {
+      "path": "identity/owner_session.py",
+      "change": "modified",
+      "sha256": "6ddf55f88daadf1f812a1c3385da3479ba124332f25fc8ab71eeadc171540f72"
+    },
+    {
+      "path": "identity/passwords.py",
+      "change": "new",
+      "sha256": "7547fdc9ac156809111a01f71e845b112b96e05bc9382ce43e3e6319e8c31172"
+    },
+    {
+      "path": "identity/security_sessions.py",
+      "change": "new",
+      "sha256": "b57dd4de23227d5f6657e4b0e2bf6c88c5983f6e2cb0cb9d0f7ae5660f23dee1"
+    },
+    {
+      "path": "identity/session.py",
+      "change": "modified",
+      "sha256": "29673408f9b8a34eff015b7269cc6ae116e30639a44bdd5dce16969930480bda"
+    },
+    {
+      "path": "observability/db_profile.py",
+      "change": "new",
+      "sha256": "02060679f7d991a37bed9451ea68ae274bfbd3436d9d2c7e84af0e5e069743f6"
+    },
+    {
+      "path": "observability/logging.py",
+      "change": "modified",
+      "sha256": "eb613732ecb2cab9fd7020db763a0661de02e62a262f744ad11a389e9148cb08"
+    },
+    {
+      "path": "runtime/chat_service.py",
+      "change": "modified",
+      "sha256": "810decd7eb54ac44999623b0f534784dca8f0dd76c5ea16a608dde52efe08b41"
+    },
+    {
+      "path": "runtime/support_runtime.py",
+      "change": "modified",
+      "sha256": "96432f4e35736dbb5d77c2833467269a8f67627be6b673089e8cff9b54f93344"
+    },
+    {
+      "path": "security/browser.py",
+      "change": "new",
+      "sha256": "ded76876b93653b558d186c0d158c9a65a961d4576e5eb88e9dbdd90f87a2459"
+    },
+    {
+      "path": "security/principals.py",
+      "change": "new",
+      "sha256": "399c2b753242265309cad9411c3aa94a0898ed5867d0849d4b399b5e146bb955"
+    },
+    {
+      "path": "tests/api/test_control_plane.py",
+      "change": "modified",
+      "sha256": "9d6682983ba1f744223103d730db3889c681cd29353f15c83cdf67bec6c99a17"
+    },
+    {
+      "path": "tests/api/test_phase3_route_boundaries.py",
+      "change": "new",
+      "sha256": "818f925fe66c531baadd3bbbf5df78f5e1cccdaab94e319315284a25313a78c8"
+    },
+    {
+      "path": "tests/api/test_phase3_security.py",
+      "change": "new",
+      "sha256": "27faeab1838418634ccdde958d15d436266b7bb84950ccee84b816b7dda30d66"
+    },
+    {
+      "path": "tests/platform/test_phase2_migrations.py",
+      "change": "modified",
+      "sha256": "71677f5cc5c0421924b0ed4346986e6e0af62492ad75ef6c93ff6a9d7300aa3f"
+    },
+    {
+      "path": "tests/platform/test_production_controls.py",
+      "change": "modified",
+      "sha256": "31fe2a7cd373664abead62b4a6bb56e0158b24dfcfdacff44eab270923e5f2d4"
+    },
+    {
+      "path": "tools/base/tool.py",
+      "change": "modified",
+      "sha256": "2457e9178a35c5dd1f18b1c571aa63b4ea1dd5d6f997df400080a9e7b735698f"
+    },
+    {
+      "path": "tools/shopify/orders.py",
+      "change": "modified",
+      "sha256": "00fccf42402d78618bb3596e94091706e7ec8fe29f6f0262f16363485df8ab66"
+    },
+    {
+      "path": "tools/stripe/refunds.py",
+      "change": "modified",
+      "sha256": "6f7f5e1acd2f3242a327a81b9aaf51420ddd073604e27b6422a40324c2f6dfe9"
+    },
+    {
+      "path": "workflows/engine.py",
+      "change": "modified",
+      "sha256": "6238a82bfd2894a633b0d2f3d13441a0acad8fe79d043911e7ced611e79be08d"
+    }
+  ],
+  "self_excluded": "Inventory excludes its own hash to avoid recursion; raw execution evidence is referenced by qualification-summary.json."
+}

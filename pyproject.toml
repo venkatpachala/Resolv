@@ -5,10 +5,15 @@ description = "Multi-tenant AI customer support with grounded knowledge and supe
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "authlib>=1.10.0,<2",
     "cryptography>=44.0.0",
+    "certifi>=2026.10.18",
+    "filelock>=4.3.0",
     "python-dotenv>=1.0.1",
     "pyyaml>=6.0.2",
     "httpx>=0.28.1",
+    "httpx2>=2.18.2,<3",
+    "joserfc>=1.8.0,<2",
     "fastapi>=0.139.2",
     "jinja2>=3.1.0",
     "python-multipart>=0.0.9",
@@ -19,12 +24,13 @@ dependencies = [
     "langchain-openai>=1.3.5",
     "langchain-pinecone>=0.2.13",
     "langgraph>=1.2.9",
-    "langsmith>=0.10.6",
+    "langsmith>=0.17.0",
+    "langgraph-sdk>=0.4.16",
     "pinecone>=7.3.0",
     "prometheus-client>=0.25.0",
     "psycopg2-binary>=2.9.12",
     "pydantic-settings>=2.14.2",
-    "pypdf>=6.14.2",
+    "pypdf>=7.2.0",
     "rank-bm25>=0.2.2",
     "redis>=8.0.1",
     "shopifyapi>=12.7.0",
@@ -32,6 +38,7 @@ dependencies = [
     "stripe>=15.3.1",
     "uvicorn>=0.51.0",
     "torch>=2.16.0",
+    "tzdata>=2025.2 ; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]

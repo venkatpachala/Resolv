@@ -82,6 +82,7 @@ def store_pdf(
     data: bytes,
     *,
     session_factory=SessionLocal,
+    document_id=None, expected_revision=None,
 ) -> Dict[str, Any]:
     if not uploads_allowed(tenant_id):
         raise PermissionError("uploads are limited to tenant zepto until namespace isolation is proven")
@@ -135,31 +136,30 @@ def store_pdf(
         error=error,
     )
     with session_factory() as db:
-        if status == "ingested":
-            db.add(KnowledgeContentRow(id=snapshot_id, tenant_id=tenant_id, pdf=data,
-                                      chunks_json=serialized, sha256=hashlib.sha256(data).hexdigest()))
+        content = KnowledgeContentRow(id=snapshot_id, tenant_id=tenant_id, pdf=data,
+            chunks_json=serialized, sha256=hashlib.sha256(data).hexdigest()) if status == "ingested" else None
+        if content is not None:
+            db.add(content)
         db.add(row)
+        from controlplane.knowledge_versions import register
+        doc = register(db, row, content, document_id, expected_revision, source_type="pdf")
         db.commit()
         db.refresh(row)
-        view = _view(row)
+        view = {**_view(row), "document_id": doc.id}
     if status == "error":
         raise RuntimeError(error or "ingest failed")
     return view
 
 
 def delete_snapshot(tenant_id: str, snapshot_id: str, session_factory=SessionLocal) -> None:
+    from db.models import KnowledgeVersionRow
+    from controlplane.knowledge_versions import deactivate
     with session_factory() as db:
-        row = db.get(KnowledgeSnapshotRow, snapshot_id)
-        if row is None or row.tenant_id != tenant_id:
+        version = db.get(KnowledgeVersionRow, snapshot_id)
+        if version is None or version.tenant_id != tenant_id:
             raise ValueError("document not found")
-        row.status = "deleted"
-        content = db.get(KnowledgeContentRow, snapshot_id)
-        if content is not None and content.tenant_id == tenant_id:
-            db.delete(content)
-        db.commit()
-    path = _ROOT / "tenants" / tenant_id / "knowledge" / "uploads" / f"{snapshot_id}.pdf"
-    if path.is_file():
-        path.unlink()
+        identity = version.document_id
+    deactivate(tenant_id, identity, session_factory=session_factory)
 
 
 def reingest_snapshot(tenant_id: str, snapshot_id: str, session_factory=SessionLocal) -> Dict[str, Any]:
@@ -172,8 +172,14 @@ def reingest_snapshot(tenant_id: str, snapshot_id: str, session_factory=SessionL
         if content is None or content.tenant_id != tenant_id:
             raise ValueError("the stored pdf is missing")
         data = content.pdf
-    replacement = store_pdf(tenant_id, filename, data, session_factory=session_factory)
-    delete_snapshot(tenant_id, snapshot_id, session_factory=session_factory)
+    if not data:
+        raise ValueError("Text policy replacement is unavailable; the active policy is unchanged")
+    from db.models import KnowledgeVersionRow, KnowledgeDocumentRow
+    with session_factory() as db:
+        version = db.get(KnowledgeVersionRow, snapshot_id)
+        doc = db.get(KnowledgeDocumentRow, version.document_id)
+        identity, revision = doc.id, doc.revision
+    replacement = store_pdf(tenant_id, filename, data, session_factory=session_factory, document_id=identity, expected_revision=revision)
     return replacement
 
 
@@ -221,3 +227,31 @@ def _view(row: KnowledgeSnapshotRow) -> Dict[str, Any]:
         "error": row.error,
         "created_at": row.created_at.isoformat() if row.created_at else None,
     }
+
+
+def store_text(tenant_id: str, title: str, category: str, text: str, *, session_factory=SessionLocal, document_id=None, expected_revision=None):
+    """Same chunker, normalizer, tenant metadata and durable corpus as PDF input."""
+    snapshot_id = "snap_" + uuid.uuid4().hex[:12]
+    chunks = normalize_chunks(create_policy_chunks([Document(page_content=text,
+        metadata={"source_type": "text", "category": category})]),
+        tenant_id=tenant_id, source_id=f"{tenant_id}_{snapshot_id}",
+        source_name=title, knowledge_snapshot=snapshot_id)
+    for chunk in chunks:
+        chunk.metadata.update(source_type="text", category=category)
+    if not chunks:
+        raise ValueError("Policy contains no searchable clauses")
+    if len(chunks) > 5000:
+        raise ValueError("Policy exceeds the chunk limit")
+    row = KnowledgeSnapshotRow(id=snapshot_id, tenant_id=tenant_id, filename=title,
+        page_count=0, status="ingested")
+    with session_factory() as db:
+        db.add(row)
+        content = KnowledgeContentRow(id=snapshot_id, tenant_id=tenant_id, pdf=b"",
+            chunks_json=[{"page_content": c.page_content, "metadata": c.metadata} for c in chunks],
+            sha256=hashlib.sha256(text.encode()).hexdigest())
+        db.add(content)
+        from controlplane.knowledge_versions import register
+        doc = register(db, row, content, document_id, expected_revision, source_type="text")
+        db.commit()
+        db.refresh(row)
+        return {**_view(row), "document_id": doc.id}

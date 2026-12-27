@@ -1,0 +1,13 @@
+# Provenance safety
+
+controlplane/provenance.py defaults unknown origins to LEGACY. Child records inherit persisted session/case/workflow provenance, not a default LIVE process flag. Cross-tenant parents and case/customer mismatch are rejected in the ORM. Provenance mutation is rejected by ORM and database guards. Historical LEGACY rows are not relabeled.
+
+identity/session.py explicitly creates server-origin LIVE customer capabilities, retaining TEST scope for authorized Test creation. runtime/chat_service.py derives the request scope from persisted capability, rejects TEST capabilities through ordinary raw endpoints, and forces mock mode for non-LIVE provenance. Both /chat and buffered /chat/stream use that service. v1/chat's authenticated test-key creation now creates TEST capabilities. Existing sandbox routes create TEST roots. Dedicated Test endpoints already require merchant authorization. No client provenance field grants authority.
+
+workflows/engine.py reads persisted workflow provenance and owner before resuming. TEST/LEGACY workflows force mock mode regardless of snapshot tools_mode. Resumed execution runs inside that persisted scope. Outbox derives origin from persisted case/run when provided, suppresses TEST enqueues and drains LIVE rows only; unknown jobs are held as LEGACY. Direct trusted internal overrides remain explicit server operations, not client inputs. Some transport contract tests now use a named live_provenance fixture for intentionally mocked LIVE calls; existing assertions were retained.
+
+Executed tests/platform/test_phase2_provenance.py verifies unknown origin, raw SQL immutable provenance, cross-tenant parent rejection, TEST overriding an attempted live tools mode, and a separate-process persisted TEST workflow resume that cannot enqueue email and preserves new TEST interaction provenance. Phase1 Test inbox/dashboard/reset assertions remain passing. PostgreSQL trigger/concurrency/process-recovery execution is NOT EXECUTED; not every legacy/internal entry point or worker failure window is certified.
+
+LIVE analytics exclude TEST, and historical usage still explicitly reports unknown attribution. LEGACY inbox rows remain labeled rather than reclassified. No exactly-once external-effect claim.
+
+Additional guards: registered tools without qualified mock implementations are blocked in mock scope; direct Gmail/SMTP methods reject TEST or unqualified delivery. Worker revalidates persisted notification parents, holds mismatches and cannot drain from TEST scope. /v1/sessions derives TEST from authenticated test key. Tests cover these denials without provider transport calls.

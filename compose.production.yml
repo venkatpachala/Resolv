@@ -1,4 +1,4 @@
-# Reverse-proxy HTTPS to API. Deploy web/ separately with D2C_API_ORIGIN.
+# Reverse-proxy HTTPS to the gateway, which also serves the product frontend.
 # Existing local compose and free-host manifests are intentionally unchanged.
 x-app: &app
   build: .

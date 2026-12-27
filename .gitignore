@@ -11,17 +11,12 @@ wheels/
 .env
 
 # Desk app
-web/node_modules/
-web/dist/
-web/.output/
-web/.vercel/
 cookies.txt
 *.db
 *.db-shm
 *.db-wal
-web/.nitro/
-web/screenshots/
 artifacts/
+docs/backend-release/evidence/
 deployments/free/secrets/
 deployments/production.env
 *.db-journal
@@ -35,3 +30,4 @@ rag/bm25_corpus_*.pkl
 # Local benchmark dumps. Historical reports already in git stay tracked.
 evaluation/reports/rag_benchmark_*.json
 evaluation/reports/release_gate_*.json
+tests/browser-v3/node_modules/

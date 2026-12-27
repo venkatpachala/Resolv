@@ -211,7 +211,7 @@ def test_sandbox_sets_timestamp_only_on_pass():
 def test_http_sandbox_pass_sets_timestamp():
     init_db()
     tenant = "http" + uuid.uuid4().hex[:6]
-    _row, secret = issue_key(tenant, role="widget", mode="test")
+    _row, secret = issue_key(tenant, role="supervisor", mode="test")
 
     def scripted(_tenant, message):
         if "policy" in message:
