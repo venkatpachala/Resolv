@@ -26,7 +26,7 @@ jobs:
         env:
           TOOLS_MODE: mock
           OPS_PASSWORD: test-ops-password
-          OPS_SESSION_SECRET: test-ops-secret
+          OPS_SESSION_SECRET: test-session-secret-that-is-at-least-32-characters
         run: uv run python -m evaluation.release_gate
 
   postgres:
@@ -51,8 +51,11 @@ jobs:
       - name: Restricted-role migrations, RLS and API checks
         env:
           POSTGRES_TEST_ADMIN_URL: postgresql+psycopg2://testadmin:integration-only@127.0.0.1:55432/d2c_test
+          POSTGRES_SECURITY_OUTPUT: artifacts/batch1b/postgres-security.json
         run: |
           uv run --frozen python -m evaluation.check_postgres_phase2
           uv run --frozen python -m evaluation.check_postgres_phase3
+          uv run --frozen python -m evaluation.check_postgres_batch1b
+          uv run --frozen python -m evaluation.check_postgres_google
       - name: Phase 4B execution fencing
         run: uv run --frozen python -m evaluation.check_phase4b --target local --authorize-synthetic-writes --label ci-phase4b

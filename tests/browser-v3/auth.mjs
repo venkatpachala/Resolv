@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { chromium } from "playwright";
+import { fixtureAccess } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || "../../artifacts/browser-v3");
@@ -15,10 +15,7 @@ const errors = [];
 const external = [];
 
 function fixture(action, details = {}, account = email) {
-  const python = process.env.E2E_PYTHON || resolve("../../.venv/bin/python");
-  return JSON.parse(execFileSync(python, ["tests/browser_fixture_access.py", account, "--stdio"], {
-    cwd: resolve("../.."), input: JSON.stringify({ action, ...details }), encoding: "utf8",
-  }));
+  return fixtureAccess(action, account, details);
 }
 
 async function open(browser, viewport = { width: 1280, height: 800 }) {
@@ -83,7 +80,7 @@ async function assertNoOverflow(page) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 }
 
-test("Batch 1 actual V3 auth, persistence, recovery and browser boundaries", { timeout: 135_000 }, async () => {
+test("Batch 1B actual V3 auth, email verification, recovery and browser boundaries", { timeout: 135_000 }, async () => {
   const browser = await chromium.launch();
   mkdirSync(evidence, { recursive: true });
   try {
@@ -110,7 +107,62 @@ test("Batch 1 actual V3 auth, persistence, recovery and browser boundaries", { t
     await page.keyboard.press("Space");
     assert.equal(await page.locator("#password").getAttribute("type"), "password");
     await submit(page, "/signup", create, 303);
+    await page.waitForURL("**/verify-email");
+    await page.getByRole("heading", { name: "Verify your email" }).waitFor();
+    assert.equal((await currentSession(owner)).status(), 401);
+    assert.equal((await owner.request.get(`${base}/v1/me`)).status(), 401);
+    assert.equal((await owner.cookies()).some(({ name }) => name === "d2c_owner"), false);
+    assert.equal(fixture("stats").exists, false);
+    const pending = (await owner.cookies()).find(({ name }) => name === "d2c_registration");
+    assert.ok(pending?.httpOnly);
+    assert.equal(new URL(page.url()).search, "");
+    await page.reload();
+    const resend = page.getByRole("button", { name: /Resend code/ });
+    assert.equal(await resend.isDisabled(), true);
+    assert.equal(await page.getByText(email, { exact: true }).count(), 0);
+    await page.screenshot({ path: resolve(evidence, "v3-verify-email-desktop.png") });
+    assert.equal((await owner.request.post(`${base}/v1/auth/verify-email`, {
+      headers: { Origin: base }, data: { code: "000000" },
+    })).status(), 403);
+    assert.equal((await owner.request.post(`${base}/v1/auth/resend-verification`, {
+      headers: { Origin: "https://foreign.invalid" }, data: {},
+    })).status(), 403);
+
+    const code = page.getByLabel("Verification code");
+    const verify = page.getByRole("button", { name: "Verify email", exact: true });
+    const originalCode = fixture("verification").code;
+    assert.ok(/^[0-9]{6}$/.test(originalCode));
+    await code.fill(originalCode === "000000" ? "000001" : "000000");
+    await submit(page, "/v1/auth/verify-email", verify, 400);
+    await page.getByRole("alert").waitFor();
+    assert.equal((await currentSession(owner)).status(), 401);
+    fixture("expire-verification");
+    await code.fill(originalCode);
+    await submit(page, "/v1/auth/verify-email", verify, 400);
+    await page.getByRole("alert").waitFor();
+    assert.equal((await currentSession(owner)).status(), 401);
+    fixture("allow-verification-resend");
+    await page.goto(`${base}/verify-email`);
+    await submit(page, "/v1/auth/resend-verification", resend, 303);
+    await page.waitForURL((url) => url.pathname === "/verify-email");
+    const replacementCode = fixture("verification").code;
+    assert.ok(/^[0-9]{6}$/.test(replacementCode));
+    if (originalCode !== replacementCode) {
+      await code.fill(originalCode);
+      await submit(page, "/v1/auth/verify-email", verify, 400);
+      await page.getByRole("alert").waitFor();
+    }
+    await page.waitForLoadState("load");
+    await code.focus();
+    assert.ok(await code.evaluate((field, value) => {
+      const clipboard = new DataTransfer();
+      clipboard.setData("text/plain", `${value.slice(0, 3)} ${value.slice(3)}`);
+      field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: clipboard, bubbles: true, cancelable: true }));
+      return field.value === value;
+    }, replacementCode));
+    await submit(page, "/v1/auth/verify-email", verify, 303);
     await page.waitForURL("**/app/install");
+    await page.getByRole("status").getByText("Account created", { exact: true }).waitFor();
     const session = await currentSession(owner);
     assert.equal(session.status(), 200);
     assert.match(session.headers()["cache-control"], /no-store/);
@@ -122,6 +174,7 @@ test("Batch 1 actual V3 auth, persistence, recovery and browser boundaries", { t
     assert.equal(await page.getByRole("link", { name: "Log in", exact: true }).count(), 0);
     await page.goto(`${base}/app/account`);
     await page.getByRole("heading", { name: "Settings" }).waitFor();
+    await page.getByText("Verified", { exact: true }).waitFor();
     await page.reload();
     assert.equal((await currentSession(owner)).status(), 200);
     assert.equal((await owner.request.post(`${base}/v1/auth/password`, { headers: { Origin: base }, data: {
@@ -136,8 +189,10 @@ test("Batch 1 actual V3 auth, persistence, recovery and browser boundaries", { t
     await mobile.getByLabel("Brand name").fill("Duplicate brand");
     await mobile.getByLabel("Work email").fill(email);
     await mobile.getByLabel("Password", { exact: true }).fill(password);
-    await submit(mobile, "/signup", mobile.getByRole("button", { name: "Create account" }), 400);
-    await mobile.getByRole("alert").getByText(/Unable to create account/).waitFor();
+    await submit(mobile, "/signup", mobile.getByRole("button", { name: "Create account" }), 303);
+    await mobile.waitForURL("**/verify-email");
+    await mobile.getByRole("heading", { name: "Verify your email" }).waitFor();
+    await assertNoOverflow(mobile);
     assert.equal((await currentSession(shopper)).status(), 401);
     assert.equal((await shopper.request.post(`${base}/w/${merchant.tenant_id}/session`, { data: { customer_ref: "synthetic-shopper" } })).status(), 200);
     assert.equal((await shopper.request.get(`${base}/v1/customer/session`)).status(), 200);
@@ -227,8 +282,11 @@ test("Batch 1 actual V3 auth, persistence, recovery and browser boundaries", { t
     await old.close();
     await login(page, finalPassword, { next: "/app/account" });
     await page.waitForURL("**/app/account");
-    await other.page.goto(`${base}/login`);
-    assert.equal(await other.page.getByRole("link", { name: "Continue with Google" }).count(), 0);
+    await other.page.goto(`${base}/login?google=unavailable`);
+    await other.page.getByRole("alert").getByText(/Google sign-in could not be completed/).waitFor();
+    const google = other.page.getByRole("button", { name: "Continue with Google" });
+    assert.equal(await google.isDisabled(), true);
+    await other.page.getByText("Google sign-in is currently unavailable.").waitFor();
     assert.equal(await other.page.locator(".cf-turnstile").count(), 0);
     await mobile.goto(`${base}/login`);
     await assertNoOverflow(mobile);

@@ -22,6 +22,7 @@ def main():
         os.environ.update(
             DATABASE_URL="sqlite:///" + database.as_posix(),
             MIGRATION_DATABASE_URL="", PYTHON_DOTENV_DISABLED="1", APP_ENV="test",
+            AUTH_EMAIL_MODE="capture", RESOLV_GOOGLE_OAUTH_ENABLED="0",
             TOOLS_MODE="mock", LIVE_REFUNDS_ENABLED="0", KNOWLEDGE_EMBEDDINGS="none",
             OPENAI_API_KEY="unconfigured", PINECONE_API_KEY="", SMTP_HOST="",
             LANGCHAIN_TRACING_V2="false", LANGSMITH_TRACING="false", COOKIE_SECURE="0",

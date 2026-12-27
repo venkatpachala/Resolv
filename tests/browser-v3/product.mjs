@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 import { chromium } from "playwright";
+import { fixtureAccess } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || "../../artifacts/browser-v3");
@@ -61,7 +62,17 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     await page.getByLabel("Password", { exact: true }).fill(password);
     const signup = await clickAndRespond(page, page.getByRole("button", { name: "Create account", exact: true }), "/signup", "POST");
     assert.equal(signup.status(), 303);
+    await page.waitForURL("**/verify-email");
+    assert.equal((await owner.request.get(`${base}/v1/me`)).status(), 401);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("heading", { name: "Verify your email" }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: resolve(evidence, "v3-verify-email-mobile.png") });
+    await page.getByLabel("Verification code").fill(fixtureAccess("verification", email).code);
+    const verified = await clickAndRespond(page, page.getByRole("button", { name: "Verify email", exact: true }), "/v1/auth/verify-email", "POST");
+    assert.equal(verified.status(), 303);
     await page.waitForURL("**/app/install");
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator("#test-key").waitFor();
     assert.ok((await page.locator("#test-key").innerText()).length > 20);
     const me = await json(await owner.request.get(`${base}/v1/me`), 200);

@@ -10,7 +10,7 @@ def main():
     from sqlalchemy.engine import make_url
     url=make_url(os.environ['POSTGRES_TEST_ADMIN_URL'])
     if(url.host,url.port,url.database,url.username)!=('127.0.0.1',55432,'d2c_test','testadmin'):raise RuntimeError('Dedicated local d2c_test only')
-    os.environ.update(DATABASE_URL=url.render_as_string(hide_password=False),TOOLS_MODE='mock',LIVE_REFUNDS_ENABLED='0',PUBLIC_APP_URL='https://example.test',OPS_SESSION_SECRET=secrets.token_hex(32),KNOWLEDGE_EMBEDDINGS='none')
+    os.environ.update(DATABASE_URL=url.render_as_string(hide_password=False),TOOLS_MODE='mock',LIVE_REFUNDS_ENABLED='0',PUBLIC_APP_URL='https://example.test',OPS_SESSION_SECRET=secrets.token_hex(32),KNOWLEDGE_EMBEDDINGS='none',APP_ENV='test',AUTH_EMAIL_MODE='capture',RESOLV_GOOGLE_OAUTH_ENABLED='0')
     from db.session import SessionLocal,Base
     from db.migrate import apply_migrations,verify_schema,VERSIONS
     from db import models as m
@@ -37,7 +37,7 @@ def main():
 
     app=create_engine(url.set(username='d2c_test_app',password='integration-test-only'),pool_size=8,max_overflow=0)
     SessionLocal.configure(bind=app)
-    report={'scope':'local PostgreSQL16.16 d2c_test','checks':{},'remote_applied':False}
+    report={'scope':'disposable restricted-role PostgreSQL d2c_test','checks':{},'remote_applied':False}
     out=Path(os.getenv('POSTGRES_SECURITY_OUTPUT','docs/backend-release/evidence/phase3/postgres-security.json'))
     out.parent.mkdir(parents=True, exist_ok=True)
     def check(name,fn):
@@ -169,7 +169,15 @@ def main():
         with closing(TestClient(gateway, base_url=base, follow_redirects=False)) as client:
             created = client.post('/signup', data={'brand': 'Synthetic V3', 'email': address, 'password': original_password}, headers=origin)
             assert created.status_code == 303
-            assert 'HttpOnly' in created.headers['set-cookie']
+            assert created.headers['location'] == '/verify-email' and 'HttpOnly' in created.headers['set-cookie']
+            assert client.get('/v1/auth/session').status_code == 401
+            from identity.registration import COOKIE, REGISTRATION_SCOPE, flow_csrf
+            pending = client.cookies[COOKIE]
+            with use_tenant(REGISTRATION_SCOPE), SessionLocal() as db:
+                queued = db.scalar(select(m.OutboxRow).where(m.OutboxRow.dedup_key == 'signup-verification:' + digest(pending) + ':1'))
+                code = open_seal(queued.payload_json['sealed_text'])
+            activated = client.post('/v1/auth/verify-email', data={'code': code, '_csrf': flow_csrf(pending)}, headers=origin)
+            assert activated.status_code == 303 and activated.headers['location'] == '/app/install'
             assert client.get('/app/account').status_code == 200
             session = client.get('/v1/auth/session').json()
             token = client.cookies['d2c_owner']
