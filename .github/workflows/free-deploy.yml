@@ -2,6 +2,8 @@ name: Free hosting CI and deployment
 
 on:
   push:
+    branches: [main, feat/product-integration]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -9,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: free-production
+  group: free-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -45,19 +47,21 @@ jobs:
           python deployments/free/init_config.py --directory "$RUNNER_TEMP/d2c-config" \
             --hostname ci.example.org --email ci@example.org \
             --backup-recipient "age1$(printf 'q%.0s' {1..58})"
+          bash deployments/free/provision-db-tls.sh "$RUNNER_TEMP/d2c-config"
           echo "D2C_CONFIG_DIR=$RUNNER_TEMP/d2c-config" >> "$GITHUB_ENV"
           echo "D2C_RELEASE=$GITHUB_SHA" >> "$GITHUB_ENV"
           echo "D2C_PROJECT=d2c_free_ci" >> "$GITHUB_ENV"
       - name: Build and start real production-mode containers
         run: |
           docker compose -f deployments/free/compose.yml config --quiet
-          docker compose -f deployments/free/compose.yml build api frontend
+          docker compose -f deployments/free/compose.yml run --rm --no-deps edge caddy validate --config /etc/caddy/Caddyfile
+          docker compose -f deployments/free/compose.yml build api
           # No inference profile: this job tests transport/persistence, not model quality.
-          docker compose -f deployments/free/compose.yml up -d --wait --wait-timeout 240 frontend
+          docker compose -f deployments/free/compose.yml up -d --wait --wait-timeout 240 api
           docker compose -f deployments/free/compose.yml exec -T api python -m evaluation.free_host_smoke
       - name: Container diagnostics
         if: failure()
-        run: docker compose -f deployments/free/compose.yml logs --tail 100 api worker frontend migrate
+        run: docker compose -f deployments/free/compose.yml logs --tail 100 api worker migrate
       - name: Remove only the isolated CI stack
         if: always()
         run: docker compose -f deployments/free/compose.yml down --volumes

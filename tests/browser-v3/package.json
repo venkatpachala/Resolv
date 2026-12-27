@@ -1,0 +1,7 @@
+{
+  "name": "resolv-browser-qualification",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test product.mjs && node --test auth.mjs"},
+  "devDependencies": {"gsap": "3.15.1", "playwright": "1.64.0"}
+}

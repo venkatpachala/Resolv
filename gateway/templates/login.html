@@ -5,7 +5,7 @@
   <p class="kicker">Workspace</p>
   <h1>Sign in</h1>
   <p class="lede">Use the account you created. The owner cookie is separate from the customer widget.</p>
-  <form method="post" action="/login" class="panel">
+  <form method="post" action="/login" class="panel"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" />
     <label>Email <input name="email" type="email" autocomplete="username" required /></label>
     <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
     <button type="submit">Sign in</button>

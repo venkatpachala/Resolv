@@ -156,6 +156,55 @@ def main():
                 else:raise AssertionError('Column-scoped runtime ACL bypass')
         return 'restricted role, missing-context pause denied, immutable audit; identity/password account mutation denied by column ACL'
     check('restricted_roles_and_audit',restricted)
+    def owner_browser_contract():
+        # Exercise the same form handlers used by the V3 browser on the restricted app role.
+        from fastapi.testclient import TestClient
+        from contextlib import closing
+        from gateway.main import app as gateway
+
+        base = 'https://example.test'
+        origin = {'Origin': base}
+        address = 'v3-' + uuid.uuid4().hex + '@example.test'
+        original_password = secrets.token_urlsafe(24)
+        with closing(TestClient(gateway, base_url=base, follow_redirects=False)) as client:
+            created = client.post('/signup', data={'brand': 'Synthetic V3', 'email': address, 'password': original_password}, headers=origin)
+            assert created.status_code == 303
+            assert 'HttpOnly' in created.headers['set-cookie']
+            assert client.get('/app/account').status_code == 200
+            session = client.get('/v1/auth/session').json()
+            token = client.cookies['d2c_owner']
+            change = {'current_password': original_password, 'new_password': secrets.token_urlsafe(24)}
+            assert client.post('/v1/auth/password', data=change, headers=origin).status_code == 403
+            proof = session['csrf_token']
+            assert client.post('/v1/auth/password', data={**change, '_csrf': proof}, headers={'Origin': 'https://foreign.invalid'}).status_code == 403
+            assert client.post('/v1/auth/forgot-password', data={'email': address, '_csrf': proof}, headers=origin).status_code == 200
+            with use_tenant(session['tenant_id']), SessionLocal() as db:
+                queued = db.execute(select(m.OutboxRow).where(m.OutboxRow.kind=='password_reset', m.OutboxRow.tenant_id==session['tenant_id'])).scalar_one()
+                recovery = open_seal(queued.payload_json['sealed_text']).split('#token=')[1]
+            replacement = secrets.token_urlsafe(24)
+
+            def submit_reset(_):
+                with closing(TestClient(gateway, base_url=base, follow_redirects=False)) as visitor:
+                    return visitor.post('/v1/auth/reset-password', data={'token': recovery, 'password': replacement, 'confirm': replacement}, headers=origin).status_code
+
+            assert sorted(parallel(submit_reset)) == [303, 400]
+            with closing(TestClient(gateway, base_url=base, cookies={'d2c_owner': token})) as revoked:
+                assert revoked.get('/v1/auth/session').status_code == 401
+            client.cookies.clear()
+            signed_in = client.post('/login', data={'email': address, 'password': replacement, 'next': '/app/account'}, headers=origin)
+            assert signed_in.status_code == 303 and signed_in.headers['location'] == '/app/account'
+            proof = client.get('/v1/auth/session').json()['csrf_token']
+            fresh = client.cookies['d2c_owner']
+            assert client.post('/v1/auth/password', data={**change, 'current_password': replacement, '_csrf': proof}, headers=origin).status_code == 303
+            with closing(TestClient(gateway, base_url=base, cookies={'d2c_owner': fresh})) as revoked:
+                assert revoked.get('/v1/auth/session').status_code == 401
+            with use_tenant(session['tenant_id']), SessionLocal() as db:
+                used = db.get(m.PasswordResetRow, digest(recovery))
+                assert used is not None and used.used_at is not None
+                queued = db.execute(select(m.OutboxRow).where(m.OutboxRow.dedup_key=='password-reset:'+digest(recovery))).scalar_one()
+                assert queued.payload_json == {} and queued.status == 'dead'
+        return 'restricted-role signup, CSRF denial, concurrent native reset, login and password change with persisted revocation'
+    check('v3_owner_form_contract',owner_browser_contract)
     report.update(status='PASS',ledger=list(VERSIONS));out.write_text(json.dumps(report,indent=2)+'\n')
     app.dispose();admin.dispose()
 

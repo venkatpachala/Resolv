@@ -2,7 +2,7 @@ name: release-gate
 
 on:
   push:
-    branches: [main, feat/backend-release]
+    branches: [main, feat/backend-release, feat/product-integration]
   pull_request:
 
 jobs:

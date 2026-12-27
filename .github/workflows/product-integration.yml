@@ -1,6 +1,27 @@
 name: product-integration
-on: [pull_request, workflow_dispatch, workflow_call]
+on:
+  push:
+    branches: [feat/product-integration]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
 jobs:
+  shopper-fixture:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install uv
+      - run: uv sync --frozen
+      - run: uv run --frozen pytest tests/api/test_shopper_handoff.py -q
+      - run: uv run --frozen python -m evaluation.check_shopper_fixture
   postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -57,44 +78,31 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: tests/browser-v3/package-lock.json
       - run: pip install uv
       - run: uv sync --frozen
-      - run: npm ci --ignore-scripts
-        working-directory: web
-      - run: npx playwright install --with-deps chromium
-        working-directory: web
-      - run: npm run typecheck && npm test && npm run build
-        working-directory: web
-      - name: API and browser journeys
+      - name: Install and audit browser tooling and vendored animation version
+        working-directory: tests/browser-v3
+        run: |
+          npm ci --ignore-scripts
+          npm audit
+          find ../../resolv/web/static/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          cmp ../../resolv/web/static/js/gsap.min.js node_modules/gsap/dist/gsap.min.js
+          cmp ../../resolv/web/static/js/ScrollTrigger.min.js node_modules/gsap/dist/ScrollTrigger.min.js
+          npx playwright install --with-deps chromium --only-shell
+      - name: V3 landing and canonical HTTP/browser journeys
         run: |
           mkdir -p artifacts
-          uv run python tests/browser_server.py > artifacts/browser-api.log 2>&1 &
-          npm --prefix web run dev > artifacts/browser-web.log 2>&1 &
-          for i in $(seq 1 60); do
-            curl -fsS http://127.0.0.1:8080/health && break
-            sleep 2
-          done
-          uv run python tests/make_browser_pdf.py
-          cd web
-          node scripts/support-e2e.mjs
-      - name: Standalone production frontend journeys
-        env:
-          NITRO_PRESET: node_server
-        run: |
-          npm --prefix web run build
-          HOST=127.0.0.1 PORT=8081 D2C_API_ORIGIN=http://127.0.0.1:8000 \
-            node web/.output/server/index.mjs > artifacts/browser-production-web.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -fsS http://127.0.0.1:8081/enter >/dev/null && break
-            sleep 2
-          done
-          cd web
-          E2E_BASE_URL=http://127.0.0.1:8081 node scripts/support-e2e.mjs
+          export BROWSER_FIXTURE_STATE_FILE="$RUNNER_TEMP/resolv-browser-state.json"
+          export E2E_PYTHON="$PWD/.venv/bin/python"
+          .venv/bin/python tests/browser_server.py > artifacts/browser-api.log 2>&1 &
+          curl --retry 45 --retry-delay 2 --retry-all-errors --fail http://127.0.0.1:18080/health
+          uv run --frozen python tests/make_browser_pdf.py
+          npm --prefix tests/browser-v3 test
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: product-browser-evidence
           path: |
-            artifacts/*.log
-            web/screenshots/
+            artifacts/browser-api.log
+            artifacts/browser-v3/

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block theme %}app{% endblock %}
+{% block scripts %}<script src="/_resolv/static/js/welcome.js" defer></script>{% endblock %}
 {% block nav %}
 <a href="/">← Back to website</a>
 <a href="/app">Home</a>
@@ -9,8 +10,8 @@
 <a href="/app/knowledge" {% if section == "knowledge" %}aria-current="page"{% endif %}>Knowledge</a>
 <a href="/app/connections" {% if section == "connections" %}aria-current="page"{% endif %}>Connections</a>
 <a href="/app/install" {% if section == "install" %}aria-current="page"{% endif %}>Install</a>
-<form method="post" action="/logout" style="margin:0"><button class="ghost" type="submit">Sign out</button></form>
+<a href="/app/account">Account settings</a>
+<form method="post" action="/logout" style="margin:0"><input type="hidden" name="_csrf" value="{{ csrf_proof }}" /><button class="ghost" type="submit">Sign out</button></form>
 <script src="/_resolv/static/js/draft.js" defer></script>
 <script src="/_resolv/static/js/logout-confirm.js" defer></script>
-<script src="/_resolv/static/js/welcome.js"></script>
 {% endblock %}

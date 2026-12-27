@@ -9,7 +9,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from controlplane.connections import list_cards, probe_connection, save_connection
@@ -32,18 +32,20 @@ from controlplane.knowledge import (
     uploads_allowed,
     use_sample_pack,
 )
-from controlplane.ratelimit import login_allowed, note_login_failure, note_login_success, signup_allowed
+from controlplane.ratelimit import signup_allowed
 from controlplane.sandbox import STEPS, judge
 from controlplane.turns import run_product_chat
 from controlplane.webhooks import get_endpoint, save_endpoint
 from db.models import CaseRow, HumanTaskRow, IntakeRequestRow
 from db.session import SessionLocal
-from identity.accounts import signup, tenant_for_credentials
+from identity.accounts import signup, tenant_for_credentials, valid_email
 from identity.owner_session import COOKIE_NAME, TTL_SECONDS, issue_owner_token, read_owner
 from identity.session import create_customer_session
 from interactions.intelligence import IntelligenceError, case_timeline, list_interactions
 from sqlalchemy import select
 from workflows.approvals import ApprovalError, approve_task, list_tasks, reject_task
+from gateway.v3 import V3_STATIC
+from gateway import owner_ui
 
 router = APIRouter(tags=["console"])
 _TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
@@ -62,14 +64,22 @@ def _require(request: Request) -> str:
 
 
 def _render(request: Request, template: str, status_code: int = 200, **context) -> HTMLResponse:
+    from security.browser import csrf
+    token = request.cookies.get(COOKIE_NAME)
+    context.setdefault("csrf_proof", csrf(token) if token else "")
     context.setdefault("error", request.query_params.get("error"))
     context.setdefault("section", "")
-    return _TEMPLATES.TemplateResponse(
+    response = _TEMPLATES.TemplateResponse(
         request,
         template,
         {"request": request, **context},
         status_code=status_code,
     )
+    # Native forms need the browser to send this origin. No referrer goes to other origins.
+    response.headers["referrer-policy"] = "same-origin"
+    if token:
+        response.headers["cache-control"] = "no-store"
+    return response
 
 
 def _wants_json(request: Request) -> bool:
@@ -83,18 +93,6 @@ def _json_or_redirect(request: Request, payload: dict, location: str, status_cod
         return JSONResponse(payload, status_code=status_code)
     code = 303 if status_code < 400 else 303
     return RedirectResponse(location, status_code=code)
-
-
-async def _email_password(request: Request) -> tuple[str, str]:
-    if _wants_json(request) and "application/json" in (request.headers.get("content-type") or "").lower():
-        body = await request.json()
-        email,password=str(body.get("email") or ""),str(body.get("password") or "")
-        if len(email)>256 or len(password)>256:raise HTTPException(422,"Invalid credential input")
-        return email,password
-    form = await request.form()
-    email,password=str(form.get("email") or ""),str(form.get("password") or "")
-    if len(email)>256 or len(password)>256:raise HTTPException(422,"Invalid credential input")
-    return email,password
 
 
 def _require_owner_secret() -> None:
@@ -118,6 +116,13 @@ def _owner_cookie(response, tenant_id: str, request: Request, password=None):
     return response
 
 
+def _welcome(response, event: str):
+    from controlplane.settings import cookie_secure
+    # Presentation marker only. Authentication is exclusively the opaque owner cookie.
+    response.set_cookie("resolv_welcome", event, max_age=15, secure=cookie_secure(), samesite="lax")
+    return response
+
+
 def _client_ip(request: Request) -> str:
     if request.client is None:
         return "unknown"
@@ -126,7 +131,20 @@ def _client_ip(request: Request) -> str:
 
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return _render(request, "home.html")
+    landing = V3_STATIC / "landing.html"
+    if not _owner(request):
+        return FileResponse(landing, media_type="text/html")
+    page = landing.read_text(encoding="utf-8")
+    page = page.replace('<a class="login" href="/app">Console</a>\n      <a class="login" href="/login">Log in</a>',
+                        '<a class="pill pill-console" href="/app" data-console>Console</a>', 1)
+    page = page.replace('<a href="/app">Console</a><a href="/login">Log in</a>', '<a href="/app" data-console>Console</a>', 1)
+    page = page.replace("</body>", '<script src="/_resolv/static/js/console.js" defer></script>\n</body>', 1)
+    return HTMLResponse(page, headers={"cache-control": "no-store"})
+
+
+@router.get("/enter", include_in_schema=False)
+def legacy_entry():
+    return RedirectResponse("/login", status_code=302)
 
 
 @router.get("/docs", response_class=HTMLResponse)
@@ -135,87 +153,110 @@ def docs(request: Request):
 
 
 @router.get("/login", response_class=HTMLResponse)
-def login_form(request: Request):
+def login_form(request: Request, next: str = "", expired: bool = False):
+    target = owner_ui.safe_return(next)
     if _owner(request):
-        return RedirectResponse("/app/inbox", status_code=303)
-    return _render(request, "login.html")
+        return RedirectResponse(target, status_code=303)
+    if expired:
+        return owner_ui.render(request, "expired.html", back=owner_ui.login_location(target))
+    return owner_ui.render(request, "login.html", next=target, returning=bool(next))
 
 
 @router.post("/login")
 async def login_submit(request: Request):
     _require_owner_secret()
-    email, password = await _email_password(request)
     from controlplane.shared_limits import allow
-    allowed,reason=allow("owner-login-ip:"+_client_ip(request),30,60),"Please try again later"
-    if not allowed:
-        if _wants_json(request):
-            return JSONResponse({"detail": reason}, status_code=429)
-        return _render(request, "login.html", status_code=429, error=reason)
-    from identity.passwords import authenticate_attempt
-    tenant = authenticate_attempt("owner",email,password,tenant_for_credentials)
-    if not tenant:
-        note_login_failure(email)
-        from identity.passwords import lockout_remaining
-        headers={"Retry-After":str(lockout_remaining('owner',email))} if tenant is None else {}
-        if _wants_json(request):
-            return JSONResponse({"detail": "invalid credentials"}, status_code=401,headers=headers)
-        response=_render(request, "login.html", status_code=401, error="Invalid email or password")
-        response.headers.update(headers)
-        return response
-    note_login_success(email)
-    if _wants_json(request):
-        response = JSONResponse({"ok": True, "tenant_id": tenant})
+    from identity.passwords import authenticate_attempt, lockout_remaining
+
+    values, form = await owner_ui.credentials(request)
+    email, password = values.get("email", "").strip(), values.get("password", "")
+    target = owner_ui.safe_return(values.get("next", ""))
+    if not allow("owner-login-ip:" + _client_ip(request), 30, 60):
+        status, message, lock_seconds = 429, "Please try again later", 0
+    elif not password or len(password) > 256 or not valid_email(email):
+        status, message, lock_seconds = 422, "Enter a valid email and password", 0
     else:
-        response = RedirectResponse("/app/inbox", status_code=303)
-    return _owner_cookie(response, tenant, request,password=password)
+        tenant = authenticate_attempt("owner", email, password, tenant_for_credentials)
+        if tenant:
+            response = RedirectResponse(target, status_code=303) if form else JSONResponse({"ok": True, "tenant_id": tenant})
+            response.headers["cache-control"] = "no-store"
+            try:
+                response = _owner_cookie(response, tenant, request, password=password)
+                return _welcome(response, "signin") if form else response
+            except HTTPException as exc:
+                if exc.status_code != 401:
+                    raise
+                status, message, lock_seconds = 401, "Invalid email or password", 0
+        else:
+            lock_seconds = lockout_remaining("owner", email)
+            status = 401
+            message = "Too many attempts. Try again when the timer ends." if lock_seconds else "Invalid email or password"
+
+    if form:
+        response = owner_ui.render(request, "login.html", status_code=status, error=message,
+                                   email=email[:256], next=target, lock_seconds=lock_seconds)
+    else:
+        response = JSONResponse({"detail": "invalid credentials" if status == 401 else message}, status_code=status)
+    if lock_seconds:
+        response.headers["Retry-After"] = str(lock_seconds)
+    return response
 
 
 @router.get("/signup", response_class=HTMLResponse)
 def signup_form(request: Request):
-    if _owner(request):
-        return RedirectResponse("/app/inbox", status_code=303)
-    return _render(request, "signup.html")
+    if account := owner_ui.account_context(request):
+        return owner_ui.render(request, "already.html", email=account["email"], console=owner_ui.CONSOLE_HOME)
+    return owner_ui.render(request, "signup.html")
 
 
 @router.post("/signup")
 async def signup_submit(request: Request):
     _require_owner_secret()
     allowed, reason = signup_allowed(_client_ip(request))
+    form = owner_ui.has_form_body(request)
     if not allowed:
-        if _wants_json(request):
-            return JSONResponse({"detail": reason}, status_code=429)
-        return _render(request, "signup.html", status_code=429, error=reason)
-    email, password = await _email_password(request)
+        return owner_ui.render(request, "signup.html", status_code=429, error=reason) if form else JSONResponse({"detail": reason}, status_code=429)
+    values, form = await owner_ui.credentials(request)
+    email, password, brand = values.get("email", "").strip(), values.get("password", ""), values.get("brand", "").strip()
+    fields = {}
+    if not valid_email(email):
+        fields["email"] = "Enter a valid email"
+    if not 8 <= len(password) <= 256:
+        fields["password"] = "Use 8 to 256 characters"
+    if (form and "brand" in values and not brand) or len(brand) > 128:
+        fields["brand"] = "Enter a brand name of up to 128 characters"
+    if fields:
+        if form:
+            return owner_ui.render(request, "signup.html", status_code=422, email=email[:256], brand=brand[:128], fields=fields)
+        return JSONResponse({"detail": next(iter(fields.values()))}, status_code=422)
     try:
-        content_type = request.headers.get("content-type", "")
-        body = await request.json() if "application/json" in content_type else await request.form()
-        account = signup(email, password, brand_name=str(body.get("brand") or ""))
+        account = signup(email, password, brand_name=brand)
     except ValueError as exc:
-        if _wants_json(request):
-            return JSONResponse({"detail": str(exc)}, status_code=400)
-        return _render(request, "signup.html", status_code=400, error=str(exc))
-    if _wants_json(request):
+        if form:
+            return owner_ui.render(request, "signup.html", status_code=400, email=email, brand=brand, error=str(exc))
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+    if form:
+        response = RedirectResponse("/app/install", status_code=303)
+    else:
         take_unrevealed(account["tenant_id"], role="widget", mode="test")
         take_unrevealed(account["tenant_id"], role="supervisor", mode="test")
-        response = JSONResponse(
-            {
-                "tenant_id": account["tenant_id"],
-                "widget_key": account["widget_key"],
-                "supervisor_key": account["supervisor_key"],
-            },
-            status_code=201,
-        )
-    else:
-        response = RedirectResponse("/app/install", status_code=303)
-    return _owner_cookie(response, account["tenant_id"], request,password=password)
+        response = JSONResponse({key: account[key] for key in ("tenant_id", "widget_key", "supervisor_key")}, status_code=201)
+    response.headers["cache-control"] = "no-store"
+    response = _owner_cookie(response, account["tenant_id"], request, password=password)
+    return _welcome(response, "signup") if form else response
 
 
 @router.post("/logout")
-def logout(request: Request):
+async def logout(request: Request):
     from identity.security_sessions import revoke
-    revoke(request.cookies.get(COOKIE_NAME),"owner")
-    response = RedirectResponse("/", status_code=303)
+    revoke(request.cookies.get(COOKIE_NAME), "owner")
+    target = "/"
+    if owner_ui.has_form_body(request):
+        next_page = (await request.form()).get("next")
+        target = {"/signup": "/signup", "/login": "/login?signed_out=1"}.get(next_page, "/")
+    response = RedirectResponse(target, status_code=303, headers={"cache-control": "no-store"})
     response.delete_cookie(COOKIE_NAME, path="/")
+    response.delete_cookie("d2c_csrf", path="/")
     return response
 
 
@@ -690,9 +731,9 @@ def terms_page(request: Request):
     return _render(request, "terms.html")
 
 
-@router.get("/pricing", response_class=HTMLResponse)
-def pricing_page(request: Request):
-    return _render(request, "pricing.html")
+@router.get("/pricing", include_in_schema=False)
+def pricing_page():
+    return RedirectResponse("/#pricing", status_code=302)
 
 
 @router.get("/status", response_class=HTMLResponse)
@@ -714,4 +755,4 @@ def support_submit(request: Request, email: str = Form(...), note: str = Form(..
 @router.get("/w/{tenant}", response_class=HTMLResponse)
 def widget_page(request: Request, tenant: str):
     safe = "".join(ch for ch in tenant if ch.isalnum() or ch in {"_", "-"}) or "zepto"
-    return _render(request, "widget.html", tenant_json=json.dumps(safe))
+    return _render(request, "widget.html", tenant=safe)

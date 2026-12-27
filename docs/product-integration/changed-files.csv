@@ -1,0 +1,854 @@
+Change,Path,Category,Disposition,Reason
+M,.env.example,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,.env.staging.example,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+M,.github/workflows/gate.yml,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+M,.github/workflows/product-integration.yml,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,.github/workflows/resolv-edge.yml,Resolv Edge research,exclude,Keep research independent of product integration
+M,.gitignore,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+M,Dockerfile,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+M,README.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+D,attachments/Zepto Terms of Use.pdf,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+M,common/llm.py,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+M,controlplane/knowledge.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+M,controlplane/worker.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+D,data/d2c_agent.db,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+M,docker-compose.yml,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+M,docs/agentic-ai-rag-code-walkthrough.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/api-calls.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/.gitignore,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/LICENSE,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/README.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/audio/CREDITS.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/audio/perspire-713517-preview-hq.mp3,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/audio/riser-subtle-859482-preview-hq.mp3,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/package-lock.json,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/package.json,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/scripts/brand.mjs,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/scripts/music.mjs,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/scripts/sheet.mjs,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/scripts/shots.mjs,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/src/Hook.tsx,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/src/brand.json,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/src/brand.ts,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/src/hills.ts,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/src/index.tsx,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/src/motion.ts,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/src/timeline.ts,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/launch-video/tsconfig.json,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/videos/resolv-launch-7s-check-sheet.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/videos/resolv-launch-7s-silent.mp4,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/marketing/videos/resolv-launch-7s.mp4,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/build-plan.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/merged-plan.md,Documentation and marketing assets,retain,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/phase-0-tracker.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/phase-1-tracker.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/phase-2-research.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/phase-2-tracker.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/plan-summary.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/plans/workflow-checklist.md,Documentation and marketing assets,retain,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+M,docs/product-design/productdesign.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/brand-owner-workflows.docx,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/check.py,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/_icons.py,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/accounts-setup.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/actions-inputs.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/actions.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/base.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/cards-feedback-layout.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/cards.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/chat.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/chat.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/feedback.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/gallery.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/inputs.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/landing-ops.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/layout.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/public.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/setup.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/workspace.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/components/workspace.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/fonts/OFL.txt,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/fonts/inter.woff2,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/fonts/lora.woff2,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/fonts/manrope.woff2,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/fonts/plex-mono-400.woff2,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/fonts/plex-mono-500.woff2,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/index.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/tokens.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/foundations/tokens.json,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/accounts-setup.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/actions-inputs.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/cards-feedback-layout.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/chat.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/foundations.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/gallery.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/landing-ops.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.1.01-store-page.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.1.02-greeting.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.1.03-writing.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.1.04-streaming.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.1.05-answer.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.1.06-something-else.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.1.07-returning.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.2.01-not-covered.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.2.02-handoff-form.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.2.03-sent.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.2.04-person-joined.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.2.05-resolved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.2.06-reply-while-closed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.01-message-failed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.02-answer-timeout.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.03-connection-lost.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.04-paused-offline.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.05-too-fast.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.06-busy.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.07-chat-ended.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.3.08-too-long.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.4.01-photo-asked.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.4.02-photo-attached.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.4.03-photo-sent.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.4.04-photo-rejected.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.4.05-photo-limit.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.5.01-order-number.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.5.02-enter-code.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.5.03-wrong-code.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.5.04-verified.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.5.05-code-expired.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.5.06-too-many-codes.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.5.07-checks-unavailable.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.6.01-greeting.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.6.02-answer.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/1.6.03-code-keypad.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/1-shopper/shopper-flows.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A1.02-sign-up.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A1.03-email-taken.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A1.04-short-password.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A1.05-creating.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A1.06-server-error.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A2.01-log-in.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A2.02-wrong-details.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A2.03-too-many.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A3.01-forgot.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A3.02-link-sent.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A3.03-new-password.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A3.04-mismatch.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A3.05-link-expired.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A3.06-home.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A4.01-logged-out.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A4.02-back-with-draft.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A5.01-account-menu.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/A5.02-logged-out.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B1.01-brand.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B1.02-errors.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.01-paste.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.02-importing.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.03-imported.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.04-import-blocked.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.05-upload.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.06-scanned-pdf.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.07-missing-topic.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B2.08-saving.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B3.01-suggested.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B3.02-answered.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B3.03-model-error.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B4.01-snippet.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B4.02-checking.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B4.03-not-detected.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B4.04-detected.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B4.05-confirm.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B4.06-live.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B5.01-home-unfinished.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B5.02-back-on-step.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/B5.03-install-later.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C1.01-live.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C1.02-empty.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C1.03-coverage-gap.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C1.04-paused.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C1.05-limit-80.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C1.06-limit-reached.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.01-open.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.02-taken-over.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.03-sent.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.04-send-failed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.05-resolved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.06-source.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.07-search.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C2.08-all-caught-up.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C3.01-locked.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C3.02-take-over-anyway.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C4.01-bot-handled.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C5.01-resolved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/C5.02-reopened.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D1.01-policies.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D1.02-add-dialog.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D1.03-ingesting.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D1.04-failed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D2.01-editor.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D2.02-leave-unsaved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D2.03-saved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D2.04-replace.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D3.01-history.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D3.02-confirm.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D3.03-restored.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D4.01-row-menu.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D4.02-confirm.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D4.03-undo.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D5.01-coverage.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D5.02-add-answer.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D5.03-covered.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D6.01-list.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D6.02-add-answer.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D6.03-added.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/D6.04-dismissed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E1.01-start.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E1.02-answer-retrieved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E1.03-model-error.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E1.04-new-conversation.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E2.01-install.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E2.02-not-detected.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E2.03-detected.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E3.01-ready.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E3.02-missing.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E3.03-waiting.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E3.04-on.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E3.05-declined.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/E3.06-turn-off.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F1.01-settings.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F1.02-unsaved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F1.03-low-contrast.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F1.04-leave.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F1.05-saved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F2.01-not-connected.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F2.02-connect.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F2.03-connected.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F2.04-sync-failed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F2.05-disconnect.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F3.01-test-sent.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F3.02-off.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F4.01-account.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F4.02-wrong-current.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F4.03-updated.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F5.01-typing.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F5.02-matched.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/F5.03-deleted.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/G1.01-live.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/G1.02-confirm.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/G1.03-paused.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/G1.04-resumed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/G1.05-paused-by-resolv.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/G2.01-not-found.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/G2.02-server-error.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/board-A.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/board-B.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/board-C.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/board-D.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/board-E.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/board-F.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/2-brand-owner/board-G.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.1.01-log-in.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.1.02-logging-in.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.1.03-wrong.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.1.04-locked.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.1.05-not-configured.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.1.06-health.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.2.01-expired.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.2.02-back.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.3.01-menu.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O1.3.02-logged-out.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O2.1.01-all-ok.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O2.1.02-retrying.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O2.1.03-nothing-failed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O2.1.04-slow.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O2.1.05-down.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O2.1.06-stale.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.1.01-brands.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.1.02-filter-limit.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.1.03-no-match.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.1.04-view.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.2.01-confirm.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.2.02-reason.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.2.03-paused.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.2.04-view-paused.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.3.01-confirm.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O3.3.02-resumed.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.1.01-ready.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.1.02-approve.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.1.03-approved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.1.04-missing.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.1.05-decline.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.2.01-request.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.2.02-type.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.2.03-matched.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.2.04-deleted.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.3.01-request.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O4.3.02-done.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O5.1.01-empty.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O5.1.02-timeline.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O5.1.03-copied.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O5.1.04-by-brand.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O5.1.05-not-found.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O6.1.01-blocked.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O6.1.02-ready.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O6.1.03-no-report.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O7.1.01-status.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O7.1.02-post-empty.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O7.1.03-post-filled.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O7.1.04-live.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O7.1.05-public.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O7.1.06-update.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/O7.1.07-resolved.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/board-O1.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/board-O2.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/board-O3.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/board-O4.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/board-O5.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/board-O6.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/3-resolv-team/board-O7.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/landing/landing-full.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/screens/landing/landing-hero.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/png/workspace.png,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/render.py,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/resolv-team-workflows.docx,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.1-ask-and-answer/01-store-page.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.1-ask-and-answer/02-greeting.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.1-ask-and-answer/03-writing.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.1-ask-and-answer/04-streaming.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.1-ask-and-answer/05-answer.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.1-ask-and-answer/06-something-else.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.1-ask-and-answer/07-returning.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.2-handoff/01-not-covered.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.2-handoff/02-handoff-form.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.2-handoff/03-sent.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.2-handoff/04-person-joined.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.2-handoff/05-resolved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.2-handoff/06-reply-while-closed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/01-message-failed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/02-answer-timeout.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/03-connection-lost.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/04-paused-offline.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/05-too-fast.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/06-busy.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/07-chat-ended.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.3-errors/08-too-long.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.4-photo/01-photo-asked.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.4-photo/02-photo-attached.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.4-photo/03-photo-sent.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.4-photo/04-photo-rejected.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.4-photo/05-photo-limit.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.5-verify-order/01-order-number.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.5-verify-order/02-enter-code.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.5-verify-order/03-wrong-code.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.5-verify-order/04-verified.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.5-verify-order/05-code-expired.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.5-verify-order/06-too-many-codes.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.5-verify-order/07-checks-unavailable.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.6-phone/01-greeting.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.6-phone/02-answer.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/1.6-phone/03-code-keypad.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/build.py,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/1-shopper/index.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A1-sign-up/02-sign-up.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A1-sign-up/03-email-taken.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A1-sign-up/04-short-password.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A1-sign-up/05-creating.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A1-sign-up/06-server-error.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A2-log-in/01-log-in.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A2-log-in/02-wrong-details.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A2-log-in/03-too-many.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A3-reset-password/01-forgot.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A3-reset-password/02-link-sent.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A3-reset-password/03-new-password.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A3-reset-password/04-mismatch.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A3-reset-password/05-link-expired.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A3-reset-password/06-home.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A4-session-expired/01-logged-out.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A4-session-expired/02-back-with-draft.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A5-log-out/01-account-menu.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/A5-log-out/02-logged-out.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B1-brand/01-brand.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B1-brand/02-errors.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/01-paste.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/02-importing.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/03-imported.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/04-import-blocked.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/05-upload.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/06-scanned-pdf.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/07-missing-topic.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B2-policies/08-saving.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B3-test/01-suggested.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B3-test/02-answered.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B3-test/03-model-error.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B4-install-go-live/01-snippet.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B4-install-go-live/02-checking.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B4-install-go-live/03-not-detected.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B4-install-go-live/04-detected.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B4-install-go-live/05-confirm.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B4-install-go-live/06-live.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B5-resume-setup/01-home-unfinished.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B5-resume-setup/02-back-on-step.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/B5-resume-setup/03-install-later.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C1-home/01-live.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C1-home/02-empty.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C1-home/03-coverage-gap.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C1-home/04-paused.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C1-home/05-limit-80.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C1-home/06-limit-reached.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/01-open.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/02-taken-over.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/03-sent.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/04-send-failed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/05-resolved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/06-source.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/07-search.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C2-answer-handoff/08-all-caught-up.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C3-someone-else-replying/01-locked.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C3-someone-else-replying/02-take-over-anyway.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C4-review-bot-answers/01-bot-handled.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C5-reopen/01-resolved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/C5-reopen/02-reopened.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D1-add-policy/01-policies.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D1-add-policy/02-add-dialog.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D1-add-policy/03-ingesting.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D1-add-policy/04-failed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D2-edit-policy/01-editor.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D2-edit-policy/02-leave-unsaved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D2-edit-policy/03-saved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D2-edit-policy/04-replace.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D3-restore-version/01-history.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D3-restore-version/02-confirm.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D3-restore-version/03-restored.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D4-delete-policy/01-row-menu.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D4-delete-policy/02-confirm.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D4-delete-policy/03-undo.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D5-coverage-gap/01-coverage.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D5-coverage-gap/02-add-answer.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D5-coverage-gap/03-covered.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D6-unanswered/01-list.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D6-unanswered/02-add-answer.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D6-unanswered/03-added.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/D6-unanswered/04-dismissed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E1-test-and-fix/01-start.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E1-test-and-fix/02-answer-retrieved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E1-test-and-fix/03-model-error.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E1-test-and-fix/04-new-conversation.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E2-install-check/01-install.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E2-install-check/02-not-detected.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E2-install-check/03-detected.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E3-order-checks/01-ready.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E3-order-checks/02-missing.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E3-order-checks/03-waiting.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E3-order-checks/04-on.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E3-order-checks/05-declined.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/E3-order-checks/06-turn-off.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F1-brand-widget/01-settings.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F1-brand-widget/02-unsaved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F1-brand-widget/03-low-contrast.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F1-brand-widget/04-leave.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F1-brand-widget/05-saved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F2-shopify/01-not-connected.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F2-shopify/02-connect.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F2-shopify/03-connected.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F2-shopify/04-sync-failed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F2-shopify/05-disconnect.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F3-email-alerts/01-test-sent.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F3-email-alerts/02-off.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F4-change-password/01-account.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F4-change-password/02-wrong-current.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F4-change-password/03-updated.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F5-delete-brand/01-typing.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F5-delete-brand/02-matched.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/F5-delete-brand/03-deleted.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G1-pause-resume/01-live.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G1-pause-resume/02-confirm.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G1-pause-resume/03-paused.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G1-pause-resume/04-resumed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G1-pause-resume/05-paused-by-resolv.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G2-error-pages/01-not-found.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/G2-error-pages/02-server-error.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/2-brand-owner/build.py,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.1-log-in/01-log-in.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.1-log-in/02-logging-in.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.1-log-in/03-wrong.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.1-log-in/04-locked.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.1-log-in/05-not-configured.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.1-log-in/06-health.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.2-session-expired/01-expired.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.2-session-expired/02-back.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.3-log-out/01-menu.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.3-log-out/02-logged-out.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O1.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O2.1-check-health/01-all-ok.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O2.1-check-health/02-retrying.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O2.1-check-health/03-nothing-failed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O2.1-check-health/04-slow.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O2.1-check-health/05-down.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O2.1-check-health/06-stale.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O2.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.1-find-and-view/01-brands.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.1-find-and-view/02-filter-limit.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.1-find-and-view/03-no-match.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.1-find-and-view/04-view.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.2-pause/01-confirm.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.2-pause/02-reason.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.2-pause/03-paused.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.2-pause/04-view-paused.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.3-resume/01-confirm.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.3-resume/02-resumed.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O3.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.1-go-live/01-ready.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.1-go-live/02-approve.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.1-go-live/03-approved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.1-go-live/04-missing.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.1-go-live/05-decline.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.2-deletion/01-request.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.2-deletion/02-type.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.2-deletion/03-matched.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.2-deletion/04-deleted.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.3-support/01-request.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.3-support/02-done.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O4.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O5.1-trace/01-empty.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O5.1-trace/02-timeline.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O5.1-trace/03-copied.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O5.1-trace/04-by-brand.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O5.1-trace/05-not-found.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O5.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O6.1-quality/01-blocked.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O6.1-quality/02-ready.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O6.1-quality/03-no-report.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O6.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.1-incident/01-status.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.1-incident/02-post-empty.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.1-incident/03-post-filled.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.1-incident/04-live.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.1-incident/05-public.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.1-incident/06-update.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.1-incident/07-resolved.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/O7.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/3-resolv-team/build.py,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/ScrollTrigger.min.js,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/build.sh,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/gsap.min.js,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/img/broken.webp,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/img/maya.webp,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/img/mug.webp,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/img/sam.webp,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/img/shop.webp,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/img/shopper.webp,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/index.html,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/landing.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/motion.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/motion.js,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/landing/vercel.json,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/ops.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/owner.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/product-design/v3/screens/store.css,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/setup/staging-real-accounts.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,docs/setup/teammate-setup-codex.md,Documentation and marketing assets,defer,Use pinned source as the design or plan reference. Copy only the two checklist inputs
+A,evaluation/knowledge/dataset.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/knowledge/fixtures.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/knowledge/policies/allbirds-returns-policy.pdf,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/knowledge/policies/boat-return-policy.pdf,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/knowledge/policies/mamaearth-refund-policy.pdf,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/knowledge/ratchet.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/knowledge/run_live_retrieval.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/knowledge/thresholds.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260720_023403.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260720_120453.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260720_130141.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260720_133738.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260720_134518.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260807_152228.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260810_143955.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260810_175530.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260818_013427.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260818_014110.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/eval_report_20260818_015139.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/multiturn_eval_report_20260720_154135.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/multiturn_eval_report_20260807_152742.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/multiturn_eval_report_20260810_144213.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/multiturn_eval_report_20260810_175719.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/multiturn_eval_report_20260818_013508.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/multiturn_eval_report_20260818_014634.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/multiturn_eval_report_20260818_015101.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/ragas_report_20260811_005315.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_144057.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_144837.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_145806.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_160535.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_162424.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_165347.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_185112.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_185842.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_191420.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_191840.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_192139.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_192201.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_192208.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+D,evaluation/reports/retrieval_eval_20260811_193050.json,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,evaluation/run_scenarios.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,evaluation/scenarios/p0_platform.yaml,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,evaluation/simulators/workflow_sim.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,gateway/main.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+M,gateway/templates/app_base.html,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+M,gateway/templates/base.html,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,observability/external.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+M,observability/logging.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+M,observability/models.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,observability/sentry.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,observability/trace.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+M,orchestration/escalation_policy.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+M,pyproject.toml,Tests and developer tooling,adapt,Resolve requirements on the accepted lock. Review patch releases independently
+D,rag/bm25_corpus.pkl,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+D,rag/ingest.py,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+D,rag/ingest_test.py,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+D,rag/ingest_zepto_full.py,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+M,rag/managed.py,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+D,rag/setup_pinecone.py,Additional backend services,defer,Review against accepted backend during the owning batch before importing
+M,render.yaml,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+M,requirements.txt,Tests and developer tooling,adapt,Resolve requirements on the accepted lock. Review patch releases independently
+A,resolv/__init__.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/app.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/__init__.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/accounts.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/edge.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/google.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/limits.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/reset.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/sessions.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/auth/tokens.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/brand/__init__.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/brand/profile.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/brand/setup.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/config.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/connections/__init__.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/connections/health.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/connections/shopify.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/connections/stripe.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/inline_worker.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/knowledge/__init__.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/knowledge/check.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/knowledge/clean.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/knowledge/collect.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/knowledge/extract.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/knowledge/fetch.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/knowledge/sheet.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/knowledge/store.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/mail.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/metrics.py,Additional backend services,adapt,Evaluate reusable policy functions or observability on the canonical runtime. No implementation imported yet
+A,resolv/models.py,Database models and migrations,exclude,"Do not import competing schema, grants, or migration changes. See the model disposition"
+A,resolv/proxy.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/support/__init__.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/support/conversations.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/__init__.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/app_routes.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/auth_routes.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/common.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/knowledge_routes.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/pages_routes.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/shell.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/web/static/css/actions.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/base.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/cards.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/chat.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/feedback.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/fonts/OFL.txt,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/fonts/inter.woff2,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/fonts/lora.woff2,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/fonts/manrope.woff2,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/fonts/plex-mono-400.woff2,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/fonts/plex-mono-500.woff2,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/inputs.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/landing.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/layout.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/motion.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/owner.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/setup.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/tokens.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/widget.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/css/workspace.css,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/img/broken.webp,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/img/maya.webp,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/img/mug.webp,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/img/sam.webp,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/img/shop.webp,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/img/shopper.webp,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/ScrollTrigger.min.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/console.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/draft.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/gsap.min.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/knowledge.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/login.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/logout-confirm.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/motion.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/password-meter.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/reset.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/show-password.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/signup.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/ui.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/welcome.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/widget-chat.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/widget-genie.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/widget-loader.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/widget-session.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/js/widget.js,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/static/landing.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_auth.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_brand_fields.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_chat.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_console.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_coverage.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_drop.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_error_body.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_google.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_head.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_icons.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_rules.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_snippet.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_turnstile.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_ui.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/_wizard.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/account.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/already.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/brand.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/connections.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/error.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/expired.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/forgot.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/home.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/inbox.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/install.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/knowledge.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/knowledge_add.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/knowledge_policy.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/knowledge_reading.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/knowledge_review.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/login.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/reset.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/setup_brand.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/setup_install.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/setup_policies.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/setup_review.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/setup_test.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/shopper_widget.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/signup.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/templates/test.html,Product frontend and static assets,retain,Imported presentation. Only the landing and static routes are connected in the foundation
+A,resolv/web/widget_routes.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv/widget.py,Duplicate backend implementations,exclude,Keep the canonical authority. Rebuild narrow presentation adapters where needed
+A,resolv_edge/LICENSE,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/README.md,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/__main__.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/artifacts.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/cli.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/data/build_sft_dataset.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/data/generate_contextual.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/data/generate_evaluation.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/data/generate_reliability_v2.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/data/generate_targeted_v2.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/docs/handoff.md,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/docs/release-qualification.md,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/docs/reproduction.md,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/docs/research-results.md,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/http_api.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/pyproject.toml,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/APACHE-2.0.txt,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/CDLA-Sharing-1.0.txt,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/DATASET_CARD.md,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/MODEL_CARD.md,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/NOTICE.txt,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/QWEN-LICENSE.txt,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/contracts-frozen.json,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/dataset-manifest.json,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/inference_example.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/logged-api-cost-summary.json,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/model-manifest.json,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/registry.json,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/requirements-adapter.txt,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release/smoke.json,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/release_tools.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/runtime.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/scoring.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/serving/export_gguf.sh,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/serving/run_llamacpp.sh,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/training/benchmark_adapter.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/training/benchmark_base.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/training/inspect_tokenizer.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/training/offline_costs.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,resolv_edge/validation.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,resolv_edge/verify_results.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,scripts/dev.ps1,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,scripts/seed_pilot.py,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,scripts/seed_widget_brand.py,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,scripts/staging.ps1,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,scripts/staging.py,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,scripts/supabase_setup.py,Database models and migrations,exclude,"Do not import competing schema, grants, or migration changes. See the model disposition"
+A,scripts/test-postgres.ps1,Deployment configuration,adapt,Keep canonical deployment and gated workflows. Do not import staging/proxy/tool enablement
+A,tests/api/test_widget_and_knowledge_ui.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,tests/conftest.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/db_target.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/evaluation/test_knowledge_eval_dataset.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/evaluation/test_knowledge_ratchet.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/evaluation/test_rag_metrics_extra.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,tests/evaluation/test_release_gate_isolation.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/evaluation/test_run_scenarios.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/grounding/test_qa_grounding.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/observability/test_external_call_logging.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/observability/test_sentry_setup.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/observability/test_trace_tool.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/orchestration/test_new_brand_policy_questions.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/conftest.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_a1_sign_up_screen.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_a2_log_in_screen.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_a3_password_reset.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_a3_screens.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_a4_screens.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_a_google_sign_in.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_a_password_sign_in.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_b1_brand_details.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_b5_home_and_gate.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_cloudflare_edge.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_f2_store_connections.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_forgot_mail_failure.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_g2_error_pages.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_hosted.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_landing_console.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_landing_motion.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_landing_page.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_logout_confirm.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_password_meter.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_staging_start.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_watch_metrics.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_way_back.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase1/test_welcome_animation.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase2/conftest.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase2/test_console_screens.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase2/test_policy_pages.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/phase2/test_read_policies.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,tests/platform/test_launch_integration.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,tests/platform/test_supabase_stage_guards.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/rag/test_chunking.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/rag/test_knowledge_ingest.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/rag/test_live_retrieval.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/resolv_edge/test_offline_costs.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,tests/resolv_edge/test_release_tooling.py,Resolv Edge research,exclude,Keep research independent of product integration
+M,tests/resolv_edge/test_validation.py,Resolv Edge research,exclude,Keep research independent of product integration
+A,tests/scripts/test_seed_pilot.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/scripts/test_staging.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/scripts/test_supabase_setup.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/staging/test_live_staging.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/test_db_target.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/widget/test_s01_launcher.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/widget/test_s02_sessions.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/widget/test_s03_chat.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/widget/test_s04_answers.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+A,tests/widget/test_s05_failures.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,tests/workflows/test_approval_override.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,tests/workflows/test_refund_happy.py,Tests and developer tooling,adapt,Use native source tests for baseline only. Move equivalent assertions to canonical contracts in the associated batch
+M,uv.lock,Tests and developer tooling,adapt,Resolve requirements on the accepted lock. Review patch releases independently
