@@ -7,8 +7,10 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 import tempfile
 from urllib.parse import parse_qs, urlsplit
@@ -19,6 +21,24 @@ from cryptography.fernet import Fernet
 
 def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
+
+
+def open_reset_link(url):
+    if platform.system() == "Linux" and "microsoft" in platform.release().lower():
+        # Pass the local fixture URL over stdin instead of putting it in a shell command.
+        try:
+            result = subprocess.run(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                 "$ErrorActionPreference = 'Stop'; Start-Process -FilePath ([Console]::In.ReadLine())"],
+                input=url + "\n", text=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=15, check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            result = None
+        if result is None or result.returncode:
+            raise RuntimeError("Could not open the Windows default browser from WSL") from None
+    elif not webbrowser.open(url, new=2):
+        raise RuntimeError("Could not open the default browser")
 
 
 def main():
@@ -93,8 +113,7 @@ def main():
         else:
             raise RuntimeError("Unknown fixture action")
     if args.open:
-        if not webbrowser.open(result["url"]):
-            raise RuntimeError("Could not open the default browser")
+        open_reset_link(result["url"])
     elif args.code:
         print(result["code"])
     else:

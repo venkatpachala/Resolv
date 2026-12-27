@@ -36,7 +36,11 @@ After submitting **Forgot password**, open the captured link in the default brow
 uv run --frozen python tests/browser_fixture_access.py owner@example.test --open
 ```
 
-Use native Windows for this step if the WSL environment cannot open the host browser. Stop the fixture with Ctrl+C to clean up its state. The fixture mails remain local captures throughout this procedure.
+From WSL, `--open` uses PowerShell to hand the link to the Windows default browser. Set Google Chrome as the Windows default browser to exercise this flow in native Chrome. The helper sends the link directly to the browser and prints no token.
+
+Chrome removes the fragment as the reset form opens. Keep that tab open while setting the password. Refreshing the cleaned URL shows the request-link message because the code was held only in the previous page. To continue before consumption or expiry, run `--open` again. You can also paste the original complete link into the same tab if you already have it. The form reappears even when Chrome reuses the current document. Use the complete original link for retries and avoid putting it into shell commands, screenshots or shared logs.
+
+Stop the fixture with Ctrl+C to clean up its state. The fixture mails remain local captures throughout this procedure.
 
 ## Run the Chromium suite
 

@@ -68,11 +68,19 @@ async function recover(page, account) {
   return page.locator(".sent p").innerText();
 }
 
+async function openResetLink(page, url) {
+  try {
+    await page.goto(url);
+  } catch {
+    throw new Error("Could not navigate to the synthetic reset link");
+  }
+}
+
 async function fillReset(page, url, replacement) {
-  await page.goto(url);
+  await openResetLink(page, url);
   await page.getByLabel("New password", { exact: true }).fill(replacement);
   await page.getByLabel("Confirm password", { exact: true }).fill(replacement);
-  assert.equal(new URL(page.url()).hash, "");
+  assert.ok(!new URL(page.url()).hash, "Reset fragment should be removed");
   return page.getByRole("button", { name: "Save new password" });
 }
 
@@ -248,7 +256,28 @@ test("Batch 1B actual V3 auth, email verification, recovery and browser boundari
     const valid = fixture("mail").url;
     const replacement = randomUUID();
     const other = await open(browser);
-    const buttons = await Promise.all([fillReset(mobile, valid, replacement), fillReset(other.page, valid, replacement)]);
+    // A fresh tab accepts the complete captured link. Refreshing the scrubbed URL
+    // leaves no token. Pasting the original link into that tab can be a hash-only
+    // navigation, so the existing document must accept the new fragment too.
+    await openResetLink(other.page, valid);
+    const resetForm = other.page.locator("#reset");
+    await resetForm.getByRole("button", { name: "Save new password" }).waitFor({ timeout: 5000 });
+    assert.ok(other.page.url() === `${base}/reset-password`, "Reset URL should contain no query or fragment");
+    assert.equal(await resetForm.evaluate((form) => Boolean(form.elements.token.value)), true);
+    await other.page.reload();
+    await other.page.locator("#reset-link-error").waitFor();
+    assert.equal(await resetForm.isHidden(), true);
+    assert.equal(await resetForm.evaluate((form) => Boolean(form.elements.token.value)), false);
+    const sameDocument = await other.page.evaluateHandle(() => document);
+    await openResetLink(other.page, valid);
+    await resetForm.getByRole("button", { name: "Save new password" }).waitFor({ timeout: 5000 });
+    assert.equal(await other.page.evaluate((before) => before === document, sameDocument), true);
+    await sameDocument.dispose();
+    assert.ok(other.page.url() === `${base}/reset-password`, "Reset URL should contain no query or fragment");
+    assert.equal(await resetForm.evaluate((form) => Boolean(form.elements.token.value)), true);
+    await resetForm.getByLabel("New password", { exact: true }).fill(replacement);
+    await resetForm.getByLabel("Confirm password", { exact: true }).fill(replacement);
+    const buttons = [await fillReset(mobile, valid, replacement), resetForm.getByRole("button", { name: "Save new password" })];
     const winners = await Promise.all([submit(mobile, "/v1/auth/reset-password", buttons[0]), submit(other.page, "/v1/auth/reset-password", buttons[1])]);
     assert.deepEqual(winners.sort(), [303, 400]);
     assert.equal((await currentSession(owner)).status(), 401);

@@ -14,7 +14,7 @@
 <h1>Set a new password</h1>
 <p class="lede" id="reset-link-error" role="status" hidden>Open the link from your reset email or <a href="/forgot-password">request a new link</a>.</p>
 <noscript><p>Enable JavaScript to read the reset link from your email.</p></noscript>
-<form class="form" id="reset" method="post" action="/v1/auth/reset-password">
+<form class="form" id="reset" hidden method="post" action="/v1/auth/reset-password">
   <input type="hidden" name="_csrf" value="{{ csrf_proof }}">
   <input type="hidden" name="token">
   <div class="field"><label class="field-label" for="password">New password</label>
@@ -29,6 +29,6 @@
 </form>
 <script src="/_resolv/static/js/password-meter.js" defer></script>
 <script src="/_resolv/static/js/show-password.js" defer></script>
-<script src="/_resolv/static/js/reset.js" defer></script>
+<script src="/_resolv/static/js/reset.js?v={{ assets }}" defer></script>
 {% endif %}
 {% endblock %}

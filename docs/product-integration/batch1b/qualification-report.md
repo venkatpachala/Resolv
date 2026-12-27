@@ -34,3 +34,9 @@ The first scoped gate run exposed import-order ambiguity between two files named
 The historical exposed OAuth credential retains its existing documented status. The Batch 1B scan covers only new commits. Development and historical migration files were left intact. No provider credential was configured for the local tests.
 
 [Developer setup](developer-setup.md) · [Manual owner checklist](manual-acceptance-checklist.md) · [Migration proposal](database-migration.md)
+
+## Manual recovery follow-up
+
+The fresh-tab reset worked. Refreshing after fragment cleanup correctly discarded the in-memory token. Reopening the complete link in that document left the form hidden because a fragment-only navigation did not rerun the reset initializer. The Chromium regression reproduced that failure before the fix and now completes the existing concurrent reset test through the recovered form. Native Windows Chrome 158.0.8127.110 also passed fresh link, clean refresh, same-tab reopening and reset submission against the WSL fixture.
+
+The WSL helper now passes the complete link to the Windows browser launcher over stdin. Tests check fragment preservation across WSL interop, no token in the launcher command and a sanitized error on failure. The revised tree passed 481 Python tests and both Chromium journeys. [Manual retest instructions](developer-setup.md)

@@ -3,22 +3,33 @@
   "use strict";
   var form = document.getElementById("reset");
   if (!form) return;
-  var token = new URLSearchParams(window.location.hash.slice(1)).get("token");
-  if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
-  if (!token || !/^[A-Za-z0-9_-]{32,128}$/.test(token)) {
-    form.hidden = true;
-    document.getElementById("reset-link-error").hidden = false;
-    return;
+  var tokenInput = form.elements.token;
+  var submit = form.querySelector('button[type="submit"]');
+  var linkError = document.getElementById("reset-link-error");
+
+  function setToken(token) {
+    tokenInput.value = token;
+    form.hidden = !token;
+    submit.disabled = !token;
+    linkError.hidden = Boolean(token);
   }
-  form.elements.token.value = token;
-  form.querySelector('button[type="submit"]').disabled = false;
-  // Never leave the reset token in a restored page after submission.
-  window.addEventListener("pagehide", function () { form.elements.token.value = ""; });
+
+  function readLink() {
+    var fragment = window.location.hash;
+    var token = new URLSearchParams(fragment.slice(1)).get("token");
+    if (fragment) window.history.replaceState(null, "", window.location.pathname);
+    setToken(token && /^[A-Za-z0-9_-]{32,128}$/.test(token) ? token : "");
+  }
+
+  readLink();
+  // Pasting an email link into an open reset tab can change only the fragment.
+  window.addEventListener("hashchange", function () {
+    if (window.location.hash) readLink();
+  });
+  // A history-restored document must not retain a reset capability.
+  window.addEventListener("pagehide", function () { tokenInput.value = ""; });
   window.addEventListener("pageshow", function (event) {
-    if (event.persisted) {
-      form.hidden = true;
-      document.getElementById("reset-link-error").hidden = false;
-    }
+    if (event.persisted) setToken("");
   });
   var password = form.elements.password, confirm = form.elements.confirm;
   var field = confirm.closest(".field"), message = field.querySelector(".field-msg");
