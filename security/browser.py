@@ -27,6 +27,14 @@ AUTH_ENTRY = {"/login", "/signup", "/v1/ops/login", "/v1/auth/forgot-password", 
 OWNER_BROWSER_WRITES = (AUTH_ENTRY - {"/v1/ops/login"}) | {"/logout", "/v1/auth/password"}
 
 
+def shopper_endpoint(path):
+    return (
+        path.startswith("/w/")
+        or (path.startswith("/v1/customer/") and not path.startswith("/v1/customer/evidence/"))
+        or path in {"/widget.js", "/v1/chat", "/chat", "/chat/stream", "/v1/sessions"}
+    )
+
+
 class BrowserSecurity(BaseHTTPMiddleware):
     async def dispatch(self,request,call_next):
         from controlplane.settings import production
@@ -63,7 +71,7 @@ class BrowserSecurity(BaseHTTPMiddleware):
                 return JSONResponse({'detail':'CSRF validation failed','error':{'code':'CSRF_FAILED','message':'CSRF validation failed','retryable':False}},status_code=403)
         shopper=request.cookies.get('d2c_session')
         widget_origins={v.strip().rstrip('/') for v in os.getenv('TRUSTED_WIDGET_ORIGINS','').split(',') if v.strip()}
-        if mutating and shopper and not token and not bearer and production():
+        if mutating and shopper_endpoint(path) and shopper and not token and not bearer and production():
             if origin not in origins()|widget_origins or request.headers.get('x-resolv-widget')!='1':
                 return JSONResponse({'detail':'Shopper origin/proof required'},status_code=403)
         response=await call_next(request)
@@ -87,7 +95,7 @@ class ScopedCORS:
         if scope['type']!='http':return await self.app(scope,receive,send)
         headers=dict(scope.get('headers',[]));origin=headers.get(b'origin',b'').decode()
         path=scope.get('path','')
-        shopper=(path.startswith(('/w/','/v1/customer/')) and not path.startswith('/v1/customer/evidence/'))or path in {'/widget.js','/v1/chat','/chat','/chat/stream','/v1/sessions'}
+        shopper=shopper_endpoint(path)
         widgets={s.strip().rstrip('/')for s in os.getenv('TRUSTED_WIDGET_ORIGINS','').split(',')if s.strip()}
         browser=origins()
         from controlplane.settings import production

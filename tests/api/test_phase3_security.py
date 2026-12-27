@@ -95,6 +95,32 @@ def test_csrf_production_cookie_proof(account,monkeypatch):
     assert result.status_code==200
 
 
+def test_production_shopper_cookie_does_not_block_merchant_auth(account, monkeypatch):
+    client, email, _, tenant = account
+    client.cookies.clear()
+    monkeypatch.setenv("APP_ENV", "production")
+    origin = {"Origin": "https://testserver"}
+    proof = {**origin, "X-Resolv-Widget": "1"}
+
+    session = client.post(f"/w/{tenant}/session", json={"customer_ref": "synthetic"}, headers=proof)
+    assert session.status_code == 200
+    assert client.cookies.get("d2c_session")
+    assert not client.cookies.get("d2c_owner")
+    for path in (f"/w/{tenant}/session", "/v1/chat", "/v1/customer/verification"):
+        assert client.post(path, json={}, headers=origin).status_code == 403
+        assert client.post(path, json={}, headers={**proof, "Origin": "https://foreign.test"}).status_code == 403
+        # Valid proof reaches route validation. An invalid payload sends no message.
+        assert client.post(path, json={}, headers=proof).status_code == 422
+
+    assert client.post("/v1/auth/forgot-password", data={"email": email}, headers=origin).status_code == 200
+    assert client.post("/signup", data={}, headers=origin).status_code == 422
+    credentials = {"email": email, "password": "first-password"}
+    assert client.post("/login", data=credentials, headers={"Origin": "https://foreign.test"}).status_code == 403
+    response = client.post("/login", data=credentials, headers=origin, follow_redirects=False)
+    assert response.status_code == 303
+    assert client.cookies.get("d2c_owner")
+
+
 def test_production_native_console_forms_require_session_bound_proof(account,monkeypatch):
     c,email,actor,tenant=account
     from controlplane.keys import list_keys

@@ -129,10 +129,14 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     await chat.screenshot({ path: resolve(evidence, "landing-mobile.png") });
     await chat.goto(`${base}/w/${me.tenant_id}`);
     await chat.getByLabel("Customer reference").fill("synthetic-visitor");
-    await chat.getByRole("button", { name: "Start", exact: true }).click();
+    const chatSession = await clickAndRespond(chat, chat.getByRole("button", { name: "Start", exact: true }), `/w/${me.tenant_id}/session`, "POST");
+    assert.equal(chatSession.status(), 200);
+    assert.equal(chatSession.request().headers()["x-resolv-widget"], "1");
     await chat.getByText("Session started").waitFor();
     await chat.getByLabel("Message").fill(sample.message);
-    const first = await json(await clickAndRespond(chat, chat.getByRole("button", { name: "Send", exact: true }), "/v1/chat", "POST"), 200);
+    const firstMessage = await clickAndRespond(chat, chat.getByRole("button", { name: "Send", exact: true }), "/v1/chat", "POST");
+    assert.equal(firstMessage.request().headers()["x-resolv-widget"], "1");
+    const first = await json(firstMessage, 200);
     await chat.getByText(/citations: pilot-policy\.pdf/).waitFor();
     const cases = await json(await merchant("get", "/v1/desk/cases"), 200);
     assert.equal(cases.items.length, 1);
