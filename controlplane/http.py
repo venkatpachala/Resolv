@@ -56,8 +56,8 @@ def session_principal(request: Request) -> Optional[Principal]:
     return result
 
 
-def require_principal(request: Request) -> Principal:
+def require_principal(request: Request, *, required_detail: str = "api key required") -> Principal:
     principal = session_principal(request)
     if principal is None:
-        raise HTTPException(status_code=401, detail="api key required")
+        raise HTTPException(status_code=401, detail=required_detail)
     return principal

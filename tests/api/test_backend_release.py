@@ -154,7 +154,7 @@ def test_text_activation_usage_and_order_intake(brand):
     tenant, headers = brand
     with TestClient(app) as c:
         assert c.post('/v1/desk/activation', headers=headers, json={'enabled': True}).status_code == 409
-        c.put('/v1/desk/settings', headers=headers, json={'brand_name': 'Shop'})
+        c.put('/v1/desk/settings', headers=headers, json={'brand_name': 'Shop', 'website_url': 'shop.example', 'support_email': 'help@shop.example'})
         policy = {'title': 'Returns', 'category': 'returns', 'text': '1. Returns are accepted within thirty days when unused and in the original packaging.'}
         assert c.post('/v1/knowledge/text', headers=headers, json={**policy, 'text': ' '}).status_code == 422
         created = c.post('/v1/knowledge/text', headers=headers, json=policy)

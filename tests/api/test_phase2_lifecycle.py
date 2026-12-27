@@ -84,7 +84,7 @@ def test_version_access_and_content_immutability(brand):
 def test_setup_acceptance_skip_and_knowledge_change_invalidates(brand):
     tenant,headers=brand
     with TestClient(app) as c:
-        c.put('/v1/desk/settings',headers=headers,json={'brand_name':'Versioned Brand'})
+        c.put('/v1/desk/settings',headers=headers,json={'brand_name':'Versioned Brand','website_url':'shop.example','support_email':'help@shop.example'})
         one=store_text(tenant,'Returns','returns','1. Returns require original packaging and a receipt within thirty days.')
         assert c.put('/v1/desk/setup',headers=headers,json={'accept_test':True}).status_code==409
         from controlplane.provenance import test_conversation
