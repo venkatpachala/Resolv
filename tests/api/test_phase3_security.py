@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime,timedelta
 import pytest
+from tests.registration_helpers import complete_registration
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from gateway.main import app
@@ -13,6 +14,8 @@ from controlplane.vault import open_seal
 
 @pytest.fixture
 def account(monkeypatch):
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv('CREDENTIAL_ENCRYPTION_KEYS', Fernet.generate_key().decode())
     init_db()
     monkeypatch.setenv('PUBLIC_APP_URL','https://testserver')
     email=uuid.uuid4().hex+'@example.test'
@@ -20,7 +23,7 @@ def account(monkeypatch):
     # windows isolated while exercising real per-account lockouts unchanged.
     peer=uuid.uuid4().int
     c=TestClient(app,base_url='https://testserver',client=(f'198.18.{(peer>>8)%256}.{peer%256}',49152))
-    assert c.post('/signup',json={'email':email,'password':'first-password'},follow_redirects=False).status_code==201
+    assert complete_registration(c, email, 'first-password').status_code == 200
     with SessionLocal()as db:
         row=db.execute(select(OwnerAccountRow).where(OwnerAccountRow.email==email)).scalar_one()
         return c,email,row.id,row.tenant_id
@@ -95,8 +98,6 @@ def test_csrf_production_cookie_proof(account,monkeypatch):
 def test_production_native_console_forms_require_session_bound_proof(account,monkeypatch):
     c,email,actor,tenant=account
     from controlplane.keys import list_keys
-    from cryptography.fernet import Fernet
-    monkeypatch.setenv('CREDENTIAL_ENCRYPTION_KEYS',Fernet.generate_key().decode())
     monkeypatch.setenv('APP_ENV','production')
     page=c.get('/app/install')
     proof=c.cookies['d2c_csrf']
@@ -209,16 +210,23 @@ def test_reset_transaction_rollback_and_retry(account,monkeypatch):
 
 
 def test_reset_delivery_double_removes_secret(account,monkeypatch):
-    c,email,actor,tenant=account;token=token_for(email)
+    c,email,actor,tenant=account
+    monkeypatch.setenv("AUTH_EMAIL_MODE", "resend")
+    monkeypatch.setenv("AUTH_EMAIL_FROM", "accounts@example.test")
+    monkeypatch.setenv("AUTH_RESEND_API_KEY", "synthetic-fixture")
+    token = token_for(email)
     sent=[]
-    monkeypatch.setattr('controlplane.mail.send_email',lambda **kw:sent.append(kw['sealed_text']))
+    def capture(settings, **kw):
+        sent.append(kw["sealed_text"])
+        return "provider_accepted"
+    monkeypatch.setattr("controlplane.mail.send_auth_email", capture)
     from controlplane.outbox import drain
     from controlplane.provenance import provenance_scope
     with provenance_scope('LIVE'):assert drain(tenant)==1
     assert len(sent)==1 and token not in sent[0]
     with SessionLocal()as db:
         job=db.execute(select(OutboxRow).where(OutboxRow.dedup_key=='password-reset:'+digest(token))).scalar_one()
-        assert job.status=='delivered'and job.payload_json=={}
+        assert job.status=='provider_accepted'and job.payload_json=={}
 
 
 def test_no_raw_credentials_in_redaction(account):

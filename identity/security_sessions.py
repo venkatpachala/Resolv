@@ -37,12 +37,27 @@ def issue(domain,actor,tenant=None,now=None,expected_password=None):
                 if not account or not verify_password(expected_password,account.password_hash):
                     from fastapi import HTTPException
                     raise HTTPException(401,'Credentials changed; sign in again')
-        value=credential(domain,actor,db)
-        if not value:raise ValueError('Account unavailable')
-        db.add(SecuritySessionRow(id=digest(token),domain=domain,actor_id=actor,tenant_id=tenant,
-            credential_digest=digest(value),expires_at=now+timedelta(hours=12 if domain=='owner'else 8),last_seen_at=now))
-        audit(db,domain,actor,"session_issue",domain+":"+actor,tenant)
+        _stage_session(db, token, domain, actor, tenant, now)
         db.commit()
+    return token
+
+
+def _stage_session(db, token, domain, actor, tenant, now):
+    value = credential(domain, actor, db)
+    if not value:
+        raise ValueError("Account unavailable")
+    db.add(SecuritySessionRow(
+        id=digest(token), domain=domain, actor_id=actor, tenant_id=tenant,
+        credential_digest=digest(value),
+        expires_at=now + timedelta(hours=12 if domain == "owner" else 8), last_seen_at=now,
+    ))
+    audit(db, domain, actor, "session_issue", domain + ":" + actor, tenant)
+
+
+def stage_owner_session(db, account, now):
+    """Use the canonical owner-session record in an identity transaction."""
+    token = secrets.token_urlsafe(32)
+    _stage_session(db, token, "owner", account.id, account.tenant_id, now)
     return token
 
 

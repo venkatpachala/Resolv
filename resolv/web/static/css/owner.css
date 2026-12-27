@@ -165,3 +165,6 @@ button.btn-link { border: 0; background: none; padding: 0; cursor: pointer; just
   .main .page-head, .main .banner, .main .hero-card, .main .todo li { flex-wrap: wrap; }
   .code, .snippet { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+/* Keep verification controls readable on small screens. */
+.verification-address { overflow-wrap: anywhere; }
+.verification-code { font-variant-numeric: tabular-nums; letter-spacing: 0.18em; }

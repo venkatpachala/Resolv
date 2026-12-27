@@ -84,6 +84,8 @@ from runtime import SupportRuntime, RequestContext, AuthContext
 async def lifespan(app: FastAPI):
     from controlplane.settings import validate_environment
     validate_environment()
+    from observability.google_callback_logging import install_google_callback_filters
+    install_google_callback_filters()
     from db.session import ensure_schema
     ensure_schema()
     try:
@@ -152,6 +154,10 @@ app.include_router(console_router)
 app.include_router(control_router)
 from gateway.routers.authentication import router as authentication_router
 app.include_router(authentication_router)
+from gateway.routers.registration import router as registration_router
+app.include_router(registration_router)
+from gateway.routers.google import router as google_router
+app.include_router(google_router)
 from gateway.routers.security_operations import router as security_operations_router
 app.include_router(security_operations_router)
 

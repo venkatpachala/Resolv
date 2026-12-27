@@ -38,14 +38,18 @@ from controlplane.turns import run_product_chat
 from controlplane.webhooks import get_endpoint, save_endpoint
 from db.models import CaseRow, HumanTaskRow, IntakeRequestRow
 from db.session import SessionLocal
-from identity.accounts import signup, tenant_for_credentials, valid_email
-from identity.owner_session import COOKIE_NAME, TTL_SECONDS, issue_owner_token, read_owner
+from identity.accounts import tenant_for_credentials, valid_email
+from identity.owner_session import COOKIE_NAME, issue_owner_token, read_owner
 from identity.session import create_customer_session
 from interactions.intelligence import IntelligenceError, case_timeline, list_interactions
 from sqlalchemy import select
 from workflows.approvals import ApprovalError, approve_task, list_tasks, reject_task
 from gateway.v3 import V3_STATIC
 from gateway import owner_ui
+from gateway.routers.registration import SignupInput, SignupPendingResponse, signup_result
+from gateway.routers.authentication import body_contract
+from identity.registration import RegistrationError, begin_registration, valid_registration_email
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(tags=["console"])
 _TEMPLATES = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
@@ -104,16 +108,7 @@ def _owner_cookie(response, tenant_id: str, request: Request, password=None):
     from identity.security_sessions import revoke
     if read_owner(request.cookies.get(COOKIE_NAME))==tenant_id:
         revoke(request.cookies.get(COOKIE_NAME),"owner")
-    response.set_cookie(
-        key=COOKIE_NAME,
-        value=issue_owner_token(tenant_id,password=password),
-        httponly=True,
-        samesite="lax",
-        secure=__import__("controlplane.settings", fromlist=["cookie_secure"]).cookie_secure() or request.url.scheme == "https",
-        max_age=TTL_SECONDS,
-        path="/",
-    )
-    return response
+    return owner_ui.set_owner_cookie(response, issue_owner_token(tenant_id, password=password), request)
 
 
 def _welcome(response, event: str):
@@ -159,7 +154,8 @@ def login_form(request: Request, next: str = "", expired: bool = False):
         return RedirectResponse(target, status_code=303)
     if expired:
         return owner_ui.render(request, "expired.html", back=owner_ui.login_location(target))
-    return owner_ui.render(request, "login.html", next=target, returning=bool(next))
+    return owner_ui.render(request, "login.html", next=target, returning=bool(next),
+                           google_error=request.query_params.get("google") == "unavailable")
 
 
 @router.post("/login")
@@ -209,7 +205,9 @@ def signup_form(request: Request):
     return owner_ui.render(request, "signup.html")
 
 
-@router.post("/signup")
+@router.post("/signup", status_code=202, response_model=SignupPendingResponse, openapi_extra=body_contract(SignupInput),
+             responses={303: {"description": "Continue to email verification."}, 429: {"description": "Signup limit."},
+                        503: {"description": "Verification is unavailable."}})
 async def signup_submit(request: Request):
     _require_owner_secret()
     allowed, reason = signup_allowed(_client_ip(request))
@@ -219,7 +217,7 @@ async def signup_submit(request: Request):
     values, form = await owner_ui.credentials(request)
     email, password, brand = values.get("email", "").strip(), values.get("password", ""), values.get("brand", "").strip()
     fields = {}
-    if not valid_email(email):
+    if not valid_registration_email(email):
         fields["email"] = "Enter a valid email"
     if not 8 <= len(password) <= 256:
         fields["password"] = "Use 8 to 256 characters"
@@ -227,23 +225,15 @@ async def signup_submit(request: Request):
         fields["brand"] = "Enter a brand name of up to 128 characters"
     if fields:
         if form:
-            return owner_ui.render(request, "signup.html", status_code=422, email=email[:256], brand=brand[:128], fields=fields)
+            return owner_ui.render(request, "signup.html", status_code=422, email=email[:254], brand=brand[:128], fields=fields)
         return JSONResponse({"detail": next(iter(fields.values()))}, status_code=422)
     try:
-        account = signup(email, password, brand_name=brand)
-    except ValueError as exc:
+        token = await run_in_threadpool(begin_registration, email, password, brand, _client_ip(request))
+    except RegistrationError as exc:
         if form:
-            return owner_ui.render(request, "signup.html", status_code=400, email=email, brand=brand, error=str(exc))
-        return JSONResponse({"detail": str(exc)}, status_code=400)
-    if form:
-        response = RedirectResponse("/app/install", status_code=303)
-    else:
-        take_unrevealed(account["tenant_id"], role="widget", mode="test")
-        take_unrevealed(account["tenant_id"], role="supervisor", mode="test")
-        response = JSONResponse({key: account[key] for key in ("tenant_id", "widget_key", "supervisor_key")}, status_code=201)
-    response.headers["cache-control"] = "no-store"
-    response = _owner_cookie(response, account["tenant_id"], request, password=password)
-    return _welcome(response, "signup") if form else response
+            return owner_ui.render(request, "signup.html", status_code=exc.status, email=email, brand=brand, error=str(exc))
+        return JSONResponse({"detail": str(exc)}, status_code=exc.status, headers={"cache-control": "no-store"})
+    return signup_result(request, token, form)
 
 
 @router.post("/logout")

@@ -1,2 +1,8 @@
-{% if google_on %}<a class="btn btn-outline btn-block" href="/auth/google/start{% if next %}?next={{ next|urlencode }}{% endif %}">Continue with Google</a>
-<p class="alt" style="text-align:center">or</p>{% endif %}
+{% if google_error %}<div class="form-error" role="alert" tabindex="-1" autofocus>Google sign-in could not be completed. Try again or use your usual sign-in method.</div>{% endif %}
+{% if google_on %}
+<a class="btn btn-outline btn-block" href="/v1/auth/google/start{% if next %}?next={{ next|urlencode }}{% endif %}">Continue with Google</a>
+<p class="alt">or</p>
+{% else %}
+<button class="btn btn-outline btn-block" type="button" disabled aria-describedby="google-help">Continue with Google</button>
+<p class="alt" id="google-help">Google sign-in is currently unavailable.</p>
+{% endif %}

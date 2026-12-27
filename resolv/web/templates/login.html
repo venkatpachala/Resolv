@@ -5,7 +5,8 @@
 {% if request.query_params.get("signed_out") %}<p class="lede">You're logged out.</p>{% endif %}
 {% if request.query_params.get("password_updated") %}<p class="lede" role="status">Password updated. Log in again to continue.</p>{% endif %}
 {% if returning and not error %}<p class="lede">Log in again to carry on where you were.</p>{% endif %}
-{% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+{% if error %}<div class="form-error" role="alert" tabindex="-1" autofocus>{{ error }}</div>{% endif %}
+{% if registration_pending %}<p class="lede">Still waiting for your code? <a class="btn-link" href="/verify-email">Continue verification</a></p>{% endif %}
 {% include "_google.html" %}
 <form class="form" method="post" action="/login">
   <input type="hidden" name="_csrf" value="{{ csrf_proof }}">
@@ -16,7 +17,7 @@
     <div class="pw"><input class="control" id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
       <button class="show" type="button" aria-controls="password" hidden>Show</button></div></div>
   {% include "_turnstile.html" %}
-  <button class="btn btn-primary btn-block" type="submit"{% if lock_seconds %} data-lock-seconds="{{ lock_seconds }}"{% endif %}>Log in</button>
+  <button class="btn btn-primary btn-block" type="submit" data-busy="Logging in…"{% if lock_seconds %} data-lock-seconds="{{ lock_seconds }}"{% endif %}>Log in</button>
 </form>
 <p class="alt">New to Resolv? <a class="btn-link" href="/signup">Start free</a></p>
 <script src="/_resolv/static/js/show-password.js" defer></script>

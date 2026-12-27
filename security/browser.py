@@ -22,7 +22,8 @@ def csrf(token):
 
 
 # Browser entry points must reject foreign Origins before parsing credentials.
-AUTH_ENTRY = {"/login", "/signup", "/v1/ops/login", "/v1/auth/forgot-password", "/v1/auth/reset-password"}
+AUTH_ENTRY = {"/login", "/signup", "/v1/ops/login", "/v1/auth/forgot-password", "/v1/auth/reset-password",
+              "/v1/auth/verify-email", "/v1/auth/resend-verification"}
 OWNER_BROWSER_WRITES = (AUTH_ENTRY - {"/v1/ops/login"}) | {"/logout", "/v1/auth/password"}
 
 
@@ -39,7 +40,8 @@ class BrowserSecurity(BaseHTTPMiddleware):
                 fetch_site == 'cross-site' or (origin and origin not in origins()
                 and (production() or origin != str(request.base_url).rstrip('/')))):
             return JSONResponse({'detail': 'Untrusted origin'}, status_code=403)
-        if mutating and token and not bearer:
+        registration_write = path in {"/v1/auth/verify-email", "/v1/auth/resend-verification"}
+        if mutating and token and not bearer and not registration_write:
             proof=request.headers.get('x-csrf-token','')
             valid_origin=origin in origins() or (not production() and origin in {None,str(request.base_url).rstrip('/')})
             # Native server-rendered forms cannot set a custom header. Accept

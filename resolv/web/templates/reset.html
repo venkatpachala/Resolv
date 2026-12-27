@@ -25,7 +25,7 @@
     <div class="pw"><input class="control" id="confirm" name="confirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
       <button class="show" type="button" aria-controls="confirm" hidden>Show</button></div>
     <span class="field-msg"{% if not mismatch %} hidden{% endif %}>{{ mismatch }}</span></div>
-  <button class="btn btn-primary btn-block" type="submit" disabled>Save new password</button>
+  <button class="btn btn-primary btn-block" type="submit" data-busy="Saving password…" disabled>Save new password</button>
 </form>
 <script src="/_resolv/static/js/password-meter.js" defer></script>
 <script src="/_resolv/static/js/show-password.js" defer></script>
