@@ -774,3 +774,17 @@ M	resolv/web/templates/reset.html
 M	tests/browser-v3/auth.mjs
 M	tests/browser_fixture_access.py
 A	tests/platform/test_browser_fixture_access.py
+
+d5f9e57b9cb460ec9026f800ad7a772e1572b392  docs(product): record Section 1 release qualification and handoff
+Coverage: Documentation, commit inventory and qualification evidence
+A	docs/product-integration/section1.md
+A	docs/product-integration/section1-commit-inventory.txt
+
+fa7a20029a6e43867e49d9200e310f131b2bbefe  fix(browser): scope shopper proof and send it from the served widget
+Coverage: 482 Python tests, both V3 Chromium suites and ten deterministic scenarios
+M	gateway/templates/widget.html
+M	security/browser.py
+M	tests/api/test_phase3_security.py
+M	tests/browser-v3/product.mjs
+
+The following focused CI correction controls the turn clock in the blocking-worker deadline test. Its paths are tests/platform/test_phase4b_execution.py and the Section 1 report and inventory. Coverage includes all 32 execution tests and the full Python regression suite. The PR commit list records its final SHA.

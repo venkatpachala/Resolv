@@ -13,7 +13,7 @@ The prepublication fetch found `origin/main` at `9e754c32464a63b1816df5727124034
 | Check | Result |
 | --- | --- |
 | Owner manual observations | Owner reported registration, OTP verification, account activation, login, logout, password recovery and password change passed. Earlier observations included denying unverified merchant access, rejecting a wrong OTP and displaying verified email in V3 account settings. |
-| Full Python regression | 481 passed. Covers API expiry and replay, password reset/session revocation, signed Google fixtures and provider doubles, local mail capture and loopback SMTP acceptance. |
+| Full Python regression | 482 passed after the browser review corrections. Covers API expiry and replay, password reset/session revocation, signed Google fixtures and provider doubles, local mail capture and loopback SMTP acceptance. |
 | Deterministic release gate | 417 scoped tests and all ten scenarios passed. Zero unauthorized side effects. Optional HTTP and retrieval goldens were outside this run. |
 | PostgreSQL 18.7 | Fresh 001–005, 004-to-005 upgrade, restricted-role RLS, concurrent OTP, atomic rate limits, reset and Google callback concurrency passed. Phase 4B passed 40/40. |
 | V3 Chromium and Linux shopper fixture | Both actual browser suites and the Linux fixture passed, covering same-document recovery and shopper chat, history, handoff and merchant reply. |
@@ -30,3 +30,11 @@ From the checkout, install with `uv sync --frozen`. Use the documented disposabl
 - Pritam owns the verified sender/domain, transactional provider configuration and inbox receipt checks for signup and recovery. Provider acceptance, local SMTP sink acceptance and real inbox receipt are separate outcomes. [Email delivery setup](batch1b/email-delivery.md)
 - Hosted migration 005 and any runtime grant changes require separate owner approval. They use the migration role and the existing restricted application role. [Migration proposal and role requirements](batch1b/database-migration.md)
 - Source release does not qualify live providers, hosted Supabase or production operation. The production CI deploy step and paid evaluations require separate opt-ins.
+
+## Publication review corrections
+
+Commit `fa7a20029a6e43867e49d9200e310f131b2bbefe` adds the shopper proof header to the widget template served by the canonical gateway and scopes shopper proof enforcement to shopper routes. Production-mode regression coverage verifies merchant recovery with a shopper cookie, foreign-origin rejection and missing shopper proof denial. Both V3 Chromium suites passed after these corrections.
+
+The hosted backend run then exposed a deadline test whose 80 ms budget could expire before its blocking worker started. The test now controls the turn clock, advances it beyond the deadline after worker startup, and verifies that admission capacity remains occupied until the worker drains. It retains the 504, empty-capacity and zero-persistence assertions. The focused execution suite passed 32 tests. [Hosted failure evidence](https://github.com/venkatpachala/Resolv/actions/runs/52108203114/job/161124838888)
+
+Hosted checks on the final publication commit must finish before merge. The production deployment opt-in remains absent. The PR contains the final hosted status and merge record. [Section 1 pull request](https://github.com/venkatpachala/Resolv/pull/25)
