@@ -3,7 +3,7 @@
 | Area | Acceptance condition |
 | --- | --- |
 | Entry and resume | A verified owner can enter brand setup, save and exit, sign in again, and resume at the next persisted prerequisite. A completed setup opens V3 home. A safe explicit return path is honored. |
-| Profile | A completed profile has a trimmed, nonblank brand name, a valid HTTPS website with no embedded credentials, and a valid support email. A supported bare domain or HTTP website input may normalize to HTTPS. Saving a website causes no fetch or ownership verification. |
+| Profile | A completed profile has a trimmed, nonblank brand name, a valid HTTPS website with no embedded credentials, and a valid support email. A supported bare domain normalizes to HTTPS. Explicit non-HTTPS schemes are rejected. Saving a website causes no fetch or ownership verification. |
 | Optional settings | Support hours and communication tone have bounded text values. Timezone accepts valid IANA names. Greeting, accent and position retain their canonical limits, defaults and allowed values. |
 | Settings surface | The V3 Brand & widget menu opens the existing settings design. A merchant can edit store details, timezone, communication tone and widget settings. The form exposes progress, field errors, save outcomes and an explicit discard action. Keyboard and narrow viewport behavior are tested in a real browser. |
 | Commit and resume | A successful save updates the canonical tenant profile atomically. Save and exit commits a valid profile and returns to home. Typed values in an invalid or abandoned form remain unsaved. The server derives resume from committed state after reload, login and restart. |

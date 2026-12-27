@@ -96,7 +96,7 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     await page.getByLabel("Password", { exact: true }).fill(password);
     const login = await clickAndRespond(page, page.getByRole("button", { name: "Log in", exact: true }), "/login", "POST");
     assert.equal(login.status(), 303);
-    await page.waitForURL("**/app/inbox");
+    await page.waitForURL("**/app/brand?setup=1");
     assert.notEqual((await owner.cookies()).find((cookie) => cookie.name === "d2c_owner").value, ownerCookie.value);
     const stranger = await open(browser, { width: 390, height: 844 });
     await stranger.addCookies([{ name: "d2c_owner", value: ownerCookie.value, url: base }]);
@@ -111,7 +111,7 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     const proof = (await owner.cookies()).find((cookie) => cookie.name === "d2c_csrf").value;
     const headers = { Origin: origin, "X-CSRF-Token": proof };
     const merchant = (method, path, data, extra) => owner.request[method](`${base}${path}`, { data, headers: { ...headers, ...extra } });
-    await json(await merchant("put", "/v1/desk/settings", { brand_name: "Synthetic pilot store" }), 200);
+    await json(await merchant("put", "/v1/desk/settings", { brand_name: "Synthetic pilot store", website_url: "shop.example.test", support_email: "help@example.test" }), 200);
     const testSession = await json(await merchant("post", "/v1/desk/test/sessions"), 200);
     const sample = { message: "What is the policy for photographs of damaged items?" };
     const tested = await json(await merchant("post", `/v1/desk/test/sessions/${testSession.session_id}/messages`, sample), 200);
@@ -120,6 +120,10 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     assert.equal(setup.completed, true);
     const activation = await json(await merchant("post", "/v1/desk/activation", { enabled: true }), 200);
     assert.equal(activation.financial_actions_enabled, false);
+    await page.goto(`${base}/app`);
+    await page.waitForURL("**/app/home");
+    await page.getByText("Setup complete", { exact: true }).waitFor();
+    await page.getByText("Widget installation was skipped during setup.", { exact: true }).waitFor();
 
     const chat = await stranger.newPage();
     record(chat, events, errors);
@@ -147,7 +151,7 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
       data: { email: "shopper@example.invalid", order_number: "SYNTHETIC-1" },
     }), 200);
     assert.equal(handoff.status, "human_owned");
-    assert.equal(handoff.notification_status, "unavailable");
+    assert.equal(handoff.notification_status, "queued");
     const desk = `/v1/desk/cases/${first.case_id}`;
     await json(await merchant("post", `${desk}/action`, { action: "claim" }), 200);
     const reply = "A human agent is reviewing your request now.";

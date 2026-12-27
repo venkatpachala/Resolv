@@ -1,0 +1,7 @@
+# V3 home and brand forms
+
+Pritam’s home, console shell, wizard, brand onboarding, brand settings, field macros, styles and preview markup are reused. The console exposes Brand & widget and the setup checklist. The existing installation screen provides a Continue setup link. Verified signup still enters installation for the one-time TEST key reveal. Standard login leads through `/app` to the committed setup step, or V3 home for completed setup. Explicitly requested safe console paths still work.
+
+Both forms use native URL-encoded requests and the existing session-bound CSRF proof. Brand fields show server validation and preserve submitted values on an error. The settings form shows the current brand and draft widget appearance, blocks accidental loss of unsaved edits and offers explicit discard. Preview text is assigned as text and the accent must match a six-digit colour before it can affect styles. A valid save commits before redirect. A stale form displays a conflict and requires a refresh before resubmission.
+
+The dashboard uses the canonical LIVE conversation projection and separately labels other setup and status information. Loading an incomplete dashboard never creates policy documents, accepts a Test, verifies installation or changes assistant activation. The compatibility Knowledge, Test, installation and inbox screens remain reachable. The logo control describes why upload is unavailable. [Storage proposal](logo-storage-proposal.md)
