@@ -1,0 +1,776 @@
+Section 1 ordered implementation commits and changed paths
+Prepublication main 9e754c32464a63b1816df5727124034d6016ff93
+Runtime source checkpoint 08e3c701b1ab1689c4ef971904822be1c7aad38c
+A subsequent documentation commit records the release handoff.
+
+efe806ec31eaa0b2ee0a9583f43e028fe2428979  fix(auth): remove published preview credential from current source
+Coverage: Offline secret scan and credential fallback guard
+A	docs/backend-release/security-remediation.md
+A	web/scripts/check-oauth-remediation.mjs
+M	web/src/lib/auth/preview.ts
+M	web/src/lib/auth/server.ts
+M	web/src/lib/auth/verify.server.ts
+
+bbdb670c357cba103515e1af9ed1e7fc4beeb6bd  feat(backend): integrate accepted phases 1 through 4B
+Coverage: Python regression, deterministic gate, PostgreSQL/RLS and Phase 4B
+M	.github/workflows/product-integration.yml
+M	agents/qa.py
+M	common/llm.py
+M	config/loaders.py
+M	config/tenant_contract.py
+M	controlplane/credentials.py
+M	controlplane/http.py
+A	controlplane/inbox.py
+A	controlplane/inbox_projection.py
+M	controlplane/keys.py
+M	controlplane/knowledge.py
+A	controlplane/knowledge_versions.py
+M	controlplane/mail.py
+M	controlplane/mode.py
+M	controlplane/outbox.py
+A	controlplane/profile.py
+A	controlplane/provenance.py
+A	controlplane/security_controls.py
+M	controlplane/turns.py
+M	db/migrate.py
+A	db/migrations_v2.py
+A	db/migrations_v3.py
+A	db/migrations_v4.py
+M	db/models.py
+M	db/rls.py
+M	db/session.py
+M	deployments/env.example
+A	deployments/phase3-security.env.example
+A	deployments/supabase-phase3-grants.sql
+A	deployments/supabase-staging-bootstrap.sql
+A	deployments/supabase-staging-function-privileges.sql
+A	deployments/supabase-staging-global-policies.sql
+A	deployments/supabase-staging-roles.sql
+A	deployments/supabase-staging-sequences.sql
+A	deployments/supabase.env.example
+A	docs/backend-release/capability-manifest.json
+A	docs/backend-release/phase0-reference/00-baseline-audit.md
+A	docs/backend-release/phase0-reference/01-v3-screen-api-matrix.md
+A	docs/backend-release/phase0-reference/02-backend-state-and-gap-analysis.md
+A	docs/backend-release/phase0-reference/03-database-readiness.md
+A	docs/backend-release/phase0-reference/04-backend-implementation-backlog.md
+A	docs/backend-release/phase0-reference/05-pr8-merge-resolution.md
+A	docs/backend-release/phase0-reference/06-phase0-qualification.md
+A	docs/backend-release/phase0-reference/capability-manifest.json
+A	docs/backend-release/phase1-api-contracts.md
+A	docs/backend-release/phase1-database-changes.md
+A	docs/backend-release/phase1-openapi.json
+A	docs/backend-release/phase1-qualification.md
+A	docs/backend-release/phase1-response-fixtures.json
+A	docs/backend-release/phase1-screen-coverage.json
+A	docs/backend-release/phase1-screen-coverage.md
+A	docs/backend-release/phase1-source-index.json
+A	docs/backend-release/phase2-database-architecture.md
+A	docs/backend-release/phase2-knowledge-versioning.md
+A	docs/backend-release/phase2-migration-report.md
+A	docs/backend-release/phase2-openapi.json
+A	docs/backend-release/phase2-provenance-qualification.md
+A	docs/backend-release/phase2-qualification.md
+A	docs/backend-release/phase2-recovery-report.md
+A	docs/backend-release/phase2-response-fixtures.json
+A	docs/backend-release/phase2-rls-qualification.md
+A	docs/backend-release/phase2-schema-and-constraints.md
+A	docs/backend-release/phase2-supabase-runbook.md
+A	docs/backend-release/phase2a-environment-guide.md
+A	docs/backend-release/phase2a-postgres-results.md
+A	docs/backend-release/phase2a-qualification.md
+A	docs/backend-release/phase2a-root-cause.md
+A	docs/backend-release/phase2a-supabase-results.md
+A	docs/backend-release/phase2a-supabase-staging.md
+A	docs/backend-release/phase2b-integration-results.md
+A	docs/backend-release/phase2b-openapi.json
+A	docs/backend-release/phase2b-qualification.md
+A	docs/backend-release/phase2b-recovery-report.md
+A	docs/backend-release/phase2b-response-fixtures.json
+A	docs/backend-release/phase2b-schema-inventory.json
+A	docs/backend-release/phase2b-security-qualification.md
+A	docs/backend-release/phase2b-stage-runbook.md
+A	docs/backend-release/phase2b-supabase-migrations.md
+A	docs/backend-release/phase3-api-contracts.md
+A	docs/backend-release/phase3-authentication.md
+A	docs/backend-release/phase3-checkpoint-proposal.json
+A	docs/backend-release/phase3-database-changes.md
+A	docs/backend-release/phase3-file-inventory.json
+A	docs/backend-release/phase3-openapi.json
+A	docs/backend-release/phase3-ops-security.md
+A	docs/backend-release/phase3-qualification.md
+A	docs/backend-release/phase3-rbac-matrix.md
+A	docs/backend-release/phase3-remaining-blockers.json
+A	docs/backend-release/phase3-response-fixtures.json
+A	docs/backend-release/phase3-route-inventory.json
+A	docs/backend-release/phase3-screen-coverage.json
+A	docs/backend-release/phase3-security-tests.md
+A	docs/backend-release/phase3-session-security.md
+A	docs/backend-release/phase3-threat-model.md
+A	docs/backend-release/phase3a-credential-reconciliation.md
+A	docs/backend-release/phase3a-file-inventory.json
+A	docs/backend-release/phase3a-frontend-handoff/README.md
+A	docs/backend-release/phase3a-frontend-handoff/csrf-and-cookies.md
+A	docs/backend-release/phase3a-frontend-handoff/phase3-api-contracts.md
+A	docs/backend-release/phase3a-frontend-handoff/phase3-openapi.json
+A	docs/backend-release/phase3a-frontend-handoff/phase3-response-fixtures.json
+A	docs/backend-release/phase3a-frontend-handoff/reset-and-expiry.md
+A	docs/backend-release/phase3a-git-checkpoints.md
+A	docs/backend-release/phase3a-migration-results.md
+A	docs/backend-release/phase3a-performance-baseline.md
+A	docs/backend-release/phase3a-qualification.md
+A	docs/backend-release/phase3a-recovery-report.md
+A	docs/backend-release/phase3a-supabase-security.md
+A	docs/backend-release/phase4a-benchmark-results.md
+A	docs/backend-release/phase4a-optimizations.md
+A	docs/backend-release/phase4a-performance-baseline.md
+A	docs/backend-release/phase4a-qualification.md
+A	docs/backend-release/phase4a-query-analysis.md
+A	docs/backend-release/phase4a-runtime-architecture.md
+A	docs/backend-release/phase4a-transaction-design.md
+A	docs/backend-release/phase4b-admission-control.md
+A	docs/backend-release/phase4b-deadlines-and-cancellation.md
+A	docs/backend-release/phase4b-execution-fencing.md
+A	docs/backend-release/phase4b-frontend-contract-impact.md
+A	docs/backend-release/phase4b-graph-correctness.md
+A	docs/backend-release/phase4b-performance-results.md
+A	docs/backend-release/phase4b-qualification.md
+A	docs/backend-release/phase4b-runtime-architecture.md
+A	docs/backend-release/phase4b-turn-context-design.md
+A	evaluation/audit_phase4a_persistence.py
+A	evaluation/chart_phase4b.py
+A	evaluation/check_phase4a_pool.py
+A	evaluation/check_phase4b.py
+M	evaluation/check_postgres.py
+A	evaluation/check_postgres_phase2.py
+A	evaluation/check_postgres_phase3.py
+A	evaluation/check_supabase_restart.py
+A	evaluation/inspect_supabase_staging.py
+A	evaluation/inventory_phase3_routes.py
+A	evaluation/package_phase4b.py
+A	evaluation/phase3a_staging.py
+A	evaluation/profile_baseline.py
+A	evaluation/profile_phase3_auth.py
+A	evaluation/profile_phase3a.py
+A	evaluation/profile_phase4a.py
+A	evaluation/profile_phase4a_queries.py
+A	evaluation/qualify_phase3a_ai.py
+A	evaluation/qualify_phase3a_upgrade.py
+A	evaluation/qualify_postgres_phase2a.py
+A	evaluation/qualify_supabase_phase2b.py
+A	evaluation/qualify_supabase_phase3a.py
+A	evaluation/reconcile_phase3a_keys.py
+A	evaluation/recover_phase3a_security.py
+A	evaluation/recover_supabase_phase2b.py
+A	evaluation/report_phase4b.py
+A	evaluation/sqlite_recovery_smoke.py
+A	evaluation/summarize_phase4a.py
+A	evaluation/supabase_stage.py
+A	gateway/contracts.py
+A	gateway/errors.py
+M	gateway/main.py
+A	gateway/routers/authentication.py
+M	gateway/routers/console.py
+M	gateway/routers/control.py
+M	gateway/routers/customer.py
+M	gateway/routers/desk.py
+A	gateway/routers/knowledge_versions.py
+M	gateway/routers/ops.py
+A	gateway/routers/release.py
+A	gateway/routers/security_operations.py
+M	gateway/routers/sessions.py
+M	gateway/routers/widget.py
+M	identity/accounts.py
+M	identity/ops_session.py
+M	identity/owner_session.py
+A	identity/passwords.py
+A	identity/request_auth.py
+A	identity/security_sessions.py
+M	identity/session.py
+M	interactions/intelligence.py
+M	interactions/service.py
+M	memory/service.py
+A	observability/db_profile.py
+M	observability/logging.py
+A	observability/runtime_profile.py
+M	orchestration/escalation_policy.py
+M	orchestration/graph.py
+M	orchestration/planner.py
+M	orchestration/supervisor.py
+M	rag/managed.py
+M	rag/reranker.py
+A	runtime/admission.py
+M	runtime/chat_command.py
+M	runtime/chat_service.py
+M	runtime/context.py
+M	runtime/support_runtime.py
+A	runtime/turn.py
+A	security/browser.py
+A	security/principals.py
+A	tests/api/test_backend_release.py
+M	tests/api/test_control_plane.py
+A	tests/api/test_phase2_lifecycle.py
+A	tests/api/test_phase3_route_boundaries.py
+A	tests/api/test_phase3_security.py
+M	tests/conftest.py
+M	tests/pilot/test_pilot_flows.py
+A	tests/platform/test_database_timeout.py
+M	tests/platform/test_launch_integration.py
+A	tests/platform/test_phase2_migrations.py
+A	tests/platform/test_phase2_provenance.py
+A	tests/platform/test_phase3a_guards.py
+A	tests/platform/test_phase4b_execution.py
+A	tests/platform/test_phase4b_graph.py
+M	tests/platform/test_production_controls.py
+A	tests/platform/test_request_auth.py
+A	tests/platform/test_runtime_persistence.py
+A	tests/platform/test_runtime_profile.py
+A	tests/platform/test_supabase_stage_guards.py
+A	tests/workflows/test_phase4b_fencing.py
+M	tools/base/http.py
+M	tools/base/tool.py
+M	tools/gmail/send.py
+M	tools/shopify/orders.py
+M	tools/stripe/refunds.py
+M	workflows/engine.py
+M	workflows/lease.py
+M	workflows/tools.py
+
+083432af219df45e7394b7c6cdcd32bc43a966a6  feat(shopper): publish GitHub integration guide and isolated qualification
+Coverage: Shopper fixture and API contract regression
+M	.github/workflows/release-gate.yml
+M	.gitignore
+A	docs/backend-release/frontend-handoff/shopper/README.md
+A	docs/backend-release/frontend-handoff/shopper/browser-sessions.md
+A	docs/backend-release/frontend-handoff/shopper/client.mjs
+A	docs/backend-release/frontend-handoff/shopper/endpoint-reference.md
+A	docs/backend-release/frontend-handoff/shopper/examples.json
+A	docs/backend-release/frontend-handoff/shopper/openapi.json
+M	evaluation/check_phase4b.py
+M	evaluation/check_postgres_phase3.py
+M	evaluation/release_gate.py
+A	evaluation/shopper_fixture.py
+M	evaluation/simulators/workflow_sim.py
+A	tests/api/test_shopper_handoff.py
+A	tests/evaluation/test_release_gate_isolation.py
+
+93d15d7154922e16ca1a77ad1582b1fb49c1da58  fix(edge): honor published conversation context validation contract
+Coverage: Historical scoped validation contract tests
+M	resolv_edge/validation.py
+
+8e51885fa2f935102c22f8116f80a1c051d95a1f  ci(backend): verify branch regressions and document qualification limits
+Coverage: Release, integration and qualification controls
+M	.github/workflows/release-gate.yml
+A	docs/backend-release/github-integration-verification.md
+
+b37fc79bb475ec4849c74e16267bb0a76edca165  fix(deps): clear Python release audit findings
+Coverage: Python dependency audit and regression
+M	pyproject.toml
+M	requirements.txt
+M	uv.lock
+
+b31c2f663152acfaf22af91a396bac973a7312c3  fix(console): preserve CSRF for native forms and order-check decisions
+Coverage: Canonical native form and CSRF browser/API checks
+M	gateway/routers/console.py
+M	gateway/routers/release.py
+M	gateway/templates/app_base.html
+M	gateway/templates/approvals.html
+M	gateway/templates/case.html
+M	gateway/templates/connections.html
+M	gateway/templates/install.html
+M	gateway/templates/knowledge.html
+M	gateway/templates/login.html
+M	gateway/templates/privacy.html
+M	gateway/templates/sandbox.html
+M	gateway/templates/signup.html
+M	gateway/templates/support.html
+M	security/browser.py
+M	tests/api/test_phase3_security.py
+
+5162aeb23e9a1a9a04a7ee14fe54c288b3d078a1  feat(product): replace the separate web app with the V3 presentation foundation
+Coverage: V3 browser product journey and runtime asset coverage
+M	gateway/main.py
+M	gateway/routers/console.py
+A	gateway/v3.py
+A	resolv/web/static/css/actions.css
+A	resolv/web/static/css/base.css
+A	resolv/web/static/css/cards.css
+A	resolv/web/static/css/chat.css
+A	resolv/web/static/css/feedback.css
+A	resolv/web/static/css/fonts/OFL.txt
+A	resolv/web/static/css/fonts/inter.woff2
+A	resolv/web/static/css/fonts/lora.woff2
+A	resolv/web/static/css/fonts/manrope.woff2
+A	resolv/web/static/css/fonts/plex-mono-400.woff2
+A	resolv/web/static/css/fonts/plex-mono-500.woff2
+A	resolv/web/static/css/inputs.css
+A	resolv/web/static/css/landing.css
+A	resolv/web/static/css/layout.css
+A	resolv/web/static/css/motion.css
+A	resolv/web/static/css/owner.css
+A	resolv/web/static/css/setup.css
+A	resolv/web/static/css/tokens.css
+A	resolv/web/static/css/widget.css
+A	resolv/web/static/css/workspace.css
+A	resolv/web/static/img/broken.webp
+A	resolv/web/static/img/maya.webp
+A	resolv/web/static/img/mug.webp
+A	resolv/web/static/img/sam.webp
+A	resolv/web/static/img/shop.webp
+A	resolv/web/static/img/shopper.webp
+A	resolv/web/static/js/ScrollTrigger.min.js
+A	resolv/web/static/js/console.js
+A	resolv/web/static/js/draft.js
+A	resolv/web/static/js/gsap.min.js
+A	resolv/web/static/js/knowledge.js
+A	resolv/web/static/js/login.js
+A	resolv/web/static/js/logout-confirm.js
+A	resolv/web/static/js/motion.js
+A	resolv/web/static/js/password-meter.js
+A	resolv/web/static/js/reset.js
+A	resolv/web/static/js/show-password.js
+A	resolv/web/static/js/signup.js
+A	resolv/web/static/js/ui.js
+A	resolv/web/static/js/welcome.js
+A	resolv/web/static/js/widget-chat.js
+A	resolv/web/static/js/widget-genie.js
+A	resolv/web/static/js/widget-loader.js
+A	resolv/web/static/js/widget-session.js
+A	resolv/web/static/js/widget.js
+A	resolv/web/static/landing.html
+A	resolv/web/templates/_auth.html
+A	resolv/web/templates/_brand_fields.html
+A	resolv/web/templates/_chat.html
+A	resolv/web/templates/_console.html
+A	resolv/web/templates/_coverage.html
+A	resolv/web/templates/_drop.html
+A	resolv/web/templates/_error_body.html
+A	resolv/web/templates/_google.html
+A	resolv/web/templates/_head.html
+A	resolv/web/templates/_icons.html
+A	resolv/web/templates/_rules.html
+A	resolv/web/templates/_snippet.html
+A	resolv/web/templates/_turnstile.html
+A	resolv/web/templates/_ui.html
+A	resolv/web/templates/_wizard.html
+A	resolv/web/templates/account.html
+A	resolv/web/templates/already.html
+A	resolv/web/templates/brand.html
+A	resolv/web/templates/connections.html
+A	resolv/web/templates/error.html
+A	resolv/web/templates/expired.html
+A	resolv/web/templates/forgot.html
+A	resolv/web/templates/home.html
+A	resolv/web/templates/inbox.html
+A	resolv/web/templates/install.html
+A	resolv/web/templates/knowledge.html
+A	resolv/web/templates/knowledge_add.html
+A	resolv/web/templates/knowledge_policy.html
+A	resolv/web/templates/knowledge_reading.html
+A	resolv/web/templates/knowledge_review.html
+A	resolv/web/templates/login.html
+A	resolv/web/templates/reset.html
+A	resolv/web/templates/setup_brand.html
+A	resolv/web/templates/setup_install.html
+A	resolv/web/templates/setup_policies.html
+A	resolv/web/templates/setup_review.html
+A	resolv/web/templates/setup_test.html
+A	resolv/web/templates/shopper_widget.html
+A	resolv/web/templates/signup.html
+A	resolv/web/templates/test.html
+D	web/.gitignore
+D	web/.grok/app-env.json
+D	web/.node_modules.lock
+D	web/.prettierrc
+D	web/AGENTS.md
+D	web/eslint.config.mjs
+D	web/migrations/0002_kivo_ops.sql
+D	web/migrations/0003_archal.sql
+D	web/migrations/auth/0001_auth.sql
+D	web/package-lock.json
+D	web/package.json
+D	web/public/__grok/icon-180.png
+D	web/public/__grok/install/assets/homescreen/glass-puzzle.svg
+D	web/public/__grok/install/assets/homescreen/glass-share.svg
+D	web/public/__grok/install/assets/homescreen/logo-grok.svg
+D	web/public/__grok/install/assets/homescreen/ob-ipad.png
+D	web/public/__grok/install/assets/homescreen/ob-phone.png
+D	web/public/__grok/install/assets/homescreen/plus.svg
+D	web/public/__grok/install/styles.css
+D	web/public/favicon.svg
+D	web/public/og.jpg
+D	web/scripts/app-env-plugin.mjs
+D	web/scripts/brand-check.mjs
+D	web/scripts/brand-check.test.mjs
+D	web/scripts/browser-guard.mjs
+D	web/scripts/browser-smoke-verdict.mjs
+D	web/scripts/browser-smoke-verdict.test.mjs
+D	web/scripts/browser-smoke.mjs
+D	web/scripts/check-auth-invariant.mjs
+D	web/scripts/check-auth-invariant.test.mjs
+D	web/scripts/check-oauth-remediation.mjs
+D	web/scripts/grok-pwa-plugin.mjs
+D	web/scripts/grok-pwa-plugin.test.mjs
+D	web/scripts/grok-pwa-shared.d.mts
+D	web/scripts/grok-pwa-shared.mjs
+D	web/scripts/install-page.html
+D	web/scripts/local-product-demo.mjs
+D	web/scripts/migrate.mjs
+D	web/scripts/migration-plan.mjs
+D	web/scripts/migration-plan.test.mjs
+D	web/scripts/preview-thumbnail.mjs
+D	web/scripts/preview.mjs
+D	web/scripts/preview.test.mjs
+D	web/scripts/sign-out-plan.mjs
+D	web/scripts/sign-out-plan.test.mjs
+D	web/scripts/support-e2e.mjs
+D	web/scripts/test.mjs
+D	web/scripts/with-app-env.mjs
+D	web/scripts/with-app-env.test.mjs
+D	web/scripts/write-atomic.mjs
+D	web/scripts/write-atomic.test.mjs
+D	web/server/middleware/grok-pwa.ts
+D	web/server/virtual-grok-og-identity.d.ts
+D	web/src/components/console/brand.tsx
+D	web/src/components/console/hydrate.tsx
+D	web/src/components/console/shell.tsx
+D	web/src/components/ops/ui.tsx
+D	web/src/components/ops/use-load.ts
+D	web/src/components/preview-host-bridge.tsx
+D	web/src/components/site/frame.tsx
+D	web/src/lib/api.ts
+D	web/src/lib/app-data/app-data.test.ts
+D	web/src/lib/app-data/client.server.ts
+D	web/src/lib/app-data/errors.ts
+D	web/src/lib/app-data/index.ts
+D	web/src/lib/app-data/login.ts
+D	web/src/lib/app-data/readiness-schedule.test.ts
+D	web/src/lib/app-data/readiness-schedule.ts
+D	web/src/lib/app-data/readiness.ts
+D	web/src/lib/app-data/server-only.ts
+D	web/src/lib/app-data/types.ts
+D	web/src/lib/app-data/use-connector-readiness.ts
+D	web/src/lib/archal/http.ts
+D	web/src/lib/auth/client.ts
+D	web/src/lib/auth/email-password.ts
+D	web/src/lib/auth/gate-identity.server.ts
+D	web/src/lib/auth/gate-identity.test.ts
+D	web/src/lib/auth/gate-session-marker.ts
+D	web/src/lib/auth/gate-session.server.ts
+D	web/src/lib/auth/gates.tsx
+D	web/src/lib/auth/isolation.server.ts
+D	web/src/lib/auth/middleware.ts
+D	web/src/lib/auth/pglite-dialect.ts
+D	web/src/lib/auth/popup.server.ts
+D	web/src/lib/auth/preview.ts
+D	web/src/lib/auth/provider.tsx
+D	web/src/lib/auth/providers.ts
+D	web/src/lib/auth/server.ts
+D	web/src/lib/auth/sign-in-gate.test.ts
+D	web/src/lib/auth/sign-in-gate.ts
+D	web/src/lib/auth/use-current-user.ts
+D	web/src/lib/auth/verify.server.ts
+D	web/src/lib/cases.ts
+D	web/src/lib/cn.ts
+D	web/src/lib/d2c/agent.server.ts
+D	web/src/lib/d2c/upstream.server.ts
+D	web/src/lib/db.ts
+D	web/src/lib/env.server.ts
+D	web/src/lib/error-component.tsx
+D	web/src/lib/format.ts
+D	web/src/lib/multiplayer/index.ts
+D	web/src/lib/multiplayer/p2p.ts
+D	web/src/lib/og/site.json
+D	web/src/lib/ops.ts
+D	web/src/lib/preview-embedder-origin.ts
+D	web/src/lib/preview-host-bridge.ts
+D	web/src/lib/preview-path-prefix.test.ts
+D	web/src/lib/preview-path-prefix.ts
+D	web/src/lib/runtime.ts
+D	web/src/lib/store.ts
+D	web/src/routeTree.gen.ts
+D	web/src/router.tsx
+D	web/src/routes/__root.tsx
+D	web/src/routes/app/$.ts
+D	web/src/routes/architecture.tsx
+D	web/src/routes/chat.ts
+D	web/src/routes/console/approvals.tsx
+D	web/src/routes/console/automations.tsx
+D	web/src/routes/console/cases.$caseId.tsx
+D	web/src/routes/console/connections.tsx
+D	web/src/routes/console/inbox.$id.tsx
+D	web/src/routes/console/inbox.index.tsx
+D	web/src/routes/console/inbox.tsx
+D	web/src/routes/console/index.tsx
+D	web/src/routes/console/install.tsx
+D	web/src/routes/console/knowledge.tsx
+D	web/src/routes/console/policies.tsx
+D	web/src/routes/console/quality.tsx
+D	web/src/routes/console/route.tsx
+D	web/src/routes/console/sandbox.tsx
+D	web/src/routes/console/settings.tsx
+D	web/src/routes/docs.tsx
+D	web/src/routes/enter.tsx
+D	web/src/routes/health.ts
+D	web/src/routes/index.tsx
+D	web/src/routes/interactions/$.ts
+D	web/src/routes/login.ts
+D	web/src/routes/logout.ts
+D	web/src/routes/metrics.ts
+D	web/src/routes/ops.ts
+D	web/src/routes/pricing.tsx
+D	web/src/routes/privacy.tsx
+D	web/src/routes/privacy_.delete.ts
+D	web/src/routes/product.tsx
+D	web/src/routes/security.tsx
+D	web/src/routes/signup.ts
+D	web/src/routes/status.tsx
+D	web/src/routes/support.tsx
+D	web/src/routes/terms.tsx
+D	web/src/routes/v1/$.ts
+D	web/src/routes/w.$tenant.session.ts
+D	web/src/routes/w.$tenant.tsx
+D	web/src/routes/widget[.]js.ts
+D	web/src/styles.css
+D	web/startup.sh
+D	web/tsconfig.json
+D	web/vercel.json
+D	web/vite.config.ts
+
+109a39a356e1a60fd9915d53598470dcb61d6eb3  fix(browser): preserve trusted origins for forms and serialize widget config safely
+Coverage: Trusted-origin browser checks and shopper widget regression
+M	gateway/routers/console.py
+M	gateway/templates/widget.html
+M	security/browser.py
+
+9d46acaff9c3a36ad2ca18e0f42d0b4d2af5861c  fix(deps): include timezone data for native Windows
+Coverage: Native Windows fixture timezone compatibility
+M	pyproject.toml
+M	requirements.txt
+M	uv.lock
+
+0551f491856d3eb76f903725fa74b39645182d5e  ci(product): qualify the single-gateway V3 build and shopper journey
+Coverage: Single-gateway hosted Linux, Windows, PostgreSQL and browser checks
+M	.dockerignore
+M	.github/workflows/free-deploy.yml
+M	.github/workflows/product-integration.yml
+M	.github/workflows/release-gate.yml
+M	.gitignore
+M	compose.production.yml
+M	deployments/free/Caddyfile
+M	deployments/free/README.md
+M	deployments/free/compose.yml
+M	deployments/free/deploy.sh
+D	deployments/free/frontend.Dockerfile
+M	deployments/free/watchdog.sh
+A	evaluation/check_shopper_fixture.py
+M	evaluation/free_host_smoke.py
+A	tests/browser-v3/package-lock.json
+A	tests/browser-v3/package.json
+A	tests/browser-v3/product.mjs
+M	tests/browser_server.py
+M	tests/platform/test_free_deployment.py
+
+750baaae877b42c556e6d539aee8d1c4a2c7080a  docs(product): record V3 integration inventory and qualification matrix
+Coverage: Integration documentation evidence crosswalk
+A	docs/product-integration/README.md
+A	docs/product-integration/architecture.md
+A	docs/product-integration/candidate-routes.csv
+A	docs/product-integration/changed-files.csv
+A	docs/product-integration/ci-remediation.md
+A	docs/product-integration/commit-paths.csv
+A	docs/product-integration/exclusive-commits.csv
+A	docs/product-integration/feature-matrix.csv
+A	docs/product-integration/journeys.md
+A	docs/product-integration/source/merged-plan.md
+A	docs/product-integration/source/workflow-checklist.md
+A	docs/product-integration/workflow-crosswalk.csv
+
+5616ff439f04ca6a799ccaf28032e70841c94d05  fix(ci): avoid inherited Windows log handles in shopper fixture
+Coverage: Native Windows shopper fixture process regression
+M	evaluation/check_shopper_fixture.py
+
+2fa3389b249cb36aa981a421183bc7e994f89ed4  fix(deploy): provision verified PostgreSQL TLS for migration-first stack
+Coverage: Migration-first production container and verified TLS smoke
+M	.github/workflows/free-deploy.yml
+M	deployments/free/compose.yml
+M	deployments/free/deploy.sh
+A	deployments/free/postgres-tls-entrypoint.sh
+A	deployments/free/provision-db-tls.sh
+M	evaluation/free_host_smoke.py
+
+09b5bceb8ceb75b744a4c25da0ac6ce6e31861e4  fix(deploy): apply restricted auth policies to the free-host runtime role
+Coverage: Restricted PostgreSQL auth policy and container runtime smoke
+M	deployments/free/compose.yml
+A	deployments/free/runtime_db.py
+
+b3ff3e3a39fb08b87697857e7e044f0713c841e4  feat(auth): connect V3 merchant screens to canonical sessions and recovery
+Coverage: V3 browser login, logout, owner session and recovery checks
+A	gateway/owner_ui.py
+M	gateway/routers/authentication.py
+M	gateway/routers/console.py
+M	gateway/templates/app_base.html
+M	gateway/templates/base.html
+M	identity/accounts.py
+M	identity/passwords.py
+M	resolv/web/static/js/reset.js
+M	resolv/web/static/js/signup.js
+M	resolv/web/templates/_console.html
+M	resolv/web/templates/account.html
+M	resolv/web/templates/already.html
+M	resolv/web/templates/expired.html
+M	resolv/web/templates/forgot.html
+M	resolv/web/templates/login.html
+M	resolv/web/templates/reset.html
+M	resolv/web/templates/signup.html
+M	security/browser.py
+M	security/principals.py
+
+073aaf71ff49ed7f2873f6e187211d192a0c7486  test(auth): qualify V3 browser flows and PostgreSQL reset concurrency
+Coverage: V3 browser forms and restricted-role reset concurrency
+M	.github/workflows/product-integration.yml
+M	evaluation/check_postgres_phase3.py
+A	tests/browser-v3/auth.mjs
+M	tests/browser-v3/package.json
+M	tests/browser-v3/product.mjs
+A	tests/browser_fixture_access.py
+M	tests/browser_server.py
+
+9a1df8e0ff76b53a55e5af92a97235ccf7a5ec5e  fix(auth): retain signup defaults for existing native form callers
+Coverage: Native signup compatibility
+M	gateway/owner_ui.py
+M	gateway/routers/console.py
+
+c584083d385e367b159c9902fdcb4f9bf184cd95  docs(product): record Batch 1 auth contracts, evidence and setup
+Coverage: Batch 1 API, browser and PostgreSQL evidence
+M	deployments/free/README.md
+M	docs/product-integration/README.md
+M	docs/product-integration/architecture.md
+A	docs/product-integration/auth-api.md
+A	docs/product-integration/batch1.md
+A	docs/product-integration/developer-setup.md
+M	docs/product-integration/feature-matrix.csv
+M	docs/product-integration/journeys.md
+
+990ffdeef5cb81dd8a45dada0082029979c9dd3e  docs(product): record hosted Batch 1 qualification
+Coverage: Hosted Batch 1 workflow evidence
+M	docs/product-integration/README.md
+M	docs/product-integration/batch1.md
+M	docs/product-integration/feature-matrix.csv
+
+cec8b51ff2dd55c02a81dadecf593db012b87b37  test(shopper): control clock for fixed-window session limit
+Coverage: Shopper fixed-window browser and API regression
+M	docs/product-integration/batch1.md
+M	tests/api/test_shopper_handoff.py
+
+f9ce2906e2d56198bf245145f5fc5589ac6b6563  docs(auth): record Batch 1B baseline and implementation design
+Coverage: Accepted 444-test baseline and design checkpoint
+A	docs/product-integration/batch1b/README.md
+
+60631557bd8fda2968723f68c43a7105f996cea9  feat(db): add revision 005 for restricted owner identity state
+Coverage: Fresh 001–005, upgrade 004–005, rollback/replay and restricted RLS
+M	db/migrate.py
+A	db/migrations_v5.py
+M	db/models.py
+M	deployments/free/runtime_db.py
+M	evaluation/check_postgres.py
+
+d3b48e142ea311616aa8550ef6015cd28e81a84a  feat(mail): add opt-in authentication email transports
+Coverage: Synthetic capture, loopback SMTP and provider-double retry/rejection tests
+M	controlplane/mail.py
+
+2b1c5bdae4072f9e55211834a560cbe83da3b502  feat(auth): add browser-bound Google identity exchange
+Coverage: Offline signed OIDC protocol, gateway and restricted PostgreSQL races
+A	gateway/routers/google.py
+A	identity/federation.py
+A	identity/google_auth.py
+A	observability/google_callback_logging.py
+M	pyproject.toml
+M	requirements.txt
+M	uv.lock
+
+9b5f4305b80a7433cb10ed8674e7744bf5eed725  feat(auth): connect verified signup and recovery to V3 owner sessions
+Coverage: Registration, OTP, mail worker, rate limits, V3 and session regression
+M	.env.example
+M	controlplane/outbox.py
+M	controlplane/shared_limits.py
+M	controlplane/worker.py
+M	gateway/main.py
+M	gateway/owner_ui.py
+M	gateway/routers/console.py
+A	gateway/routers/registration.py
+M	identity/accounts.py
+M	identity/passwords.py
+A	identity/registration.py
+M	identity/security_sessions.py
+M	resolv/web/static/css/owner.css
+A	resolv/web/static/js/auth-submit.js
+D	resolv/web/static/js/signup.js
+A	resolv/web/static/js/verify-email.js
+M	resolv/web/templates/_auth.html
+M	resolv/web/templates/_google.html
+M	resolv/web/templates/account.html
+M	resolv/web/templates/forgot.html
+M	resolv/web/templates/login.html
+M	resolv/web/templates/reset.html
+M	resolv/web/templates/signup.html
+A	resolv/web/templates/verify_email.html
+M	security/browser.py
+M	security/principals.py
+A	tests/__init__.py
+A	tests/api/test_batch1b_google.py
+A	tests/api/test_batch1b_registration.py
+M	tests/api/test_owner_signup.py
+M	tests/api/test_phase3_security.py
+M	tests/conftest.py
+A	tests/platform/test_auth_mail.py
+A	tests/platform/test_google_auth_protocol.py
+M	tests/platform/test_production_controls.py
+A	tests/registration_helpers.py
+
+cd7f9e9f6176e0daf6040c5c7dc252131c919897  test(auth): qualify V3 authentication and restricted PostgreSQL concurrency
+Coverage: Chromium, restricted PostgreSQL, Phase 4B, workflow lint
+M	.github/workflows/product-integration.yml
+M	.github/workflows/release-gate.yml
+A	evaluation/check_postgres_batch1b.py
+A	evaluation/check_postgres_google.py
+M	evaluation/check_postgres_phase3.py
+M	evaluation/free_host_smoke.py
+M	tests/browser-v3/auth.mjs
+A	tests/browser-v3/fixture.mjs
+M	tests/browser-v3/product.mjs
+M	tests/browser_fixture_access.py
+M	tests/browser_server.py
+
+e79d2652d4b935892e46f142d714ad6ef601701e  docs(auth): record Batch 1B contracts, evidence and owner review
+Coverage: OpenAPI, sanitized fixtures, matrix and qualification report
+M	docs/product-integration/architecture.md
+M	docs/product-integration/batch1b/README.md
+A	docs/product-integration/batch1b/api-contracts.md
+A	docs/product-integration/batch1b/authentication-architecture.md
+A	docs/product-integration/batch1b/changed-files.txt
+A	docs/product-integration/batch1b/database-migration.md
+A	docs/product-integration/batch1b/developer-setup.md
+A	docs/product-integration/batch1b/email-delivery.md
+A	docs/product-integration/batch1b/email-verification.md
+A	docs/product-integration/batch1b/frontend-integration.md
+A	docs/product-integration/batch1b/google-oauth.md
+A	docs/product-integration/batch1b/http-fixtures.json
+A	docs/product-integration/batch1b/manual-acceptance-checklist.md
+A	docs/product-integration/batch1b/openapi.json
+A	docs/product-integration/batch1b/qualification-report.md
+A	docs/product-integration/batch1b/security-qualification.md
+M	docs/product-integration/developer-setup.md
+M	docs/product-integration/feature-matrix.csv
+M	docs/product-integration/journeys.md
+
+08e3c701b1ab1689c4ef971904822be1c7aad38c  fix(auth): reopen captured password reset links in V3
+Coverage: Same-document recovery, fresh tab, native Chrome and WSL launcher
+M	docs/product-integration/batch1b/developer-setup.md
+M	docs/product-integration/batch1b/manual-acceptance-checklist.md
+M	docs/product-integration/batch1b/qualification-report.md
+M	resolv/web/static/js/reset.js
+M	resolv/web/templates/reset.html
+M	tests/browser-v3/auth.mjs
+M	tests/browser_fixture_access.py
+A	tests/platform/test_browser_fixture_access.py
