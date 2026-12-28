@@ -43,7 +43,7 @@ def test_fetch_pins_address_strips_scripts_and_limits_redirects(monkeypatch):
         fetch.fetch(url)
 
 
-@pytest.mark.parametrize('mime,body',[('application/pdf',b'%PDF'),('text/plain',b''),('text/plain',b'x'*100001)])
+@pytest.mark.parametrize('mime,body',[('application/pdf',b'%PDF'),('text/plain',b''),('text/plain',b'x'*100001)], ids=['unsupported-content-type','empty-content','over-character-limit'])
 def test_content_bounds(monkeypatch,mime,body):
     monkeypatch.setattr(fetch.socket,'getaddrinfo',lambda *a,**k: answers('8.8.8.8'))
     monkeypatch.setattr(fetch,'_request',lambda *a: (200,{'content-type':mime},body))

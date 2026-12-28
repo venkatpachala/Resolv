@@ -84,3 +84,9 @@ Two valid review findings are corrected in `6a9573c`:
 Logs for the two Windows jobs were read using the GitHub API after the PR log tool reported it could not reach GitHub. The relevant failure was confirmed in each job; redundant transfer of the enormous auto-generated parameter-ID output was stopped. Raw logs remain ignored local evidence.
 
 Follow-up local qualification after the review fixes: 594 full-suite tests and 530 release-gate tests passed; all ten scenarios passed with zero unauthorized side effects. Native Windows remains pending the updated hosted run.
+
+### Complete portable-ID collection check
+
+The next Windows run exposed a second oversized default ID in `tests/platform/test_knowledge_fetch.py::test_content_bounds`, after the engineering-audit parameter IDs had been fixed. Both jobs again reported the 32767-character environment-variable limit; 82 other scoped cases passed before pytest's setup/teardown errors.
+
+That website response-size case now has a short explicit ID. A cross-platform collection hook rejects any node ID longer than 1024 UTF-16 units with an actionable message before execution, preventing Linux-only success from hiding this Windows limit. Full-suite collection verifies **all 594 IDs**, with a maximum of **251 UTF-16 units**. A synthetic 1025-unit name is rejected by the guard. All oversized source/response inputs and existing rejection assertions remain unchanged; no tests are skipped. The scoped website/ingestion regression run passes 57 tests. Native Windows success still requires the updated hosted run.

@@ -46,3 +46,14 @@ def live_provenance():
     from controlplane.provenance import provenance_scope
     with provenance_scope("LIVE"):
         yield
+
+
+def pytest_collection_modifyitems(items):
+    # Windows puts the current node ID in an environment variable. Fail collection
+    # consistently on every platform instead of crashing mid-suite on Windows.
+    for item in items:
+        if len(item.nodeid.encode("utf-16-le")) // 2 > 1024:
+            raise pytest.UsageError(
+                "Test ID exceeds the portable 1024 UTF-16-unit limit; assign a short "
+                "descriptive parametrize id: " + item.nodeid[:120]
+            )

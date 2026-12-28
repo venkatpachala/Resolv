@@ -140,6 +140,21 @@
       "path": "artifacts/batch3/pr27-actionlint.log",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/batch3/pr27-all-nodeids.log",
+      "bytes": 60224,
+      "sha256": "7a9b91f61ce5c517ddeabe576aff043e095a96689731793ac4185f0798832b68"
+    },
+    {
+      "path": "artifacts/batch3/pr27-portable-id-tests.log",
+      "bytes": 113,
+      "sha256": "fa6f16503f09eb9e37b26ff9461321a3802f76743b1d6280279fd1bb1b5ac0c7"
+    },
+    {
+      "path": "artifacts/batch3/pr27-portable-id-full.log",
+      "bytes": 756,
+      "sha256": "a83f6a02c06b28bb573dedb8ae3cfa5b7d76ec38fe693c497d3ad3807534cae8"
     }
   ]
 }
