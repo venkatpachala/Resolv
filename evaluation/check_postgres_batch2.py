@@ -1,14 +1,30 @@
 """Synthetic onboarding transactions under the disposable restricted PostgreSQL role."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 import json
 import os
 from pathlib import Path
 import secrets
-from threading import Barrier
+from multiprocessing import get_context
 from uuid import uuid4
 
-from sqlalchemy import create_engine, select, text
+from sqlalchemy import text
 from sqlalchemy.engine import make_url
+
+
+def _apply_patch(tenant, values, ready):
+    from controlplane.profile import ProfileConflict, save_settings
+    from controlplane.tenant_context import use_tenant
+    from db.session import SessionLocal
+    from gateway.contracts import BrandSettingsUpdate
+
+    ready.wait(timeout=15)
+    try:
+        with use_tenant(tenant), SessionLocal() as db:
+            save_settings(db, tenant, BrandSettingsUpdate(**values))
+            db.commit()
+        return 200
+    except ProfileConflict:
+        return 409
 
 
 def main():
@@ -18,9 +34,9 @@ def main():
     os.environ.update(DATABASE_URL=url.set(username="d2c_test_app", password="integration-test-only").render_as_string(hide_password=False),
                       APP_ENV="test", AUTH_EMAIL_MODE="capture", OPS_SESSION_SECRET=secrets.token_hex(32),
                       TOOLS_MODE="mock", LIVE_REFUNDS_ENABLED="0", KNOWLEDGE_EMBEDDINGS="none")
-    from controlplane.profile import ProfileConflict, save_settings, settings
+    from controlplane.profile import save_settings, settings
     from controlplane.tenant_context import use_tenant
-    from db.models import PlatformTenantRow, TenantAccountRow
+    from db.models import PlatformTenantRow
     from db.session import SessionLocal, engine
     from gateway.contracts import BrandSettingsUpdate
     from identity.accounts import signup
@@ -41,18 +57,11 @@ def main():
         db.commit()
 
     def parallel(patches):
-        ready = Barrier(2)
-        def update(values):
-            ready.wait(timeout=15)
-            try:
-                with use_tenant(tenant), SessionLocal() as db:
-                    save_settings(db, tenant, BrandSettingsUpdate(**values))
-                    db.commit()
-                return 200
-            except ProfileConflict:
-                return 409
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            return list(pool.map(update, patches))
+        context = get_context("spawn")
+        with context.Manager() as manager, ProcessPoolExecutor(max_workers=2, mp_context=context) as pool:
+            ready = manager.Barrier(2)
+            pending = [pool.submit(_apply_patch, tenant, values, ready) for values in patches]
+            return [result.result(timeout=30) for result in pending]
     assert parallel([{"widget_greeting": "Synthetic welcome"}, {"widget_accent_colour": "#123ABC"}]) == [200, 200]
     with use_tenant(tenant), SessionLocal() as db:
         data = settings(db, tenant)
@@ -60,6 +69,8 @@ def main():
         revision = data.revision
         assert db.get(PlatformTenantRow, tenant).config_json["retained_scope"]["workflow_version"] == "synthetic-version"
     assert sorted(parallel([{"expected_revision": revision, "tone": "Friendly"}, {"expected_revision": revision, "tone": "Concise"}])) == [200, 409]
+    identical = {"expected_revision": revision + 1, "widget_greeting": "Same submitted edit"}
+    assert sorted(parallel([identical, identical])) == [200, 409]
     with use_tenant(tenant), SessionLocal() as db:
         before = settings(db, tenant).model_dump()
         save_settings(db, tenant, BrandSettingsUpdate(brand_name="Rolled back", widget_position="bottom_left"))
@@ -72,9 +83,12 @@ def main():
         assert db.execute(text("UPDATE platform_tenants SET name='denied' WHERE tenant_id=:id"), {"id": tenant}).rowcount == 0
         db.rollback()
     evidence = {"status": "PASS", "runtime_role": flags[0], "disjoint_update_merge": True,
-                "same_revision_single_winner": True, "rollback_preserves_account_and_profile": True,
+                "same_revision_single_winner": True, "identical_submit_single_winner": True,
+                "separate_runtime_processes": True, "rollback_preserves_account_and_profile": True,
                 "tenant_config_rls_denial": True, "external_effects": False}
-    Path("artifacts/batch2/postgres-profile.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    output = Path(os.getenv("BATCH2_PROFILE_EVIDENCE", "artifacts/batch2/postgres-profile.json"))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(evidence, indent=2) + "\n")
     print("Restricted PostgreSQL profile merge, stale revision, rollback and tenant RLS PASS")
     engine.dispose()
 

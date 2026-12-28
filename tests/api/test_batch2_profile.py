@@ -171,3 +171,140 @@ def test_new_profile_requirements_and_committed_widget_projection(tenant):
         "accent_colour": "#86ABC1", "position": "bottom_left", "state": "not_active",
         "answer_delivery": "buffered", "max_message_characters": 1000,
     }
+
+
+def test_invalid_persisted_new_profile_does_not_complete_setup(tenant):
+    tenant_id, staff = tenant
+    client = TestClient(app)
+    assert client.put(SETTINGS, headers=staff, json=PROFILE).status_code == 200
+    with use_tenant(tenant_id), SessionLocal() as db:
+        row = db.get(PlatformTenantRow, tenant_id)
+        state = dict(row.config_json)
+        state["brand_settings"] = {**state["brand_settings"], "website_url": "https://user@shop.example"}
+        row.config_json = state
+        db.commit()
+    state = client.get("/v1/desk/setup", headers=staff).json()
+    assert state["current_step"] == "brand" and not state["profile_saved"]
+    assert "PROFILE_REQUIRED" in state["blockers"]
+
+
+def test_dashboard_observed_cases_and_utc_quota(tenant, monkeypatch):
+    from controlplane.provenance import provenance_scope
+    from controlplane.quota import _day
+    from db.models import CaseRow, DailyUsageRow, InteractionRow, SessionRow
+
+    tenant_id, staff = tenant
+    client = TestClient(app)
+    monkeypatch.setenv("DAILY_REQUEST_CAP", "10")
+    path = "/v1/desk/dashboard"
+    keys = ("total_live_conversations", "resolved_conversations", "human_handoff_conversations",
+            "bot_handled_conversations", "needs_you", "legacy_conversations_excluded", "test_interactions")
+    def counts():
+        response = client.get(path, headers=staff)
+        assert response.status_code == 200
+        data = response.json()
+        return tuple(data[key] for key in keys)
+    assert counts() == (0, 0, 0, 0, 0, 0, 0)
+    other_id = "other_" + uuid4().hex[:12]
+    ensure_tenant(other_id, "Other fixture")
+    case_ids = []
+    for owner, provenance, escalated in (
+        (tenant_id, "LIVE", False), (tenant_id, "LIVE", True), (tenant_id, "LIVE", False),
+        (tenant_id, "TEST", False), (tenant_id, "LEGACY", True), (other_id, "LIVE", True),
+    ):
+        with provenance_scope(provenance), use_tenant(owner), SessionLocal() as db:
+            session_id, case_id = uuid4().hex, uuid4().hex
+            db.add(SessionRow(session_id=session_id, tenant_id=owner, customer_id="shopper", provenance=provenance))
+            db.flush()
+            db.add(CaseRow(case_id=case_id, session_id=session_id, tenant_id=owner, customer_id="shopper",
+                           escalated=escalated, provenance=provenance))
+            db.flush()
+            if provenance == "TEST":
+                db.add(InteractionRow(interaction_id=uuid4().hex, conversation_id=session_id, case_id=case_id,
+                                      tenant_id=owner, customer_id="shopper", provenance="TEST"))
+            db.commit()
+            case_ids.append(case_id)
+    assert counts() == (3, 0, 1, 2, 1, 1, 1)
+    assert client.post(f"/v1/desk/cases/{case_ids[2]}/reply", headers=staff, json={"body": "Synthetic reply"}).status_code == 200
+    assert counts() == (3, 0, 2, 1, 2, 1, 1)
+    assert client.post(f"/v1/desk/cases/{case_ids[1]}/action", headers=staff, json={"action": "resolve"}).status_code == 200
+    assert counts() == (3, 1, 2, 1, 1, 1, 1)
+    assert client.post(f"/v1/desk/cases/{case_ids[2]}/action", headers=staff, json={"action": "release"}).status_code == 200
+    assert counts() == (3, 1, 1, 2, 0, 1, 1)
+
+    for usage, warning in ((0, "normal"), (7, "normal"), (8, "warning"), (9, "warning"),
+                           (10, "limit_reached"), (12, "limit_reached")):
+        with use_tenant(tenant_id), SessionLocal() as db:
+            row = db.scalar(select(DailyUsageRow).where(DailyUsageRow.tenant_id == tenant_id, DailyUsageRow.day == _day()))
+            if row is None:
+                row = DailyUsageRow(tenant_id=tenant_id, day=_day())
+                db.add(row)
+            row.requests = usage
+            db.commit()
+        result = client.get(path, headers=staff).json()
+        assert result["daily_usage"] == usage and result["daily_limit"] == 10
+        assert result["remaining"] == max(0, 10 - usage)
+        assert result["percentage_consumed"] == usage * 10 and result["warning_state"] == warning
+        assert result["historical_usage_provenance"] == "unverified"
+        assert result["usage_basis"] == "existing_daily_request_counter"
+        assert result["policy_coverage"] == {"status": "not_evaluated"}
+
+
+def test_public_widget_projection_pause_and_validation(tenant):
+    from gateway.contracts import TestMessage
+
+    tenant_id, staff = tenant
+    visitor = TestClient(app)
+    config = f"/w/{tenant_id}/config"
+    for unsupported in ("/w/no-such-brand/config", "/w/%3Cinvalid%3E/config"):
+        assert visitor.get(unsupported).status_code == 404
+    assert visitor.get(config).json()["state"] == "not_active"
+    assert visitor.put(SETTINGS, headers=staff, json={
+        **PROFILE, "brand_name": "  Marché <Market>  ", "widget_greeting": "<script>example</script>",
+    }).status_code == 200
+    public = visitor.get(config).json()
+    assert public["display_name"] == "Marché <Market>"
+    assert public["greeting"] == "<script>example</script>"
+    assert public["support_email"] == PROFILE["support_email"]
+    assert public["answer_delivery"] == "buffered"
+    assert public["max_message_characters"] == TestMessage.model_json_schema()["properties"]["message"]["maxLength"]
+    assert set(public) == {"tenant_id", "display_name", "support_email", "support_hours", "timezone",
+                           "greeting", "accent_colour", "position", "state", "answer_delivery", "max_message_characters"}
+    assert visitor.post("/v1/desk/pause", headers=staff, json={"paused": True, "reason": "merchant_request"}).status_code == 200
+    assert visitor.get(config).json()["state"] == "paused"
+    assert visitor.post("/v1/desk/pause", headers=staff, json={"paused": False, "reason": "merchant_request"}).status_code == 200
+    assert visitor.get(config).json()["state"] == "not_active"
+
+    before = visitor.get(SETTINGS, headers=staff).json()
+    for bad in ({"brand_name": "x" * 129}, {"widget_greeting": " "}, {"unknown": True}, []):
+        assert visitor.put(SETTINGS, headers=staff, json=bad).status_code == 422
+    assert visitor.put(SETTINGS, headers={**staff, "Content-Type": "application/json"}, content="{").status_code == 422
+    assert visitor.get(SETTINGS, headers=staff).json() == before
+
+
+def test_sqlite_revision_and_disjoint_updates_across_clients(tenant):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    _, staff = tenant
+    main = TestClient(app)
+    assert main.put(SETTINGS, headers=staff, json=PROFILE).status_code == 200
+
+    def race(patches):
+        ready = Barrier(2)
+        def update(patch):
+            with TestClient(app) as client:
+                ready.wait(timeout=10)
+                return client.put(SETTINGS, headers=staff, json=patch).status_code
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            return list(pool.map(update, patches))
+
+    before = main.get(SETTINGS, headers=staff).json()
+    duplicate = {"expected_revision": before["revision"], "widget_greeting": "One revision"}
+    assert sorted(race([duplicate, duplicate])) == [200, 409]
+    assert race([{"support_hours": "Weekdays"}, {"widget_accent_colour": "#ABC123"}]) == [200, 200]
+    final = main.get(SETTINGS, headers=staff).json()
+    assert final["revision"] == before["revision"] + 3
+    assert (final["widget_greeting"], final["support_hours"], final["widget_accent_colour"]) == (
+        "One revision", "Weekdays", "#ABC123",
+    )

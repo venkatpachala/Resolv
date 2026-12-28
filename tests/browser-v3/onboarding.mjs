@@ -8,6 +8,20 @@ import { fixtureAccess } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || "../../artifacts/browser-v3");
+async function verifiedMerchant(context, brand) {
+  const email = randomUUID() + "@example.test";
+  const pending = await context.request.post(base + "/signup", {
+    data: { email, password: randomUUID(), brand },
+  });
+  assert.equal(pending.status(), 202);
+  const verified = await context.request.post(base + "/v1/auth/verify-email", {
+    headers: { "X-CSRF-Token": (await pending.json()).csrf_token },
+    data: { code: fixtureAccess("verification", email).code },
+  });
+  assert.equal(verified.status(), 200);
+  return (await verified.json()).tenant_id;
+}
+
 test("V3 verified merchant brand setup, save exit, settings and widget projection", { timeout: 120000 }, async () => {
   const browser = await chromium.launch();
   const context = await browser.newContext();
@@ -67,8 +81,15 @@ test("V3 verified merchant brand setup, save exit, settings and widget projectio
     await page.reload();
     const greetingInput = page.locator('[name="widget_greeting"]');
     assert.equal(await greetingInput.inputValue(), greeting);
-    await greetingInput.fill("Unsaved preview");
-    assert.equal(await page.locator("[data-preview-text]").textContent(), "Unsaved preview");
+    await greetingInput.fill("Unsaved preview <script>example</script>");
+    const visitor = await browser.newContext();
+    const unauthenticated = await visitor.request.get(base + "/w/" + me.tenant_id + "/config");
+    assert.equal(unauthenticated.status(), 200);
+    assert.equal((await unauthenticated.json()).greeting, greeting);
+    assert.equal((await visitor.request.get(base + "/v1/desk/settings")).status(), 401);
+    await visitor.close();
+    assert.equal(await page.locator("[data-preview-text]").textContent(), "Unsaved preview <script>example</script>");
+    assert.equal(await page.locator("[data-preview-text] script").count(), 0);
     await page.getByRole("link", { name: "Discard", exact: true }).press("Enter");
     await page.locator("[data-brand-dirty]").waitFor({ state: "hidden" });
     assert.equal(await greetingInput.inputValue(), greeting);
@@ -81,6 +102,75 @@ test("V3 verified merchant brand setup, save exit, settings and widget projectio
     mkdirSync(evidence, { recursive: true });
     writeFileSync(resolve(evidence, "onboarding-network.json"), JSON.stringify({ events, pageErrors: errors }, null, 2));
     await context.close();
+    await browser.close();
+  }
+});
+
+test("V3 native form rejects an unchanged stale revision across two edited tabs", { timeout: 45_000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext();
+    const tenant = await verifiedMerchant(context, "Concurrent fixture");
+    const other = await browser.newContext();
+    const otherTenant = await verifiedMerchant(other, "Independent fixture");
+    assert.ok(tenant !== otherTenant);
+    const privateSettings = await (await other.request.get(base + "/v1/desk/settings?tenant_id=" + tenant)).json();
+    assert.equal(privateSettings.brand_name, "Independent fixture");
+    assert.equal((await other.request.put(base + "/v1/desk/settings", {
+      data: { tenant_id: tenant, widget_greeting: "Cross-tenant write" },
+    })).status(), 422);
+    const initial = await context.request.put(base + "/v1/desk/settings", {
+      data: { website_url: "shop.example.test", support_email: "support@example.test" },
+    });
+    assert.equal(initial.status(), 200);
+    const [a, b] = await Promise.all([context.newPage(), context.newPage()]);
+    const path = base + "/app/brand";
+    await Promise.all([a.goto(path), b.goto(path)]);
+    const revisionField = page => page.locator('input[name="expected_revision"]');
+    const greeting = page => page.getByLabel("Greeting", { exact: true });
+    const original = String((await initial.json()).revision);
+    assert.equal(await revisionField(a).inputValue(), original);
+    assert.equal(await revisionField(b).inputValue(), original);
+    const textA = "Welcome from tab A";
+    const textB = "Welcome from tab B";
+    await greeting(a).fill(textA);
+    await greeting(b).fill(textB);
+
+    async function submit(page, expectedRevision, text, status) {
+      const result = page.waitForResponse(response =>
+        response.url() === path && response.request().method() === "POST");
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      const response = await result;
+      assert.equal(response.status(), status);
+      const fields = new URLSearchParams(response.request().postData());
+      assert.equal(fields.get("expected_revision"), expectedRevision);
+      assert.equal(fields.get("widget_greeting"), text);
+    }
+
+    async function snapshot() {
+      const response = await context.request.get(base + "/v1/desk/settings");
+      assert.equal(response.status(), 200);
+      const { revision, widget_greeting } = await response.json();
+      return { revision, widget_greeting };
+    }
+
+    await submit(a, original, textA, 303);
+    const savedA = { revision: Number(original) + 1, widget_greeting: textA };
+    assert.deepEqual(await snapshot(), savedA);
+    assert.equal(await revisionField(b).inputValue(), original);
+    await submit(b, original, textB, 409);
+    await b.getByRole("alert").getByText("Settings changed in another session. Reload before saving.").waitFor();
+    assert.deepEqual(await snapshot(), savedA);
+    await submit(b, original, textB, 409);
+    assert.deepEqual(await snapshot(), savedA);
+    // This explicitly fetches the form after the stale POST response.
+    await b.goto(path);
+    const refreshed = String(savedA.revision);
+    assert.equal(await revisionField(b).inputValue(), refreshed);
+    await greeting(b).fill(textB);
+    await submit(b, refreshed, textB, 303);
+    assert.deepEqual(await snapshot(), { revision: savedA.revision + 1, widget_greeting: textB });
+  } finally {
     await browser.close();
   }
 });
