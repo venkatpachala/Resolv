@@ -41,7 +41,8 @@ def main():
             with os.fdopen(os.open(state, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as output:
                 json.dump({"db": str(database), "key": encryption_key, "port": port}, output)
         try:
-            with deterministic_models():
+            from tests.knowledge_http_fixture import synthetic_policy_http
+            with deterministic_models(), synthetic_policy_http():
                 uvicorn.run(app, host="127.0.0.1", port=port, access_log=False)
         finally:
             if state:

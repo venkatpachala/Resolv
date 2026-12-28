@@ -485,7 +485,7 @@ async def sandbox_voice(request: Request):
     )
 
 
-@router.get("/app/knowledge", response_class=HTMLResponse)
+@router.get("/app/knowledge/legacy", response_class=HTMLResponse)
 def knowledge_page(request: Request):
     tenant = _require(request)
     return _render(
@@ -501,7 +501,8 @@ def knowledge_page(request: Request):
 @router.post("/app/knowledge/upload", response_class=HTMLResponse)
 async def knowledge_upload(request: Request, file: UploadFile = File(...)):
     tenant = _require(request)
-    data = await file.read()
+    from controlplane.knowledge import MAX_PDF_BYTES
+    data = await file.read(MAX_PDF_BYTES + 1)
     error = None
     try:
         store_pdf(tenant, file.filename or "upload.pdf", data)

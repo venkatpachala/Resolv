@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { test } from 'node:test';
+import { chromium } from 'playwright';
+import { fixtureAccess } from './fixture.mjs';
+const base = process.env.E2E_BASE_URL || 'http://127.0.0.1:18080';
+const evidence = resolve(process.env.E2E_EVIDENCE_DIR || '../../artifacts/browser-v3');
+const text = 'Returns are accepted within thirty days in original packaging. Shipping takes five business days.';
+
+async function merchant(context) {
+  const email = randomUUID() + '@example.test', password = randomUUID();
+  const pending = await context.request.post(base+'/signup', {data:{email,password,brand:'Knowledge fixture'}});
+  assert.equal(pending.status(),202);
+  const verified = await context.request.post(base+'/v1/auth/verify-email', {
+    headers:{'X-CSRF-Token':(await pending.json()).csrf_token}, data:{code:fixtureAccess('verification',email).code}});
+  assert.equal(verified.status(),200);
+  const proof = (await context.cookies()).find(c=>c.name==='d2c_csrf').value;
+  assert.equal((await context.request.put(base+'/v1/desk/settings',{
+    headers:{'X-CSRF-Token':proof, Origin:new URL(base).origin},
+    data:{brand_name:'Knowledge fixture',website_url:'shop.example.test',support_email:'support@example.test'}})).status(),200);
+  return {email,password,tenant:(await verified.json()).tenant_id};
+}
+async function confirm(page) {
+  await page.waitForURL('**/app/knowledge/review/**');
+  await page.getByRole('button',{name:'Confirm and publish',exact:true}).click();
+}
+
+test('V3 knowledge onboarding, review, publication, history, restore, delete, PDF and isolation', {timeout:120000},async()=>{
+  const browser = await chromium.launch();
+  const context = await browser.newContext();
+  await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+  const events=[],errors=[];
+  try {
+    const account = await merchant(context);
+    const page = await context.newPage();
+    page.on('pageerror',e=>errors.push(e.name));
+    page.on('response',r=>{
+      const u=new URL(r.url());
+      if(u.origin===new URL(base).origin)events.push({path:u.pathname.replace(/snap_[^/]+/g,'[version]'),status:r.status(),method:r.request().method()});
+    });
+    // Actual login screen and canonical persisted setup redirect.
+    await context.clearCookies();
+    await page.goto(base+'/login');
+    await page.getByLabel('Email',{exact:true}).fill(account.email);
+    await page.getByLabel('Password',{exact:true}).fill(account.password);
+    await page.getByRole('button',{name:'Log in',exact:true}).click();
+    await page.waitForURL('**/app/setup/policies');
+    await page.getByRole('link',{name:'Knowledge',exact:true}).count();
+    await page.getByLabel('Policy name',{exact:true}).fill('Returns fixture');
+    await page.getByLabel('Policy text',{exact:true}).fill(text);
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    await page.waitForURL('**/app/knowledge/review/**');
+    const reviewUrl=page.url();
+    assert.equal((await (await context.request.get(base+'/v1/desk/setup')).json()).policies_available,false);
+    await page.reload();
+    assert.equal(await page.getByLabel('Source text (read only)').inputValue(),text);
+    await confirm(page);
+    await page.waitForURL('**/app/setup/policies');
+    assert.equal((await (await context.request.get(base+'/v1/desk/setup')).json()).policies_available,true);
+    await page.getByRole('link',{name:'Manage published policies and drafts'}).click();
+    await page.getByRole('link',{name:'Edit / history'}).click();
+    const policyUrl=page.url();
+    const doc=new URL(policyUrl).pathname.split('/').at(-1);
+    const first=(await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).active_version_id;
+    const stale=await context.newPage();
+    await stale.goto(policyUrl);
+    await page.getByLabel('Policy text',{exact:true}).fill('Returns require a receipt and inspection within seven days.');
+    await page.getByRole('button',{name:'Review changes',exact:true}).click();
+    await confirm(page);
+    await page.waitForURL('**/app/knowledge/policy/**');
+    await stale.getByLabel('Policy text',{exact:true}).fill('Stale changes must not publish.');
+    const denied=stale.waitForResponse(r=>r.request().method()==='POST'&&r.url()===policyUrl);
+    await stale.getByRole('button',{name:'Review changes',exact:true}).click();
+    assert.equal((await denied).status(),409);
+    await stale.close();
+    await page.getByRole('button',{name:'Version history',exact:true}).click();
+    await page.getByRole('button',{name:'Restore version',exact:true}).click();
+    await page.waitForURL('**?history=1');
+    assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).active_version_id,first);
+    await page.getByRole('button',{name:'Close',exact:true}).click();
+    page.once('dialog',d=>d.accept());
+    await page.getByRole('button',{name:'Delete policy',exact:true}).click();
+    await page.waitForURL('**?history=1');
+    assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,true);
+    await page.getByRole('button',{name:'Undo deletion',exact:true}).first().click();
+    await page.waitForURL('**?history=1');
+    assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,false);
+    const stranger=await browser.newContext();
+    await merchant(stranger);
+    assert.equal((await stranger.request.get(reviewUrl)).status(),404);
+    assert.equal((await stranger.request.get(policyUrl)).status(),404);
+    await stranger.close();
+    await page.goto(base+'/app/knowledge/add?tab=pdf');
+    await page.locator('input[type=file]').setInputFiles(resolve('../../artifacts/pilot-policy.pdf'));
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    await page.waitForURL('**/app/knowledge/review/**');
+    assert.match(await page.getByLabel('Source text (read only)').inputValue(),/photographs/);
+    await page.getByRole('button',{name:'Cancel draft',exact:true}).click();
+    await page.waitForURL('**/app/knowledge');
+    await page.goto(base+'/app/knowledge/add?tab=link');
+    await page.getByLabel('Public HTTPS policy URL').fill('https://policies.example.test/returns');
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    await page.waitForURL('**/app/knowledge/review/**');
+    assert.match(await page.getByLabel('Source text (read only)').inputValue(),/Synthetic website returns/);
+    assert.doesNotMatch(await page.getByLabel('Source text (read only)').inputValue(),/untrusted active content/);
+    await confirm(page);
+    await page.waitForURL('**/app/knowledge/policy/**');
+    await page.goto(base+'/app/knowledge?view=coverage');
+    await page.getByRole('heading',{name:'Coverage has not been evaluated'}).waitFor();
+    await page.goto(base+'/app/knowledge?view=unanswered');
+    await page.getByRole('heading',{name:'Unanswered-question curation is unavailable'}).waitFor();
+    await page.goto(base+'/app/knowledge/add?tab=link');
+    await page.getByLabel('Public HTTPS policy URL').fill('https://127.0.0.1/private');
+    const blocked=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/app/knowledge/import');
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    assert.equal((await blocked).status(),422);
+    await page.getByRole('alert').waitFor();
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await page.getByLabel('Policy name',{exact:true}).focus();
+    assert.equal(await page.getByLabel('Policy name',{exact:true}).evaluate(e=>document.activeElement===e),true);
+    mkdirSync(evidence,{recursive:true});
+    await page.screenshot({path:resolve(evidence,'knowledge-mobile.png')});
+    assert.deepEqual(errors,[]);
+  } finally {
+    mkdirSync(evidence,{recursive:true});
+    writeFileSync(resolve(evidence,'knowledge-network.json'),JSON.stringify({events,pageErrors:errors},null,2));
+    await context.close(); await browser.close();
+  }
+});

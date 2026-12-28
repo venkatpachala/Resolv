@@ -150,6 +150,8 @@ app.include_router(customer_router)
 from gateway.routers.console import router as console_router
 from gateway.routers.control import router as control_router
 
+from gateway.routers.knowledge_ui import router as knowledge_ui_router
+app.include_router(knowledge_ui_router)
 app.include_router(console_router)
 from gateway.routers.onboarding import router as onboarding_router
 app.include_router(onboarding_router)

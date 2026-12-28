@@ -103,11 +103,17 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     assert.equal((await stranger.request.get(`${base}/v1/me`)).status(), 401);
     await stranger.clearCookies();
 
-    await page.goto(`${base}/app/knowledge`);
-    await page.getByLabel("PDF").setInputFiles(policy);
-    const uploaded = await clickAndRespond(page, page.getByRole("button", { name: "Upload", exact: true }), "/app/knowledge/upload", "POST");
-    assert.equal(uploaded.status(), 200);
-    await page.getByText("pilot-policy.pdf", { exact: true }).waitFor();
+    await page.goto(`${base}/app/knowledge/add?tab=pdf`);
+    await page.locator('input[name="name"]').fill("pilot-policy.pdf");
+    await page.locator('input[type="file"]').setInputFiles(policy);
+    const uploaded = await clickAndRespond(page, page.getByRole("button", { name: "Read policy", exact: true }), "/app/knowledge/import", "POST");
+    assert.equal(uploaded.status(), 303);
+    await page.waitForURL("**/app/knowledge/review/**");
+    assert.match(await page.getByLabel("Source text (read only)").inputValue(), /photographs/);
+    const publishPath = new URL(page.url()).pathname + "/confirm";
+    const published = await clickAndRespond(page, page.getByRole("button", { name: "Confirm and publish", exact: true }), publishPath, "POST");
+    assert.equal(published.status(), 303);
+    await page.waitForURL("**/app/knowledge/policy/**");
     const proof = (await owner.cookies()).find((cookie) => cookie.name === "d2c_csrf").value;
     const headers = { Origin: origin, "X-CSRF-Token": proof };
     const merchant = (method, path, data, extra) => owner.request[method](`${base}${path}`, { data, headers: { ...headers, ...extra } });

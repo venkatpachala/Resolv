@@ -67,7 +67,7 @@ class BrowserSecurity(BaseHTTPMiddleware):
                         proof=str(form.get('_csrf',''))
             # Development browser compatibility still rejects explicit cross-origin requests.
             browser_write = path in OWNER_BROWSER_WRITES or path == "/v1/desk/settings"
-            proof_required = production() or path == "/app/brand" or (browser_write and bool(origin or fetch_site))
+            proof_required = production() or (path == "/app/brand" or path.startswith("/app/knowledge/")) or (browser_write and bool(origin or fetch_site))
             if not valid_origin or (proof_required and not hmac.compare_digest(proof.encode(), csrf(token).encode())):
                 return JSONResponse({'detail':'CSRF validation failed','error':{'code':'CSRF_FAILED','message':'CSRF validation failed','retryable':False}},status_code=403)
         shopper=request.cookies.get('d2c_session')
