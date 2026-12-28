@@ -1,6 +1,8 @@
 # Section 3 — V3 knowledge management
 
-Local implementation on `feat/product-knowledge`, based on accepted Section 2 merge `d384213`. No push, merge, hosted schema change or deployment is authorized.
+Section 3 engineering audit on `feat/product-knowledge`, based on accepted Section 2 merge `d384213`. The owner authorized a normal PR publication and merge after qualification; production deployment and hosted database changes remain unauthorized.
+
+Current evidence: [final engineering audit](engineering-audit.md), [owner manual observations](manual-owner-evidence.md), [website security](website-import-security.md), [failure recovery](failure-recovery.md). The original checkpoint report below remains historical evidence.
 
 - [Scope and baseline](requirements.md)
 - [Functional inventory and source dispositions](functional-inventory.md)

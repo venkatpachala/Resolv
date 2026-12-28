@@ -69,3 +69,14 @@ await fetch('/v1/desk/knowledge/coverage').then(r => r.json())
 ```
 
 Mutating APIs require the session-bound CSRF header; use the actual UI forms for this manual review. Never paste owner cookies, API keys or OTPs into shared reports.
+
+
+## Final engineering-audit regression commands
+
+```bash
+TMPDIR=/dev/shm uv run --frozen --no-sync pytest -q --disable-warnings
+TMPDIR=/dev/shm uv run --frozen --no-sync pytest tests/api/test_batch3_knowledge.py tests/api/test_batch3_engineering_audit.py tests/platform/test_knowledge_fetch.py -q
+TMPDIR=/dev/shm uv run --frozen --no-sync python -m evaluation.check_section3_restart
+```
+
+`TMPDIR=/dev/shm` is optional on Linux/WSL and must be omitted on native Windows. The restart runner creates its own disposable database and starts two actual gateway processes; it never opens the developer database. Native Windows CI runs the scoped knowledge tests and this restart runner in addition to the existing shopper/authentication fixtures.

@@ -3,7 +3,7 @@
   "info": {
     "title": "D2C AI Support Agent",
     "version": "0.1.0",
-    "description": "Section 3 subset exported from the actual runtime OpenAPI. Complete application schema is available at /openapi.json. Native form fields and response semantics are detailed in api-contracts.md."
+    "description": "Section 3 subset exported from the actual audited runtime. Full application schema: /openapi.json. Native form fields: api-contracts.md."
   },
   "paths": {
     "/v1/knowledge/{document_id}/versions": {

@@ -26,3 +26,10 @@ New HTML forms accept URL-encoded or multipart content with a bounded Content-Le
 Version state adds `Draft` and `Cancelled` to existing `Active`, `Superseded`, `Failed`, `Deleted`; versioned consumers must recognize these additive states. Draft content is available only to its tenant's authenticated review/editor presentation. Status responses omit raw content. Errors: 403 CSRF/origin; 404 foreign/missing identity; 409 stale/cancelled publication; 413 body bound; 415 unsupported content type; 422 invalid/unreadable source; 429 persistent import rate limit (20/hour/tenant).
 
 Legacy `/app/knowledge/upload`, snapshot delete/reingest/sample actions remain available. The former listing presentation is reachable at `/app/knowledge/legacy`; normal Knowledge navigation serves V3. The legacy upload read is now bounded. No JSON compatibility route or historical migration is removed.
+
+
+## Engineering-audit outcome correction
+
+No-evidence policy replies now preserve `abstained=true` through canonical graph state, buffered HTTP responses and interaction metadata. `TestTurnResult` and `BufferedChatResponse` accept the additive `disposition=abstained` value. Clients that enumerate dispositions must accept it. This does not create a human handoff or change provider/financial authority. Existing successful answer, handoff, blocked and human-owned outcomes remain unchanged.
+
+PDF identity is determined by validated bytes rather than trusting extension or MIME. Actual PDF bytes with an advisory `.bin`/`.txt` filename can be accepted; non-PDF bytes labeled application/pdf are rejected. Filenames are normalized across slash styles, stripped of control characters and bounded. Password-protected, unreadable/image-only, empty, excessive-page/byte/text PDFs are rejected; no OCR is implemented. Website input is UTF-8/UTF-8 BOM HTML/plain text; compressed or invalid-UTF8 responses fail explicitly.

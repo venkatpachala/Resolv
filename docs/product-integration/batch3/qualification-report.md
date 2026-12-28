@@ -1,3 +1,5 @@
+> Historical owner-review checkpoint `468411f`. See [current engineering audit](engineering-audit.md) for the subsequent review, fixes, reruns and authorized publication.
+
 # Section 3 qualification and owner-review report
 
 **Status: PARTIAL for the complete feature brief; PASS for the implemented deterministic knowledge lifecycle.** This is a local owner-review checkpoint, not production or publication approval. Source remains on `feat/product-knowledge`. No push, merge or deployment was performed.

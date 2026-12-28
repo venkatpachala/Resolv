@@ -1,0 +1,105 @@
+{
+  "scope": "Ignored local synthetic audit evidence; no raw source contents published",
+  "files": [
+    {
+      "path": "artifacts/batch3/audit-baseline-pytest.log",
+      "sha256": "80a5a7a5c439c24de32b6d28ef1c1307504c72e0af4d2093b95155987d9f843e",
+      "bytes": 676
+    },
+    {
+      "path": "artifacts/batch3/audit-full-qualified.log",
+      "sha256": "2cb9ae2354c2c790a38c50ac394061200fc7bf26cd750a1aae5a432572e169df",
+      "bytes": 756
+    },
+    {
+      "path": "artifacts/batch3/audit-gate-qualified.log",
+      "sha256": "92651ef372b608d926f0c560740d08c39f17336dbf34d5dc782d6bf4355fd67c",
+      "bytes": 331
+    },
+    {
+      "path": "evaluation/reports/release_gate_20261228_103254.json",
+      "sha256": "8c9d3a344733f465f46f5e37a1ebf142fe28db863f557431df306aefe27b06ae",
+      "bytes": 5998
+    },
+    {
+      "path": "artifacts/batch3/audit-postgres-base.log",
+      "sha256": "b8afbc21d38f568545a47211723c375d77b1fb249835a51658c638dec2d5348e",
+      "bytes": 596
+    },
+    {
+      "path": "artifacts/batch3/audit-postgres-phase2.log",
+      "sha256": "19760c3ef826fb1bb95aac01b9dbd5e12306fad034f00370abda967843467f56",
+      "bytes": 6519
+    },
+    {
+      "path": "artifacts/batch3/audit-postgres-phase3.log",
+      "sha256": "db4614b8f3a208d1fda8ad4bb1731d048c74cf8d1f96801ced344bd60f8c996b",
+      "bytes": 5028
+    },
+    {
+      "path": "artifacts/batch3/audit-postgres-identity.log",
+      "sha256": "bcce542763f3fa0d6d890c6b51713c039f0fe7ab99c68216ff70fe2e5bc30394",
+      "bytes": 188
+    },
+    {
+      "path": "artifacts/batch3/audit-postgres-google.log",
+      "sha256": "dd0d7631a98df171abd583f3e3e10998a02c46a698015b76786604e1c49b2d7f",
+      "bytes": 184
+    },
+    {
+      "path": "artifacts/batch3/audit-postgres-onboarding.log",
+      "sha256": "fecab6fc374d808fb3e1bb7d9adb6d8a4580402fd793b0e8e00ab7d7d66567b4",
+      "bytes": 82
+    },
+    {
+      "path": "artifacts/batch3/audit-postgres-knowledge.json",
+      "sha256": "6cde2a45666d8a0471cd840cdcf0ecd952c03b4e98a43a2398673267c72d915b",
+      "bytes": 921
+    },
+    {
+      "path": "artifacts/batch3/audit-phase4b.log",
+      "sha256": "0c454253d40e23eb7a96e027580eb7cbcf7ce0142763333450c1e36e1e1105f4",
+      "bytes": 30521
+    },
+    {
+      "path": "artifacts/batch3/audit-restart.json",
+      "sha256": "4ef8cdc9d1daae6319e49f3f6da554bd5cc296082e3230cebf4d0fb7fa3fcafa",
+      "bytes": 388
+    },
+    {
+      "path": "artifacts/batch3/audit-browser.log",
+      "sha256": "e51c1e307b3780c0dbdecd50fa378bcdb46e90b591f93f03a7043633a1f8c0cc",
+      "bytes": 1056
+    },
+    {
+      "path": "artifacts/batch3/audit-shopper.log",
+      "sha256": "e89d591accd3eb6510c9c3512e546733de0b0a7780981054745161c858b6a08d",
+      "bytes": 125
+    },
+    {
+      "path": "artifacts/batch3/audit-python-deps.log",
+      "sha256": "2943c857bf156aaefc4bdc5b3650b51fbf3adf4c791525a7119d0c5fdc5d269c",
+      "bytes": 153
+    },
+    {
+      "path": "artifacts/batch3/audit-npm-deps.json",
+      "sha256": "f9a031af1fd5991a41d6dbf8c4fcafa5b596b094a7d17ad5dea052518cd16fb7",
+      "bytes": 358
+    },
+    {
+      "path": "artifacts/batch3/audit-lock.log",
+      "sha256": "e8d93064901b9d9ac00b089ba14453e18b0bba076d558aa40620df79c0e98258",
+      "bytes": 29
+    },
+    {
+      "path": "artifacts/batch3/audit-actionlint-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "artifacts/batch3/audit-staged-scan.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    }
+  ]
+}
