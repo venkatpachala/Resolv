@@ -26,7 +26,7 @@ def blank_pdf(pages=1, password=None):
     output=io.BytesIO();writer.write(output);return output.getvalue()
 
 
-@pytest.mark.parametrize('data',[b'',b'not a PDF',b'%PDF-corrupted',blank_pdf(),blank_pdf(0),blank_pdf(password='synthetic'),blank_pdf(password=''),blank_pdf(201),b'%PDF-'+b' '*MAX_PDF_BYTES])
+@pytest.mark.parametrize('data',[b'',b'not a PDF',b'%PDF-corrupted',blank_pdf(),blank_pdf(0),blank_pdf(password='synthetic'),blank_pdf(password=''),blank_pdf(201),b'%PDF-'+b' '*MAX_PDF_BYTES], ids=['empty','wrong-signature','corrupt','image-only','zero-pages','encrypted','empty-password-encrypted','over-200-pages','over-8mb'])
 def test_rejected_pdf_preserves_active_source_and_setup(data):
     client,tenant=merchant()
     with use_tenant(tenant):
@@ -40,7 +40,7 @@ def test_rejected_pdf_preserves_active_source_and_setup(data):
     assert client.get('/v1/desk/setup').json()['policies_available'] is True
 
 
-@pytest.mark.parametrize('text',['','   ','x'*100001,'null\x00content'])
+@pytest.mark.parametrize('text',['','   ','x'*100001,'null\x00content'], ids=['empty','whitespace','over-character-limit','null-character'])
 def test_text_bounds_are_service_enforced(text):
     _,tenant=merchant()
     with use_tenant(tenant),pytest.raises(ValueError):store_text(tenant,'Policy','other',text,draft=True)
