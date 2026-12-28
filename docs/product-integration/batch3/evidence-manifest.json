@@ -1,0 +1,142 @@
+{
+  "scope": "Local synthetic qualification evidence; raw files remain ignored, not release artifacts",
+  "baseline": "d3842136858bcac45450f13a0a3a3f02fa893e01",
+  "developer_database_sha256": "9f468844973cc94490233fd8d124b8211c3adde2fc3028134a0276a04820be7c",
+  "files": [
+    {
+      "path": "artifacts/batch3/pytest-final-qualified.log",
+      "bytes": 676,
+      "sha256": "622794592983fff71053e692c3e0f1b6d69edfb0050648bbd8e1aa6556791827"
+    },
+    {
+      "path": "artifacts/batch3/scoped-qualified.log",
+      "bytes": 113,
+      "sha256": "d483a6b55ef65a4b055952c3500e62f4eb14cad639ef8821c06fdbd67c51ca9c"
+    },
+    {
+      "path": "artifacts/batch3/undo-regression.log",
+      "bytes": 113,
+      "sha256": "cab29a43e0741cdc6164434a9eebbc2928e6110ab9633b878814d04b41cd34ba"
+    },
+    {
+      "path": "artifacts/batch3/release-gate-final.log",
+      "bytes": 331,
+      "sha256": "edc23c506ba2e40cf43bd60ed2bffc9c8ac3c156eb230bbf39f6de194c626af9"
+    },
+    {
+      "path": "evaluation/reports/release_gate_20261228_094253.json",
+      "bytes": 5998,
+      "sha256": "eb55e07aeba436274856e491dfdb2402d79a57ec43c860d89e528170edf812d8"
+    },
+    {
+      "path": "artifacts/batch3/postgres-base.log",
+      "bytes": 596,
+      "sha256": "b8afbc21d38f568545a47211723c375d77b1fb249835a51658c638dec2d5348e"
+    },
+    {
+      "path": "artifacts/batch3/postgres-phase2.log",
+      "bytes": 6519,
+      "sha256": "e28ceeb2afe3f6670411c1cc011f27b9b9f90dd776e688cb60d4e0472d1d94ba"
+    },
+    {
+      "path": "artifacts/batch3/postgres-phase3.log",
+      "bytes": 5030,
+      "sha256": "b81ba2d22f05ebbcc2cfe582c41610004c6b8957ab6eb967a5a52180f88cfa21"
+    },
+    {
+      "path": "artifacts/batch3/postgres-security.json",
+      "bytes": 1871,
+      "sha256": "a029369711158e810b36118d2064d8f94cfbb9a8fadea5e3c0f7ec07b2dcfc28"
+    },
+    {
+      "path": "artifacts/batch3/postgres-batch1b.log",
+      "bytes": 188,
+      "sha256": "bcce542763f3fa0d6d890c6b51713c039f0fe7ab99c68216ff70fe2e5bc30394"
+    },
+    {
+      "path": "artifacts/batch3/postgres-google-qualified.log",
+      "bytes": 184,
+      "sha256": "dd0d7631a98df171abd583f3e3e10998a02c46a698015b76786604e1c49b2d7f"
+    },
+    {
+      "path": "artifacts/batch3/postgres-batch2.log",
+      "bytes": 82,
+      "sha256": "fecab6fc374d808fb3e1bb7d9adb6d8a4580402fd793b0e8e00ab7d7d66567b4"
+    },
+    {
+      "path": "artifacts/batch3/postgres-knowledge-final.json",
+      "bytes": 696,
+      "sha256": "59fe174f6737d18caec5c0bf5288fb9c6234ef4622ab0f81b5e28b590ff73fb1"
+    },
+    {
+      "path": "artifacts/batch3/postgres-knowledge-final.log",
+      "bytes": 696,
+      "sha256": "59fe174f6737d18caec5c0bf5288fb9c6234ef4622ab0f81b5e28b590ff73fb1"
+    },
+    {
+      "path": "artifacts/batch3/phase4b.log",
+      "bytes": 30521,
+      "sha256": "6b9db39440e07b72c0a05866f0ad4e03886b14c9c19bcd7d16ecf0f7254b7275"
+    },
+    {
+      "path": "artifacts/batch3/shopper.log",
+      "bytes": 125,
+      "sha256": "e89d591accd3eb6510c9c3512e546733de0b0a7780981054745161c858b6a08d"
+    },
+    {
+      "path": "artifacts/batch3/browser-owner-review.log",
+      "bytes": 1055,
+      "sha256": "07c61eafae5654056a90b0752630f036dd7c49fec75a64a46e3bd3684cd0f75e"
+    },
+    {
+      "path": "artifacts/batch3/browser-owner-review/knowledge-network.json",
+      "bytes": 62667,
+      "sha256": "3a45a22751d7b421ac5cc68c324a000da9ebbaf9eb292221c7dd5b8b7182a3af"
+    },
+    {
+      "path": "artifacts/batch3/browser-owner-review/knowledge-mobile.png",
+      "bytes": 55102,
+      "sha256": "9c58a608f03cd48b99541a3a923efe0ef5a01e06b3e4aa077bd39b736116063f"
+    },
+    {
+      "path": "artifacts/batch3/python-audit.log",
+      "bytes": 31,
+      "sha256": "15950a68a7ed99c59779717acefdceb3f69cfd31bde67d2c954f2a3cea4d7955"
+    },
+    {
+      "path": "artifacts/batch3/npm-audit.json",
+      "bytes": 358,
+      "sha256": "f9a031af1fd5991a41d6dbf8c4fcafa5b596b094a7d17ad5dea052518cd16fb7"
+    },
+    {
+      "path": "artifacts/batch3/lock-check.log",
+      "bytes": 30,
+      "sha256": "f4d69210b2739de1a109c24cd8fa26bd5461ca92da493ad8d96d221d4cbf6d8f"
+    },
+    {
+      "path": "artifacts/batch3/actionlint-qualified.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "artifacts/batch3/staged-secret-scan.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "artifacts/batch3/undo-secret-scan.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "artifacts/batch3/range-secret-scan.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "artifacts/batch3/qualification-staged-scan.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    }
+  ]
+}

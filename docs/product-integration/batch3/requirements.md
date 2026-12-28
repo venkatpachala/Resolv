@@ -11,3 +11,9 @@ Preserve Pritam's page shells and controls where qualified. Unavailable semantic
 Source commits reviewed by changed-path inventory: `501b118` (collection), `93a5501` (extraction), `7f76629` (parallel publication), `40281ab` (review lifecycle), `4d275ef` (screens), `cfcc64d` (canonical registration bridge). Retain presentation; replace parallel storage/authentication with canonical services. No change to financial authority, provider execution or activation prerequisites.
 
 All new changes remain local for owner review. No push, merge or deployment is authorized.
+
+## Resumption and preservation
+
+Execution was interrupted during qualification. Completed reports were inspected before restarting anything. The successful 554-test run was retained; an empty release-gate report and empty Google log were not counted as successes. No matching processes/listeners remained. A stale postmaster lock whose PID was not a PostgreSQL process was moved to ignored local evidence before recovering the existing disposable cluster. Empty interrupted fixture-state files were retained, and fresh unique IPC paths were used.
+
+Low Windows host space was checked throughout. Final qualification used RAM-backed temporary SQLite/Chromium storage where applicable. No model export, environment reinstall or historical artifact cleanup was performed. The owner subsequently confirmed freeing host space. The original developer database hash remained unchanged.
