@@ -1060,6 +1060,7 @@ async def _execute_chat(raw_request):
             "usage": model_usage.snapshot(),
             "response": response_text,
             "confidence": result.get("confidence", 0.0),
+            "abstained": bool(result.get("abstained", False)),
             "citations": citations,
             "escalated": escalated,
             "blocked": blocked,
@@ -1113,6 +1114,7 @@ async def _execute_chat(raw_request):
                 metadata={
                     **test_metadata,
                     "retrieval_evidence": result.get("prefetched_docs") or [],
+                    "abstained": bool(result.get("abstained", False)),
                     "tools_mode": os.getenv("TOOLS_MODE", "mock"),
                     "model_usage": model_usage.snapshot(),
                     "verification_passed": result.get("verification_passed", True),

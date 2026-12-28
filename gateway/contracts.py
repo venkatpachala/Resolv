@@ -231,7 +231,7 @@ class TestTurnResult(BaseModel):
     response: str
     case_id: str | None = None
     answer_delivery: Literal["buffered"]
-    disposition: Literal["human_owned", "handoff", "blocked", "answered"]
+    disposition: Literal["human_owned", "handoff", "blocked", "answered", "abstained"]
 
 
 class EvidenceList(StrictDTO):
@@ -296,7 +296,7 @@ class BufferedChatResponse(BaseModel):
     session_id: str | None = None
     request_id: str | None = None
     answer_delivery: Literal['buffered'] = 'buffered'
-    disposition: Literal['human_owned','handoff','blocked','answered']
+    disposition: Literal['human_owned','handoff','blocked','answered','abstained']
 
 
 class InboxItem(BaseModel):
