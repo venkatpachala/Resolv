@@ -143,7 +143,7 @@ def store_pdf(
     )
     with session_factory() as db:
         if draft:
-            existing = _draft_lock(db, tenant_id, hashlib.sha256(data).hexdigest(), document_id, expected_revision)
+            existing = _draft_lock(db, tenant_id, hashlib.sha256(data).hexdigest(), document_id, expected_revision, source_url=source_url, title=safe_name, source_type="pdf")
             if existing:
                 return existing
         content = KnowledgeContentRow(id=snapshot_id, tenant_id=tenant_id, pdf=data,
@@ -260,7 +260,7 @@ def store_text(tenant_id: str, title: str, category: str, text: str, *, session_
         page_count=0, status="draft" if draft else "ingested")
     with session_factory() as db:
         if draft:
-            existing = _draft_lock(db, tenant_id, hashlib.sha256(text.encode()).hexdigest(), document_id, expected_revision)
+            existing = _draft_lock(db, tenant_id, hashlib.sha256(text.encode()).hexdigest(), document_id, expected_revision, source_url=source_url, title=title, category=category)
             if existing:
                 return existing
         db.add(row)
@@ -272,7 +272,7 @@ def store_text(tenant_id: str, title: str, category: str, text: str, *, session_
             _draft_metadata(content.chunks_json, expected_revision, source_url)
         db.add(content)
         from controlplane.knowledge_versions import register
-        doc = register(db, row, content, document_id, expected_revision, source_type="text")
+        doc = register(db, row, content, document_id, expected_revision, source_type="website" if source_url else "text")
         db.commit()
         db.refresh(row)
         return {**_view(row), "document_id": doc.id}
@@ -284,9 +284,10 @@ def _draft_metadata(chunks, expected_revision, source_url):
     if source_url:
         for chunk in chunks:
             chunk["metadata"]["source_url"] = source_url
+            chunk["metadata"]["source_type"] = "website"
 
 
-def _draft_lock(db, tenant, digest, document_id, expected_revision):
+def _draft_lock(db, tenant, digest, document_id, expected_revision, *, source_url=None, title=None, source_type="text", category=None):
     from controlplane.profile import lock_config
     from controlplane.knowledge_versions import document, VersionConflict
     from db.models import KnowledgeVersionRow, KnowledgeDocumentRow
@@ -303,6 +304,11 @@ def _draft_lock(db, tenant, digest, document_id, expected_revision):
         KnowledgeSnapshotRow.status.in_(["draft", "ingested"]))).all()
     for snapshot, version, content in rows:
         doc = db.get(KnowledgeDocumentRow, version.document_id)
+        metadata = content.chunks_json[0].get("metadata", {})
+        if (snapshot.filename != title or version.source_type != ("website" if source_url else source_type)
+                or metadata.get("source_url") != source_url
+                or (category is not None and metadata.get("category") != category)):
+            continue
         if snapshot.status == "ingested" and (doc.deleted or doc.active_version_id != snapshot.id):
             continue
         if (not document_id or version.document_id == document_id) and content.chunks_json[0].get("publication_revision") == expected_revision:

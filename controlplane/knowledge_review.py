@@ -74,3 +74,20 @@ def inventory(tenant):
         docs = db.scalars(select(KnowledgeDocumentRow).where(KnowledgeDocumentRow.tenant_id == tenant)
                           .order_by(KnowledgeDocumentRow.created_at.desc())).all()
         return [view(db, doc) for doc in docs]
+
+
+def coverage(tenant):
+    """Owner-selected source tags, not a semantic answer-coverage score."""
+    topics = {key: 0 for key in ('returns', 'refunds', 'shipping', 'cancellation', 'exchange', 'other')}
+    with SessionLocal() as db:
+        contents = db.scalars(select(KnowledgeContentRow).join(KnowledgeDocumentRow,
+            KnowledgeDocumentRow.active_version_id == KnowledgeContentRow.id).join(KnowledgeSnapshotRow,
+            KnowledgeSnapshotRow.id == KnowledgeContentRow.id).where(
+            KnowledgeContentRow.tenant_id == tenant, KnowledgeDocumentRow.tenant_id == tenant,
+            KnowledgeDocumentRow.deleted.is_(False), KnowledgeSnapshotRow.tenant_id == tenant,
+            KnowledgeSnapshotRow.status == 'ingested')).all()
+        for content in contents:
+            category = content.chunks_json[0].get('metadata', {}).get('category', 'other') if content.chunks_json else 'other'
+            topics[category if category in topics else 'other'] += 1
+    return {'basis': 'owner_selected_source_tags', 'semantic_status': 'not_evaluated',
+            'published_sources': sum(topics.values()), 'topics': topics}

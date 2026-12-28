@@ -273,7 +273,7 @@ class SetupProgressInput(StrictDTO):
 
 class DocumentVersion(StrictDTO):
     version_id: str
-    source_type: Literal['pdf', 'text', 'unknown']
+    source_type: Literal['pdf', 'text', 'website', 'unknown']
     content_digest: str | None
     created_at: str
     state: Literal['Active', 'Superseded', 'Failed', 'Deleted', 'Draft', 'Cancelled']

@@ -8,7 +8,7 @@ import socket
 import ssl
 import time
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Timer
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, urljoin, urlunsplit
 
@@ -46,7 +46,14 @@ def target(url, timeout=MAX_SECONDS):
         addresses = _resolve(host, timeout)
     except OSError:
         raise ValueError("Policy host could not be resolved") from None
-    if not addresses or any(not ipaddress.ip_address(item[4][0]).is_global for item in addresses):
+    def public(value):
+        ip = ipaddress.ip_address(value)
+        translations = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"))
+        return (ip.is_global and not ip.is_multicast and not ip.is_reserved
+                and not getattr(ip, "ipv4_mapped", None) and not getattr(ip, "sixtofour", None)
+                and not getattr(ip, "teredo", None)
+                and not any(ip.version == network.version and ip in network for network in translations))
+    if not addresses or any(not public(item[4][0]) for item in addresses):
         raise ValueError("Private, reserved and local policy hosts are blocked")
     netloc = "[" + host + "]" if ":" in host else host
     return urlunsplit(("https", netloc, parsed.path or "/", parsed.query, "")), host, addresses[0]
@@ -77,11 +84,23 @@ def _request(host, address, path, deadline):
     family, socktype, proto, _, sockaddr = address
     connection = http.client.HTTPSConnection(host, timeout=max(0.1, deadline-time.monotonic()), context=ssl.create_default_context())
     raw = socket.socket(family, socktype, proto)
+    sockets = [raw]
+    response = None
+    def abort():
+        try:
+            sockets[0].shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        sockets[0].close()
+    timer = Timer(max(0.1, deadline-time.monotonic()), abort)
+    timer.daemon = True
+    timer.start()
     try:
         raw.settimeout(max(0.1, deadline-time.monotonic()))
         raw.connect(sockaddr)  # Pinned validated address; TLS still checks original host/SNI.
         raw.settimeout(max(0.1, deadline-time.monotonic()))
         transport = connection._context.wrap_socket(raw, server_hostname=host)
+        sockets[0] = transport
         connection.sock = transport
         transport.settimeout(max(0.1, deadline-time.monotonic()))
         connection.request("GET", path, headers={"Accept": "text/html,text/plain", "Accept-Encoding": "identity", "User-Agent": "Resolv-Policy-Import/1"})
@@ -110,7 +129,11 @@ def _request(host, address, path, deadline):
             raise ValueError("Policy page exceeds 1 MB")
         return response.status, headers, bytes(body)
     finally:
+        timer.cancel()
+        if response is not None:
+            response.close()
         connection.close()
+        sockets[0].close()
         raw.close()
 
 
