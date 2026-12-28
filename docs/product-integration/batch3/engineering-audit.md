@@ -24,8 +24,8 @@ The source review also confirmed that conflict adjudication is not implemented, 
 | Workstream | Status | Actual result |
 |---|---|---|
 | Starting checkpoint reproduction | PASS | 558 tests passed before changes |
-| Complete Python regression | PASS | **590 passed**, 9359 deprecation warnings, 30.65 seconds |
-| Release gate | PASS | **526 tests passed**, all **10** scenarios, **0** unauthorized side effects |
+| Complete Python regression | PASS | **594 passed**, 9477 deprecation warnings, 30.46 seconds |
+| Release gate | PASS | **530 tests passed**, all **10** scenarios, **0** unauthorized side effects |
 | Fresh migrations and restricted base RLS | PASS | New isolated native PostgreSQL 18 database/cluster in temporary RAM-backed storage; runtime is non-superuser/non-BYPASSRLS |
 | Section 1/2 PostgreSQL regressions | PASS | Phase 2, Phase 3, OTP, Google offline identity and onboarding checks rerun |
 | Section 3 PostgreSQL | PASS | **9** check groups; separate spawned processes; publication/import/edit/restore-delete races, rollback, isolation, unrelated-document preservation and Test invalidation |
@@ -71,3 +71,16 @@ The documentation checkpoint adds current owner evidence, audit matrix, website/
 No OCR, semantic conflict detector, automatic extraction/curation, crawler, live vector-service atomicity, parser sandbox or production latency target is claimed. Conflicting published policies can both be retrieval candidates under the current contract; owners must adjudicate them. Deletion excludes subsequent reads, while a read already materialized before deletion may finish with its original source. No Section 4 work has begun.
 
 Use [developer setup](developer-setup.md), [manual checklist](manual-acceptance-checklist.md), [manual evidence](manual-owner-evidence.md), [audit summary](engineering-audit-summary.json) and [local evidence checksums](engineering-audit-evidence.json).
+
+## PR #27 review and native Windows CI remediation
+
+The initial hosted Windows jobs both failed with `ValueError: the environment variable is longer than 32767 characters` while pytest assigned `PYTEST_CURRENT_TEST`. Default parameter IDs included the full oversized PDF/text fixtures. Commit `c7be53d` supplies short descriptive IDs for those cases while retaining the same oversized bytes/text and assertions. Collection verifies all 19 engineering-audit test IDs are at most 121 characters. Linux success was not treated as native Windows success; hosted reruns remain required.
+
+Two valid review findings are corrected in `6a9573c`:
+
+- Text edits now inherit the active source category. A shipping-policy edit remains Shipping after draft confirmation rather than moving into Other. The test verifies unchanged category counts before and after publication.
+- Native form parsers now accommodate the maximum UTF-8 representation of 100000 codepoints. Multipart fields allow 400000 bytes; URL-encoded fields allow percent-encoding overhead. The same bounds apply during native CSRF parsing and route parsing. The overall request limit, file limit and service-level 100000-character check remain enforced. Regressions cover 60000 Japanese characters, 100000 four-byte characters, URL-encoded edits and rejection of 100001 characters.
+
+Logs for the two Windows jobs were read using the GitHub API after the PR log tool reported it could not reach GitHub. The relevant failure was confirmed in each job; redundant transfer of the enormous auto-generated parameter-ID output was stopped. Raw logs remain ignored local evidence.
+
+Follow-up local qualification after the review fixes: 594 full-suite tests and 530 release-gate tests passed; all ten scenarios passed with zero unauthorized side effects. Native Windows remains pending the updated hosted run.

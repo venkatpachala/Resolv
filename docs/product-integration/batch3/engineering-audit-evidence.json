@@ -100,6 +100,46 @@
       "path": "artifacts/batch3/audit-staged-scan.json",
       "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
       "bytes": 3
+    },
+    {
+      "path": "artifacts/batch3/pr27-review-regressions.log",
+      "bytes": 115,
+      "sha256": "e0c6ef333ee0df4222ebdf6a7d4d23e52ab718ceb0ef7735a786905cc058d7de"
+    },
+    {
+      "path": "artifacts/batch3/pr27-full-regression.log",
+      "bytes": 756,
+      "sha256": "d2f1872d489bfacc8936edab2213d1b493b9aecafc31f1227eeb3c1e7018c639"
+    },
+    {
+      "path": "artifacts/batch3/pr27-review-gate.log",
+      "bytes": 331,
+      "sha256": "b9f7067ec00ca2a7cc05d45de1a43920981b9a64b3c95217e0a1838e03c1dbe2"
+    },
+    {
+      "path": "evaluation/reports/release_gate_20261228_104652.json",
+      "bytes": 5998,
+      "sha256": "e75709fefc8759a89dabf8cd081486c14063f37cdc34181e9950aaaa1f9ba48c"
+    },
+    {
+      "path": "artifacts/batch3/pr27-windows-nodeids.log",
+      "bytes": 4396,
+      "sha256": "b8083583bd896d89542cdfb8d177c5511973e438a67d3e74842504a93f3f8c15"
+    },
+    {
+      "path": "artifacts/batch3/ci-windows-integration-summary.log",
+      "bytes": 102,
+      "sha256": "d3c8ddecc3b81470f5b984d0fdf63fcac3472b80baabf927e79dca2aac55b184"
+    },
+    {
+      "path": "artifacts/batch3/pr27-review-scan.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "artifacts/batch3/pr27-actionlint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ]
 }
