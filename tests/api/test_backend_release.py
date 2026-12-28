@@ -162,10 +162,12 @@ def test_text_activation_usage_and_order_intake(brand):
         from rag.managed import TenantRetriever
         assert TenantRetriever().retrieve('returns unused packaging', metadata_filter={'tenant_id': tenant})
         assert c.post('/v1/desk/activation', headers=headers, json={'enabled': True}).status_code == 409
+        from controlplane.knowledge import knowledge_signature
         from controlplane.provenance import test_conversation
         with test_conversation(), SessionLocal() as db:
             db.add(InteractionRow(interaction_id=uuid.uuid4().hex, conversation_id=uuid.uuid4().hex,
-                tenant_id=tenant, customer_id='test-setup', response='deterministic Test answer'))
+                tenant_id=tenant, customer_id='test-setup', response='deterministic Test answer',
+                metadata_json={'merchant_test_knowledge_signature': knowledge_signature(db, tenant)}))
             db.commit()
         assert c.put('/v1/desk/setup', headers=headers, json={'accept_test': True, 'skip_installation': True}).json()['completed']
         assert c.post('/v1/desk/activation', headers=headers, json={'enabled': True}).json()['financial_actions_enabled'] is False

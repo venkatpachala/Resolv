@@ -561,10 +561,13 @@ async def _execute_chat(raw_request):
         reset_scope(scope_token)
         ACTIVE_REQUESTS.dec()
         return JSONResponse(status_code=403, content={"detail": "test session requires merchant test API"})
+    from controlplane.knowledge import knowledge_signature
     from controlplane.profile import profile
     from db.session import SessionLocal as ProfileSession
     with ProfileSession() as profile_db:
         config, _ = profile(profile_db, customer_session.tenant_id)
+        test_signature = (knowledge_signature(profile_db, customer_session.tenant_id)
+                          if current_provenance() == "TEST" else None)
     if config.get("policy_assistant_active") is False and current_provenance() != "TEST":
         reset_scope(scope_token)
         ACTIVE_REQUESTS.dec()
@@ -1078,6 +1081,11 @@ async def _execute_chat(raw_request):
         }
 
         try:
+            test_metadata = {}
+            if test_signature is not None:
+                with ProfileSession() as profile_db:
+                    if test_signature == knowledge_signature(profile_db, customer_session.tenant_id):
+                        test_metadata["merchant_test_knowledge_signature"] = test_signature
             interaction_service.log_chat_turn(
                 conversation_id=session.session_id,
                 case_id=case.case_id,
@@ -1101,6 +1109,7 @@ async def _execute_chat(raw_request):
                 status=status,
                 request_id=request_id,
                 metadata={
+                    **test_metadata,
                     "retrieval_evidence": result.get("prefetched_docs") or [],
                     "tools_mode": os.getenv("TOOLS_MODE", "mock"),
                     "model_usage": model_usage.snapshot(),

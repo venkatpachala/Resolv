@@ -97,7 +97,12 @@ def lock_config(db, tenant):
 
 
 def _missing_required(values):
-    return [key for key in _REQUIRED_FIELDS if not values.get(key)]
+    required = {key: values.get(key) or "" for key in _REQUIRED_FIELDS}
+    try:
+        validated = BrandSettingsUpdate.model_validate(required)
+    except ValidationError as exc:
+        return [error["loc"][0] for error in exc.errors()]
+    return [key for key in _REQUIRED_FIELDS if not getattr(validated, key)]
 
 
 def save_settings(db, tenant, body: BrandSettingsUpdate, *, require_complete=False):

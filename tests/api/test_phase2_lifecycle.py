@@ -87,9 +87,11 @@ def test_setup_acceptance_skip_and_knowledge_change_invalidates(brand):
         c.put('/v1/desk/settings',headers=headers,json={'brand_name':'Versioned Brand','website_url':'shop.example','support_email':'help@shop.example'})
         one=store_text(tenant,'Returns','returns','1. Returns require original packaging and a receipt within thirty days.')
         assert c.put('/v1/desk/setup',headers=headers,json={'accept_test':True}).status_code==409
+        from controlplane.knowledge import knowledge_signature
         from controlplane.provenance import test_conversation
         with test_conversation(),SessionLocal() as db:
-            db.add(InteractionRow(interaction_id=uuid.uuid4().hex,conversation_id=uuid.uuid4().hex,tenant_id=tenant,customer_id='test',response='Test answer'))
+            db.add(InteractionRow(interaction_id=uuid.uuid4().hex,conversation_id=uuid.uuid4().hex,tenant_id=tenant,customer_id='test',response='Test answer',
+                metadata_json={'merchant_test_knowledge_signature': knowledge_signature(db, tenant)}))
             db.commit()
         setup=c.put('/v1/desk/setup',headers=headers,json={'accept_test':True,'skip_installation':True})
         assert setup.status_code==200 and setup.json()['completed']
@@ -98,4 +100,5 @@ def test_setup_acceptance_skip_and_knowledge_change_invalidates(brand):
         assert c.get('/v1/desk/setup',headers=headers).json()['policy_active']
         store_text(tenant,'Refunds','refunds','1. Refunds are processed within fourteen business days after approval.')
         assert not c.get('/v1/desk/setup',headers=headers).json()['test_accepted']
+        assert c.put('/v1/desk/setup',headers=headers,json={'accept_test':True}).status_code==409
         assert c.put('/v1/desk/setup',headers=headers,json={'installation_state':'verified'}).status_code==422

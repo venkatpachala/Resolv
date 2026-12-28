@@ -168,17 +168,25 @@ def save_setup(body: SetupProgressInput, request: Request):
         if body.accept_test:
             if not state.profile_saved or not state.policies_available:
                 raise HTTPException(409, 'profile and knowledge required before Test acceptance')
-            tested = db.execute(select(InteractionRow.interaction_id).where(InteractionRow.tenant_id == principal.tenant_id,
-                InteractionRow.provenance == 'TEST').limit(1)).scalar_one_or_none()
-            if tested is None:
-                raise HTTPException(409, 'complete a merchant Test conversation before accepting')
+            from controlplane.knowledge import knowledge_signature
+            signature = knowledge_signature(db, principal.tenant_id)
+            if not signature:
+                raise HTTPException(409, "active knowledge required before Test acceptance")
+            tested = db.scalar(select(InteractionRow.interaction_id).where(
+                InteractionRow.tenant_id == principal.tenant_id,
+                InteractionRow.provenance == "TEST",
+                InteractionRow.metadata_json["merchant_test_knowledge_signature"].as_string() == signature,
+            ).limit(1))
+            existing = (row.config_json or {}).get("setup_progress") or {}
+            already_accepted = existing.get("test_accepted") and existing.get("accepted_knowledge_signature") == signature
+            if tested is None and not already_accepted:
+                raise HTTPException(409, "complete a merchant Test conversation against the active knowledge before accepting")
         if body.skip_installation and not (state.profile_saved and state.policies_available and (state.test_accepted or body.accept_test)):
             raise HTTPException(409, "complete profile, knowledge and merchant Test acceptance before skipping installation")
         config = dict(row.config_json or {})
         progress = dict(config.get('setup_progress') or {})
         if body.accept_test:
-            from controlplane.knowledge import knowledge_signature
-            progress['accepted_knowledge_signature'] = knowledge_signature(db, principal.tenant_id)
+            progress['accepted_knowledge_signature'] = signature
             progress['test_accepted'] = True
             progress['accepted_at'] = datetime.utcnow().isoformat() + 'Z'
             progress['accepted_by'] = principal.key_id
