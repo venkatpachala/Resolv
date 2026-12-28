@@ -276,7 +276,7 @@ class DocumentVersion(StrictDTO):
     source_type: Literal['pdf', 'text', 'unknown']
     content_digest: str | None
     created_at: str
-    state: Literal['Active', 'Superseded', 'Failed', 'Deleted']
+    state: Literal['Active', 'Superseded', 'Failed', 'Deleted', 'Draft', 'Cancelled']
     failure_reason: str | None
 
 

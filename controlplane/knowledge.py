@@ -82,7 +82,7 @@ def store_pdf(
     data: bytes,
     *,
     session_factory=SessionLocal,
-    document_id=None, expected_revision=None,
+    document_id=None, expected_revision=None, draft=False, source_url=None,
 ) -> Dict[str, Any]:
     if not uploads_allowed(tenant_id):
         raise PermissionError("uploads are limited to tenant zepto until namespace isolation is proven")
@@ -93,14 +93,20 @@ def store_pdf(
     if not data.lstrip().startswith(b"%PDF-"):
         raise ValueError("file must be a PDF")
     snapshot_id = "snap_" + uuid.uuid4().hex[:12]
-    safe_name = Path(filename or "upload.pdf").name
+    safe_name = Path(filename or "upload.pdf").name[:128]
     try:
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(data))
         if len(reader.pages) > 200:
             raise ValueError("PDF exceeds the 200 page limit")
-        pages = [Document(page_content=page.extract_text() or "", metadata={"page": i + 1})
-                 for i, page in enumerate(reader.pages)]
+        pages = []
+        total_characters = 0
+        for i, page in enumerate(reader.pages):
+            text = page.extract_text() or ""
+            total_characters += len(text)
+            if total_characters > 1000000:
+                raise ValueError("PDF exceeds the extracted text limit")
+            pages.append(Document(page_content=text, metadata={"page": i + 1}))
         page_count = len(pages)
         raw = create_policy_chunks(pages)
         chunks = normalize_chunks(
@@ -115,13 +121,13 @@ def store_pdf(
         serialized = [{"page_content": doc.page_content, "metadata": doc.metadata} for doc in chunks]
         if len(serialized) > 5000:
             raise ValueError("PDF exceeds the chunk limit")
-        if __import__("os").getenv("KNOWLEDGE_EMBEDDINGS", "none") == "openai":
+        if not draft and __import__("os").getenv("KNOWLEDGE_EMBEDDINGS", "none") == "openai":
             from langchain_openai import OpenAIEmbeddings
             embeddings = OpenAIEmbeddings(model="text-embedding-3-small", request_timeout=30, max_retries=1)
             vectors = embeddings.embed_documents([item["page_content"] for item in serialized])
             for item, vector in zip(serialized, vectors):
                 item["embedding"] = vector
-        status = "ingested"
+        status = "draft" if draft else "ingested"
         error = None
     except Exception as exc:
         page_count = 0
@@ -136,9 +142,15 @@ def store_pdf(
         error=error,
     )
     with session_factory() as db:
+        if draft:
+            existing = _draft_lock(db, tenant_id, hashlib.sha256(data).hexdigest(), document_id, expected_revision)
+            if existing:
+                return existing
         content = KnowledgeContentRow(id=snapshot_id, tenant_id=tenant_id, pdf=data,
-            chunks_json=serialized, sha256=hashlib.sha256(data).hexdigest()) if status == "ingested" else None
+            chunks_json=serialized, sha256=hashlib.sha256(data).hexdigest()) if status in {"ingested", "draft"} else None
         if content is not None:
+            if draft:
+                _draft_metadata(content.chunks_json, expected_revision, source_url)
             db.add(content)
         db.add(row)
         from controlplane.knowledge_versions import register
@@ -229,8 +241,10 @@ def _view(row: KnowledgeSnapshotRow) -> Dict[str, Any]:
     }
 
 
-def store_text(tenant_id: str, title: str, category: str, text: str, *, session_factory=SessionLocal, document_id=None, expected_revision=None):
+def store_text(tenant_id: str, title: str, category: str, text: str, *, session_factory=SessionLocal, document_id=None, expected_revision=None, draft=False, source_url=None):
     """Same chunker, normalizer, tenant metadata and durable corpus as PDF input."""
+    if not title.strip() or len(title) > 128 or not text.strip() or len(text) > 100000:
+        raise ValueError("Policy needs a title (1–128 characters) and text (1–100000 characters)")
     snapshot_id = "snap_" + uuid.uuid4().hex[:12]
     chunks = normalize_chunks(create_policy_chunks([Document(page_content=text,
         metadata={"source_type": "text", "category": category})]),
@@ -243,15 +257,54 @@ def store_text(tenant_id: str, title: str, category: str, text: str, *, session_
     if len(chunks) > 5000:
         raise ValueError("Policy exceeds the chunk limit")
     row = KnowledgeSnapshotRow(id=snapshot_id, tenant_id=tenant_id, filename=title,
-        page_count=0, status="ingested")
+        page_count=0, status="draft" if draft else "ingested")
     with session_factory() as db:
+        if draft:
+            existing = _draft_lock(db, tenant_id, hashlib.sha256(text.encode()).hexdigest(), document_id, expected_revision)
+            if existing:
+                return existing
         db.add(row)
         content = KnowledgeContentRow(id=snapshot_id, tenant_id=tenant_id, pdf=b"",
             chunks_json=[{"page_content": c.page_content, "metadata": c.metadata} for c in chunks],
             sha256=hashlib.sha256(text.encode()).hexdigest())
+        content.chunks_json[0]["source_text"] = text
+        if draft:
+            _draft_metadata(content.chunks_json, expected_revision, source_url)
         db.add(content)
         from controlplane.knowledge_versions import register
         doc = register(db, row, content, document_id, expected_revision, source_type="text")
         db.commit()
         db.refresh(row)
         return {**_view(row), "document_id": doc.id}
+
+
+def _draft_metadata(chunks, expected_revision, source_url):
+    # Immutable review context: confirmation must use the revision read at import.
+    chunks[0]["publication_revision"] = expected_revision
+    if source_url:
+        for chunk in chunks:
+            chunk["metadata"]["source_url"] = source_url
+
+
+def _draft_lock(db, tenant, digest, document_id, expected_revision):
+    from controlplane.profile import lock_config
+    from controlplane.knowledge_versions import document, VersionConflict
+    from db.models import KnowledgeVersionRow, KnowledgeDocumentRow
+    lock_config(db, tenant)  # Serialize repeated imports across processes without new schema.
+    if document_id:
+        doc = document(db, tenant, document_id)
+        if doc.revision != expected_revision:
+            raise VersionConflict("document changed; refresh before replacing")
+    rows = db.execute(select(KnowledgeSnapshotRow, KnowledgeVersionRow, KnowledgeContentRow).join(
+        KnowledgeVersionRow, KnowledgeVersionRow.id == KnowledgeSnapshotRow.id).join(
+        KnowledgeContentRow, KnowledgeContentRow.id == KnowledgeSnapshotRow.id).where(
+        KnowledgeSnapshotRow.tenant_id == tenant, KnowledgeContentRow.tenant_id == tenant,
+        KnowledgeVersionRow.tenant_id == tenant, KnowledgeContentRow.sha256 == digest,
+        KnowledgeSnapshotRow.status.in_(["draft", "ingested"]))).all()
+    for snapshot, version, content in rows:
+        doc = db.get(KnowledgeDocumentRow, version.document_id)
+        if snapshot.status == "ingested" and (doc.deleted or doc.active_version_id != snapshot.id):
+            continue
+        if (not document_id or version.document_id == document_id) and content.chunks_json[0].get("publication_revision") == expected_revision:
+            return {**_view(snapshot), "document_id": version.document_id}
+    return None
