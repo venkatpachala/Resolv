@@ -1,0 +1,2205 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "D2C AI Support Agent",
+    "version": "0.1.0",
+    "description": "Section 3 subset exported from the actual audited runtime. Full application schema: /openapi.json. Native form fields: api-contracts.md."
+  },
+  "paths": {
+    "/v1/knowledge/{document_id}/versions": {
+      "get": {
+        "tags": [
+          "knowledge-versions"
+        ],
+        "summary": "Versions",
+        "operationId": "versions_v1_knowledge__document_id__versions_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionedDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/{document_id}/active": {
+      "get": {
+        "tags": [
+          "knowledge-versions"
+        ],
+        "summary": "Active",
+        "operationId": "active_v1_knowledge__document_id__active_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionedDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/{document_id}/text": {
+      "put": {
+        "tags": [
+          "knowledge-versions"
+        ],
+        "summary": "Replace Text",
+        "operationId": "replace_text_v1_knowledge__document_id__text_put",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionedDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/{document_id}/pdf": {
+      "put": {
+        "tags": [
+          "knowledge-versions"
+        ],
+        "summary": "Replace Pdf",
+        "operationId": "replace_pdf_v1_knowledge__document_id__pdf_put",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_replace_pdf_v1_knowledge__document_id__pdf_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionedDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/{document_id}/restore": {
+      "post": {
+        "tags": [
+          "knowledge-versions"
+        ],
+        "summary": "Restore Version",
+        "operationId": "restore_version_v1_knowledge__document_id__restore_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionRestore"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionedDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/text": {
+      "post": {
+        "tags": [
+          "release-contracts"
+        ],
+        "summary": "Text Policy",
+        "operationId": "text_policy_v1_knowledge_text_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextPolicy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeDocument"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/capabilities": {
+      "get": {
+        "tags": [
+          "release-contracts"
+        ],
+        "summary": "Knowledge Capabilities",
+        "operationId": "knowledge_capabilities_v1_knowledge_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeCapabilities"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/desk/setup": {
+      "get": {
+        "tags": [
+          "operator-desk"
+        ],
+        "summary": "Setup Status",
+        "operationId": "setup_status_v1_desk_setup_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "release-contracts"
+        ],
+        "summary": "Save Setup",
+        "operationId": "save_setup_v1_desk_setup_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupProgressInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge": {
+      "get": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Listing",
+        "operationId": "listing_app_knowledge_get",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "policies",
+              "title": "View"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/add": {
+      "get": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Add",
+        "operationId": "add_app_knowledge_add_get",
+        "parameters": [
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "paste",
+              "title": "Tab"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/setup/policies": {
+      "get": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Setup Policies",
+        "operationId": "setup_policies_app_setup_policies_get",
+        "parameters": [
+          {
+            "name": "tab",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "paste",
+              "title": "Tab"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/import": {
+      "post": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Start",
+        "operationId": "start_app_knowledge_import_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/import/{identity}": {
+      "get": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Import Status",
+        "operationId": "import_status_app_knowledge_import__identity__get",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/review/{identity}": {
+      "get": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Review",
+        "operationId": "review_app_knowledge_review__identity__get",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          },
+          {
+            "name": "flow",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Flow"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/review/{identity}/confirm": {
+      "post": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Confirm",
+        "operationId": "confirm_app_knowledge_review__identity__confirm_post",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/review/{identity}/cancel": {
+      "post": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_app_knowledge_review__identity__cancel_post",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/policy/{identity}": {
+      "get": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Policy",
+        "operationId": "policy_app_knowledge_policy__identity__get",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          },
+          {
+            "name": "history",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "History"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Edit",
+        "operationId": "edit_app_knowledge_policy__identity__post",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/policy/{identity}/delete": {
+      "post": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Remove",
+        "operationId": "remove_app_knowledge_policy__identity__delete_post",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/policy/{identity}/restore/{version_id}": {
+      "post": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Undo",
+        "operationId": "undo_app_knowledge_policy__identity__restore__version_id__post",
+        "parameters": [
+          {
+            "name": "identity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identity"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/v1/desk/knowledge/coverage": {
+      "get": {
+        "tags": [
+          "merchant-knowledge"
+        ],
+        "summary": "Coverage",
+        "operationId": "coverage_v1_desk_knowledge_coverage_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/legacy": {
+      "get": {
+        "tags": [
+          "console"
+        ],
+        "summary": "Knowledge Page",
+        "operationId": "knowledge_page_app_knowledge_legacy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/upload": {
+      "post": {
+        "tags": [
+          "console"
+        ],
+        "summary": "Knowledge Upload",
+        "operationId": "knowledge_upload_app_knowledge_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_knowledge_upload_app_knowledge_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/{snapshot_id}/delete": {
+      "post": {
+        "tags": [
+          "console"
+        ],
+        "summary": "Knowledge Delete",
+        "operationId": "knowledge_delete_app_knowledge__snapshot_id__delete_post",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/{snapshot_id}/reingest": {
+      "post": {
+        "tags": [
+          "console"
+        ],
+        "summary": "Knowledge Reingest",
+        "operationId": "knowledge_reingest_app_knowledge__snapshot_id__reingest_post",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/app/knowledge/sample": {
+      "post": {
+        "tags": [
+          "console"
+        ],
+        "summary": "Knowledge Sample",
+        "operationId": "knowledge_sample_app_knowledge_sample_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "x-auth-domain": "owner-browser",
+        "security": [
+          {
+            "OwnerCookie": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge": {
+      "get": {
+        "tags": [
+          "control-plane"
+        ],
+        "summary": "Knowledge List",
+        "operationId": "knowledge_list_v1_knowledge_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "control-plane"
+        ],
+        "summary": "Upload Knowledge",
+        "operationId": "upload_knowledge_v1_knowledge_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_knowledge_v1_knowledge_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/knowledge/{snapshot_id}": {
+      "delete": {
+        "tags": [
+          "control-plane"
+        ],
+        "summary": "Knowledge Delete",
+        "operationId": "knowledge_delete_v1_knowledge__snapshot_id__delete",
+        "parameters": [
+          {
+            "name": "snapshot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid operation"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "State or revision conflict"
+          },
+          "429": {
+            "description": "Bounded request rate exceeded"
+          },
+          "503": {
+            "description": "Temporarily unavailable"
+          }
+        },
+        "x-auth-domain": "staff",
+        "security": [
+          {
+            "OwnerCookie": []
+          },
+          {
+            "TenantBearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_knowledge_upload_app_knowledge_upload_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_knowledge_upload_app_knowledge_upload_post"
+      },
+      "Body_replace_pdf_v1_knowledge__document_id__pdf_put": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "expected_revision"
+        ],
+        "title": "Body_replace_pdf_v1_knowledge__document_id__pdf_put"
+      },
+      "Body_upload_knowledge_v1_knowledge_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_knowledge_v1_knowledge_post"
+      },
+      "DocumentVersion": {
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "title": "Version Id"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "text",
+              "website",
+              "unknown"
+            ],
+            "title": "Source Type"
+          },
+          "content_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Digest"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "Active",
+              "Superseded",
+              "Failed",
+              "Deleted",
+              "Draft",
+              "Cancelled"
+            ],
+            "title": "State"
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version_id",
+          "source_type",
+          "content_digest",
+          "created_at",
+          "state",
+          "failure_reason"
+        ],
+        "title": "DocumentVersion"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "KnowledgeCapabilities": {
+        "properties": {
+          "pdf": {
+            "type": "boolean",
+            "title": "Pdf"
+          },
+          "text": {
+            "type": "boolean",
+            "title": "Text"
+          },
+          "store_import": {
+            "type": "boolean",
+            "title": "Store Import"
+          },
+          "versions": {
+            "type": "boolean",
+            "title": "Versions"
+          },
+          "restore": {
+            "type": "boolean",
+            "title": "Restore"
+          },
+          "coverage": {
+            "type": "string",
+            "const": "not_evaluated",
+            "title": "Coverage"
+          },
+          "replacement": {
+            "type": "string",
+            "enum": [
+              "unavailable",
+              "available"
+            ],
+            "title": "Replacement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pdf",
+          "text",
+          "store_import",
+          "versions",
+          "restore",
+          "coverage",
+          "replacement"
+        ],
+        "title": "KnowledgeCapabilities"
+      },
+      "KnowledgeDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "page_count": {
+            "type": "integer",
+            "title": "Page Count"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ingested",
+              "error",
+              "deleted",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "page_count",
+          "status",
+          "error",
+          "created_at"
+        ],
+        "title": "KnowledgeDocument"
+      },
+      "SetupProgressInput": {
+        "properties": {
+          "accept_test": {
+            "type": "boolean",
+            "title": "Accept Test",
+            "default": false
+          },
+          "skip_installation": {
+            "type": "boolean",
+            "title": "Skip Installation",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SetupProgressInput"
+      },
+      "SetupResult": {
+        "properties": {
+          "current_step": {
+            "type": "string",
+            "enum": [
+              "brand",
+              "policies",
+              "test",
+              "install"
+            ],
+            "title": "Current Step"
+          },
+          "profile_saved": {
+            "type": "boolean",
+            "title": "Profile Saved"
+          },
+          "policies_available": {
+            "type": "boolean",
+            "title": "Policies Available"
+          },
+          "completed": {
+            "type": "boolean",
+            "title": "Completed",
+            "default": false
+          },
+          "blockers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blockers"
+          },
+          "test_accepted": {
+            "type": "boolean",
+            "title": "Test Accepted",
+            "default": false
+          },
+          "installation_state": {
+            "type": "string",
+            "enum": [
+              "not_checked",
+              "skipped",
+              "verified"
+            ],
+            "title": "Installation State",
+            "default": "not_checked"
+          },
+          "policy_active": {
+            "type": "boolean",
+            "title": "Policy Active",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "current_step",
+          "profile_saved",
+          "policies_available",
+          "blockers"
+        ],
+        "title": "SetupResult"
+      },
+      "TextPolicy": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "returns",
+              "refunds",
+              "shipping",
+              "cancellation",
+              "exchange",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "category",
+          "text"
+        ],
+        "title": "TextPolicy"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VersionEdit": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "returns",
+              "refunds",
+              "shipping",
+              "cancellation",
+              "exchange",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "category",
+          "text",
+          "expected_revision"
+        ],
+        "title": "VersionEdit"
+      },
+      "VersionRestore": {
+        "properties": {
+          "version_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Version Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version_id",
+          "expected_revision"
+        ],
+        "title": "VersionRestore"
+      },
+      "VersionedDocument": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "active_version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Version Id"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentVersion"
+            },
+            "type": "array",
+            "title": "Versions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "title",
+          "revision",
+          "active_version_id",
+          "deleted",
+          "versions"
+        ],
+        "title": "VersionedDocument"
+      }
+    },
+    "securitySchemes": {
+      "OwnerCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "d2c_owner"
+      },
+      "OpsCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "d2c_ops"
+      },
+      "CustomerCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "d2c_session"
+      },
+      "CustomerSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Session <opaque customer capability>"
+      },
+      "TenantBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "MetricsBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "METRICS_TOKEN only"
+      }
+    }
+  }
+}

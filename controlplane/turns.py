@@ -90,7 +90,7 @@ def finish_turn(
     if citations and str(payload.get("response", "")).endswith(suffix):
         payload["response"] = payload["response"][:-len(suffix)]
     payload["answer_delivery"] = "buffered"
-    payload["disposition"] = "human_owned" if payload.get("status") == "human_owned" else "handoff" if payload.get("escalated") else "blocked" if payload.get("blocked") else "answered"
+    payload["disposition"] = "human_owned" if payload.get("status") == "human_owned" else "handoff" if payload.get("escalated") else "blocked" if payload.get("blocked") else "abstained" if payload.get("abstained") else "answered"
     payload["response"] = scrub_reply(payload.get("response") or payload.get("error") or "", status)
     if status == "waiting_approval":
         payload["response"] = (

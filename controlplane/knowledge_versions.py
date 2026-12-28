@@ -42,7 +42,7 @@ def activate(db, tenant, identity, version_id, expected_revision):
     version = db.get(KnowledgeVersionRow, version_id)
     content = db.get(KnowledgeContentRow, version_id)
     snapshot = db.get(KnowledgeSnapshotRow, version_id)
-    if version is None or version.tenant_id != tenant or version.document_id != identity or content is None or content.tenant_id != tenant or snapshot.status == 'error':
+    if version is None or version.tenant_id != tenant or version.document_id != identity or content is None or content.tenant_id != tenant or snapshot.status not in {'ingested', 'superseded', 'deleted', 'draft'}:
         raise ValueError('version has no restorable valid content')
     previous = doc.active_version_id
     changed = db.execute(update(KnowledgeDocumentRow).where(KnowledgeDocumentRow.id == identity,
@@ -66,12 +66,16 @@ def view(db, doc):
         'active_version_id': doc.active_version_id, 'deleted': doc.deleted,
         'versions': [{'version_id': v.id, 'source_type': v.source_type, 'content_digest': v.content_digest,
             'created_at': v.created_at.isoformat() + 'Z',
-            'state': 'Active' if v.id == doc.active_version_id else 'Failed' if db.get(KnowledgeSnapshotRow,v.id).status == 'error' else 'Deleted' if doc.deleted else 'Superseded',
+            'state': 'Active' if v.id == doc.active_version_id else 'Failed' if db.get(KnowledgeSnapshotRow,v.id).status == 'error' else 'Draft' if db.get(KnowledgeSnapshotRow,v.id).status == 'draft' else 'Cancelled' if db.get(KnowledgeSnapshotRow,v.id).status == 'cancelled' else 'Deleted' if db.get(KnowledgeSnapshotRow,v.id).status == 'deleted' else 'Superseded',
             'failure_reason': 'Policy ingestion failed' if db.get(KnowledgeSnapshotRow,v.id).error else None} for v in versions]}
 
 
 def restore(tenant, identity, version_id, expected_revision):
     with SessionLocal() as db:
+        document(db, tenant, identity)
+        snapshot = db.get(KnowledgeSnapshotRow, version_id)
+        if snapshot is None or snapshot.tenant_id != tenant or snapshot.status in {'draft', 'cancelled'}:
+            raise ValueError('Only previously published versions can be restored')
         doc = activate(db, tenant, identity, version_id, expected_revision)
         db.commit()
         return view(db, doc)
@@ -89,6 +93,15 @@ def deactivate(tenant, identity, expected_revision=None, session_factory=Session
             .values(active_version_id=None, deleted=True, revision=revision+1).execution_options(synchronize_session=False)).rowcount
         if changed != 1:
             raise VersionConflict('document changed; refresh before deleting')
+        # Keep one current deactivation marker so undo restores the exact last
+        # active version, including after restoration of an older version.
+        versions = db.scalars(select(KnowledgeVersionRow).where(
+            KnowledgeVersionRow.tenant_id == tenant,
+            KnowledgeVersionRow.document_id == identity)).all()
+        for version in versions:
+            prior = db.get(KnowledgeSnapshotRow, version.id)
+            if prior and prior.status == 'deleted':
+                prior.status = 'superseded'
         if active:
             db.get(KnowledgeSnapshotRow, active).status = 'deleted'
         db.commit()

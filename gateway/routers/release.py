@@ -104,7 +104,7 @@ def text_policy(body: TextPolicy, request: Request):
 @router.get("/v1/knowledge/capabilities", response_model=KnowledgeCapabilities)
 def knowledge_capabilities(request: Request):
     staff(request)
-    return {"pdf": True, "text": True, "store_import": False, "versions": True,
+    return {"pdf": True, "text": True, "store_import": True, "versions": True,
         "restore": True, "coverage": "not_evaluated", "replacement": "available"}
 
 

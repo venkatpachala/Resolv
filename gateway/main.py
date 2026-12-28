@@ -150,6 +150,8 @@ app.include_router(customer_router)
 from gateway.routers.console import router as console_router
 from gateway.routers.control import router as control_router
 
+from gateway.routers.knowledge_ui import router as knowledge_ui_router
+app.include_router(knowledge_ui_router)
 app.include_router(console_router)
 from gateway.routers.onboarding import router as onboarding_router
 app.include_router(onboarding_router)
@@ -1058,6 +1060,7 @@ async def _execute_chat(raw_request):
             "usage": model_usage.snapshot(),
             "response": response_text,
             "confidence": result.get("confidence", 0.0),
+            "abstained": bool(result.get("abstained", False)),
             "citations": citations,
             "escalated": escalated,
             "blocked": blocked,
@@ -1111,6 +1114,7 @@ async def _execute_chat(raw_request):
                 metadata={
                     **test_metadata,
                     "retrieval_evidence": result.get("prefetched_docs") or [],
+                    "abstained": bool(result.get("abstained", False)),
                     "tools_mode": os.getenv("TOOLS_MODE", "mock"),
                     "model_usage": model_usage.snapshot(),
                     "verification_passed": result.get("verification_passed", True),

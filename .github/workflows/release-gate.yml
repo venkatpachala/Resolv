@@ -58,5 +58,6 @@ jobs:
           uv run --frozen python -m evaluation.check_postgres_batch1b
           uv run --frozen python -m evaluation.check_postgres_google
           uv run --frozen python -m evaluation.check_postgres_batch2
+          uv run --frozen python -m evaluation.check_postgres_batch3
       - name: Phase 4B execution fencing
         run: uv run --frozen python -m evaluation.check_phase4b --target local --authorize-synthetic-writes --label ci-phase4b

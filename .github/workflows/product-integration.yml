@@ -20,8 +20,9 @@ jobs:
           python-version: "3.12"
       - run: pip install uv
       - run: uv sync --frozen
-      - run: uv run --frozen pytest tests/api/test_shopper_handoff.py tests/api/test_batch1b_registration.py tests/api/test_batch1b_google.py -q
+      - run: uv run --frozen pytest tests/api/test_shopper_handoff.py tests/api/test_batch1b_registration.py tests/api/test_batch1b_google.py tests/api/test_batch3_knowledge.py tests/api/test_batch3_engineering_audit.py tests/platform/test_knowledge_fetch.py -q
       - run: uv run --frozen python -m evaluation.check_shopper_fixture
+      - run: uv run --frozen python -m evaluation.check_section3_restart
   postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 20

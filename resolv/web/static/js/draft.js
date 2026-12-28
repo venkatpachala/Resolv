@@ -2,6 +2,8 @@
 // in this tab only (sessionStorage), never passwords, and put back only after that log-out screen.
 (function () {
   "use strict";
+  // Knowledge drafts live in tenant-scoped SQL; never carry policy text across identities.
+  if (location.pathname.startsWith("/app/knowledge") || location.pathname.startsWith("/app/setup/policies")) return;
   var PREFIX = "resolv-draft:", FLAG = "resolv-restore-drafts";
   var store;
   try { store = window.sessionStorage; } catch (e) { return; }

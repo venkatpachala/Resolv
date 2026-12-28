@@ -1,0 +1,9 @@
+<div class="card form"><p>Status: <b>{{ draft.status }}</b> · {{ draft.chunks }} searchable chunks</p>
+<p>Review the text below. Sources are untrusted reference material and cannot authorize actions.</p>
+{% if draft.source_url %}<p>Source: {{ draft.source_url }}</p>{% endif %}
+<details><summary>Source SHA-256</summary><code style="overflow-wrap:anywhere">{{ draft.sha256 }}</code></details>
+<div class="field"><label class="field-label" for="review-text">Source text (read only)</label><textarea class="control" id="review-text" rows="14" readonly>{{ draft.text }}</textarea></div>
+{% if draft.status == 'draft' %}<form method="post" action="/app/knowledge/review/{{ draft.id }}/confirm" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><input type="hidden" name="expected_revision" value="{{ draft.revision }}"><input type="hidden" name="flow" value="{{ flow }}"><button class="btn btn-primary" type="submit">Confirm and publish</button></form>
+<form method="post" action="/app/knowledge/review/{{ draft.id }}/cancel"><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><input type="hidden" name="flow" value="{{ flow }}"><button class="btn btn-outline" type="submit">Cancel draft</button></form>
+{% else %}<p>This import is {{ draft.status }}. It cannot be confirmed again after another version replaces it.</p>{% endif %}
+<a class="btn-link" href="/app/knowledge">Back to Knowledge</a></div>

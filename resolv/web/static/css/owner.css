@@ -174,3 +174,9 @@ button.btn-link { border: 0; background: none; padding: 0; cursor: pointer; just
 .brand-position label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .brand-footer, form[data-brand-form] .savebar { flex-wrap: wrap; }
 .preview-pane [data-preview-name], .preview-pane [data-preview-text] { overflow-wrap: anywhere; }
+
+/* Knowledge import tabs wrap inside the existing narrow console column. */
+.k-add { min-width: 0; overflow-wrap: anywhere; }
+.k-add > *, .k-add .card { min-width: 0; }
+.version-text { overflow-wrap: anywhere; }
+.knowledge-import-tabs { max-width: 100%; width: fit-content; flex-wrap: wrap; }
