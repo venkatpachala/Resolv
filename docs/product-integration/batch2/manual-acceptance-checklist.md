@@ -10,3 +10,11 @@
 8. Use a fresh browser profile to confirm private settings require credentials. With a second synthetic merchant, confirm its settings are independent. Observe the public config allowlist without exposing staff credentials or the owner email.
 
 A normal fixture stop removes its temporary database. Restart persistence is qualified separately by stopping and starting the gateway against the same explicitly isolated database, then repeating the login and setup checks. [Setup commands](developer-setup.md)
+
+## Deterministic two-tab retest
+
+1. Open **Brand & widget** in two tabs and leave both open. If using DevTools, preserve the Network log and filter to `POST /app/brand`.
+2. Edit the greeting in both tabs before saving either. Submit A, then check that the POST returns 303 and settings advance by one revision.
+3. Submit B without refreshing. Confirm that its POST contains the original revision and returns 409. The page should display the conflict, and settings should still show A’s greeting and revision.
+4. Open **Brand & widget** via a new GET or type its address again. Apply B’s change to this refreshed form. The successful POST should use A’s revision and advance it once.
+5. Keep authentication cookies, CSRF, OTP, and test key material out of screenshots or shared network exports.

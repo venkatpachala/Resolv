@@ -19,3 +19,7 @@ The V3 screen inventory includes `setup_brand.html`, `brand.html`, `_brand_field
 - [Qualification evidence](qualification-report.md)
 
 The local implementation is for owner review. The logo control is deferred. Policy import, full Test and widget launch experiences, installation verification, and provider activation keep their own qualification boundaries.
+
+## Owner-review audit
+
+[Functional inventory](section2-functional-inventory.md) · [High-level design](section2-hld.md) · [Low-level design](section2-lld.md) · [Reviewed API contracts](section2-api-contracts.md) · [State machine](section2-state-machine.md) · [Concurrency review](section2-concurrency-review.md) · [Security review](section2-security-review.md)

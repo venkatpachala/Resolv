@@ -41,3 +41,9 @@ npm --prefix tests/browser-v3 test
 ```
 
 Windows Chrome can access the WSL listener using localhost forwarding. Use a unique fixture path and synthetic data. Stop the fixture with Ctrl+C after the manual run. Its database is disposable. [Manual checklist](manual-acceptance-checklist.md) · [Batch 1B email fixture setup](../batch1b/developer-setup.md)
+
+## Owner-review audit
+
+After starting the fixture, share the state-file path with the test terminal and run the onboarding suite alone with `node --test tests/browser-v3/onboarding.mjs` from the repository root in either shell. Set `E2E_BASE_URL` to `http://127.0.0.1:18320` using the shell’s environment syntax. The test uses the repository’s frozen Python environment and the locally installed Chromium runner.
+
+[Two-tab manual retest](manual-acceptance-checklist.md#deterministic-two-tab-retest) · [Concurrency review](section2-concurrency-review.md)
