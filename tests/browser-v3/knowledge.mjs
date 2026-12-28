@@ -128,6 +128,33 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     assert.doesNotMatch(await page.getByLabel('Source text (read only)').inputValue(),/untrusted active content/);
     await confirm(page);
     await page.waitForURL('**/app/knowledge/policy/**');
+    const inventory=await (await context.request.get(base+'/v1/desk/knowledge/coverage')).json();
+    for (const suffix of ['empty','timeout','badtype','loop']) {
+      await page.goto(base+'/app/knowledge/add?tab=link');
+      await page.getByLabel('Public HTTPS policy URL').fill('https://policies.example.test/'+suffix);
+      const failed=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/app/knowledge/import');
+      await page.getByRole('button',{name:'Read policy',exact:true}).click();
+      assert.equal((await failed).status(),422);
+      await page.getByRole('alert').waitFor();
+      assert.deepEqual(await (await context.request.get(base+'/v1/desk/knowledge/coverage')).json(),inventory);
+    }
+    await page.goto(base+'/app/knowledge/add?tab=link');
+    await page.getByLabel('Policy name',{exact:true}).fill('Redirect fixture');
+    await page.getByLabel('Public HTTPS policy URL').fill('https://policies.example.test/redirect');
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    await page.waitForURL('**/app/knowledge/review/**');
+    const cancelledUrl=page.url();
+    assert.doesNotMatch(await page.getByLabel('Source text (read only)').inputValue(),/irrelevant navigation/);
+    await page.getByRole('button',{name:'Cancel draft',exact:true}).click();
+    await page.waitForURL('**/app/knowledge');
+    await page.goto(base+'/app/knowledge/add?tab=link');
+    await page.getByLabel('Policy name',{exact:true}).fill('Redirect fixture');
+    await page.getByLabel('Public HTTPS policy URL').fill('https://policies.example.test/redirect');
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    await page.waitForURL('**/app/knowledge/review/**');
+    assert.notEqual(page.url(),cancelledUrl);
+    await confirm(page);
+    await page.waitForURL('**/app/knowledge/policy/**');
     await page.goto(base+'/app/knowledge?view=coverage');
     await page.getByRole('heading',{name:'Coverage has not been evaluated'}).waitFor();
     await page.goto(base+'/app/knowledge?view=unanswered');

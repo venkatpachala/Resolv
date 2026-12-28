@@ -17,9 +17,14 @@ def synthetic_policy_http():
         return [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('8.8.8.8', 443))]
 
     def request(host, address, path, deadline):
+        if path=='/redirect':return 302, {'location':'/returns'}, b''
+        if path=='/loop':return 302, {'location':'/loop'}, b''
+        if path=='/empty':return 200, {'content-type':'text/html'}, b'<nav>Only navigation</nav>'
+        if path=='/timeout':raise TimeoutError('synthetic fixture timeout')
+        if path=='/badtype':return 200, {'content-type':'application/octet-stream'}, b'unsupported'
         if host != 'policies.example.test' or path != '/returns':
             raise ValueError('Synthetic policy page not found')
-        return 200, {'content-type':'text/html'}, b'<h1>Synthetic website returns</h1><p>Returns require photographs within seven days.</p><script>untrusted active content</script>'
+        return 200, {'content-type':'text/html'}, b'<nav>irrelevant navigation</nav><h1>Synthetic website returns</h1><p>Returns require photographs within seven days.</p><script>untrusted active content</script>'
 
     with patch.object(knowledge_fetch, '_resolve', resolve), patch.object(knowledge_fetch, '_request', request):
         yield

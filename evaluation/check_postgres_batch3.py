@@ -12,13 +12,17 @@ import secrets
 def _operation(tenant, action, identity, revision, ready):
     from controlplane.tenant_context import use_tenant
     from controlplane.knowledge_review import confirm
-    from controlplane.knowledge_versions import VersionConflict, deactivate
+    from controlplane.knowledge_versions import VersionConflict, deactivate, restore
     from controlplane.knowledge import store_text
     ready.wait(timeout=15)
     with use_tenant(tenant):
         try:
             if action == 'confirm':
                 return 200, confirm(tenant, identity, revision)['active_version_id']
+            if action == 'restore':
+                return 200, restore(tenant,identity[0],identity[1],revision)['active_version_id']
+            if action == 'edit':
+                return 200, store_text(tenant,'Race','other',identity[1],document_id=identity[0],expected_revision=revision)['id']
             if action == 'delete':
                 return 200, deactivate(tenant, identity, revision)['active_version_id']
             result = store_text(tenant,'Concurrent source','other','Shipping takes seven days after dispatch.',draft=True)
@@ -125,6 +129,23 @@ def main():
         with SessionLocal() as db:
             assert not setup(db,tenant).test_accepted
     checks['restore_delete_retrieval_and_acceptance_invalidation']='PASS'
+    with use_tenant(tenant):
+        race_source=store_text(tenant,'Race','other','The amberproof return receipt is required.')
+        unaffected=store_text(tenant,'Independent','shipping','The violetproof delivery window is five days.')
+    edits=race(tenant,[('edit',(race_source['document_id'],'The cobaltproof receipt is required.'),1),
+                       ('edit',(race_source['document_id'],'The silverproof receipt is required.'),1)])
+    assert sorted(code for code,_ in edits)==[200,409]
+    checks['cross_process_conflicting_edits']='PASS: one committed replacement; loser transaction rolled back'
+    outcomes=race(tenant,[('restore',(race_source['document_id'],race_source['id']),2),
+                          ('delete',race_source['document_id'],2)])
+    assert sorted(code for code,_ in outcomes)==[200,409]
+    with use_tenant(tenant):
+        result=review.policy(tenant,race_source['document_id'])
+        assert result['revision']==3
+        assert review.policy(tenant,unaffected['document_id'])['active_version_id']==unaffected['id']
+        with SessionLocal() as db:
+            assert db.scalar(select(func.count()).select_from(KnowledgeVersionRow).where(KnowledgeVersionRow.document_id==race_source['document_id']))==2
+    checks['cross_process_restore_delete_and_unrelated_document']='PASS: one revision winner; independent document unchanged'
     report={'status':'PASS','scope':'disposable restricted PostgreSQL 18; separate spawned processes',
             'checks':checks,'external_models':'NOT EXECUTED','hosted_database':'NOT EXECUTED'}
     output=Path(os.getenv('POSTGRES_KNOWLEDGE_OUTPUT','artifacts/batch3/postgres-knowledge.json'))

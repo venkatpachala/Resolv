@@ -1,5 +1,6 @@
 """V3 drafts, explicit publication, retrieval and merchant security boundaries."""
 from uuid import uuid4
+from itertools import count
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -15,6 +16,8 @@ from identity.accounts import signup
 from rag.managed import TenantRetriever
 from tests.platform.test_launch_integration import pdf
 
+_CLIENTS = count(1)
+
 TEXT = "Returns are accepted within thirty days in the original packaging. Shipping takes five business days."
 
 
@@ -22,7 +25,8 @@ def merchant():
     init_db()
     email = uuid4().hex + "@example.test"
     tenant = signup(email, "synthetic-password")["tenant_id"]
-    client = TestClient(app, follow_redirects=False)
+    address = next(_CLIENTS)
+    client = TestClient(app, follow_redirects=False, client=(f"10.77.{address // 256}.{address % 256}", 50000))
     assert client.post('/login', json={'email': email, 'password': 'synthetic-password'}).status_code == 200
     return client, tenant
 
