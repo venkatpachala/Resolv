@@ -34,10 +34,6 @@
   all("[data-filename]").forEach(function (input) { input.addEventListener("change", function () {
     if (input.files[0]) input.parentElement.firstChild.textContent = input.files[0].name + " "; }); });
   all("[data-count]").forEach(function (input) { input.addEventListener("input", function () { input.parentElement.querySelector("[data-counted]").textContent = input.value.length; }); });
-  all(".swatch[data-hex]").forEach(function (sw) { sw.addEventListener("click", function () {
-    all(".swatch").forEach(function (s) { s.classList.toggle("is-active", s === sw); });
-    var f = document.getElementById("colour"); f.value = sw.dataset.hex.slice(1); f.dispatchEvent(new Event("input", { bubbles: true })); }); });
-
   var cont = document.querySelector("[data-continue]");
   if (cont && cont.dataset.next) cont.addEventListener("click", function (e) {
     var typed = Array.prototype.some.call(all("#paste-form textarea"), function (t) { return t.value.trim(); });
@@ -118,17 +114,4 @@
     form.addEventListener("submit", function () { dirty = false; });
     window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
   });
-  var preview = document.querySelector("[data-preview]");
-  if (preview) {
-    var paint = function () {
-      var hex = (document.getElementById("colour").value || "").replace("#", "");
-      if (/^[0-9a-f]{6}$/i.test(hex)) preview.style.setProperty("--brand-colour", "#" + hex);
-      preview.querySelector("[data-preview-name]").textContent = document.getElementById("name").value;
-      preview.querySelector("[data-preview-text]").textContent = document.querySelector("[data-preview-greeting]").value;
-      var pos = document.querySelector("input[name=position]:checked"); if (!pos) return;
-      preview.classList.toggle("left", pos.value === "left");
-      all("input[name=position]").forEach(function (r) { r.parentElement.classList.toggle("is-active", r.checked); });
-    };
-    preview.closest("form").addEventListener("input", paint);
-  }
 })();

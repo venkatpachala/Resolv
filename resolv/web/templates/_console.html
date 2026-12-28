@@ -6,7 +6,7 @@
   <a class="brand" href="/app"><svg width="28" height="28"><use href="#mark"/></svg><b>resolv</b></a>
   <div class="store"><span class="avatar">{{ shell.initial }}</span><span class="store-name">{{ shell.brand }}</span><span class="bot{{ ' is-paused' if shell.state != 'live' }}">{{ shell.state_label }}</span></div>
   <nav class="nav" aria-label="Main">
-    {% for key, href, icon, label in [("home","/app","home","Home"), ("inbox","/app/inbox","inbox","Inbox"), ("knowledge","/app/knowledge","book","Knowledge"), ("test","/app/sandbox","flask","Test"), ("install","/app/install","code","Install"), ("settings","/app/account","gear","Settings")] %}
+    {% for key, href, icon, label in [("home","/app/home","home","Home"), ("inbox","/app/inbox","inbox","Inbox"), ("knowledge","/app/knowledge","book","Knowledge"), ("test","/app/sandbox","flask","Test"), ("install","/app/install","code","Install"), ("settings","/app/account","gear","Settings")] %}
     <a href="{{ href }}" title="{{ label }}" class="{{ 'is-active' if section == key or (key == 'settings' and section in ('brand','connections','account')) }}">{{ ic(icon) }}<span>{{ label }}</span></a>
     {% endfor %}
   </nav>
@@ -33,12 +33,12 @@
 <div class="page-head"><div class="t"><span class="eyebrow">Your brand</span><h1>Settings</h1></div></div>
 <div class="settings">
 <nav class="subnav" aria-label="Settings">
-  <span aria-disabled="true">Brand &amp; widget</span>
+  <a class="{{ 'is-active' if section == 'brand' }}"{% if section == 'brand' %} aria-current="page"{% endif %} href="/app/brand">Brand &amp; widget</a>
   <a class="{{ 'is-active' if section == 'connections' }}" href="/app/connections">Connections</a>
   <a class="{{ 'is-active' if section == 'account' }}" href="/app/account">Account</a>
 </nav>
 <div style="display:grid;gap:var(--space-4)">
-{% if error and section != "account" %}<div class="banner" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
+{% if error and section != "account" %}<div class="banner" role="alert" tabindex="-1" autofocus><span class="text">{{ error }}</span></div>{% endif %}
 {% block settings %}{% endblock %}
 </div></div>
 {% else %}
@@ -48,5 +48,6 @@
 </div>
 <script src="/_resolv/static/js/ui.js?v={{ assets }}" defer></script>
 <script src="/_resolv/static/js/draft.js" defer></script>
+{% if section == "brand" %}<script src="/_resolv/static/js/brand-settings.js?v={{ assets }}" defer></script>{% endif %}
 <script src="/_resolv/static/js/logout-confirm.js" defer></script>
 </body></html>

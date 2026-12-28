@@ -226,7 +226,7 @@ test("Batch 1B actual V3 auth, email verification, recovery and browser boundari
     assert.equal((await owner.request.post(`${base}/login`, { data: { email, password } })).status(), 401);
     assert.equal(fixture("expire-lock").changed, 1);
     await login(page, password, { next: "//foreign.invalid/app/account" });
-    await page.waitForURL("**/app/inbox");
+    await page.waitForURL("**/app/brand?setup=1");
     const expiring = await sessionToken(owner);
     assert.equal(fixture("expire-session", { token: expiring }).changed, 1);
     assert.equal((await currentSession(owner)).status(), 401);

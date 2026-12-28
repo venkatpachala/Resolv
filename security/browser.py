@@ -24,7 +24,7 @@ def csrf(token):
 # Browser entry points must reject foreign Origins before parsing credentials.
 AUTH_ENTRY = {"/login", "/signup", "/v1/ops/login", "/v1/auth/forgot-password", "/v1/auth/reset-password",
               "/v1/auth/verify-email", "/v1/auth/resend-verification"}
-OWNER_BROWSER_WRITES = (AUTH_ENTRY - {"/v1/ops/login"}) | {"/logout", "/v1/auth/password"}
+OWNER_BROWSER_WRITES = (AUTH_ENTRY - {"/v1/ops/login"}) | {"/logout", "/v1/auth/password", "/app/brand"}
 
 
 def shopper_endpoint(path):
@@ -66,7 +66,8 @@ class BrowserSecurity(BaseHTTPMiddleware):
                     async with request.form() as form:
                         proof=str(form.get('_csrf',''))
             # Development browser compatibility still rejects explicit cross-origin requests.
-            proof_required = production() or (path in OWNER_BROWSER_WRITES and bool(origin or fetch_site))
+            browser_write = path in OWNER_BROWSER_WRITES or path == "/v1/desk/settings"
+            proof_required = production() or path == "/app/brand" or (browser_write and bool(origin or fetch_site))
             if not valid_origin or (proof_required and not hmac.compare_digest(proof.encode(), csrf(token).encode())):
                 return JSONResponse({'detail':'CSRF validation failed','error':{'code':'CSRF_FAILED','message':'CSRF validation failed','retryable':False}},status_code=403)
         shopper=request.cookies.get('d2c_session')

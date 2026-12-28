@@ -6,10 +6,9 @@ from collections import Counter
 from typing import Literal
 import uuid
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field, field_validator
-from decimal import Decimal
-from gateway.contracts import ProfileFields, SetupResult, InboxPage, InboxDetail, BrandSettingsResponse
+from gateway.contracts import BrandSettingsResponse, BrandSettingsSaved, BrandSettingsUpdate, SetupResult, InboxPage, InboxDetail
 from sqlalchemy import select, or_, and_
 
 from controlplane.http import require_principal
@@ -39,73 +38,35 @@ def submit_support(body: SupportRequest, request: Request):
     return {"id": identity, "status": "received"}
 
 
-class BrandSettings(ProfileFields):
-    brand_name: str = Field(min_length=1, max_length=128)
-    tone: str = Field(default="professional, polite, concise", max_length=256)
-    support_email: str = Field(default="", max_length=256)
-    @field_validator("brand_name")
-    @classmethod
-    def nonblank_name(cls, value):
-        if not value.strip():
-            raise ValueError("Brand name cannot be blank")
-        return value
-
-    @field_validator("support_email")
-    @classmethod
-    def valid_email(cls, value):
-        import re
-        if value and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
-            raise ValueError("Invalid support email")
-        return value
-
-    auto_refund_max: Decimal = Field(default=Decimal("0"), ge=0, max_digits=8, decimal_places=2)
-    manager_refund_max: Decimal = Field(default=Decimal("0"), ge=0, max_digits=8, decimal_places=2)
-
-
 @router.get("/settings", response_model=BrandSettingsResponse)
-def settings(request: Request):
+def settings(request: Request, response: Response):
+    from controlplane.profile import settings as read_settings
+
     principal = staff(request)
-    from config.tenant_contract import load_platform_tenant
-    from controlplane.keys import tenant_record
-    contract = load_platform_tenant(principal.tenant_id)
-    account = tenant_record(principal.tenant_id)
+    response.headers["Cache-Control"] = "no-store"
     with SessionLocal() as db:
-        stored = db.get(PlatformTenantRow, principal.tenant_id)
-        data = (stored.config_json or {}).get("brand_settings", {}) if stored else {}
-    extra = ProfileFields.model_validate({k: v for k, v in data.items() if k in ProfileFields.model_fields}).model_dump()
-    return {**extra, "brand_name": account.name if account else principal.tenant_id,
-        "tone": contract.tone or "professional, polite, concise", "support_email": data.get("support_email", ""),
-        "auto_refund_max": contract.limits.auto_refund_max, "manager_refund_max": contract.limits.manager_refund_max}
+        return read_settings(db, principal.tenant_id)
 
 
-@router.put("/settings")
-def save_settings(body: BrandSettings, request: Request):
+@router.put("/settings", response_model=BrandSettingsSaved)
+def save_settings(body: BrandSettingsUpdate, request: Request):
+    from controlplane.profile import IncompleteProfile, InvalidRefundCaps, ProfileConflict, save_settings as stage_settings
+
     principal = staff(request)
-    if body.manager_refund_max < body.auto_refund_max:
-        raise HTTPException(400, "manager cap must be at least the automatic cap")
-    from config.tenant_contract import platform_tenant_yaml_path
-    if platform_tenant_yaml_path(principal.tenant_id).is_file():
-        raise HTTPException(409, "reference tenants use versioned YAML; create your own brand to edit settings")
-    from db.models import TenantAccountRow
-    with SessionLocal() as db:
-        account = db.get(TenantAccountRow, principal.tenant_id)
-        account.name = body.brand_name.strip()
-        row = db.get(PlatformTenantRow, principal.tenant_id)
-        if row is None:
-            row = PlatformTenantRow(tenant_id=principal.tenant_id, config_json={})
-            db.add(row)
-        config = dict(row.config_json or {})
-        config["brand_settings"] = {**config.get("brand_settings", {}), **body.model_dump(mode="json", exclude_unset=True)}
-        config["tenant_contract"] = {"id": principal.tenant_id, "brand": account.name, "tone": body.tone,
-            "limits": {"auto_refund_max": float(body.auto_refund_max), "manager_refund_max": float(body.manager_refund_max)},
-            "versions": {"policy_pack": uuid.uuid4().hex}}
-        row.config_json = config
-        db.commit()
-    return {"ok": True}
+    try:
+        with SessionLocal() as db:
+            revision = stage_settings(db, principal.tenant_id, body)
+            db.commit()
+    except (IncompleteProfile, InvalidRefundCaps, ProfileConflict) as exc:
+        raise HTTPException(exc.status_code, str(exc)) from None
+    return BrandSettingsSaved(revision=revision)
 
 
 def staff(request: Request):
-    principal = require_principal(request)
+    if request.url.path == "/v1/desk/settings":
+        principal = require_principal(request, required_detail="Owner session or supervisor API key required")
+    else:
+        principal = require_principal(request)
     if principal.role != "supervisor":
         raise HTTPException(403, "operator credential required")
     return principal
@@ -278,11 +239,13 @@ def toggle(action: str, request: Request):
     principal = staff(request)
     if action not in _ACTIONS:
         raise HTTPException(404, "automation not found")
-    enabled = not automation_enabled(principal.tenant_id, action)
+    from controlplane.profile import lock_config
+
     with SessionLocal() as db:
-        row = db.get(PlatformTenantRow, principal.tenant_id)
+        account, row = lock_config(db, principal.tenant_id)
+        enabled = not automation_enabled(principal.tenant_id, action)
         if row is None:
-            row = PlatformTenantRow(tenant_id=principal.tenant_id, name=principal.tenant_id, config_json={})
+            row = PlatformTenantRow(tenant_id=principal.tenant_id, name=account.name, config_json={})
             db.add(row)
         config = dict(row.config_json or {})
         values = dict(config.get("automations") or {})

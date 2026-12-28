@@ -86,7 +86,7 @@ def main():
     headers = {"Authorization": "Bearer " + key}
     with deterministic_models(), TestClient(app) as client:
         steps = [
-            client.put("/v1/desk/settings", headers=headers, json={"brand_name": "Synthetic Shopper Demo"}),
+            client.put("/v1/desk/settings", headers=headers, json={"brand_name": "Synthetic Shopper Demo", "website_url": "shop.example.test", "support_email": "help@example.test"}),
             client.post("/v1/knowledge/text", headers=headers, json={"title": "Return and refund policy", "category": "returns", "text": POLICY}),
         ]
         assert all(r.status_code == 200 for r in steps)

@@ -2,11 +2,16 @@
 {% from "_ui.html" import ic %}
 <script src="/_resolv/static/js/welcome.js"></script>
 <div class="wiz"><div class="card">
-  <div class="wizard-top"><span class="brand"><svg width="22" height="22"><use href="#mark"/></svg><b>resolv</b></span><div class="btn-row"><a class="btn-link" href="/">Back to website</a><a class="btn-link" href="/app">Save and exit</a></div></div>
-  <div class="stepper">{% for label, href in [("Brand","/app/brand?setup=1"), ("Policies","/app/setup/policies"), ("Test","/app/setup/test"), ("Install","/app/setup/install")] %}
-    <a class="step {{ 'is-done' if loop.index0 < step else 'is-current' if loop.index0 == step }}"{% if loop.index0 < step %} href="{{ href }}"{% endif %}><span class="bar"></span><span class="lbl">{{ label }}</span></a>{% endfor %}</div>
+  <div class="wizard-top"><span class="brand"><svg width="22" height="22"><use href="#mark"/></svg><b>resolv</b></span><div class="btn-row">{% block wizard_actions %}<a class="btn-link" href="/">Back to website</a><a class="btn-link" href="/app/home">Back to Home</a>{% endblock %}</div></div>
+  <nav class="stepper" aria-label="Setup steps">
+    {% for label, href in [("Brand", "/app/brand?setup=1"), ("Policies", "/app/setup/policies"), ("Test", "/app/setup/test"), ("Install", "/app/setup/install")] %}
+    {% if loop.index0 < step %}<a class="step is-done" href="{{ href }}"><span class="bar"></span><span class="lbl">{{ label }}</span></a>
+    {% else %}<span class="step{% if loop.index0 == step %} is-current{% endif %}"{% if loop.index0 == step %} aria-current="step"{% endif %}><span class="bar"></span><span class="lbl">{{ label }}</span></span>{% endif %}
+    {% endfor %}
+  </nav>
   {% block body %}{% endblock %}
 </div></div>
 <script src="/_resolv/static/js/ui.js?v={{ assets }}" defer></script>
 <script src="/_resolv/static/js/draft.js" defer></script>
+{% if step == 0 %}<script src="/_resolv/static/js/brand-settings.js?v={{ assets }}" defer></script>{% endif %}
 </body></html>

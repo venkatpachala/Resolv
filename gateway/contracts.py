@@ -1,8 +1,31 @@
 """Additive V3 contracts; legacy routes retain their existing response fields."""
+from decimal import Decimal
+from ipaddress import ip_address
+import re
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
+
+
+_DNS_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
+_MAILBOX_LOCAL = re.compile(r"[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*")
+DEFAULT_BRAND_TONE = "professional, polite, concise"
+
+
+def _valid_domain(host):
+    return len(host) <= 253 and "." in host and all(_DNS_LABEL.fullmatch(label) for label in host.split("."))
+
+
+def support_mailbox(value):
+    """Validate a single plain-text mailbox, safe for the public mailto projection."""
+    if not value:
+        return value
+    local, _, domain = value.rpartition("@")
+    domain = domain.lower()
+    if not 1 <= len(local) <= 64 or not _MAILBOX_LOCAL.fullmatch(local) or not _valid_domain(domain):
+        raise ValueError("Enter a valid support email")
+    return local + "@" + domain
 
 
 class StrictDTO(BaseModel):
@@ -20,11 +43,44 @@ class ProfileFields(StrictDTO):
     @field_validator("website_url")
     @classmethod
     def website(cls, value):
-        if value:
-            url = urlsplit(value)
-            if url.scheme != "https" or not url.hostname or url.username or url.password:
-                raise ValueError("Use an HTTPS website URL without credentials")
-        return value  # Stored only; never fetched.
+        if not value:
+            return value
+        if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value) or "\\" in value:
+            raise ValueError("Use an HTTPS website URL without credentials")
+        uri = urlsplit(value if "://" in value else "https://" + value)
+        if uri.scheme != "https" or not uri.hostname or uri.username is not None or uri.password is not None:
+            raise ValueError("Use an HTTPS website URL without credentials")
+        try:
+            address = ip_address(uri.hostname)
+        except ValueError:
+            host = uri.hostname.encode("idna").decode("ascii").lower().rstrip(".")
+            if not _valid_domain(host):
+                raise ValueError("Use an HTTPS website with a valid host") from None
+        else:
+            host = str(address)
+            if address.version == 6:
+                if "%" in host:
+                    raise ValueError("Use an HTTPS website with a valid host")
+                host = f"[{host}]"
+        if uri.netloc.endswith(":") or uri.port == 0:
+            raise ValueError("Use an HTTPS website with a valid port")
+        authority = f"{host}:{uri.port}" if uri.port not in (None, 443) else host
+        canonical = urlunsplit(("https", authority, uri.path, uri.query, uri.fragment))
+        if len(canonical) > 2048:
+            raise ValueError("Website must be at most 2048 characters")
+        return canonical  # Stored only; never fetched.
+
+    @field_validator("support_hours", "widget_greeting")
+    @classmethod
+    def plain_text(cls, value):
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+            raise ValueError("Use plain text without control characters")
+        return value
+
+    @field_validator("widget_accent_colour")
+    @classmethod
+    def colour_case(cls, value):
+        return value.upper()
 
     @field_validator("timezone")
     @classmethod
@@ -34,6 +90,31 @@ class ProfileFields(StrictDTO):
         except (ZoneInfoNotFoundError, ValueError):
             raise ValueError("Unknown timezone")
         return value
+
+
+class BrandSettingsUpdate(ProfileFields):
+    # Only fields present in model_fields_set participate in partial updates.
+    brand_name: str = Field(default="", min_length=1, max_length=128)
+    support_email: str = Field(default="", max_length=254)
+    tone: str = Field(default=DEFAULT_BRAND_TONE, max_length=256)
+    auto_refund_max: Decimal = Field(default=Decimal("0"), ge=0, max_digits=8, decimal_places=2)
+    manager_refund_max: Decimal = Field(default=Decimal("0"), ge=0, max_digits=8, decimal_places=2)
+    expected_revision: int | None = Field(default=None, ge=0)
+
+    @field_validator("support_email")
+    @classmethod
+    def email_syntax(cls, value):
+        return support_mailbox(value)
+
+    @field_validator("brand_name", "tone")
+    @classmethod
+    def brand_text(cls, value):
+        return cls.plain_text(value)
+
+
+class BrandSettingsSaved(StrictDTO):
+    ok: Literal[True] = True
+    revision: int = Field(ge=0)
 
 
 class HandoffInput(StrictDTO):
@@ -255,6 +336,7 @@ class BrandSettingsResponse(ProfileFields):
     support_email: str
     auto_refund_max: float
     manager_refund_max: float
+    revision: int = Field(default=0, ge=0)
 
 
 class APIError(StrictDTO):

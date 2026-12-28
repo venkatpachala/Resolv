@@ -76,7 +76,7 @@ def main():
                 assert resumed.get(history_path).json()["items"] == history
             handoff = shopper.post(f"/v1/customer/cases/{case}/handoff", json={"email": "shopper@example.invalid", "order_number": "SYNTHETIC-1"})
             assert handoff.status_code == 200 and handoff.json()["status"] == "human_owned"
-            assert handoff.json()["notification_status"] == "unavailable"
+            assert handoff.json()["notification_status"] == "queued"
             assert shopper.post("/v1/chat", json={"message": "A person please"}).json()["disposition"] == "human_owned"
             with httpx.Client(base_url=base, timeout=30, headers={"Authorization": credentials["authorization"], "Idempotency-Key": "fixture-reply"}) as merchant:
                 reply = merchant.post(f"/v1/desk/cases/{case}/reply", json={"body": "Synthetic merchant reply."})

@@ -53,17 +53,17 @@ def uploads_allowed(tenant_id: str) -> bool:
     return non_zepto_uploads_allowed()
 
 
+def knowledge_signature(db, tenant_id: str) -> Optional[str]:
+    ids = db.scalars(select(KnowledgeSnapshotRow.id).where(
+        KnowledgeSnapshotRow.tenant_id == tenant_id,
+        KnowledgeSnapshotRow.status == "ingested",
+    )).all()
+    return hashlib.sha256("|".join(sorted(ids)).encode()).hexdigest() if ids else None
+
+
 def latest_snapshot_id(tenant_id: str, session_factory=SessionLocal) -> Optional[str]:
     with session_factory() as db:
-        rows = db.execute(
-            select(KnowledgeSnapshotRow)
-            .where(KnowledgeSnapshotRow.tenant_id == tenant_id)
-            .where(KnowledgeSnapshotRow.status == "ingested")
-            .order_by(KnowledgeSnapshotRow.created_at.desc())
-        ).scalars().all()
-        if not rows:
-            return None
-        return hashlib.sha256("|".join(sorted(row.id for row in rows)).encode()).hexdigest()
+        return knowledge_signature(db, tenant_id)
 
 
 def list_documents(tenant_id: str, session_factory=SessionLocal) -> List[Dict[str, Any]]:

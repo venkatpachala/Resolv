@@ -199,7 +199,7 @@ def test_origin_and_fixation_returns_fixed_location(account):
     c,email,actor,tenant=account
     original=c.cookies['d2c_owner']
     response=c.post('/login?next=https://evil.test',data={'email':email,'password':'first-password'},follow_redirects=False)
-    assert response.status_code==303 and response.headers['location']=='/app/inbox'
+    assert response.status_code==303 and response.headers['location']=='/app'
     assert c.cookies['d2c_owner']!=original
 
 

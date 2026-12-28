@@ -152,7 +152,7 @@ button.btn-link { border: 0; background: none; padding: 0; cursor: pointer; just
 .preview-pane { display: grid; justify-items: end; gap: var(--space-3); }
 .preview-pane.left { justify-items: start; }
 .preview-pane .widget { height: auto; width: min(300px, 100%); }
-.preview-pane [data-preview-colour] { background: var(--brand-colour, #0F0F0F); color: #fff; }
+.preview-pane [data-preview-colour] { background: var(--brand-colour, #DCF58F); color: var(--brand-foreground, #0F0F0F); }
 .savebar { position: sticky; bottom: var(--space-4); justify-self: center; z-index: 20; }
 .danger-zone { border: 1.5px solid var(--ink); }
 @media (max-width: 900px) { .wiz .body, .test-wrap, .wiz .fields.two, .fields.two { grid-template-columns: minmax(0, 1fr); } .wiz > .card { padding: var(--space-5) var(--space-4); } .step .lbl { font-size: 12px; } }
@@ -168,3 +168,9 @@ button.btn-link { border: 0; background: none; padding: 0; cursor: pointer; just
 /* Keep verification controls readable on small screens. */
 .verification-address { overflow-wrap: anywhere; }
 .verification-code { font-variant-numeric: tabular-nums; letter-spacing: 0.18em; }
+/* Brand settings and onboarding keep their controls usable on narrow screens. */
+.brand-position { border: 0; margin: 0; padding: 0; min-width: 0; }
+.brand-position .seg { max-width: 100%; width: fit-content; flex-wrap: wrap; }
+.brand-position label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.brand-footer, form[data-brand-form] .savebar { flex-wrap: wrap; }
+.preview-pane [data-preview-name], .preview-pane [data-preview-text] { overflow-wrap: anywhere; }

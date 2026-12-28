@@ -10,7 +10,7 @@ from identity.owner_session import COOKIE_NAME
 from security.browser import csrf
 
 TEMPLATES = Jinja2Templates(directory=str(V3_STATIC.parent / "templates"))
-CONSOLE_HOME = "/app/inbox"
+CONSOLE_HOME = "/app"
 _CONSOLE_PATH = re.compile(r"/app(?:/[a-zA-Z0-9_-]+)*/?")
 
 
@@ -42,7 +42,7 @@ def render(request: Request, template: str, status_code: int = 200, **context):
     response = TEMPLATES.TemplateResponse(
         request,
         template,
-        {"assets": "v3-auth-2", **context},
+        {"assets": "v3-onboarding-1", **context},
         status_code=status_code,
     )
     response.headers["cache-control"] = "no-store"
