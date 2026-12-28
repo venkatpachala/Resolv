@@ -84,9 +84,12 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     await page.getByRole('button',{name:'Delete policy',exact:true}).click();
     await page.waitForURL('**?history=1');
     assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,true);
-    await page.getByRole('button',{name:'Undo deletion',exact:true}).first().click();
+    assert.equal(await page.getByRole('button',{name:'Undo deletion',exact:true}).count(),1);
+    await page.getByRole('button',{name:'Undo deletion',exact:true}).click();
     await page.waitForURL('**?history=1');
-    assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,false);
+    const undone=(await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json());
+    assert.equal(undone.deleted,false);
+    assert.equal(undone.active_version_id,first);
     const stranger=await browser.newContext();
     await merchant(stranger);
     assert.equal((await stranger.request.get(reviewUrl)).status(),404);
@@ -123,6 +126,10 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     assert.equal(await page.getByLabel('Policy name',{exact:true}).evaluate(e=>document.activeElement===e),true);
     mkdirSync(evidence,{recursive:true});
     await page.screenshot({path:resolve(evidence,'knowledge-mobile.png')});
+    for (const path of [base+'/app/knowledge', policyUrl, reviewUrl]) {
+      await page.goto(path);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    }
     assert.deepEqual(errors,[]);
   } finally {
     mkdirSync(evidence,{recursive:true});

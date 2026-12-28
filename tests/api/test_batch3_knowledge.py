@@ -84,6 +84,8 @@ def test_stale_edits_version_restore_delete_undo_and_failed_pdf():
     assert post(client, path+'/delete', expected_revision='2').status_code == 303
     with use_tenant(tenant):
         assert not TenantRetriever().retrieve('returns receipt', metadata_filter={'tenant_id':tenant})
+    deleted_versions = client.get('/v1/knowledge/'+original['document_id']+'/versions').json()['versions']
+    assert [v['version_id'] for v in deleted_versions if v['state'] == 'Deleted'] == [edit_id]
     assert post(client, path+'/restore/'+original['id'], expected_revision='2').status_code == 409
     assert post(client, path+'/restore/'+original['id'], expected_revision='3').status_code == 303
     assert post(client, f'/app/knowledge/review/{edit_id}/confirm', expected_revision='1').status_code == 409
@@ -196,3 +198,17 @@ def test_new_knowledge_reads_deny_expired_owner_and_shopper_credentials():
     for path in ['/app/knowledge','/app/knowledge/review/'+identity,'/app/knowledge/import/'+identity,
                  '/app/knowledge/policy/'+doc,'/v1/desk/knowledge/coverage']:
         assert client.get(path).status_code in {303,401}
+
+
+def test_delete_marker_tracks_last_active_across_multiple_restore_cycles():
+    from controlplane.knowledge_versions import deactivate
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        one = store_text(tenant,'Returns','returns',TEXT)
+        two = store_text(tenant,'Returns','returns','Returns require receipts.',document_id=one['document_id'],expected_revision=1)
+        deactivate(tenant,one['document_id'],2)
+        restore(tenant,one['document_id'],one['id'],3)
+        value = deactivate(tenant,one['document_id'],4)
+        assert [v['version_id'] for v in value['versions'] if v['state']=='Deleted'] == [one['id']]
+        restore(tenant,one['document_id'],one['id'],5)
+        assert knowledge_review.policy(tenant,one['document_id'])['active_version_id']==one['id']
