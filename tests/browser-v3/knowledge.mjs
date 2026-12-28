@@ -74,6 +74,8 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     const denied=stale.waitForResponse(r=>r.request().method()==='POST'&&r.url()===policyUrl);
     await stale.getByRole('button',{name:'Review changes',exact:true}).click();
     assert.equal((await denied).status(),409);
+    await stale.getByRole('heading',{name:'Policy changed',exact:true}).waitFor();
+    assert.equal(await stale.getByLabel('Your unsaved text (copy before leaving)').inputValue(),'Stale changes must not publish.');
     await stale.close();
     await page.getByRole('button',{name:'Version history',exact:true}).click();
     await page.getByRole('button',{name:'Restore version',exact:true}).click();
@@ -90,6 +92,16 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     const undone=(await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json());
     assert.equal(undone.deleted,false);
     assert.equal(undone.active_version_id,first);
+    await page.getByRole('button',{name:'Close',exact:true}).click();
+    await page.locator('summary').filter({hasText:'Replace with PDF'}).click();
+    await page.locator('input[type=file]').setInputFiles(resolve('../../artifacts/pilot-policy.pdf'));
+    await page.getByRole('button',{name:'Review PDF replacement',exact:true}).click();
+    await page.waitForURL('**/app/knowledge/review/**');
+    assert.match(await page.getByLabel('Source text (read only)').inputValue(),/photographs/);
+    await confirm(page);
+    await page.waitForURL('**/app/knowledge/policy/**');
+    const replacement=await (await context.request.get(base+`/v1/knowledge/${doc}/versions`)).json();
+    assert.equal(replacement.versions.find(v=>v.version_id===replacement.active_version_id).source_type,'pdf');
     const stranger=await browser.newContext();
     await merchant(stranger);
     assert.equal((await stranger.request.get(reviewUrl)).status(),404);
@@ -102,6 +114,12 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     assert.match(await page.getByLabel('Source text (read only)').inputValue(),/photographs/);
     await page.getByRole('button',{name:'Cancel draft',exact:true}).click();
     await page.waitForURL('**/app/knowledge');
+    await page.goto(base+'/app/knowledge/add?tab=pdf');
+    await page.locator('input[type=file]').setInputFiles({name:'broken.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-broken')});
+    const failedPdf=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/app/knowledge/import');
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    assert.equal((await failedPdf).status(),422);
+    await page.getByRole('alert').waitFor();
     await page.goto(base+'/app/knowledge/add?tab=link');
     await page.getByLabel('Public HTTPS policy URL').fill('https://policies.example.test/returns');
     await page.getByRole('button',{name:'Read policy',exact:true}).click();
