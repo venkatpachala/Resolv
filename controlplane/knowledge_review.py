@@ -64,8 +64,10 @@ def policy(tenant, identity):
         for version in result["versions"]:
             content = db.get(KnowledgeContentRow, version["version_id"])
             version["body"] = source_text(content) if content and content.tenant_id == tenant else ""
+            version["category"] = (content.chunks_json[0].get("metadata", {}).get("category") or "other") if content and content.tenant_id == tenant and content.chunks_json else "other"
         active = next((v for v in result["versions"] if v["version_id"] == doc.active_version_id), None)
         result["body"] = active["body"] if active else ""
+        result["category"] = active["category"] if active else "other"
         return result
 
 

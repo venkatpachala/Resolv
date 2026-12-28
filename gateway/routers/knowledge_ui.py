@@ -59,7 +59,9 @@ async def _form(request):
         raise HTTPException(413, "A bounded upload of at most 8 MB is required")
     if request.headers.get("content-type", "").split(";", 1)[0] not in {"application/x-www-form-urlencoded", "multipart/form-data"}:
         raise HTTPException(415, "Expected a native form")
-    return await request.form(max_files=1, max_fields=20, max_part_size=150000)
+    from security.browser import knowledge_form_part_limit
+    content_type = request.headers.get("content-type", "").split(";", 1)[0]
+    return await request.form(max_files=1, max_fields=20, max_part_size=knowledge_form_part_limit(content_type))
 
 
 @asynccontextmanager
@@ -207,7 +209,7 @@ async def edit(identity: str, request: Request):
     async with _opened_form(request) as form:
         revision, body = _revision(form), _value(form, "body")
         current = await run_in_threadpool(lambda: _call(lambda: knowledge_review.policy(tenant, identity)))
-        result = await run_in_threadpool(lambda: _call(lambda: knowledge.store_text(tenant, current["title"], "other", body,
+        result = await run_in_threadpool(lambda: _call(lambda: knowledge.store_text(tenant, current["title"], current["category"], body,
             document_id=identity, expected_revision=revision, draft=True)))
     return _go("/app/knowledge/review/" + result["id"])
 

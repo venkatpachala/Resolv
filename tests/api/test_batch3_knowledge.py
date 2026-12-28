@@ -216,3 +216,43 @@ def test_delete_marker_tracks_last_active_across_multiple_restore_cycles():
         assert [v['version_id'] for v in value['versions'] if v['state']=='Deleted'] == [one['id']]
         restore(tenant,one['document_id'],one['id'],5)
         assert knowledge_review.policy(tenant,one['document_id'])['active_version_id']==one['id']
+
+
+def test_policy_edit_preserves_published_source_category():
+    client,tenant=merchant()
+    with use_tenant(tenant):
+        first=store_text(tenant,'Shipping','shipping','Shipping requires five days after dispatch.')
+    path='/app/knowledge/policy/'+first['document_id']
+    response=post(client,path,expected_revision='1',body='Shipping requires six days after dispatch.')
+    assert response.status_code==303
+    identity=response.headers['location'].rsplit('/',1)[1]
+    assert client.get('/v1/desk/knowledge/coverage').json()['topics']['shipping']==1
+    with use_tenant(tenant):assert knowledge_review.review(tenant,identity)['status']=='draft'
+    assert post(client,'/app/knowledge/review/'+identity+'/confirm',expected_revision='1').status_code==303
+    counts=client.get('/v1/desk/knowledge/coverage').json()['topics']
+    assert counts['shipping']==1 and counts['other']==0
+
+
+@pytest.mark.parametrize('text',['返'*60000,'🚚'*100000],ids=['japanese-60000','four-byte-100000'])
+def test_multipart_unicode_character_limit_with_native_csrf(text):
+    client,tenant=merchant()
+    response=client.post('/app/knowledge/import',files={
+        '_csrf':(None,client.cookies['d2c_csrf']), 'kind':(None,'paste'),
+        'name':(None,'Unicode policy'), 'text':(None,text)},headers={'Origin':'http://testserver'})
+    assert response.status_code==303,response.text[:200]
+    identity=response.headers['location'].rsplit('/',1)[1]
+    with use_tenant(tenant):assert knowledge_review.review(tenant,identity)['text']==text
+    assert not client.get('/v1/desk/setup').json()['policies_available']
+
+
+def test_urlencoded_unicode_edit_limit_with_native_csrf():
+    client,tenant=merchant()
+    with use_tenant(tenant):first=store_text(tenant,'Returns','returns',TEXT)
+    body='🚚'*100000
+    response=post(client,'/app/knowledge/policy/'+first['document_id'],expected_revision='1',body=body)
+    assert response.status_code==303,response.text[:200]
+    identity=response.headers['location'].rsplit('/',1)[1]
+    with use_tenant(tenant):assert knowledge_review.review(tenant,identity)['text']==body
+    too_long=client.post('/app/knowledge/import',files={'_csrf':(None,client.cookies['d2c_csrf']),
+        'kind':(None,'paste'),'text':(None,'返'*100001)})
+    assert too_long.status_code==422

@@ -27,6 +27,11 @@ AUTH_ENTRY = {"/login", "/signup", "/v1/ops/login", "/v1/auth/forgot-password", 
 OWNER_BROWSER_WRITES = (AUTH_ENTRY - {"/v1/ops/login"}) | {"/logout", "/v1/auth/password", "/app/brand"}
 
 
+def knowledge_form_part_limit(content_type):
+    """Maximum encoded field size for a 100000-codepoint policy body."""
+    return 4 * 100000 if content_type == "multipart/form-data" else 12 * 100000 + 128
+
+
 def shopper_endpoint(path):
     return (
         path.startswith("/w/")
@@ -63,7 +68,8 @@ class BrowserSecurity(BaseHTTPMiddleware):
                     and length.isdigit() and 0<int(length)<=form_limit):
                 body=await request.body()  # BaseHTTPMiddleware replays this to the route.
                 if len(body)<=form_limit:
-                    async with request.form() as form:
+                    options = {"max_files": 1, "max_fields": 20, "max_part_size": knowledge_form_part_limit(content_type)} if path.startswith("/app/knowledge/") else {}
+                    async with request.form(**options) as form:
                         proof=str(form.get('_csrf',''))
             # Development browser compatibility still rejects explicit cross-origin requests.
             browser_write = path in OWNER_BROWSER_WRITES or path == "/v1/desk/settings"
