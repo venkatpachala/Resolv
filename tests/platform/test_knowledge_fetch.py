@@ -51,7 +51,8 @@ def test_content_bounds(monkeypatch,mime,body):
         fetch.fetch('https://public.test/')
 
 
-def test_transport_uses_pinned_socket_original_tls_host_and_identity_body(monkeypatch):
+@pytest.mark.parametrize("mode", ["ok", "declared_oversize", "actual_oversize", "length_invalid", "truncated", "compressed", "http_error"])
+def test_transport_uses_pinned_socket_original_tls_host_and_identity_body(monkeypatch, mode):
     from io import BytesIO
     seen={}
     class Socket:
@@ -64,9 +65,14 @@ def test_transport_uses_pinned_socket_original_tls_host_and_identity_body(monkey
             seen['tls_host']=server_hostname
             return raw
     class Response:
-        status=200
-        def __init__(self): self.body=BytesIO(b'Policy text')
-        def getheaders(self): return [('Content-Type','text/plain'),('Content-Length','11')]
+        status=500 if mode == 'http_error' else 200
+        def __init__(self): self.body=BytesIO(b'x'*(fetch.MAX_BYTES+1) if mode=='actual_oversize' else b'Policy text')
+        def getheaders(self):
+            values=[('Content-Type','text/plain')]
+            if mode!='actual_oversize':
+                values.append(('Content-Length',str(fetch.MAX_BYTES+1) if mode=='declared_oversize' else '-1' if mode=='length_invalid' else '12' if mode=='truncated' else '11'))
+            if mode=='compressed':values.append(('Content-Encoding','gzip'))
+            return values
         def read1(self,size): return self.body.read(size)
         def close(self): self.body.close()
     class Connection:
@@ -77,7 +83,50 @@ def test_transport_uses_pinned_socket_original_tls_host_and_identity_body(monkey
     monkeypatch.setattr(fetch.socket,'socket',lambda *args:Socket())
     monkeypatch.setattr(fetch.ssl,'create_default_context',lambda:Context())
     monkeypatch.setattr(fetch.http.client,'HTTPSConnection',Connection)
+    if mode!='ok':
+        with pytest.raises(ValueError):
+            fetch._request('public.test',answers('8.8.8.8')[0],'/returns',fetch.time.monotonic()+2)
+        return
     status,headers,body=fetch._request('public.test',answers('8.8.8.8')[0],'/returns',fetch.time.monotonic()+2)
     assert body==b'Policy text' and status==200
     assert seen['address']==('8.8.8.8',443) and seen['tls_host']==seen['host']=='public.test'
     assert seen['headers']['Accept-Encoding']=='identity' and 'Authorization' not in seen['headers']
+
+
+def test_dns_failure_timeout_and_rebinding_redirect(monkeypatch):
+    def missing(*a,**k):raise socket.gaierror('synthetic DNS failure')
+    monkeypatch.setattr(fetch.socket,'getaddrinfo',missing)
+    with pytest.raises(ValueError,match='resolved'):fetch.fetch('https://public.test/')
+    responses=iter([answers('8.8.8.8'),answers('169.254.169.254')])
+    monkeypatch.setattr(fetch.socket,'getaddrinfo',lambda *a,**k:next(responses))
+    monkeypatch.setattr(fetch,'_request',lambda *a:(302,{'location':'/redirected'},b''))
+    with pytest.raises(ValueError,match='blocked'):fetch.fetch('https://public.test/')
+    monkeypatch.setattr(fetch.socket,'getaddrinfo',lambda *a,**k:answers('8.8.8.8'))
+    def timeout(*a):raise TimeoutError('synthetic network timeout')
+    monkeypatch.setattr(fetch,'_request',timeout)
+    with pytest.raises(ValueError,match='safely'):fetch.fetch('https://public.test/')
+
+
+def test_bounded_dns_wait(monkeypatch):
+    from threading import Event
+    release=Event()
+    def slow(*args,**kwargs):
+        release.wait(timeout=1)
+        return answers('8.8.8.8')
+    monkeypatch.setattr(fetch.socket,'getaddrinfo',slow)
+    try:
+        with pytest.raises(ValueError,match='timed out'):fetch.target('https://public.test/',timeout=0.01)
+    finally:release.set()
+
+
+@pytest.mark.parametrize('html,expected',[
+    (b'<nav>irrelevant menus</nav><header>Logo</header><main><h1>Returns</h1><p>Keep the receipt.</p></main><footer>tracking</footer>', 'Returns\nKeep the receipt.'),
+    (b'<p>Returns <b>require receipts', 'Returns require receipts'),
+    (b'<nav>Only navigation</nav><script>active content</script>', None),
+    (b'',None),(b'\xff\xfe malformed UTF-8',None)])
+def test_relevant_html_and_honest_empty_or_malformed_content(monkeypatch,html,expected):
+    monkeypatch.setattr(fetch.socket,'getaddrinfo',lambda *a,**k:answers('8.8.8.8'))
+    monkeypatch.setattr(fetch,'_request',lambda *a:(200,{'content-type':'text/html'},html))
+    if expected is None:
+        with pytest.raises(ValueError):fetch.fetch('https://public.test/')
+    else:assert fetch.fetch('https://public.test/')[1]==expected

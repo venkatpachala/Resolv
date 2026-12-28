@@ -4,6 +4,7 @@ from __future__ import annotations
 import uuid
 import hashlib
 import io
+import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -20,6 +21,21 @@ from rag.tenant_filter import select_tenant_docs
 _ROOT = Path(__file__).resolve().parents[1]
 _TEST = _ROOT / "tests" / "rag" / "test_namespace_isolation.py"
 MAX_PDF_BYTES = 8 * 1024 * 1024
+
+
+class _PdfDiagnostics(logging.Handler):
+    def emit(self, record):
+        # pypdf may include fragments of the untrusted source in its messages.
+        # Retain a diagnostic event without sending those fragments to logs.
+        from observability.logging import log_event
+        record.msg = "PDF parser diagnostic (source details omitted)"
+        record.args = ()
+        log_event("knowledge.pdf_parser_diagnostic", "", data={"parser_level": record.levelname}, level="warning")
+
+
+_pdf_logger = logging.getLogger("pypdf")
+_pdf_logger.handlers = [_PdfDiagnostics()]
+_pdf_logger.propagate = False
 
 
 def namespace_filter_holds() -> bool:
@@ -93,10 +109,13 @@ def store_pdf(
     if not data.lstrip().startswith(b"%PDF-"):
         raise ValueError("file must be a PDF")
     snapshot_id = "snap_" + uuid.uuid4().hex[:12]
-    safe_name = Path(filename or "upload.pdf").name[:128]
+    safe_name = Path(str(filename or "upload.pdf").replace("\\", "/")).name
+    safe_name = "".join(c for c in safe_name if ord(c) >= 32 and ord(c) != 127).strip()[:128] or "policy.pdf"
     try:
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(data))
+        if reader.is_encrypted:
+            raise ValueError("Password-protected PDFs are unsupported; upload an unencrypted text PDF")
         if len(reader.pages) > 200:
             raise ValueError("PDF exceeds the 200 page limit")
         pages = []
@@ -132,7 +151,7 @@ def store_pdf(
     except Exception as exc:
         page_count = 0
         status = "error"
-        error = str(exc)[:500]
+        error = str(exc) if isinstance(exc, ValueError) and str(exc).startswith(("PDF exceeds", "PDF contains", "Password-protected")) else "PDF parsing or indexing failed; upload a readable unencrypted text PDF"
     row = KnowledgeSnapshotRow(
         id=snapshot_id,
         tenant_id=tenant_id,
@@ -243,6 +262,8 @@ def _view(row: KnowledgeSnapshotRow) -> Dict[str, Any]:
 
 def store_text(tenant_id: str, title: str, category: str, text: str, *, session_factory=SessionLocal, document_id=None, expected_revision=None, draft=False, source_url=None):
     """Same chunker, normalizer, tenant metadata and durable corpus as PDF input."""
+    if "\x00" in title or "\x00" in text:
+        raise ValueError("Null characters are unsupported in policy text")
     if not title.strip() or len(title) > 128 or not text.strip() or len(text) > 100000:
         raise ValueError("Policy needs a title (1–128 characters) and text (1–100000 characters)")
     snapshot_id = "snap_" + uuid.uuid4().hex[:12]

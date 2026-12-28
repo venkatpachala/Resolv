@@ -59,21 +59,25 @@ def target(url, timeout=MAX_SECONDS):
     return urlunsplit(("https", netloc, parsed.path or "/", parsed.query, "")), host, addresses[0]
 
 
+_IGNORED = {"script", "style", "noscript", "iframe", "svg", "template", "nav", "header", "footer", "aside", "form", "button", "select"}
+
+
 class _Text(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
-        self.skip = 0
+        self.skip = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in {"script", "style", "noscript", "iframe", "svg", "template"}:
-            self.skip += 1
+        if tag in _IGNORED:
+            self.skip.append(tag)
         if not self.skip and tag in {"p", "div", "br", "li", "h1", "h2", "h3", "section"}:
             self.parts.append("\n")
 
     def handle_endtag(self, tag):
-        if tag in {"script", "style", "noscript", "iframe", "svg", "template"} and self.skip:
-            self.skip -= 1
+        if tag in self.skip:
+            while self.skip and self.skip.pop() != tag:
+                pass
 
     def handle_data(self, data):
         if not self.skip:
@@ -113,7 +117,11 @@ def _request(host, address, path, deadline):
             raise ValueError("Policy page did not return HTTP 200")
         if headers.get("content-encoding", "identity").lower() not in {"", "identity"}:
             raise ValueError("Compressed policy responses are unsupported")
-        if int(headers.get("content-length", "0")) > MAX_BYTES:
+        declared = headers.get("content-length")
+        if declared is not None and (not declared.isascii() or not declared.isdigit()):
+            raise ValueError("Policy page has an invalid response length")
+        expected = int(declared) if declared is not None else None
+        if expected is not None and expected > MAX_BYTES:
             raise ValueError("Policy page exceeds 1 MB")
         body = bytearray()
         while len(body) <= MAX_BYTES:
@@ -127,6 +135,8 @@ def _request(host, address, path, deadline):
             body.extend(part)
         if len(body) > MAX_BYTES:
             raise ValueError("Policy page exceeds 1 MB")
+        if expected is not None and len(body) != expected:
+            raise ValueError("Policy page response was incomplete")
         return response.status, headers, bytes(body)
     finally:
         timer.cancel()
@@ -154,7 +164,7 @@ def fetch(url):
             content_type = headers.get("content-type", "").split(";", 1)[0].lower()
             if content_type not in {"text/html", "text/plain"}:
                 raise ValueError("Only HTML or plain-text policy pages are supported")
-            text = body.decode("utf-8", errors="replace")
+            text = body.decode("utf-8-sig")
             if content_type == "text/html":
                 parser = _Text()
                 parser.feed(text)
