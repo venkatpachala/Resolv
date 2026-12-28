@@ -102,3 +102,31 @@ def test_brand_form_origin_proof_and_transaction_failure(monkeypatch):
     assert failed.status_code == 503 and "Synthetic save interruption" in failed.text
     assert "resolv_profile_saved" not in failed.cookies
     assert client.get("/v1/desk/settings").json() == previous
+
+
+def test_brand_form_rejects_missing_non_ascii_and_duplicate_revision(monkeypatch):
+    client, _ = owner()
+    monkeypatch.setenv("TRUSTED_BROWSER_ORIGINS", "http://testserver")
+    from urllib.parse import urlencode
+    before = client.get("/v1/desk/settings").json()
+    values = [*PROFILE.items(), ("_csrf", client.cookies["d2c_csrf"])]
+    headers = {"Origin": "http://testserver", "Content-Type": "application/x-www-form-urlencoded"}
+    for revisions in ([], ["²"], ["garbage"], ["0", "0"]):
+        response = client.post("/app/brand", content=urlencode(values + [
+            ("expected_revision", value) for value in revisions
+        ]), headers=headers)
+        assert response.status_code == 409
+        assert "Reload this page before saving." in response.text
+        assert client.get("/v1/desk/settings").json() == before
+
+
+def test_onboarding_openapi_preserves_native_form_and_owner_boundaries():
+    schema = app.openapi()["paths"]
+    assert "303" in schema["/app"]["get"]["responses"]
+    form = schema["/app/brand"]["post"]
+    assert form["security"] == [{"OwnerCookie": []}]
+    assert {"303", "403", "409", "415", "422"} <= form["responses"].keys()
+    body = form["requestBody"]["content"]["application/x-www-form-urlencoded"]["schema"]
+    assert set(body["required"]) == {"_csrf", "expected_revision"}
+    assert "auto_refund_max" not in body["properties"]
+    assert schema["/v1/desk/settings"]["put"]["security"] == [{"OwnerCookie": []}, {"TenantBearer": []}]

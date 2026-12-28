@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from controlplane.tenant_context import use_tenant
 from db.session import SessionLocal
 from gateway import owner_ui
+from gateway.contracts import BrandSettingsUpdate
 
 router = APIRouter(tags=["merchant-onboarding"])
 STEPS = {
@@ -19,6 +20,26 @@ STEPS = {
     "policies": "/app/setup/policies",
     "test": "/app/setup/test",
     "install": "/app/setup/install",
+}
+
+_EDITABLE_FIELDS = {
+    "brand_name", "website_url", "support_email", "support_hours", "timezone", "tone",
+    "widget_greeting", "widget_accent_colour", "widget_position", "expected_revision",
+}
+_FORM_PROPERTIES = BrandSettingsUpdate.model_json_schema()["properties"]
+_FORM_BODY = {
+    "required": True,
+    "content": {"application/x-www-form-urlencoded": {"schema": {
+        "type": "object",
+        "required": ["_csrf", "expected_revision"],
+        "properties": {
+            **{key: _FORM_PROPERTIES[key] for key in sorted(_EDITABLE_FIELDS - {"expected_revision"})},
+            "_csrf": {"type": "string", "description": "Session-bound native form proof"},
+            "expected_revision": {"type": "string", "pattern": "^[0-9]{1,19}$"},
+            "flow": {"enum": ["setup", "settings"]},
+            "intent": {"enum": ["continue", "save", "save_exit"]},
+        },
+    }}},
 }
 
 
@@ -98,19 +119,20 @@ def _saved_proof(request, tenant, revision, expiry):
     return hmac.new(os.environ["OPS_SESSION_SECRET"].encode(), value.encode(), hashlib.sha256).hexdigest()
 
 
-@router.post("/app/brand", response_class=HTMLResponse)
+@router.post("/app/brand", response_class=HTMLResponse, status_code=303,
+             responses={403: {"description": "Browser origin or CSRF proof rejected"},
+                        409: {"description": "Missing, malformed or stale profile revision"},
+                        415: {"description": "Expected a URL-encoded brand form"},
+                        422: {"description": "Invalid profile"}},
+             openapi_extra={"requestBody": _FORM_BODY})
 async def brand_save(request: Request):
     from controlplane.profile import save_settings
-    from gateway.contracts import BrandSettingsUpdate
-
     tenant = _tenant(request)
+    if request.headers.get("content-type", "").split(";", 1)[0] != "application/x-www-form-urlencoded":
+        raise HTTPException(415, "Expected a URL-encoded brand form")
     form = await request.form()
     setup_mode = form.get("flow") == "setup"
-    allowed = {
-        "brand_name", "website_url", "support_email", "support_hours", "timezone", "tone",
-        "widget_greeting", "widget_accent_colour", "widget_position", "expected_revision",
-    }
-    values = {key: value for key, value in form.items() if key in allowed}
+    values = {key: value for key, value in form.items() if key in _EDITABLE_FIELDS}
     if not all(isinstance(value, str) for value in values.values()):
         raise HTTPException(422, "Invalid profile input")
     aliases = {"name": "brand_name", "website": "website_url", "colour": "widget_accent_colour",
@@ -121,7 +143,9 @@ async def brand_save(request: Request):
     position = values.get("widget_position")
     if position in {"left", "right"}:
         values["widget_position"] = "bottom_" + position
-    if "expected_revision" not in values or not str(values["expected_revision"]).isdigit():
+    submitted_revisions = form.getlist("expected_revision")
+    revision_text = values.get("expected_revision", "")
+    if len(submitted_revisions) != 1 or re.fullmatch(r"[0-9]{1,19}", revision_text) is None:
         return _brand_page(request, tenant, setup_mode=setup_mode, values=values, status=409,
                            error="Reload this page before saving.")
     if form.get("logo") or form.get("remove_logo"):
@@ -162,8 +186,12 @@ def merchant_home(request: Request):
         dashboard = dashboard_view(db, tenant)
     state = dashboard["setup"]
     step = state["current_step"]
-    return owner_ui.render(request, "home.html", shell=_account(request), section="home",
-                           dashboard=dashboard, next_step="/app/brand?setup=1" if step == "brand" else STEPS[step])
+    shell = _account(request)
+    if shell["state"] != "paused":
+        shell["state"] = "live" if state["policy_active"] else "unavailable"
+        shell["state_label"] = "Policy assistant enabled" if state["policy_active"] else "Not active"
+    return owner_ui.render(request, "home.html", shell=shell, section="home",
+                           dashboard=dashboard, next_step=STEPS[step])
 
 
 @router.get("/app/setup/{step}", response_class=HTMLResponse)

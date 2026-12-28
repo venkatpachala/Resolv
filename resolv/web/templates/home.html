@@ -19,7 +19,7 @@
 </div>
 {% if not setup.completed %}<div class="banner is-setup flash">{{ ic("spark") }}<span class="text"><b>Setup in progress.</b> {{ complete }} of {{ steps|length }} steps complete.</span></div>{% endif %}
 <div class="hero-card flash"><div class="stack-4">
-  <span class="label-mono">Live conversations without a recorded handoff</span><span class="big">{{ dashboard.bot_handled_conversations }}</span>
+  <span class="label-mono">Live conversations without an active handoff</span><span class="big">{{ dashboard.bot_handled_conversations }}</span>
   <p>{{ dashboard.bot_handled_conversations }} of {{ dashboard.total_live_conversations }} live conversations</p>
 </div><a class="btn btn-accent" href="/app/inbox">Open Inbox</a></div>
 <div class="grid-2 home-grid">
