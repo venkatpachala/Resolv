@@ -5,6 +5,7 @@
 <p class="lede">Free to use. Set up answers from your own policies.</p>
 {% include "_google.html" %}
 <form class="form" id="signup" method="post" action="/signup">
+  {% if csrf_proof is defined %}<input type="hidden" name="_csrf" value="{{ csrf_proof }}">{% endif %}
   <div class="banner flash" role="alert" id="form-error" hidden><span class="text"></span></div>
   <div class="field{% if fields.brand %} is-error{% endif %}"><label class="field-label" for="brand">Brand name</label>
     <input class="control" id="brand" name="brand" type="text" autocomplete="organization" required maxlength="128" value="{{ brand or '' }}" aria-describedby="brand-msg">

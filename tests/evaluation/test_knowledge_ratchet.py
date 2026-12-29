@@ -1,3 +1,4 @@
+
 """The knowledge-eval ratchet: retrieval quality may only stay equal or improve.
 
 Unit tests pin the comparison rules. The last test runs the real eval (no model,

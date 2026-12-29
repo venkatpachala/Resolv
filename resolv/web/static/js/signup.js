@@ -56,8 +56,9 @@
   }
 
   form.addEventListener("submit", function (event) {
+    if (busy || !ready()) { event.preventDefault(); return; }
+    if (form.elements._csrf) { setBusy(true); return; }  // gateway.main: let the form post itself
     event.preventDefault();
-    if (busy || !ready()) return;
     banner.hidden = true;
     var data = {};
     new FormData(form).forEach(function (value, key) { data[key] = value; });
