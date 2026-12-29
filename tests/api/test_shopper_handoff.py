@@ -28,7 +28,7 @@ def test_complete_shopper_journey(shopper_brand):
     from sqlalchemy import select
     tenant, merchant = shopper_brand
     with deterministic_models() as calls, TestClient(app) as c:
-        assert c.put("/v1/desk/settings", headers=merchant, json={"brand_name": "Synthetic Shopper Brand"}).status_code == 200
+        assert c.put("/v1/desk/settings", headers=merchant, json={"brand_name": "Synthetic Shopper Brand", "website_url": "shop.example", "support_email": "help@shop.example"}).status_code == 200
         assert c.post("/v1/knowledge/text", headers=merchant, json={"title": "Return and refund policy", "category": "returns", "text": POLICY}).status_code == 200
         test = c.post("/v1/desk/test/sessions", headers=merchant)
         assert test.status_code == 200
@@ -64,7 +64,7 @@ def test_complete_shopper_journey(shopper_brand):
             assert resumed.get(f"/v1/customer/cases/{cid}/messages", headers=session_headers).json()["items"] == history
         handoff = c.post(f"/v1/customer/cases/{cid}/handoff", json={"email": "shopper@example.invalid", "order_number": "SYNTHETIC-1"})
         assert handoff.status_code == 200 and handoff.json()["status"] == "human_owned"
-        assert handoff.json()["notification_status"] == "unavailable"
+        assert handoff.json()["notification_status"] == "queued"
         before = len(calls)
         assert c.post("/v1/chat", json={"message": "A person please"}).json()["disposition"] == "human_owned"
         assert len(calls) == before

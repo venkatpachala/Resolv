@@ -1,11 +1,26 @@
 {% extends "_wizard.html" %}
+{% from "_brand_fields.html" import details with context %}
+{% block wizard_actions %}
+  <button type="submit" form="brand-setup" name="intent" value="continue" hidden>Continue</button>
+  <a class="btn-link" href="/">Back to website</a>
+  <button class="btn-link" type="submit" form="brand-setup" name="intent" value="save_exit">Save and exit</button>
+{% endblock %}
 {% block body %}
-<form method="post" action="/app/brand" enctype="multipart/form-data" style="display:contents">
+<form id="brand-setup" method="post" action="/app/brand" data-brand-form data-initial-dirty="{{ 'true' if dirty else 'false' }}" style="display:contents">
+<input type="hidden" name="_csrf" value="{{ csrf_proof }}">
+<input type="hidden" name="expected_revision" value="{{ profile.expected_revision if profile.expected_revision is defined else profile.revision }}">
 <input type="hidden" name="flow" value="setup">
 <div class="body is-one"><div class="stack-4">
-  <div class="intro"><span class="eyebrow">Step 1 of 4</span><h2>Tell us about your brand</h2><p>Shoppers see this in the chat, and handoff emails use your support address.</p></div>
-  {% include "_brand_fields.html" %}
+  <div class="intro"><h2>Tell us about your brand</h2><p>Set your store details and the contact information shown to shoppers.</p></div>
+  {% if error %}<div class="banner" role="alert" tabindex="-1" autofocus><span class="text">{{ error }}</span></div>{% endif %}
+  {{ details() }}
 </div></div>
-<div class="wizard-foot"><div class="right"><button class="btn btn-primary" type="submit">Continue</button></div></div>
+<div class="wizard-foot brand-footer">
+  <div data-brand-dirty{% if not dirty %} hidden{% endif %} class="btn-row">
+    <span role="status">Unsaved changes</span>
+    <a class="btn-link" href="/app/brand?setup=1" data-brand-discard>Discard</a>
+  </div>
+  <div class="right"><button class="btn btn-primary" type="submit" name="intent" value="continue">Continue</button></div>
+</div>
 </form>
 {% endblock %}

@@ -22,6 +22,7 @@ def main():
         os.environ.update(
             DATABASE_URL="sqlite:///" + database.as_posix(),
             MIGRATION_DATABASE_URL="", PYTHON_DOTENV_DISABLED="1", APP_ENV="test",
+            AUTH_EMAIL_MODE="capture", RESOLV_GOOGLE_OAUTH_ENABLED="0",
             TOOLS_MODE="mock", LIVE_REFUNDS_ENABLED="0", KNOWLEDGE_EMBEDDINGS="none",
             OPENAI_API_KEY="unconfigured", PINECONE_API_KEY="", SMTP_HOST="",
             LANGCHAIN_TRACING_V2="false", LANGSMITH_TRACING="false", COOKIE_SECURE="0",
@@ -40,7 +41,8 @@ def main():
             with os.fdopen(os.open(state, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as output:
                 json.dump({"db": str(database), "key": encryption_key, "port": port}, output)
         try:
-            with deterministic_models():
+            from tests.knowledge_http_fixture import synthetic_policy_http
+            with deterministic_models(), synthetic_policy_http():
                 uvicorn.run(app, host="127.0.0.1", port=port, access_log=False)
         finally:
             if state:

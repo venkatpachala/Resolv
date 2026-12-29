@@ -85,6 +85,8 @@ from runtime import SupportRuntime, RequestContext, AuthContext
 async def lifespan(app: FastAPI):
     from controlplane.settings import validate_environment
     validate_environment()
+    from observability.google_callback_logging import install_google_callback_filters
+    install_google_callback_filters()
     from db.session import ensure_schema
     ensure_schema()
     try:
@@ -150,10 +152,18 @@ app.include_router(customer_router)
 from gateway.routers.console import router as console_router
 from gateway.routers.control import router as control_router
 
+from gateway.routers.knowledge_ui import router as knowledge_ui_router
+app.include_router(knowledge_ui_router)
 app.include_router(console_router)
+from gateway.routers.onboarding import router as onboarding_router
+app.include_router(onboarding_router)
 app.include_router(control_router)
 from gateway.routers.authentication import router as authentication_router
 app.include_router(authentication_router)
+from gateway.routers.registration import router as registration_router
+app.include_router(registration_router)
+from gateway.routers.google import router as google_router
+app.include_router(google_router)
 from gateway.routers.security_operations import router as security_operations_router
 app.include_router(security_operations_router)
 
@@ -556,10 +566,13 @@ async def _execute_chat(raw_request):
         reset_scope(scope_token)
         ACTIVE_REQUESTS.dec()
         return JSONResponse(status_code=403, content={"detail": "test session requires merchant test API"})
+    from controlplane.knowledge import knowledge_signature
     from controlplane.profile import profile
     from db.session import SessionLocal as ProfileSession
     with ProfileSession() as profile_db:
         config, _ = profile(profile_db, customer_session.tenant_id)
+        test_signature = (knowledge_signature(profile_db, customer_session.tenant_id)
+                          if current_provenance() == "TEST" else None)
     if config.get("policy_assistant_active") is False and current_provenance() != "TEST":
         reset_scope(scope_token)
         ACTIVE_REQUESTS.dec()
@@ -1050,6 +1063,7 @@ async def _execute_chat(raw_request):
             "usage": model_usage.snapshot(),
             "response": response_text,
             "confidence": result.get("confidence", 0.0),
+            "abstained": bool(result.get("abstained", False)),
             "citations": citations,
             "escalated": escalated,
             "blocked": blocked,
@@ -1073,6 +1087,11 @@ async def _execute_chat(raw_request):
         }
 
         try:
+            test_metadata = {}
+            if test_signature is not None:
+                with ProfileSession() as profile_db:
+                    if test_signature == knowledge_signature(profile_db, customer_session.tenant_id):
+                        test_metadata["merchant_test_knowledge_signature"] = test_signature
             interaction_service.log_chat_turn(
                 conversation_id=session.session_id,
                 case_id=case.case_id,
@@ -1096,7 +1115,9 @@ async def _execute_chat(raw_request):
                 status=status,
                 request_id=request_id,
                 metadata={
+                    **test_metadata,
                     "retrieval_evidence": result.get("prefetched_docs") or [],
+                    "abstained": bool(result.get("abstained", False)),
                     "tools_mode": os.getenv("TOOLS_MODE", "mock"),
                     "model_usage": model_usage.snapshot(),
                     "verification_passed": result.get("verification_passed", True),

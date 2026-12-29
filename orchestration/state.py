@@ -29,6 +29,7 @@ class AgentState(Dict):
     workflow_steps: List[Dict]
     tool_results: Dict
     confidence: float
+    abstained: bool
     citations: List[Dict]
     memory_retrieved: List[str]
 

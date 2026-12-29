@@ -19,20 +19,23 @@ def widget_script(tenant: str = "zepto"):
 
 
 @router.get("/w/{tenant}/config", response_model=WidgetConfig)
-def widget_config(tenant: str):
+def widget_config(tenant: str, response: Response):
     from db.session import SessionLocal
-    from db.models import TenantAccountRow
     from controlplane.tenant_context import use_tenant
-    from controlplane.profile import profile
-    from gateway.contracts import WidgetConfig
+    from controlplane.profile import profile_snapshot, public_support_mailbox, safe_profile_fields
+
+    response.headers["Cache-Control"] = "no-store"
     with use_tenant(tenant), SessionLocal() as db:
-        account = db.get(TenantAccountRow, tenant)
+        account, stored = profile_snapshot(db, tenant)
         if account is None:
             raise HTTPException(404, "brand is unavailable")
-        config, fields = profile(db, tenant)
-        return WidgetConfig(tenant_id=tenant, display_name=account.name,
-            support_email=config.get("brand_settings", {}).get("support_email", ""),
+        config = (stored.config_json or {}) if stored else {}
+        fields = safe_profile_fields(config.get("brand_settings") or {})
+        return WidgetConfig(
+            tenant_id=tenant, display_name=account.name,
+            support_email=public_support_mailbox(config),
             support_hours=fields.support_hours, timezone=fields.timezone,
             greeting=fields.widget_greeting, accent_colour=fields.widget_accent_colour,
             position=fields.widget_position,
-            state="paused" if account.killed_at else "active" if config.get("policy_assistant_active") else "not_active")
+            state="paused" if account.killed_at else "active" if config.get("policy_assistant_active") else "not_active",
+        )

@@ -44,6 +44,8 @@ def install(connection):
     connection.exec_driver_sql("REVOKE UPDATE, DELETE, TRUNCATE ON public.owner_accounts FROM d2c_app")
     connection.exec_driver_sql("GRANT UPDATE (password_hash) ON public.owner_accounts TO d2c_app")
     connection.exec_driver_sql("REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.schema_migrations FROM d2c_app")
+    from db.migrations_v5 import install_identity_privileges
+    install_identity_privileges(connection, "d2c_app")
 
 
 def main():

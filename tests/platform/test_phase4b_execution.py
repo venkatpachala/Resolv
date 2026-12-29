@@ -7,6 +7,7 @@ import uuid
 from dataclasses import FrozenInstanceError
 from datetime import datetime, timedelta
 from threading import Event
+from types import SimpleNamespace
 import pytest
 from sqlalchemy import select, func, update
 from db.session import SessionLocal, init_db
@@ -205,16 +206,22 @@ def test_late_response_cannot_commit_after_authority_changes(journey, cause):
     assert counts(journey) == (0, 0)
 
 
-def test_deadline_does_not_release_blocking_worker_capacity_early(journey):
+def test_deadline_does_not_release_blocking_worker_capacity_early(journey, monkeypatch):
+    import runtime.turn as turn_module
+
+    clock = [time.monotonic()]
+    monkeypatch.setattr(turn_module, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+
     async def run():
         from runtime.admission import admission
 
         started, release = Event(), Event()
-        cmd = command(journey, deadline=time.monotonic() + 0.08)
+        cmd = command(journey, deadline=clock[0] + 1)
         task = asyncio.create_task(
             ChatService(handler_for(journey, started, release)).handle(cmd)
         )
         await wait_event(started)
+        clock[0] = cmd.deadline + 1
         await asyncio.sleep(0.1)
         assert not task.done() and admission.snapshot()["active"] == 1
         release.set()

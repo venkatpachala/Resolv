@@ -2,6 +2,8 @@
 // in this tab only (sessionStorage), never passwords, and put back only after that log-out screen.
 (function () {
   "use strict";
+  // Knowledge drafts live in tenant-scoped SQL; never carry policy text across identities.
+  if (location.pathname.startsWith("/app/knowledge") || location.pathname.startsWith("/app/setup/policies")) return;
   var PREFIX = "resolv-draft:", FLAG = "resolv-restore-drafts";
   var store;
   try { store = window.sessionStorage; } catch (e) { return; }
@@ -15,7 +17,7 @@
 
   function fields() {
     return Array.prototype.filter.call(document.querySelectorAll("textarea, input"), function (el) {
-      return el.name && (el.tagName === "TEXTAREA" || /^(text|email|search|url|tel)$/.test(el.type));
+      return el.name && !(el.form && el.form.hasAttribute("data-brand-form")) && (el.tagName === "TEXTAREA" || /^(text|email|search|url|tel)$/.test(el.type));
     });
   }
   function keyFor(el) {

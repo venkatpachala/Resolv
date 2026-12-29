@@ -1,0 +1,17 @@
+{% extends "_wizard.html" %}
+{% from "_ui.html" import ic %}
+{% block body %}
+<div class="body is-one"><div class="stack-4">
+  <div class="intro"><h2>{{ heading }}</h2>
+    {% if step == 1 %}<p>Publish your support policies in Knowledge. Your assistant uses the published policies when answering questions.</p>
+    {% elif step == 2 %}<p>Run a Test conversation to review how your assistant answers from your policies.</p>
+    {% else %}<p>Open the installation instructions to find your widget snippet. Store installation detection is currently unavailable.</p>
+    {% if setup.installation_state == 'skipped' %}<p>You chose to skip installation during setup.</p>{% endif %}{% endif %}
+  </div>
+</div></div>
+<div class="wizard-foot">
+  {% set back_path = '/app/brand?setup=1' if step == 1 else '/app/setup/policies' if step == 2 else '/app/setup/test' %}
+  <a class="btn btn-outline" href="{{ back_path }}">{{ ic("back") }} Back</a>
+  <div class="right"><a class="btn btn-primary" href="{{ action_path }}">{{ action_label }}</a></div>
+</div>
+{% endblock %}

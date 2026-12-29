@@ -41,6 +41,10 @@ class PrincipalBoundary(BaseHTTPMiddleware):
 
 def route_domain(path,method):
     if path.startswith('/v1/ops/')and path!='/v1/ops/login':return 'ops'
+    if path in {"/v1/auth/verify-email", "/v1/auth/resend-verification", "/verify-email"}:
+        return "pending-registration"
+    if path in {"/v1/auth/google/start", "/v1/auth/google/callback"}:
+        return "public"
     if path.startswith('/v1/auth/')and path not in {'/v1/auth/forgot-password','/v1/auth/reset-password'}:return 'owner'
     if path.startswith('/v1/customer/evidence/'):return 'staff'
     if path.startswith('/v1/customer/'):return 'customer'

@@ -18,7 +18,6 @@ def password_valid(value):
 
 
 def authenticate_attempt(domain,name,password,verify):
-    from controlplane.shared_limits import allow
     now=datetime.utcnow();key=digest('login:'+domain+':'+name.lower().strip())
     interval=900 if domain=='ops'else 60
     with SessionLocal()as db:
@@ -39,33 +38,73 @@ def authenticate_attempt(domain,name,password,verify):
         return None if row.locked_until and row.locked_until>now else result
 
 
+def _available_auth_mail(email: str) -> bool:
+    from controlplane.mail import MailConfigurationError, auth_mail_settings, synthetic_mailbox
+
+    try:
+        settings = auth_mail_settings()
+    except MailConfigurationError:
+        return False
+    if settings.mode in {"capture", "smtp_sink"}:
+        return synthetic_mailbox(email)
+    return settings.mode != "disabled"
+
+
 def request_reset(email):
-    base=os.getenv('PUBLIC_APP_URL','').rstrip('/')
-    parsed=urlsplit(base)
-    if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
-        raise HTTPException(503,'Recovery temporarily unavailable')
-    from controlplane.vault import seal
-    from controlplane.provenance import provenance_scope
-    now=datetime.utcnow()
-    with SessionLocal()as db:
-        account=db.execute(select(OwnerAccountRow).where(OwnerAccountRow.email==email.lower()).with_for_update()).scalar_one_or_none()
-        if account is None:return
-        from identity.security_sessions import credential
-        if not credential("owner",account.id,db):return
-        if db.bind.dialect.name=="postgresql":
+    from controlplane.mail import MailConfigurationError
+    from controlplane.outbox import enqueue_auth_email
+    from identity.security_sessions import credential
+
+    email = email.lower()
+    base = os.getenv("PUBLIC_APP_URL", "").rstrip("/")
+    try:
+        parsed = urlsplit(base)
+    except ValueError:
+        return
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
+            or parsed.path or parsed.query or parsed.fragment or any(char.isspace() for char in base)):
+        return
+    if not _available_auth_mail(email):
+        return
+    with SessionLocal() as db:
+        account = db.execute(select(OwnerAccountRow).where(OwnerAccountRow.email == email)
+                             .with_for_update()).scalar_one_or_none()
+        if (account is None or account.password_hash.startswith("oidc-only$")
+                or not credential("owner", account.id, db)):
+            return
+        if db.bind.dialect.name == "postgresql":
             from sqlalchemy import text
-            db.execute(text("SELECT set_config('app.tenant_id',:tenant,true)"),{"tenant":account.tenant_id})
-        token=secrets.token_urlsafe(32)
-        identity=digest(token)
-        db.add(PasswordResetRow(id=identity,account_id=account.id,credential_digest=digest(account.password_hash),expires_at=now+timedelta(minutes=30)))
-        # Payload secret is encrypted, never returned; outbox worker removes it after delivery/expiry.
-        with provenance_scope('LIVE'):
-            db.add(OutboxRow(id=secrets.token_hex(16),tenant_id=account.tenant_id,dedup_key='password-reset:'+identity,kind='password_reset',
-                payload_json={'to':account.email,'subject':'Reset your password','sealed_text':seal(base+'/reset-password#token='+quote(token)),
-                    'expires_at':(now+timedelta(minutes=30)).isoformat()},provenance='LIVE'))
-        audit(db,'anonymous','anonymous','password_reset_requested',account.id,account.tenant_id)
-        with provenance_scope('LIVE'):
-            db.commit()
+            db.execute(text("SELECT set_config('app.tenant_id',:tenant,true)"), {"tenant": account.tenant_id})
+        token = secrets.token_urlsafe(32)
+        identity = digest(token)
+        expires_at = datetime.utcnow() + timedelta(minutes=30)
+        db.add(PasswordResetRow(id=identity, account_id=account.id,
+                               credential_digest=digest(account.password_hash), expires_at=expires_at))
+        try:
+            enqueue_auth_email(db, tenant_id=account.tenant_id, key="password-reset:" + identity,
+                               kind="password_reset", to=account.email, subject="Reset your password",
+                               text=base + "/reset-password#token=" + quote(token), expires_at=expires_at)
+        except MailConfigurationError:
+            return  # The uncommitted reset and outbox writes roll back together.
+        audit(db, "anonymous", "anonymous", "password_reset_requested", account.id, account.tenant_id)
+        db.commit()
+
+
+def _password_changed_notice(db, account):
+    from controlplane.mail import MailConfigurationError
+    from controlplane.outbox import enqueue_auth_email
+
+    if not _available_auth_mail(account.email):
+        return
+    try:
+        enqueue_auth_email(db, tenant_id=account.tenant_id,
+                           key=f"password-changed:{account.id}:{secrets.token_hex(16)}",
+                           kind="password_changed", to=account.email, subject="Your Resolv password changed",
+                           text="Your Resolv password was changed. If you did not make this change, contact support.",
+                           expires_at=datetime.utcnow() + timedelta(hours=24))
+    except MailConfigurationError:
+        # Credential revocation must still complete when notifications are unavailable.
+        return
 
 
 def reset_password(token,password):
@@ -84,11 +123,16 @@ def reset_password(token,password):
         invalidate_resets(db,account)
         revoke_actor(db,'owner',account.id)
         audit(db,'owner',account.id,'password_reset',account.id,account.tenant_id)
-        # Remove transient encrypted reset secret in the same credential transaction.
-        job=db.execute(select(OutboxRow).where(OutboxRow.dedup_key=='password-reset:'+reset.id)).scalar_one_or_none()
-        if job:job.payload_json={};job.status='dead'
+        _retire_reset_mail(db, reset.id)
+        _password_changed_notice(db, account)
         db.commit()
         return account.tenant_id
+
+
+def _retire_reset_mail(db, reset_id):
+    db.execute(update(OutboxRow).where(OutboxRow.dedup_key == "password-reset:" + reset_id,
+                                      OutboxRow.status == "pending")
+               .values(payload_json={}, status="dead", last_error="auth_message_obsolete"))
 
 
 def invalidate_resets(db,account):
@@ -97,8 +141,7 @@ def invalidate_resets(db,account):
     rows=db.execute(select(PasswordResetRow).where(PasswordResetRow.account_id==account.id,PasswordResetRow.used_at.is_(None))).scalars().all()
     for row in rows:
         row.used_at=datetime.utcnow()
-        job=db.execute(select(OutboxRow).where(OutboxRow.dedup_key=='password-reset:'+row.id)).scalar_one_or_none()
-        if job:job.payload_json={};job.status='dead'
+        _retire_reset_mail(db, row.id)
 
 
 def change_password(actor,current,replacement):
@@ -109,6 +152,7 @@ def change_password(actor,current,replacement):
         row.password_hash=hash_password(replacement);revoke_actor(db,'owner',actor)
         invalidate_resets(db,row)
         audit(db,'owner',actor,'password_change',actor,row.tenant_id)
+        _password_changed_notice(db, row)
         db.commit()
 
 

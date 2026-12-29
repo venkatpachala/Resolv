@@ -7,8 +7,10 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 from pathlib import Path
 import sqlite3
+import subprocess
 import sys
 import tempfile
 from urllib.parse import parse_qs, urlsplit
@@ -21,23 +23,68 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def open_reset_link(url):
+    if platform.system() == "Linux" and "microsoft" in platform.release().lower():
+        # Pass the local fixture URL over stdin instead of putting it in a shell command.
+        try:
+            result = subprocess.run(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                 "$ErrorActionPreference = 'Stop'; Start-Process -FilePath ([Console]::In.ReadLine())"],
+                input=url + "\n", text=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=15, check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            result = None
+        if result is None or result.returncode:
+            raise RuntimeError("Could not open the Windows default browser from WSL") from None
+    elif not webbrowser.open(url, new=2):
+        raise RuntimeError("Could not open the default browser")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("email")
-    parser.add_argument("--open", action="store_true")
-    parser.add_argument("--stdio", action="store_true")
+    output_mode = parser.add_mutually_exclusive_group(required=True)
+    output_mode.add_argument("--open", action="store_true")
+    output_mode.add_argument("--code", action="store_true")
+    output_mode.add_argument("--stdio", action="store_true")
     args = parser.parse_args()
-    if not args.email.endswith("@example.test") or args.open == args.stdio:
+    if not args.email.endswith("@example.test"):
         parser.error("Use a synthetic @example.test address and exactly one output mode")
     state = json.loads(Path(os.environ["BROWSER_FIXTURE_STATE_FILE"]).read_text(encoding="utf-8"))
     database = Path(state["db"]).resolve(strict=True)
     if (database.name != "browser.db" or not database.parent.name.startswith("resolv-browser-")
             or database.parent.parent != Path(tempfile.gettempdir()).resolve()):
         raise RuntimeError("Expected the dedicated browser fixture database")
-    command = json.load(sys.stdin) if args.stdio else {"action": "mail"}
+    command = json.load(sys.stdin) if args.stdio else {"action": "verification" if args.code else "mail"}
     with sqlite3.connect(database.as_uri() + "?mode=rw", uri=True) as db:
         account = db.execute("SELECT id, tenant_id FROM owner_accounts WHERE email=?", (args.email,)).fetchone()
-        if account is None:
+        if command["action"] in {"verification", "expire-verification", "allow-verification-resend"}:
+            challenge = db.execute(
+                "SELECT id, generation FROM pending_registrations WHERE email=? AND password_hash IS NOT NULL "
+                "ORDER BY expires_at DESC LIMIT 1", (args.email,),
+            ).fetchone()
+            if challenge is None:
+                raise RuntimeError("No pending verification for the synthetic address")
+            if command["action"] == "allow-verification-resend":
+                db.execute("UPDATE pending_registrations SET resend_after=? WHERE id=?", ("2000-01-01", challenge[0]))
+                result = {"changed": 1}
+            elif command["action"] == "expire-verification":
+                db.execute("UPDATE pending_registrations SET code_expires_at=? WHERE id=?", ("2000-01-01", challenge[0]))
+                result = {"changed": 1}
+            else:
+                job = db.execute(
+                    "SELECT payload_json FROM delivery_outbox WHERE dedup_key=? AND status='pending'",
+                    (f"signup-verification:{challenge[0]}:{challenge[1]}",),
+                ).fetchone()
+                if job is None:
+                    raise RuntimeError("No pending verification email for the synthetic address")
+                sealed = json.loads(job[0])["sealed_text"]
+                code = Fernet(state["key"].encode()).decrypt(sealed.removeprefix("enc:v2:").encode()).decode()
+                if len(code) != 6 or not code.isascii() or not code.isdecimal():
+                    raise RuntimeError("Expected a synthetic six-digit code")
+                result = {"code": code}
+        elif account is None:
             result = {"exists": False}
         elif command["action"] == "expire-session":
             changed = db.execute("UPDATE security_sessions SET expires_at=? WHERE id=? AND actor_id=?",
@@ -66,8 +113,9 @@ def main():
         else:
             raise RuntimeError("Unknown fixture action")
     if args.open:
-        if not webbrowser.open(result["url"]):
-            raise RuntimeError("Could not open the default browser")
+        open_reset_link(result["url"])
+    elif args.code:
+        print(result["code"])
     else:
         print(json.dumps(result))
 

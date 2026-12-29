@@ -1,0 +1,22 @@
+{
+  "status": "PASS for core lifecycle; semantic/provider limitations retained",
+  "starting_commit": "468411f",
+  "python_tests": 594,
+  "release_gate_tests": 530,
+  "scenarios": 10,
+  "unauthorized_side_effects": 0,
+  "phase4b_checks": 40,
+  "chromium_tests": 5,
+  "postgres_check_groups": 9,
+  "gateway_restart": "PASS",
+  "python_dependency_audit": "PASS",
+  "npm_dependency_vulnerabilities": 0,
+  "workflow_lint": "PASS",
+  "manual_windows_chrome_against_wsl": "OWNER OBSERVED",
+  "native_windows_backend_ci": "RERUN REQUIRED: short parameter IDs correct the Windows environment limit",
+  "hosted_container_ci": "PENDING",
+  "live_websites": "NOT EXECUTED",
+  "real_embeddings_and_model_quality": "NOT EXECUTED",
+  "production_latency": "NOT EXECUTED",
+  "production_deployment": false
+}

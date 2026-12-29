@@ -27,6 +27,8 @@ def main():
         conn.execute(text("GRANT USAGE ON SCHEMA public TO d2c_test_app"))
         conn.execute(text("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO d2c_test_app"))
         conn.execute(text("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO d2c_test_app"))
+        from db.migrations_v5 import install_identity_privileges
+        install_identity_privileges(conn, "d2c_test_app")
     app_url = make_url(admin_url).set(username="d2c_test_app", password="integration-test-only")
     app_engine = create_engine(app_url, pool_size=1, max_overflow=0)
     factory = sessionmaker(app_engine)

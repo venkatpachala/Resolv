@@ -9,8 +9,8 @@ from gateway.contracts import (TestMessage, TextPolicy, ActivationInput, Session
 from gateway.routers.desk import staff
 from db.session import SessionLocal
 from db.models import (CustomerSessionRow, CaseRow, InteractionRow, DailyUsageRow,
-    PlatformTenantRow, IntakeRequestRow, KnowledgeSnapshotRow, OperatorCaseRow)
-from controlplane.profile import profile, setup
+    IntakeRequestRow, OperatorCaseRow)
+from controlplane.profile import lock_config, setup
 from controlplane.provenance import test_conversation
 from identity.session import create_customer_session, load_customer_session
 
@@ -67,26 +67,29 @@ def reset_test(session_id: str, request: Request):
 @router.get("/v1/desk/dashboard", response_model=DashboardResult)
 def dashboard(request: Request):
     principal = staff(request)
-    from controlplane.quota import daily_request_cap, _day
     with SessionLocal() as db:
-        cases = db.execute(select(CaseRow).where(CaseRow.tenant_id == principal.tenant_id, CaseRow.provenance == "LIVE")).scalars().all()
-        operators = {r.id: r for r in db.execute(select(OperatorCaseRow).where(OperatorCaseRow.tenant_id == principal.tenant_id)).scalars()}
-        resolved = sum(c.status == "resolved" or bool(operators.get(c.case_id) and operators[c.case_id].resolved) for c in cases)
-        handoff = sum(c.escalated or bool(operators.get(c.case_id) and operators[c.case_id].human_owned) for c in cases)
-        usage = db.execute(select(DailyUsageRow.requests).where(DailyUsageRow.tenant_id == principal.tenant_id, DailyUsageRow.day == _day())).scalar_one_or_none() or 0
-        limit = daily_request_cap()
-        percentage = usage * 100 / limit
-        return {"total_live_conversations": len(cases), "resolved_conversations": resolved,
-            "human_handoff_conversations": handoff,
-            "bot_handled_conversations": sum(not c.escalated and not (operators.get(c.case_id) and operators[c.case_id].human_owned) for c in cases),
-            "needs_you": sum((c.escalated or bool(operators.get(c.case_id) and operators[c.case_id].human_owned)) and c.status != "resolved" and not (operators.get(c.case_id) and operators[c.case_id].resolved) for c in cases),
-            "daily_usage": usage, "daily_limit": limit, "remaining": max(0, limit-usage),
-            "percentage_consumed": percentage, "warning_state": "limit_reached" if percentage >= 100 else "warning" if percentage >= 80 else "normal",
-            "usage_basis": "existing_daily_request_counter", "historical_usage_provenance": "unverified",
-            "legacy_conversations_excluded": db.scalar(select(func.count()).select_from(CaseRow).where(CaseRow.tenant_id == principal.tenant_id, CaseRow.provenance == "LEGACY")),
-            "test_interactions": db.scalar(select(func.count()).select_from(InteractionRow).where(InteractionRow.tenant_id == principal.tenant_id, InteractionRow.provenance == "TEST")),
-            "setup": setup(db, principal.tenant_id).model_dump(), "policy_coverage": {"status": "not_evaluated"}}
+        return dashboard_view(db, principal.tenant_id)
 
+
+def dashboard_view(db, tenant):
+    from controlplane.quota import daily_request_cap, _day
+    cases = db.execute(select(CaseRow).where(CaseRow.tenant_id == tenant, CaseRow.provenance == "LIVE")).scalars().all()
+    operators = {r.id: r for r in db.execute(select(OperatorCaseRow).where(OperatorCaseRow.tenant_id == tenant)).scalars()}
+    resolved = sum(c.status == "resolved" or bool(operators.get(c.case_id) and operators[c.case_id].resolved) for c in cases)
+    handoff = sum(c.escalated or bool(operators.get(c.case_id) and operators[c.case_id].human_owned) for c in cases)
+    usage = db.execute(select(DailyUsageRow.requests).where(DailyUsageRow.tenant_id == tenant, DailyUsageRow.day == _day())).scalar_one_or_none() or 0
+    limit = daily_request_cap()
+    percentage = usage * 100 / limit
+    return {"total_live_conversations": len(cases), "resolved_conversations": resolved,
+        "human_handoff_conversations": handoff,
+        "bot_handled_conversations": sum(not c.escalated and not (operators.get(c.case_id) and operators[c.case_id].human_owned) for c in cases),
+        "needs_you": sum((c.escalated or bool(operators.get(c.case_id) and operators[c.case_id].human_owned)) and c.status != "resolved" and not (operators.get(c.case_id) and operators[c.case_id].resolved) for c in cases),
+        "daily_usage": usage, "daily_limit": limit, "remaining": max(0, limit-usage),
+        "percentage_consumed": percentage, "warning_state": "limit_reached" if percentage >= 100 else "warning" if percentage >= 80 else "normal",
+        "usage_basis": "existing_daily_request_counter", "historical_usage_provenance": "unverified",
+        "legacy_conversations_excluded": db.scalar(select(func.count()).select_from(CaseRow).where(CaseRow.tenant_id == tenant, CaseRow.provenance == "LEGACY")),
+        "test_interactions": db.scalar(select(func.count()).select_from(InteractionRow).where(InteractionRow.tenant_id == tenant, InteractionRow.provenance == "TEST")),
+        "setup": setup(db, tenant).model_dump(), "policy_coverage": {"status": "not_evaluated"}}
 
 @router.post("/v1/knowledge/text", response_model=KnowledgeDocument)
 def text_policy(body: TextPolicy, request: Request):
@@ -101,7 +104,7 @@ def text_policy(body: TextPolicy, request: Request):
 @router.get("/v1/knowledge/capabilities", response_model=KnowledgeCapabilities)
 def knowledge_capabilities(request: Request):
     staff(request)
-    return {"pdf": True, "text": True, "store_import": False, "versions": True,
+    return {"pdf": True, "text": True, "store_import": True, "versions": True,
         "restore": True, "coverage": "not_evaluated", "replacement": "available"}
 
 
@@ -109,10 +112,10 @@ def knowledge_capabilities(request: Request):
 def activation(body: ActivationInput, request: Request):
     principal = staff(request)
     with SessionLocal() as db:
+        _, row = lock_config(db, principal.tenant_id)
         state = setup(db, principal.tenant_id)
         if body.enabled and not state.completed:
             raise HTTPException(409, "complete profile, knowledge, merchant Test acceptance and install or skip prerequisites")
-        row = db.get(PlatformTenantRow, principal.tenant_id)
         if row is None:
             raise HTTPException(409, "save a brand profile first")
         config = dict(row.config_json or {})
@@ -158,22 +161,32 @@ def order_check_status(request: Request):
 def save_setup(body: SetupProgressInput, request: Request):
     principal = staff(request)
     with SessionLocal() as db:
-        row = db.execute(select(PlatformTenantRow).where(PlatformTenantRow.tenant_id == principal.tenant_id).with_for_update()).scalar_one_or_none()
+        _, row = lock_config(db, principal.tenant_id)
         if row is None:
             raise HTTPException(409, 'save a profile first')
         state = setup(db, principal.tenant_id)
         if body.accept_test:
             if not state.profile_saved or not state.policies_available:
                 raise HTTPException(409, 'profile and knowledge required before Test acceptance')
-            tested = db.execute(select(InteractionRow.interaction_id).where(InteractionRow.tenant_id == principal.tenant_id,
-                InteractionRow.provenance == 'TEST').limit(1)).scalar_one_or_none()
-            if tested is None:
-                raise HTTPException(409, 'complete a merchant Test conversation before accepting')
+            from controlplane.knowledge import knowledge_signature
+            signature = knowledge_signature(db, principal.tenant_id)
+            if not signature:
+                raise HTTPException(409, "active knowledge required before Test acceptance")
+            tested = db.scalar(select(InteractionRow.interaction_id).where(
+                InteractionRow.tenant_id == principal.tenant_id,
+                InteractionRow.provenance == "TEST",
+                InteractionRow.metadata_json["merchant_test_knowledge_signature"].as_string() == signature,
+            ).limit(1))
+            existing = (row.config_json or {}).get("setup_progress") or {}
+            already_accepted = existing.get("test_accepted") and existing.get("accepted_knowledge_signature") == signature
+            if tested is None and not already_accepted:
+                raise HTTPException(409, "complete a merchant Test conversation against the active knowledge before accepting")
+        if body.skip_installation and not (state.profile_saved and state.policies_available and (state.test_accepted or body.accept_test)):
+            raise HTTPException(409, "complete profile, knowledge and merchant Test acceptance before skipping installation")
         config = dict(row.config_json or {})
         progress = dict(config.get('setup_progress') or {})
         if body.accept_test:
-            from controlplane.knowledge import latest_snapshot_id
-            progress['accepted_knowledge_signature'] = latest_snapshot_id(principal.tenant_id)
+            progress['accepted_knowledge_signature'] = signature
             progress['test_accepted'] = True
             progress['accepted_at'] = datetime.utcnow().isoformat() + 'Z'
             progress['accepted_by'] = principal.key_id

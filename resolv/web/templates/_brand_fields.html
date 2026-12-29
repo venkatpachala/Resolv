@@ -1,44 +1,56 @@
 {% from "_ui.html" import ic %}
-{% macro field(key, label, kind="text", hint="", optional=False, placeholder="", attrs="") %}
-  <div class="field{{ ' is-error' if fields and key in fields }}">
-    <label class="field-label" for="{{ key }}">{{ label }}{% if optional %} <span class="opt">Optional</span>{% endif %}</label>
-    <input class="control" id="{{ key }}" name="{{ key }}" type="{{ kind }}" placeholder="{{ placeholder }}"
-           value="{{ brand[key] if brand and brand[key] else '' }}" {{ attrs|safe }}>
-    {% if (fields and key in fields) or hint %}<span class="field-msg">{{ fields[key] if fields and key in fields else hint }}</span>{% endif %}
+{% macro field(key, label, max_length, kind="text", required=false, hint="", placeholder="", autocomplete="", inputmode="", suggestions="", counter=false, label_class="field-label") %}
+  {% set error = (fields or {}).get(key) %}
+  {% set value = profile[key] or '' %}
+  <div class="field{% if error %} is-error{% endif %}">
+    <label class="{{ label_class }}" for="{{ key }}">{{ label }}{% if not required and label_class == 'field-label' %} <span class="opt">Optional</span>{% endif %}</label>
+    <input class="control" id="{{ key }}" name="{{ key }}" type="{{ kind }}" value="{{ value }}" maxlength="{{ max_length }}"
+      {% if required %}required{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}
+      {% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% if inputmode %} inputmode="{{ inputmode }}"{% endif %}
+      {% if suggestions %} list="{{ suggestions }}"{% endif %}{% if counter %} data-count{% endif %}
+      {% if error %} aria-invalid="true"{% endif %}{% if error or hint or counter %} aria-describedby="{% if error or hint %}{{ key }}-message{% endif %}{% if (error or hint) and counter %} {% endif %}{% if counter %}{{ key }}-count{% endif %}"{% endif %}>
+    {% if error or hint %}<span class="field-msg" id="{{ key }}-message">{{ error or hint }}</span>{% endif %}
+    {% if counter %}<span class="field-msg" id="{{ key }}-count"><span data-counted>{{ value|length }}</span> / {{ max_length }}</span>{% endif %}
   </div>
 {% endmacro %}
-{% set only = only|default("") %}
-{% if only != "colour" %}
+
+{% macro details(include_name=true) %}
 <div class="fields two">
-  {% if not only %}{{ field("name", "Brand name", attrs='required maxlength="128" autocomplete="organization"') }}{% endif %}
-  {{ field("website", "Website", placeholder="mybrand.com", attrs='required') }}
-  {{ field("support_email", "Support email", "email", "Used in handoff messages and alerts", placeholder="care@mybrand.com", attrs='required') }}
-  {{ field("support_hours", "Support hours", optional=True, placeholder="Mon–Sat, 10:00–19:00", attrs='maxlength="80"') }}
+  {% if include_name %}{{ field("brand_name", "Brand name", 128, required=true, autocomplete="organization") }}{% endif %}
+  {{ field("website_url", "Website", 2048, required=true, placeholder="https://mybrand.example", inputmode="url", autocomplete="url") }}
+  {{ field("support_email", "Support email", 256, kind="email", required=true, placeholder="care@mybrand.example", autocomplete="email", hint="Contact address shown to shoppers.") }}
+  {{ field("support_hours", "Support hours", 256, placeholder="Mon–Sat, 10:00–19:00") }}
+  {{ field("timezone", "Timezone", 64, required=true, suggestions="brand-timezones", hint="Use a timezone such as America/New_York or UTC.") }}
+  {{ field("tone", "Reply tone", 256, placeholder="Professional, polite, concise") }}
 </div>
-<div class="field{{ ' is-error' if fields and 'logo' in fields }}">
-  <span class="field-label">Logo <span class="opt">Optional</span></span>
+<datalist id="brand-timezones">
+  {% for zone in ["UTC", "America/Los_Angeles", "America/Denver", "America/Chicago", "America/New_York", "America/Sao_Paulo", "Europe/London", "Europe/Paris", "Africa/Johannesburg", "Asia/Dubai", "Asia/Kolkata", "Asia/Singapore", "Asia/Tokyo", "Australia/Sydney", "Pacific/Auckland"] %}
+  <option value="{{ zone }}"></option>
+  {% endfor %}
+</datalist>
+<div class="field">
+  <span class="field-label">Logo</span>
   <div class="logo-up">
-    {% if brand and brand.logo %}<img class="preview has-logo" src="{{ brand.logo }}" alt="" style="object-fit:contain;background:var(--paper)">
-    {% else %}<span class="preview">{{ ic("upload") }}</span>{% endif %}
-    <div class="txt">
-      {% if brand and brand.logo_name %}<span style="color:var(--ink)">{{ brand.logo_name }} · {% if brand.logo_size < 1024 %}under 1 KB{% else %}{{ (brand.logo_size / 1024) | round | int }} KB{% endif %}</span>{% endif %}
-      <label class="btn btn-outline btn-sm" style="justify-self:start">{{ 'Replace' if brand and brand.logo else 'Upload logo' }}
-        <input type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml" hidden data-filename></label>
-      <span>PNG, JPG or SVG, up to 1 MB</span>
-      {% if brand and brand.logo %}<label><input type="checkbox" name="remove_logo" value="1"> Remove the logo</label>{% endif %}
-    </div>
+    <span class="preview" aria-hidden="true">{{ ic("upload") }}</span>
+    <div class="txt"><button type="button" class="btn btn-outline btn-sm" style="justify-self:start" aria-describedby="brand-logo-help" disabled>Upload logo</button>
+      <span id="brand-logo-help">Logo upload is currently unavailable.</span></div>
   </div>
-  {% if fields and 'logo' in fields %}<span class="field-msg">{{ fields['logo'] }}</span>{% endif %}
 </div>
-{% endif %}
-{% if only != "store" %}
-<div class="field{{ ' is-error' if fields and 'colour' in fields }}">
-  {% if not only %}<label class="field-label" for="colour">Brand colour</label>{% endif %}
+{% endmacro %}
+
+{% macro accent_colour() %}
+{% set error = (fields or {}).get('widget_accent_colour') %}
+{% set colour = (profile.widget_accent_colour or '#DCF58F') | upper %}
+<div class="field{% if error %} is-error{% endif %}">
+  <label class="visually-hidden" for="widget_accent_colour">Accent colour</label>
   <div class="swatch-row">
-    {% set current = (brand.colour if brand and brand.colour else '#0F0F0F') | upper %}
-    {% for label, hex in swatches %}<button type="button" class="swatch{{ ' is-active' if hex == current }}" style="background:{{ hex }}" aria-label="{{ label }}" data-hex="{{ hex }}"></button>{% endfor %}
-    <input class="control hex-field" id="colour" name="colour" value="{{ current.lstrip('#') }}" maxlength="7" pattern="#?[0-9A-Fa-f]{6}">
+    {% for label, hex in [("Ink", "#0F0F0F"), ("Grey", "#5C5C5C"), ("Lime", "#DCF58F"), ("Olive", "#3F4D0F")] %}
+      <button type="button" class="swatch{% if colour == hex %} is-active{% endif %}" style="background:{{ hex }}"
+        aria-label="{{ label }}" aria-pressed="{{ 'true' if colour == hex else 'false' }}" data-brand-swatch="{{ hex }}"></button>
+    {% endfor %}
+    <input class="control hex-field" id="widget_accent_colour" name="widget_accent_colour" value="{{ profile.widget_accent_colour }}"
+      maxlength="7" pattern="#?[0-9A-Fa-f]{6}" aria-describedby="widget-colour-message"{% if error %} aria-invalid="true"{% endif %} required>
   </div>
-  <span class="field-msg">{{ fields['colour'] if fields and 'colour' in fields else ('' if only else 'Used for the launcher and your replies in the chat.') }}</span>
+  <span class="field-msg" id="widget-colour-message">{{ error or 'Use a six-digit hex colour, such as #DCF58F.' }}</span>
 </div>
-{% endif %}
+{% endmacro %}

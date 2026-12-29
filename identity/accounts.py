@@ -9,7 +9,6 @@ import uuid
 
 from sqlalchemy import select
 
-from controlplane.keys import ensure_tenant, issue_key
 from db.models import OwnerAccountRow
 from db.session import SessionLocal
 
@@ -41,42 +40,50 @@ def verify_password(password: str, stored: str) -> bool:
 
 _DUMMY_PASSWORD_HASH=hash_password("not-an-account-password",salt="fixed-enumeration-dummy")
 
+def stage_account(db, email, password_hash, *, brand_name="", verified_at=None):
+    """Stage owner, tenant and test keys in the caller's transaction."""
+    from controlplane.keys import PREFIX_TEST, _hash
+    from controlplane.vault import seal
+    from db.models import ApiKeyRow, TenantAccountRow
+
+    local = re.sub(r"[^a-z0-9]", "", email.partition("@")[0])[:16] or "brand"
+    tenant_id = local + secrets.token_hex(3)
+    owner = OwnerAccountRow(
+        id=str(uuid.uuid4()), email=email, password_hash=password_hash,
+        tenant_id=tenant_id, email_verified_at=verified_at,
+    )
+    db.add(TenantAccountRow(id=tenant_id, name=(brand_name.strip() or email.partition("@")[0])[:128]))
+    db.flush()
+    keys = {}
+    for role in ("widget", "supervisor"):
+        key = PREFIX_TEST + secrets.token_urlsafe(24)
+        keys[f"{role}_key"] = key
+        db.add(ApiKeyRow(id=str(uuid.uuid4()), tenant_id=tenant_id, prefix=key[:15],
+                         key_hash=_hash(key), role=role, mode="test", reveal_once=seal(key)))
+    db.add(owner)
+    db.flush()
+    return owner, keys
+
+
 def signup(email: str, password: str, session_factory=SessionLocal, *, brand_name: str = "") -> dict:
+    """Internal legacy provisioning helper. Public signup uses mailbox verification."""
+    from sqlalchemy.exc import IntegrityError
+
     cleaned = (email or "").strip().lower()
     if not valid_email(cleaned):
         raise ValueError("Enter a valid email")
     if not 8 <= len(password or "") <= 256:
         raise ValueError("Password must be at least 8 characters")
-    with session_factory() as db:
-        existing = db.execute(
-            select(OwnerAccountRow).where(OwnerAccountRow.email == cleaned)
-        ).scalar_one_or_none()
-        if existing is not None:
-            raise ValueError("Unable to create account with these details")
-    local = re.sub(r"[^a-z0-9]", "", cleaned.split("@", 1)[0])[:16] or "brand"
-    tenant_id = f"{local}{secrets.token_hex(3)}"
-    from db.models import TenantAccountRow,ApiKeyRow
-    from controlplane.keys import PREFIX_TEST,_hash
-    from sqlalchemy.exc import IntegrityError
-    widget_key=PREFIX_TEST+secrets.token_urlsafe(24)
-    supervisor_key=PREFIX_TEST+secrets.token_urlsafe(24)
     try:
         with session_factory() as db:
-            db.add(TenantAccountRow(id=tenant_id,name=(brand_name.strip() or cleaned.split('@')[0])[:128]))
-            db.flush()
-            for role,key in (('widget',widget_key),('supervisor',supervisor_key)):
-                db.add(ApiKeyRow(id=str(uuid.uuid4()),tenant_id=tenant_id,prefix=key[:15],key_hash=_hash(key),role=role,mode='test',reveal_once=__import__('controlplane.vault',fromlist=['seal']).seal(key)))
-            db.add(OwnerAccountRow(id=str(uuid.uuid4()),email=cleaned,password_hash=hash_password(password),tenant_id=tenant_id))
+            if db.scalar(select(OwnerAccountRow.id).where(OwnerAccountRow.email == cleaned)):
+                raise ValueError("Unable to create account with these details")
+            owner, keys = stage_account(db, cleaned, hash_password(password), brand_name=brand_name)
+            result = {"email": cleaned, "tenant_id": owner.tenant_id, **keys}
             db.commit()
+            return result
     except IntegrityError:
-        raise ValueError('Unable to create account with these details') from None
-
-    return {
-        "email": cleaned,
-        "tenant_id": tenant_id,
-        "widget_key": widget_key,
-        "supervisor_key": supervisor_key,
-    }
+        raise ValueError("Unable to create account with these details") from None
 
 
 def tenant_for_credentials(email: str, password: str, session_factory=SessionLocal) -> str | None:
@@ -86,6 +93,9 @@ def tenant_for_credentials(email: str, password: str, session_factory=SessionLoc
             select(OwnerAccountRow).where(OwnerAccountRow.email == cleaned)
         ).scalar_one_or_none()
         if row is not None:
+            if row.password_hash.startswith("oidc-only$"):
+                verify_password(password, _DUMMY_PASSWORD_HASH)
+                return None
             from identity.security_sessions import credential
             if credential("owner",row.id,db) and verify_password(password, row.password_hash):
                 return row.tenant_id

@@ -2,11 +2,10 @@
 import argparse
 import time
 from datetime import datetime
-from threading import Event, Thread
+from threading import Thread
 import uuid
 from sqlalchemy import select
 from controlplane.settings import validate_environment
-from observability.sentry import init_sentry
 from controlplane.outbox import drain
 from db.models import TenantAccountRow, WorkerHeartbeatRow, RateLimitBucketRow
 from db.session import SessionLocal, ensure_schema
@@ -17,7 +16,10 @@ def main():
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()
     validate_environment()
-    init_sentry()  # does nothing unless SENTRY_DSN is set
+    from controlplane.mail import auth_mail_settings
+    from identity.registration import REGISTRATION_SCOPE, purge_expired_registrations
+
+    auth_mail_settings()
     ensure_schema()
     from tools.bootstrap import register_default_tools
     register_default_tools()
@@ -39,6 +41,8 @@ def main():
             db.execute(delete(RateLimitBucketRow).where(RateLimitBucketRow.expires_at < datetime.utcnow()))
             db.commit()
             tenants = list(db.execute(select(TenantAccountRow.id)).scalars())
+        purge_expired_registrations()
+        drain(REGISTRATION_SCOPE)
         for tenant in tenants:
             drain(tenant)
         if args.once:

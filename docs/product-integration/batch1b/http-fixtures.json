@@ -1,0 +1,13 @@
+{
+  "fixture_type": "synthetic request and response examples",
+  "signup": {
+    "request": {"method": "POST", "path": "/signup", "json": {"email": "owner@example.test", "password": "[redacted throwaway password]", "brand": "Synthetic shop"}},
+    "response": {"status": 202, "json": {"status": "verification_required", "message": "If this address can be registered, a verification code will be queued.", "csrf_token": "[redacted]"}}
+  },
+  "verification": {
+    "request": {"method": "POST", "path": "/v1/auth/verify-email", "headers": {"X-CSRF-Token": "[redacted]"}, "json": {"code": "[redacted six digits]"}},
+    "response": {"status": 200, "json": {"ok": true, "tenant_id": "[synthetic tenant identifier]"}}
+  },
+  "protected_while_pending": {"request": {"method": "GET", "path": "/v1/me"}, "response": {"status": 401}},
+  "callback_failure": {"request": {"method": "GET", "path": "/v1/auth/google/callback"}, "response": {"status": 303, "location": "/login?google=unavailable"}}
+}

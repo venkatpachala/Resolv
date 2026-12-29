@@ -1,0 +1,37 @@
+{% extends "_auth.html" %}
+{% block card %}
+<h1>Verify your email</h1>
+{% if flow_expired %}
+<p class="lede">This registration has expired. Start again to request a new code.</p>
+{% elif verification_expired %}
+<p class="lede">This code has expired. Request a new code to continue.</p>
+{% elif challenge_exhausted %}
+<p class="lede">You have used all attempts for this code. Request a new code to continue.</p>
+{% elif masked_email %}
+<p class="lede">Enter the six-digit code for <strong class="verification-address">{{ masked_email }}</strong> to finish creating your account.</p>
+{% else %}
+<p class="lede">Enter the six-digit code from your verification email to finish creating your account.</p>
+{% endif %}
+{% if notice %}<p class="lede" role="status">{{ notice }}</p>{% endif %}
+{% if not flow_expired and not verification_expired and not challenge_exhausted %}
+<form class="form" method="post" action="/v1/auth/verify-email">
+  <input type="hidden" name="_csrf" value="{{ csrf_proof }}">
+  <div class="field">
+    <label class="field-label" for="verification-code">Verification code</label>
+    <input class="control verification-code" id="verification-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+           pattern="[0-9]{6}" maxlength="6" required aria-describedby="verification-help">
+    <span class="field-msg" id="verification-help">You can paste the whole code.</span>
+  </div>
+  <button class="btn btn-primary btn-block" type="submit" data-busy="Verifying…">Verify email</button>
+</form>
+{% endif %}
+{% if not flow_expired %}
+<form class="form" method="post" action="/v1/auth/resend-verification">
+  <input type="hidden" name="_csrf" value="{{ csrf_proof }}">
+  <button class="btn btn-outline btn-block" type="submit" data-busy="Requesting code…" data-resend-seconds="{{ resend_seconds or 0 }}" aria-describedby="resend-notice">Resend code</button>
+  <span class="visually-hidden" id="resend-notice" role="status"></span>
+</form>
+<script src="/_resolv/static/js/verify-email.js?v={{ assets }}" defer></script>
+{% endif %}
+<p class="alt"><a class="btn-link" href="/signup">Use a different email or restart signup</a></p>
+{% endblock %}
