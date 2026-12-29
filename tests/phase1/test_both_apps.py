@@ -10,6 +10,8 @@ from fastapi.testclient import TestClient
 
 from gateway.main import app as gateway_app
 from resolv.app import app as resolv_app
+from identity.registration import COOKIE, flow_csrf
+from tests.registration_helpers import captured_registration_code
 
 ORIGIN = {"Origin": "https://testserver"}
 PASSWORD = "correct-horse-battery"
@@ -33,15 +35,24 @@ def _proof(form: str) -> str:
     return found.group(1)
 
 
-def _sign_up(client, extra=None):
-    data = {"brand": "Shared Pages", "email": f"{uuid.uuid4().hex}@example.com", "password": PASSWORD, **(extra or {})}
+def _sign_up(client, extra=None, domain="example.com"):
+    data = {"brand": "Shared Pages", "email": f"{uuid.uuid4().hex}@{domain}", "password": PASSWORD, **(extra or {})}
     return client.post("/signup", data=data, headers=ORIGIN, follow_redirects=False)
+
+
+def _verify_gateway_email(client):
+    token = client.cookies[COOKIE]
+    verified = client.post("/v1/auth/verify-email",
+                           data={"code": captured_registration_code(token), "_csrf": flow_csrf(token)},
+                           headers=ORIGIN, follow_redirects=False)
+    assert verified.status_code == 303, verified.text
 
 
 def test_gateway_signup_log_out_and_log_in_work_from_its_own_pages():
     client = _client(gateway_app)
     form = _form(client.get("/signup").text, "/signup")
-    assert _sign_up(client, {"_csrf": _proof(form)}).status_code == 303
+    assert _sign_up(client, {"_csrf": _proof(form)}, domain="example.test").status_code == 303
+    _verify_gateway_email(client)
 
     page = client.get("/app/account").text
     logout = _form(page, "/logout")
@@ -58,7 +69,8 @@ def test_gateway_recovery_and_password_forms_use_its_routes():
     _proof(reset)
     assert 'name="token"' in reset
 
-    _sign_up(client, {"_csrf": _proof(_form(client.get("/signup").text, "/signup"))})
+    _sign_up(client, {"_csrf": _proof(_form(client.get("/signup").text, "/signup"))}, domain="example.test")
+    _verify_gateway_email(client)
     page = client.get("/app/account").text
     change = _form(page, "/v1/auth/password")
     _proof(change)

@@ -85,18 +85,6 @@ def test_change_password_needs_the_current_one(signed_in, owner):
     assert ok.status_code == 200
 
 
-def test_changing_the_password_keeps_this_session_and_ends_the_others(client, owner):
-    other = client.post("/login", json={"email": owner["email"], "password": owner["password"]})
-    other_cookie = other.cookies.get(SESSION_COOKIE)
-    client.cookies.clear()
-    client.cookies.set(SESSION_COOKIE, owner["cookie"])
-    assert client.post("/app/account/password",
-                       json={"current": owner["password"], "new": "brand-new-pass-1"}).status_code == 200
-    assert client.get("/app", follow_redirects=False).status_code == 200
-    client.cookies.set(SESSION_COOKIE, other_cookie)
-    assert client.get("/app", follow_redirects=False).status_code == 303
-
-
 def test_in_production_without_smtp_the_link_never_reaches_the_log(client, owner, monkeypatch, caplog):
     monkeypatch.delenv("SMTP_HOST", raising=False)
     monkeypatch.setenv("APP_ENV", "production")

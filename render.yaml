@@ -38,8 +38,9 @@ services:
       - { key: CREDENTIAL_ENCRYPTION_KEYS, sync: false }
       - { key: OPS_SESSION_SECRET, generateValue: true }
       - { key: METRICS_TOKEN, generateValue: true }
-      - { key: GOOGLE_CLIENT_ID, sync: false }
-      - { key: GOOGLE_CLIENT_SECRET, sync: false }
+      - { key: RESOLV_GOOGLE_CLIENT_ID, sync: false }
+      - { key: RESOLV_GOOGLE_CLIENT_SECRET, sync: false }
+      - { key: RESOLV_GOOGLE_OAUTH_ENABLED, value: "1" }
       - { key: TURNSTILE_SITE_KEY, sync: false }
       - { key: TURNSTILE_SECRET_KEY, sync: false }
       - { key: SHOPIFY_API_KEY, sync: false }

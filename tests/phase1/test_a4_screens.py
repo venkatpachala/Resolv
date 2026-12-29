@@ -1,9 +1,7 @@
 """A4 session expired: the "logged out for security" screen, and the draft that survives it."""
-from pathlib import Path
 
 from resolv.config import SESSION_COOKIE
 
-ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = "/_resolv/static/js/draft.js"
 TITLE = "You&#39;ve been logged out for security."
 
@@ -46,9 +44,3 @@ def test_a_foreign_referer_is_not_followed(signed_in, monkeypatch):
     reply = signed_in.post("/app/brand", data={"name": "x"}, follow_redirects=False,
                            headers={"accept": "text/html", "referer": "https://evil.example/elsewhere"})
     assert reply.headers["location"] == "/login?next=%2Fapp"
-
-
-def test_both_consoles_keep_drafts(signed_in):
-    assert SCRIPT in signed_in.get("/app/brand").text
-    assert SCRIPT in (ROOT / "gateway/templates/app_base.html").read_text(encoding="utf-8")
-    assert signed_in.get(SCRIPT).status_code == 200

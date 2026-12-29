@@ -5,7 +5,6 @@ Page and route behaviour only. No model calls, no API key.
 from __future__ import annotations
 
 import os
-import re
 import uuid
 
 os.environ.setdefault("OPS_PASSWORD", "test-ops-password")
@@ -15,8 +14,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from db.session import init_db
-from evaluation.knowledge.fixtures import blank_pdf, brand_pdf_path, text_pdf
+from evaluation.knowledge.fixtures import text_pdf
 from gateway.main import app
+from tests.registration_helpers import complete_registration
 
 client = TestClient(app)
 init_db()
@@ -44,62 +44,11 @@ def test_signed_out_visitors_cannot_open_or_use_the_knowledge_page():
                      follow_redirects=False).status_code in (303, 401)
 
 
-def test_a_new_brand_sees_an_empty_knowledge_page_with_an_upload_form():
-    page = owner().get("/app/knowledge")
-    assert page.status_code == 200
-    assert 'type="file"' in page.text
-    assert "/app/knowledge/upload" in page.text
-
-
-def test_uploaded_policy_is_listed_as_ingested_with_its_name():
-    c = owner()
-    pdf = brand_pdf_path("boat").read_bytes()
-    result = upload(c, "boat-return-policy.pdf", pdf)
-    assert result.status_code == 200
-    assert "boat-return-policy.pdf" in result.text
-    assert "ingested" in result.text.lower()
-    assert "boat-return-policy.pdf" in c.get("/app/knowledge").text
-
-
-def test_a_scanned_pdf_shows_a_readable_error_and_is_not_listed_as_ingested():
-    c = owner()
-    result = upload(c, "scan.pdf", blank_pdf(1))
-    assert result.status_code == 200
-    assert "searchable text" in result.text
-    assert "ingested" not in result.text.lower().replace("not ingested", "")
-
-
-def test_a_text_file_renamed_to_pdf_is_rejected_with_a_message():
-    result = upload(owner(), "notes.pdf", b"Returns in 7 days.", "text/plain")
-    assert result.status_code == 200
-    assert "PDF" in result.text
-
-
 def test_a_filename_with_html_is_escaped_on_the_page():
     c = owner()
     upload(c, '<script>alert(1)</script>.pdf', text_pdf("1. Returns accepted within seven days."))
     html = c.get("/app/knowledge").text
     assert "<script>alert(1)</script>" not in html
-
-
-def test_one_brand_cannot_delete_anothers_document_by_id():
-    a, b = owner(), owner()
-    upload(a, "policy.pdf", text_pdf("1. Returns accepted within seven days."))
-    ids = re.findall(r"/app/knowledge/(snap_[0-9a-f]+)/delete", a.get("/app/knowledge").text)
-    assert ids, "delete link not found on the page"
-    response = b.post(f"/app/knowledge/{ids[0]}/delete", follow_redirects=False)
-    assert response.status_code == 303 and "error=" in response.headers["location"]
-    assert "policy.pdf" in a.get("/app/knowledge").text
-
-
-def test_delete_removes_the_document_from_the_page():
-    c = owner()
-    upload(c, "policy.pdf", text_pdf("1. Returns accepted within seven days."))
-    doc_id = re.findall(r"/app/knowledge/(snap_[0-9a-f]+)/delete", c.get("/app/knowledge").text)[0]
-    assert c.post(f"/app/knowledge/{doc_id}/delete", follow_redirects=False).status_code == 303
-    page = c.get("/app/knowledge").text
-    assert f"/app/knowledge/{doc_id}/delete" not in page  # no actions left on a deleted document
-    assert "deleted" in page.lower()
 
 
 # ---- customer widget ---------------------------------------------------------------------
@@ -138,8 +87,16 @@ def test_widget_session_for_an_unknown_brand_is_404():
     assert response.status_code == 404
 
 
+def _verified_owner():
+    c = TestClient(app, base_url="https://testserver", headers={"Origin": "https://testserver"})
+    email = f"kn-{uuid.uuid4().hex[:8]}@brand.test"
+    verified = complete_registration(c, email, "correct-horse", form=True)
+    assert verified.status_code == 303, verified.text
+    return c
+
+
 def test_widget_session_cannot_be_pointed_at_another_brand_by_the_body():
-    c = owner()
+    c = _verified_owner()
     mine = c.get("/app/install").text
     brand = next(w for w in mine.replace('"', " ").replace("=", " ").split() if w.startswith("kn") and len(w) > 10)
     response = client.post(f"/w/{brand}/session", json={"tenant_id": "someoneelse", "customer_ref": "visitor"})

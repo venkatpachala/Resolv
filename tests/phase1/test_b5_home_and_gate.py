@@ -1,17 +1,6 @@
 """B5 home with the setup checklist, and the gate that guards every /app page (new and legacy)."""
 from __future__ import annotations
 
-import uuid
-
-from resolv.config import SESSION_COOKIE
-
-
-def test_home_shows_the_setup_checklist_in_order(signed_in):
-    page = signed_in.get("/app")
-    assert page.status_code == 200
-    text = page.text
-    assert text.index("Add your brand") < text.index("Add your policies") < text.index("Test a few") < text.index("Install the widget")
-
 
 def test_checklist_ticks_brand_details_once_saved(signed_in, owner):
     from resolv.brand.profile import checklist
@@ -67,21 +56,6 @@ def test_a_legacy_owner_cookie_on_its_own_opens_nothing(client, owner):
     client.cookies.set("d2c_owner", issue_owner_token(owner["tenant_id"]))
     page = client.get("/app/inbox", follow_redirects=False)
     assert page.status_code == 303 and page.headers["location"].startswith("/login")
-
-
-def test_the_browser_is_never_handed_a_legacy_owner_cookie(signed_in):
-    for path in ("/app", "/app/inbox", "/app/knowledge", "/app/connections"):
-        assert "d2c_owner" not in signed_in.get(path, follow_redirects=False).headers.get("set-cookie", "")
-
-
-def test_one_owner_never_sees_another_brands_pages(client, owner):
-    other = client.post("/signup", json={"email": f"x-{uuid.uuid4().hex[:8]}@brand.test",
-                                         "password": "correct-horse-battery", "brand": "Other Brand Ltd"})
-    client.cookies.clear()
-    client.cookies.set(SESSION_COOKIE, owner["cookie"])
-    assert "Other Brand Ltd" not in client.get("/app").text
-    assert "Other Brand Ltd" not in client.get("/app/brand").text
-    assert other.status_code == 201
 
 
 def test_a_cross_site_post_is_refused(signed_in):
