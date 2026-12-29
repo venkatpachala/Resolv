@@ -1,0 +1,1202 @@
+[
+  {
+    "method": "GET",
+    "path": "/",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 127,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 253,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/account",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/authentication.py",
+    "line": 111,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/app/approvals",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 331,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/approvals/{task_id}/approve",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 359,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/approvals/{task_id}/reject",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 364,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/brand",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/onboarding.py",
+    "line": 99,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/brand",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/onboarding.py",
+    "line": 122,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/cases/{case_id}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 273,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/connections",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 552,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/connections/{provider}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 569,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/connections/{provider}/test",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 584,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/home",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/onboarding.py",
+    "line": 180,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/inbox",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 260,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/install",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 619,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/kill",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 678,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/live",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 687,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/live-key",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 653,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/purge",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 647,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/rotate-test-key",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 636,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/test-key",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 625,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/install/webhook",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 668,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/knowledge",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 97,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/knowledge/add",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 106,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/import",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 120,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/knowledge/import/{identity}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 167,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/knowledge/legacy",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 488,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/knowledge/policy/{identity}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 200,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/policy/{identity}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 206,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/policy/{identity}/delete",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 217,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/policy/{identity}/restore/{version_id}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 226,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/knowledge/review/{identity}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 173,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/review/{identity}/cancel",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 191,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/review/{identity}/confirm",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 181,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/sample",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 542,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/upload",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 501,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/{snapshot_id}/delete",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 522,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/knowledge/{snapshot_id}/reingest",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 532,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/sandbox",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 369,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/sandbox/run",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 421,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/sandbox/send",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 402,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/app/sandbox/voice",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/console.py",
+    "line": 466,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/setup/policies",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 111,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/app/setup/{step}",
+    "auth_domain": "owner-browser",
+    "source": "gateway/routers/onboarding.py",
+    "line": 197,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/chat",
+    "auth_domain": "customer-or-tenant",
+    "source": "gateway/main.py",
+    "line": 1186,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/chat/stream",
+    "auth_domain": "customer-or-tenant",
+    "source": "gateway/main.py",
+    "line": 1217,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/docs",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 145,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/docs/oauth2-redirect",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1141,
+    "in_openapi": false
+  },
+  {
+    "method": "HEAD",
+    "path": "/docs/oauth2-redirect",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1141,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/enter",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 140,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/forgot-password",
+    "auth_domain": "public",
+    "source": "gateway/routers/authentication.py",
+    "line": 101,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "auth_domain": "public",
+    "source": "gateway/main.py",
+    "line": 441,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/interactions/conversation/{conversation_id}",
+    "auth_domain": "staff",
+    "source": "gateway/main.py",
+    "line": 486,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/interactions/recent",
+    "auth_domain": "staff",
+    "source": "gateway/main.py",
+    "line": 464,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/login",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 150,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/login",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 161,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/logout",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 239,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/metrics",
+    "auth_domain": "metrics-secret",
+    "source": "gateway/main.py",
+    "line": 412,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/openapi.json",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1108,
+    "in_openapi": false
+  },
+  {
+    "method": "HEAD",
+    "path": "/openapi.json",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1108,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/ops",
+    "auth_domain": "public",
+    "source": "gateway/routers/ops.py",
+    "line": 21,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/pricing",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 726,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/privacy",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 707,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/privacy/delete",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 712,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/ready",
+    "auth_domain": "public",
+    "source": "gateway/main.py",
+    "line": 423,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/redoc",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1151,
+    "in_openapi": false
+  },
+  {
+    "method": "HEAD",
+    "path": "/redoc",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1151,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/reset-password",
+    "auth_domain": "public",
+    "source": "gateway/routers/authentication.py",
+    "line": 106,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/signup",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 201,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/signup",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 208,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/status",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 731,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/support",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 736,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/support",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 741,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/swagger",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1123,
+    "in_openapi": false
+  },
+  {
+    "method": "HEAD",
+    "path": "/swagger",
+    "auth_domain": "public",
+    "source": ".venv/lib/python3.12/site-packages/fastapi/applications.py",
+    "line": 1123,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/terms",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 721,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/analytics/intents",
+    "auth_domain": "staff",
+    "source": "gateway/routers/intelligence.py",
+    "line": 84,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/approvals",
+    "auth_domain": "staff",
+    "source": "gateway/routers/approvals.py",
+    "line": 67,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/approvals/{task_id}/approve",
+    "auth_domain": "staff",
+    "source": "gateway/routers/approvals.py",
+    "line": 83,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/approvals/{task_id}/reject",
+    "auth_domain": "staff",
+    "source": "gateway/routers/approvals.py",
+    "line": 107,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/forgot-password",
+    "auth_domain": "public",
+    "source": "gateway/routers/authentication.py",
+    "line": 116,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/auth/google/callback",
+    "auth_domain": "public",
+    "source": "gateway/routers/google.py",
+    "line": 54,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/auth/google/start",
+    "auth_domain": "public",
+    "source": "gateway/routers/google.py",
+    "line": 35,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/password",
+    "auth_domain": "owner",
+    "source": "gateway/routers/authentication.py",
+    "line": 154,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/resend-verification",
+    "auth_domain": "pending-registration",
+    "source": "gateway/routers/registration.py",
+    "line": 119,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/reset-password",
+    "auth_domain": "public",
+    "source": "gateway/routers/authentication.py",
+    "line": 136,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/auth/session",
+    "auth_domain": "owner",
+    "source": "gateway/routers/authentication.py",
+    "line": 91,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/auth/verify-email",
+    "auth_domain": "pending-registration",
+    "source": "gateway/routers/registration.py",
+    "line": 94,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/cases/{case_id}",
+    "auth_domain": "staff",
+    "source": "gateway/routers/cases.py",
+    "line": 34,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/cases/{case_id}/copilot",
+    "auth_domain": "staff",
+    "source": "gateway/routers/copilot.py",
+    "line": 41,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/cases/{case_id}/timeline",
+    "auth_domain": "staff",
+    "source": "gateway/routers/intelligence.py",
+    "line": 73,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/chat",
+    "auth_domain": "customer-or-tenant",
+    "source": "gateway/routers/control.py",
+    "line": 69,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/cases/{case_id}/evidence",
+    "auth_domain": "customer",
+    "source": "gateway/routers/customer.py",
+    "line": 136,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/cases/{case_id}/handoff",
+    "auth_domain": "customer",
+    "source": "gateway/routers/customer.py",
+    "line": 178,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer/cases/{case_id}/messages",
+    "auth_domain": "customer",
+    "source": "gateway/routers/customer.py",
+    "line": 127,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer/evidence/{evidence_id}",
+    "auth_domain": "staff",
+    "source": "gateway/routers/customer.py",
+    "line": 158,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/customer/session",
+    "auth_domain": "customer",
+    "source": "gateway/routers/customer.py",
+    "line": 171,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/verification",
+    "auth_domain": "customer",
+    "source": "gateway/routers/customer.py",
+    "line": 54,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/customer/verification/{challenge_id}",
+    "auth_domain": "customer",
+    "source": "gateway/routers/customer.py",
+    "line": 97,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/activation",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 111,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/automations",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 225,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/automations/{action}/toggle",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 237,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/cases",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 109,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/cases/{case_id}",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 120,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/cases/{case_id}/action",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 196,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/cases/{case_id}/reply",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 160,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/dashboard",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 67,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/knowledge/coverage",
+    "auth_domain": "staff",
+    "source": "gateway/routers/knowledge_ui.py",
+    "line": 235,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/order-check-requests",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 151,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/order-check-requests",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 128,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/pause",
+    "auth_domain": "staff",
+    "source": "gateway/routers/security_operations.py",
+    "line": 49,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/quality",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 259,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/settings",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 41,
+    "in_openapi": true
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/desk/settings",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 51,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/setup",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 280,
+    "in_openapi": true
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/desk/setup",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 160,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/support",
+    "auth_domain": "staff",
+    "source": "gateway/routers/desk.py",
+    "line": 26,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/test/sessions",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 20,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/desk/test/sessions/{session_id}/evidence",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 46,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/test/sessions/{session_id}/messages",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 37,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/desk/test/sessions/{session_id}/reset",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 56,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/interactions",
+    "auth_domain": "staff",
+    "source": "gateway/routers/intelligence.py",
+    "line": 47,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 209,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 187,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/capabilities",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 104,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/text",
+    "auth_domain": "staff",
+    "source": "gateway/routers/release.py",
+    "line": 94,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/{document_id}/active",
+    "auth_domain": "staff",
+    "source": "gateway/routers/knowledge_versions.py",
+    "line": 33,
+    "in_openapi": true
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/knowledge/{document_id}/pdf",
+    "auth_domain": "staff",
+    "source": "gateway/routers/knowledge_versions.py",
+    "line": 51,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/knowledge/{document_id}/restore",
+    "auth_domain": "staff",
+    "source": "gateway/routers/knowledge_versions.py",
+    "line": 66,
+    "in_openapi": true
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/knowledge/{document_id}/text",
+    "auth_domain": "staff",
+    "source": "gateway/routers/knowledge_versions.py",
+    "line": 38,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/knowledge/{document_id}/versions",
+    "auth_domain": "staff",
+    "source": "gateway/routers/knowledge_versions.py",
+    "line": 24,
+    "in_openapi": true
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/knowledge/{snapshot_id}",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 215,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/me",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 25,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/brands/{tenant}/pause",
+    "auth_domain": "ops",
+    "source": "gateway/routers/security_operations.py",
+    "line": 57,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/login",
+    "auth_domain": "public",
+    "source": "gateway/routers/ops.py",
+    "line": 28,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/logout",
+    "auth_domain": "ops",
+    "source": "gateway/routers/authentication.py",
+    "line": 172,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/ops/order-check-requests/{identity}/decision",
+    "auth_domain": "ops",
+    "source": "gateway/routers/security_operations.py",
+    "line": 65,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/ops/session",
+    "auth_domain": "ops",
+    "source": "gateway/routers/authentication.py",
+    "line": 179,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/sandbox/run",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 159,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/sessions",
+    "auth_domain": "tenant-bearer-only",
+    "source": "gateway/routers/sessions.py",
+    "line": 36,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/tenant/kill",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 245,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/tenant/restore",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 254,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/webhooks",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 239,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/webhooks",
+    "auth_domain": "staff",
+    "source": "gateway/routers/control.py",
+    "line": 228,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/workflows/{run_id}",
+    "auth_domain": "staff",
+    "source": "gateway/routers/workflows.py",
+    "line": 34,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/verify-email",
+    "auth_domain": "pending-registration",
+    "source": "gateway/routers/registration.py",
+    "line": 76,
+    "in_openapi": false
+  },
+  {
+    "method": "GET",
+    "path": "/w/{tenant}",
+    "auth_domain": "public",
+    "source": "gateway/routers/console.py",
+    "line": 747,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/w/{tenant}/config",
+    "auth_domain": "public",
+    "source": "gateway/routers/widget.py",
+    "line": 21,
+    "in_openapi": true
+  },
+  {
+    "method": "POST",
+    "path": "/w/{tenant}/session",
+    "auth_domain": "public",
+    "source": "gateway/routers/sessions.py",
+    "line": 55,
+    "in_openapi": true
+  },
+  {
+    "method": "GET",
+    "path": "/widget.js",
+    "auth_domain": "public",
+    "source": "gateway/routers/widget.py",
+    "line": 12,
+    "in_openapi": true
+  }
+]
