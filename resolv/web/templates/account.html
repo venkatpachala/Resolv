@@ -2,13 +2,13 @@
 {% from "_ui.html" import ic, toast %}
 {% block settings %}
 <div class="section">
-  <div class="srow"><div class="lab"><b>Email</b><span>Read only in this version.</span></div><div class="ctl"><input class="control" value="{{ email }}" disabled></div></div>
+  <div class="srow"><div class="lab"><b>Email</b><span>{% if csrf_proof is defined %}{{ "Verified" if email_verified else "Verification not recorded" }}{% else %}Read only in this version.{% endif %}</span></div><div class="ctl"><input class="control" value="{{ email }}" disabled></div></div>
   <div class="srow"><div class="lab"><b>Password</b><span>Signed up with Google? <a class="btn-link" href="/forgot-password">Set one here</a></span></div><div class="ctl"><button class="btn btn-outline" type="button" data-open="password">Change password</button></div></div>
   <div class="srow"><div class="lab"><b>Session</b><span>Signed in on this browser.</span></div><div class="ctl"><form method="post" action="/logout">{% if csrf_proof is defined %}<input type="hidden" name="_csrf" value="{{ csrf_proof }}">{% endif %}<button class="btn btn-ghost" type="submit">{{ ic("logout") }} Log out</button></form>
     <form method="post" action="/logout">{% if csrf_proof is defined %}<input type="hidden" name="_csrf" value="{{ csrf_proof }}">{% endif %}<input type="hidden" name="next" value="/signup"><button class="btn-link" type="submit">Create another account</button></form></div></div>
 </div>
 {% if csrf_proof is not defined %}<div class="section danger-zone"><div class="srow"><div class="lab"><b>Delete brand</b><span>Asks us to remove {{ shell.brand }}, its policies and conversations. The bot stops at once.</span></div><div class="ctl" style="justify-self:end"><button class="btn btn-danger" type="button" data-open="delete">Delete brand</button></div></div></div>{% endif %}
-<dialog class="dialog" id="password"{% if error %} data-autoopen{% endif %}><h3>Change password</h3><form class="form" method="post" action="{{ '/v1/auth/password' if csrf_proof is defined else '/app/account/password' }}">
+<dialog class="dialog" id="password" aria-labelledby="change-password-title"{% if error %} data-autoopen{% endif %}><h3 id="change-password-title">Change password</h3><form class="form" method="post" action="{{ '/v1/auth/password' if csrf_proof is defined else '/app/account/password' }}">
   {% if csrf_proof is defined %}<input type="hidden" name="_csrf" value="{{ csrf_proof }}">{% endif %}
   {% if error %}<div class="banner" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
   <div class="field"><label class="field-label" for="current">Current password</label><input class="control" id="current" name="{{ 'current_password' if csrf_proof is defined else 'current' }}" type="password" autocomplete="current-password" required></div>

@@ -86,13 +86,14 @@ def test_the_render_file_describes_the_free_web_service():
     assert env["SHOPIFY_API_VERSION"]["value"] == "2026-10"
     assert env["TOOLS_MODE"]["value"] == "mock" and env["CONNECTION_CHECKS"]["value"] == "live"
     for secret in ("DATABASE_URL", "OPENAI_API_KEY", "SENTRY_DSN", "SMTP_PASSWORD", "CREDENTIAL_ENCRYPTION_KEYS",
-                   "GOOGLE_CLIENT_SECRET", "SHOPIFY_API_SECRET", "TURNSTILE_SECRET_KEY"):
+                   "RESOLV_GOOGLE_CLIENT_SECRET", "SHOPIFY_API_SECRET", "TURNSTILE_SECRET_KEY"):
         assert env[secret] == {"key": secret, "sync": False}
 
 
 def test_the_image_starts_the_new_app():
-    start = (ROOT / "Dockerfile").read_text(encoding="utf-8").split("CMD ", 1)[1]
-    assert "resolv.app:app" in start and "RENDER_EXTERNAL_URL" in start
+    assert "deployments/render/start.sh" in (ROOT / "Dockerfile").read_text(encoding="utf-8").split("CMD ", 1)[1]
+    start = (ROOT / "deployments/render/start.sh").read_text(encoding="utf-8")
+    assert "gateway.main:app" in start and "controlplane.worker" in start and "RENDER_EXTERNAL_URL" in start
 
 
 def test_connection_checks_can_be_live_while_the_old_tools_stay_mocked(monkeypatch):

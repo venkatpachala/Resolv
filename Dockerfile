@@ -18,5 +18,5 @@ USER app
 
 EXPOSE 8000
 
-# Render sets RENDER_EXTERNAL_URL; it is the public address unless PUBLIC_APP_URL says otherwise.
-CMD ["sh", "-c", "export PUBLIC_APP_URL=${PUBLIC_APP_URL:-$RENDER_EXTERNAL_URL}; exec uvicorn gateway.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips=${TRUSTED_PROXY_IPS:-127.0.0.1}"]
+# Starts the web app and the background worker (signup and reset emails) together.
+CMD ["bash", "deployments/render/start.sh"]

@@ -58,7 +58,7 @@ function Start-Service-Window($name, $command) {
     Add-Content $pidFile "$name=$($p.Id)"
 }
 
-Start-Service-Window "api" "uv run --env-file .env uvicorn resolv.app:app --host 127.0.0.1 --port 8000 --reload"
+Start-Service-Window "api" "uv run --env-file .env uvicorn gateway.main:app --host 127.0.0.1 --port 8000 --reload"
 Start-Service-Window "worker" "uv run --env-file .env python -m controlplane.worker"
 if ($Web) { Start-Service-Window "web" "npm --prefix web run dev" }
 

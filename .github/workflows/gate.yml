@@ -27,6 +27,7 @@ jobs:
       - name: refund scenarios, step by step (approve, reject, approve twice)
         run: uv run python -m evaluation.run_scenarios
         env:
+          DATABASE_URL: sqlite:///./data/scenarios.db
           TOOLS_MODE: mock
 
   goldens:

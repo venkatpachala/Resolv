@@ -32,6 +32,16 @@ services:
       - { key: SMTP_USERNAME, value: resend }
       - { key: SMTP_PASSWORD, sync: false }
       - { key: SMTP_FROM, sync: false }
+      - { key: AUTH_EMAIL_MODE, value: smtp }  # signup codes and reset links
+      - { key: AUTH_SMTP_HOST, value: smtp.resend.com }
+      - { key: AUTH_SMTP_PORT, value: "2587" }
+      - { key: AUTH_SMTP_USERNAME, value: resend }
+      - { key: AUTH_SMTP_PASSWORD, sync: false }
+      - { key: AUTH_EMAIL_FROM, sync: false }  # only the address, no display name
+      - { key: AUTH_VERIFICATION_SECRET, generateValue: true }
+      - { key: TRUSTED_PROXY_IPS, value: "*" }  # real visitor addresses and https links behind Render's proxy
+      - { key: DB_SSLMODE, value: verify-full }
+      - { key: DB_SSLROOTCERT, value: /etc/secrets/prod-ca-2021.crt }
       - { key: DATABASE_URL, sync: false }
       - { key: OPENAI_API_KEY, sync: false }
       - { key: SENTRY_DSN, sync: false }

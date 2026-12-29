@@ -3,8 +3,10 @@
 {% block card %}
 <h1>Welcome back</h1>
 {% if request.query_params.get("signed_out") %}<p class="lede">You're logged out.</p>{% endif %}
+{% if request.query_params.get("password_updated") %}<p class="lede" role="status">Password updated. Log in again to continue.</p>{% endif %}
 {% if request.query_params.get("next") and not error %}<p class="lede">Log in again to carry on where you were.</p>{% endif %}
 {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+{% if registration_pending %}<p class="lede">Still waiting for your code? <a class="btn-link" href="/verify-email">Continue verification</a></p>{% endif %}
 {% if csrf_proof is defined or google_on %}{% include "_google.html" %}{% endif %}
 <form class="form" method="post" action="/login">
   {% if csrf_proof is defined %}<input type="hidden" name="_csrf" value="{{ csrf_proof }}">{% endif %}

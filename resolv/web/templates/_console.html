@@ -27,7 +27,7 @@
 </aside>
 <main class="main">
 {% if shell.state == "paused" %}<div class="banner is-paused flash">{{ ic("pause") }}<span class="text"><b>The bot is paused.</b> Shoppers see your support email instead of answers.</span>
-  <form method="post" action="/app/bot/resume"><button class="btn btn-accent btn-sm">Resume</button></form></div>{% endif %}
+  {% if csrf_proof is defined %}<button class="btn btn-accent btn-sm" type="button" data-resume data-csrf="{{ csrf_proof }}">Resume</button>{% else %}<form method="post" action="/app/bot/resume"><button class="btn btn-accent btn-sm">Resume</button></form>{% endif %}</div>{% endif %}
 {% if section in ('brand', 'connections', 'account') %}
 <div class="page-head"><div class="t"><span class="eyebrow">Your brand</span><h1>Settings</h1></div></div>
 <div class="settings">
@@ -37,7 +37,7 @@
   <a class="{{ 'is-active' if section == 'account' }}" href="/app/account">Account</a>
 </nav>
 <div style="display:grid;gap:var(--space-4)">
-{% if error %}<div class="banner" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
+{% if error and not (csrf_proof is defined and section == "account") %}<div class="banner" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
 {% block settings %}{% endblock %}
 </div></div>
 {% else %}

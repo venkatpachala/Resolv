@@ -4,7 +4,9 @@
   var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
   var icon = function (name) { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), u = document.createElementNS("http://www.w3.org/2000/svg", "use");
     s.setAttribute("class", "icon"); u.setAttribute("href", "#i-" + name); s.appendChild(u); return s; };
-  var post = function (url, data) { return fetch(url, { method: "POST", headers: { accept: "application/json", "content-type": "application/json" }, body: JSON.stringify(data || {}) })
+  var post = function (url, data) { var proof = document.querySelector("input[name=_csrf], [data-csrf]"), headers = { accept: "application/json", "content-type": "application/json" };
+    if (proof) headers["x-csrf-token"] = proof.value || proof.dataset.csrf;
+    return fetch(url, { method: "POST", headers: headers, body: JSON.stringify(data || {}) })
     .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.detail || "That didn't work."); return d; }); }); };
 
   document.addEventListener("click", function (e) {
@@ -50,6 +52,11 @@
   all("form[data-once]").forEach(function (form) { form.addEventListener("submit", function () {
     var b = form.querySelector("button:not([type=button])"); if (b) setTimeout(function () { b.disabled = true; b.classList.add("is-loading"); }, 0); }); });
   window.addEventListener("pageshow", function () { all("form[data-once] button.is-loading").forEach(function (b) { b.disabled = false; b.classList.remove("is-loading"); }); });
+
+  all("[data-resume]").forEach(function (b) { b.addEventListener("click", function () {
+    b.disabled = true;
+    post("/v1/desk/pause", { paused: false, reason: "merchant_request" }).then(function () { location.reload(); })
+      .catch(function (e) { b.disabled = false; b.closest(".banner").querySelector(".text").textContent = e.message; }); }); });
 
   all("[data-toast]").forEach(function (t) { setTimeout(function () { t.remove(); }, t.querySelector(".act") ? 10000 : 4000); });
 
