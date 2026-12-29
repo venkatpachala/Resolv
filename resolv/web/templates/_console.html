@@ -32,7 +32,7 @@
 <div class="page-head"><div class="t"><span class="eyebrow">Your brand</span><h1>Settings</h1></div></div>
 <div class="settings">
 <nav class="subnav" aria-label="Settings">
-  {% if csrf_proof is defined %}<span aria-disabled="true">Brand &amp; widget</span>{% else %}<a class="{{ 'is-active' if section == 'brand' }}" href="/app/brand">Brand &amp; widget</a>{% endif %}
+  <a class="{{ 'is-active' if section == 'brand' }}"{% if section == 'brand' %} aria-current="page"{% endif %} href="/app/brand">Brand &amp; widget</a>
   <a class="{{ 'is-active' if section == 'connections' }}" href="/app/connections">Connections</a>
   <a class="{{ 'is-active' if section == 'account' }}" href="/app/account">Account</a>
 </nav>
