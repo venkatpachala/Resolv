@@ -131,7 +131,7 @@ uv run --frozen python -m evaluation.check_postgres_batch3
 uv run --frozen python -m evaluation.check_phase4b --target local --authorize-synthetic-writes --label unique-local-audit
 ```
 
-The Phase 4B runner pins the local database/application fixture credential in its source. Hosted `.github/workflows/release-gate.yml` provides the exact disposable PostgreSQL service setup. `.github/workflows/product-integration.yml` runs Linux/Windows scoped fixtures and Chromium; `free-release.yml` builds isolated production-mode containers. Container smoke tests do not deploy the application. GitHub deployment separately requires `FREE_DEPLOY_ENABLED=true`; this audit found that opt-in absent.
+The Phase 4B runner pins the local database/application fixture credential in its source. Hosted `.github/workflows/release-gate.yml` provides the exact disposable PostgreSQL service setup. `.github/workflows/product-integration.yml` runs Linux/Windows scoped fixtures and Chromium; `.github/workflows/free-deploy.yml` builds isolated production-mode containers. Container smoke tests do not deploy the application. GitHub deployment separately requires `FREE_DEPLOY_ENABLED=true`; this audit found that opt-in absent.
 
 ## Preserve and synchronize Pritam's branch
 
