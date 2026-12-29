@@ -10,14 +10,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SECRETS = {
     "OPS_SESSION_SECRET": "ops-secret-value-that-is-long-enough-123456",
-    "GOOGLE_CLIENT_ID": "1234-abc.apps.googleusercontent.com",
-    "GOOGLE_CLIENT_SECRET": "GOCSPX-google-secret-value",
-    "TURNSTILE_SITE_KEY": "0x4AAAAsite",
-    "TURNSTILE_SECRET_KEY": "0x4AAAAturnstile-secret-value",
-    "SHOPIFY_API_KEY": "shopify-key-value",
-    "SHOPIFY_API_SECRET": "shopify-secret-value",
+    "RESOLV_GOOGLE_CLIENT_ID": "1234-abc.apps.googleusercontent.com",
+    "RESOLV_GOOGLE_CLIENT_SECRET": "GOCSPX-google-secret-value",
     "STRIPE_SECRET_KEY": "sk_test_stripe-secret-value",
-    "SMTP_PASSWORD": "smtp-secret-value",
+    "AUTH_SMTP_PASSWORD": "smtp-secret-value",
+    "AUTH_VERIFICATION_SECRET": "verification-secret-value-long-enough-1234",
     "METRICS_TOKEN": "metrics-token-value-0123456789",
 }
 
@@ -73,7 +70,7 @@ class FakeSmtp:
         pass
 
     def login(self, user, password):
-        if password != SECRETS["SMTP_PASSWORD"]:
+        if password != SECRETS["AUTH_SMTP_PASSWORD"]:
             raise smtplib.SMTPAuthenticationError(535, b"no")
         self.logged_in = user
 
@@ -93,7 +90,7 @@ def test_staging_defaults_override_env_and_env_staging_overrides_both(tmp_path):
                                            encoding="utf-8")
     env = s.staging_env(tmp_path)
     assert env["DATABASE_URL"] == "postgresql://d2c_app.ref:pw@pooler/postgres"  # never the SQLite file
-    assert env["APP_ENV"] == "production" and env["TOOLS_MODE"] == "live" and env["COOKIE_SECURE"] == "1"
+    assert env["APP_ENV"] == "production" and env["TOOLS_MODE"] == "mock" and env["COOKIE_SECURE"] == "1"
     assert env["SENTRY_ENVIRONMENT"] == "staging"
     assert env["OPENAI_API_KEY"] == "sk-quoted"
     assert env["PUBLIC_APP_URL"] == "https://resolv.example.com" and env["STAGING_PORT"] == "8100"
@@ -104,6 +101,17 @@ def test_env_staging_may_point_at_another_database(tmp_path):
     (tmp_path / ".env").write_text("SUPABASE_DATABASE_URL=postgresql://a/b\n", encoding="utf-8")
     (tmp_path / ".env.staging").write_text("DATABASE_URL=postgresql://other/db\n", encoding="utf-8")
     assert s.staging_env(tmp_path)["DATABASE_URL"] == "postgresql://other/db"
+
+
+def test_an_env_staging_with_the_old_names_still_works(tmp_path):
+    s = _load()
+    (tmp_path / ".env.staging").write_text(
+        "GOOGLE_CLIENT_ID=old-id\nGOOGLE_CLIENT_SECRET=old-secret\nSMTP_HOST=smtp.example.com\n"
+        "SMTP_FROM=old@example.com\nAUTH_EMAIL_FROM=new@example.com\n", encoding="utf-8")
+    env = s.staging_env(tmp_path)
+    assert env["RESOLV_GOOGLE_CLIENT_ID"] == "old-id" and env["RESOLV_GOOGLE_CLIENT_SECRET"] == "old-secret"
+    assert env["RESOLV_GOOGLE_OAUTH_ENABLED"] == "1" and env["AUTH_SMTP_HOST"] == "smtp.example.com"
+    assert env["AUTH_EMAIL_FROM"] == "new@example.com"  # the new name wins
 
 
 def test_env_staging_is_git_ignored():
@@ -133,12 +141,15 @@ def test_settings_check_needs_a_metrics_token():
             "OPS_SESSION_SECRET": SECRETS["OPS_SESSION_SECRET"], "OPENAI_API_KEY": "sk-x",
             "CREDENTIAL_ENCRYPTION_KEYS": Fernet.generate_key().decode(),
             "ALLOW_LEGACY_ACTOR_HEADERS": "0",  # the test run turns these on; production refuses them
+            "AUTH_VERIFICATION_SECRET": SECRETS["AUTH_VERIFICATION_SECRET"],
             "SHOPIFY_API_VERSION": "2026-10"}
     missing_version = s.check_settings({**good, "SHOPIFY_API_VERSION": "", "METRICS_TOKEN": SECRETS["METRICS_TOKEN"]})
     assert missing_version.status == "fail" and "SHOPIFY_API_VERSION" in missing_version.detail
     assert s.check_settings({**good, "ALLOW_LEGACY_ACTOR_HEADERS": "1",
                              "METRICS_TOKEN": SECRETS["METRICS_TOKEN"]}).status == "fail"
     assert s.check_settings({**good, "METRICS_TOKEN": "short"}).status == "fail"
+    unsigned = s.check_settings({**good, "METRICS_TOKEN": SECRETS["METRICS_TOKEN"], "AUTH_VERIFICATION_SECRET": ""})
+    assert unsigned.status == "fail" and "AUTH_VERIFICATION_SECRET" in unsigned.detail
     assert s.check_settings({**good, "METRICS_TOKEN": SECRETS["METRICS_TOKEN"]}).status == "ok"
 
 
@@ -159,39 +170,16 @@ def test_database_check_refuses_a_login_that_bypasses_row_level_security():
 
 def test_google_check(monkeypatch):
     s = _load()
-    env = {"GOOGLE_CLIENT_ID": SECRETS["GOOGLE_CLIENT_ID"], "GOOGLE_CLIENT_SECRET": "x",
+    env = {"RESOLV_GOOGLE_CLIENT_ID": SECRETS["RESOLV_GOOGLE_CLIENT_ID"], "RESOLV_GOOGLE_CLIENT_SECRET": "x",
            "PUBLIC_APP_URL": "https://resolv.example.com/"}
     ok = FakeHttp({s.GOOGLE_DISCOVERY: Reply(body={"issuer": "https://accounts.google.com"})})
     result = s.check_google(env, ok)
     assert result.status == "ok"
-    assert "https://resolv.example.com/auth/google/callback" in result.detail
+    assert "https://resolv.example.com/v1/auth/google/callback" in result.detail
     assert s.check_google({}, ok).status == "skip"
-    assert s.check_google({"GOOGLE_CLIENT_ID": "x"}, ok).status == "fail"
-    assert s.check_google({**env, "GOOGLE_CLIENT_ID": "not-a-client"}, ok).status == "fail"
+    assert s.check_google({"RESOLV_GOOGLE_CLIENT_ID": "x"}, ok).status == "fail"
+    assert s.check_google({**env, "RESOLV_GOOGLE_CLIENT_ID": "not-a-client"}, ok).status == "fail"
     assert s.check_google(env, FakeHttp({s.GOOGLE_DISCOVERY: OSError()})).status == "fail"
-
-
-def test_turnstile_check_tells_a_refused_secret_from_a_good_one():
-    s = _load()
-    env = {"TURNSTILE_SITE_KEY": "site", "TURNSTILE_SECRET_KEY": SECRETS["TURNSTILE_SECRET_KEY"]}
-    good = FakeHttp({s.TURNSTILE_VERIFY: Reply(body={"success": False, "error-codes": ["invalid-input-response"]})})
-    assert s.check_turnstile(env, good).status == "ok"
-    method, url, kwargs = good.calls[0]
-    assert method == "POST" and kwargs["data"]["response"] == "staging-check"
-    refused = FakeHttp({s.TURNSTILE_VERIFY: Reply(body={"success": False, "error-codes": ["invalid-input-secret"]})})
-    assert s.check_turnstile(env, refused).status == "fail"
-    test_keys = FakeHttp({s.TURNSTILE_VERIFY: Reply(body={"success": True})})
-    assert "test keys" in s.check_turnstile(env, test_keys).detail
-    assert s.check_turnstile({"TURNSTILE_SITE_KEY": "site"}, good).status == "fail"
-
-
-def test_shopify_check_names_the_redirect_url_to_allow():
-    s = _load()
-    env = {"SHOPIFY_API_KEY": "k", "SHOPIFY_API_SECRET": "s", "PUBLIC_APP_URL": "https://resolv.example.com"}
-    result = s.check_shopify(env)
-    assert result.status == "ok" and "https://resolv.example.com/app/connections/shopify/callback" in result.detail
-    assert s.check_shopify({}).status == "skip"
-    assert s.check_shopify({"SHOPIFY_API_SECRET": "s"}).status == "fail"
 
 
 def test_stripe_check_accepts_only_a_working_test_key():
@@ -209,13 +197,13 @@ def test_stripe_check_accepts_only_a_working_test_key():
 def test_smtp_check_signs_in_and_sends_nothing():
     s = _load()
     FakeSmtp.instances.clear()
-    env = {"SMTP_HOST": "smtp.example.com", "SMTP_PORT": "587", "SMTP_FROM": "no-reply@example.com",
-           "SMTP_USERNAME": "user", "SMTP_PASSWORD": SECRETS["SMTP_PASSWORD"]}
+    env = {"AUTH_SMTP_HOST": "smtp.example.com", "AUTH_SMTP_PORT": "587", "AUTH_EMAIL_FROM": "no-reply@example.com",
+           "AUTH_SMTP_USERNAME": "user", "AUTH_SMTP_PASSWORD": SECRETS["AUTH_SMTP_PASSWORD"]}
     assert s.check_smtp(env, FakeSmtp).status == "ok"
     assert FakeSmtp.instances[0].logged_in == "user" and not FakeSmtp.instances[0].sent
-    assert s.check_smtp({**env, "SMTP_PASSWORD": "wrong"}, FakeSmtp).status == "fail"
+    assert s.check_smtp({**env, "AUTH_SMTP_PASSWORD": "wrong"}, FakeSmtp).status == "fail"
     assert s.check_smtp({}, FakeSmtp).status == "fail"  # production mode never sends reset mail without it
-    assert s.check_smtp({**env, "SMTP_FROM": ""}, FakeSmtp).status == "fail"
+    assert s.check_smtp({**env, "AUTH_EMAIL_FROM": ""}, FakeSmtp).status == "fail"
 
 
 def test_proxy_and_public_url_only_warn():
@@ -232,11 +220,10 @@ def test_proxy_and_public_url_only_warn():
 def test_report_never_prints_a_secret_and_fails_when_any_check_fails(capsys):
     s = _load()
     env = {**SECRETS, "DATABASE_URL": "sqlite:///x.db", "PUBLIC_APP_URL": "https://resolv.example.com",
-           "SMTP_HOST": "smtp.example.com", "SMTP_FROM": "a@example.com", "SMTP_USERNAME": "user",
+           "AUTH_SMTP_HOST": "smtp.example.com", "AUTH_EMAIL_FROM": "a@example.com", "AUTH_SMTP_USERNAME": "user",
            "TRUSTED_PROXY_IPS": "127.0.0.1"}
     http = FakeHttp({
         s.GOOGLE_DISCOVERY: Reply(body={"issuer": "https://accounts.google.com"}),
-        s.TURNSTILE_VERIFY: Reply(body={"success": False, "error-codes": ["invalid-input-response"]}),
         s.STRIPE_BALANCE: Reply(200),
         "https://resolv.example.com/health": Reply(200),
     })
@@ -256,8 +243,8 @@ def test_init_creates_env_staging_with_fresh_secrets_and_never_overwrites(tmp_pa
     assert "created" in s.init(tmp_path)
     made = s.parse_env_file(tmp_path / ".env.staging")
     Fernet(made["CREDENTIAL_ENCRYPTION_KEYS"].encode())  # a usable key
-    assert len(made["METRICS_TOKEN"]) >= 32
-    assert made["TRUSTED_PROXY_IPS"] == "127.0.0.1" and made["GOOGLE_CLIENT_ID"] == ""
+    assert len(made["METRICS_TOKEN"]) >= 32 and len(made["AUTH_VERIFICATION_SECRET"]) >= 32
+    assert made["TRUSTED_PROXY_IPS"] == "127.0.0.1" and made["RESOLV_GOOGLE_CLIENT_ID"] == ""
     assert made["SHOPIFY_API_VERSION"] == "2026-10"
     first = (tmp_path / ".env.staging").read_text(encoding="utf-8")
     assert "already exists" in s.init(tmp_path)
@@ -275,8 +262,7 @@ def test_set_public_url_rewrites_only_that_line_and_lists_what_to_register(tmp_p
     text = (tmp_path / ".env.staging").read_text(encoding="utf-8")
     assert "PUBLIC_APP_URL=https://new-words-here.trycloudflare.com\n" in text
     assert "# keep me" in text and "METRICS_TOKEN=keep-this-value" in text and "old." not in text
-    for path in (s.GOOGLE_CALLBACK, "/app/connections", s.SHOPIFY_CALLBACK):
-        assert "https://new-words-here.trycloudflare.com" + path in message
+    assert "https://new-words-here.trycloudflare.com" + s.GOOGLE_CALLBACK in message
 
 
 def test_set_public_url_adds_the_line_when_missing_and_refuses_plain_http(tmp_path):

@@ -1,9 +1,9 @@
 <#
- Run Resolv on real test accounts (staging): Supabase, Google, Turnstile, Shopify, Stripe test mode, SMTP.
+ Run Resolv on real test accounts (staging): Supabase, Google, Stripe test mode, SMTP.
 
    .\scripts\staging.ps1 -Init      create .env.staging (git-ignored) with its random values filled in
    .\scripts\staging.ps1 -Check     check every account by name only, then stop
-   .\scripts\staging.ps1            check, then start the app on 127.0.0.1:8000 in its own window
+   .\scripts\staging.ps1            check, then start the app on 127.0.0.1:8000 and its worker, each in its own window
    .\scripts\staging.ps1 -Tunnel    start cloudflared first: a quick tunnel's new address is written to
                                     PUBLIC_APP_URL and the URLs to register are printed
                                     (a named tunnel if STAGING_TUNNEL is set)
@@ -70,7 +70,7 @@ if ($Tunnel -and -not $Check) {
         }
         if (-not $address) { Stop-Started; throw "no tunnel address after 60 seconds (see the tunnel window)" }
         uv run python scripts/staging.py set-url $address
-        Write-Host "Paste those into Google and Shopify now; the app starts in the meantime."
+        Write-Host "Paste that into Google now; the app starts in the meantime."
     }
 }
 
@@ -81,6 +81,7 @@ if ($checked -ne 0) { Stop-Started; throw "staging is not ready (see the fail li
 if ((Test-Path $pidFile) -and -not $Tunnel) { throw "Already started (see .staging-pids). Run .\scripts\staging.ps1 -Stop first." }
 
 Start-Window "app" "uv run python scripts/staging.py serve"
+Start-Window "worker" "uv run python scripts/staging.py worker"
 
 Write-Host ""
 $public = (Select-String -Path ".env.staging" -Pattern "^PUBLIC_APP_URL=(\S+)" | Select-Object -First 1)

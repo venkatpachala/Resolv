@@ -4,6 +4,7 @@
     uv run python scripts/staging.py check    every account, by name only: no key is printed
     uv run python scripts/staging.py set-url https://x.trycloudflare.com   new tunnel address
     uv run python scripts/staging.py serve    the app on 127.0.0.1:8000 with the staging settings
+    uv run python scripts/staging.py worker   the background worker (it sends the sign-up and reset emails)
 
 Settings come from .env, then the staging defaults below, then .env.staging (git-ignored), each
 overriding the one before. Staging runs in production mode against the Supabase app login, so it
@@ -19,10 +20,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GOOGLE_DISCOVERY = "https://accounts.google.com/.well-known/openid-configuration"
-TURNSTILE_VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 STRIPE_BALANCE = "https://api.stripe.com/v1/balance"
-SHOPIFY_CALLBACK = "/app/connections/shopify/callback"
-GOOGLE_CALLBACK = "/auth/google/callback"
+GOOGLE_CALLBACK = "/v1/auth/google/callback"
+# Names an .env.staging made before the move to gateway.main uses, and what the app reads now.
+RENAMED = {
+    "GOOGLE_CLIENT_ID": "RESOLV_GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET": "RESOLV_GOOGLE_CLIENT_SECRET",
+    "SMTP_HOST": "AUTH_SMTP_HOST",
+    "SMTP_PORT": "AUTH_SMTP_PORT",
+    "SMTP_USERNAME": "AUTH_SMTP_USERNAME",
+    "SMTP_PASSWORD": "AUTH_SMTP_PASSWORD",
+    "SMTP_FROM": "AUTH_EMAIL_FROM",
+}
 
 
 def parse_env_file(path: Path) -> dict[str, str]:
@@ -48,13 +57,19 @@ def staging_env(root: Path = ROOT) -> dict[str, str]:
     merged = parse_env_file(root / ".env")
     merged.update({
         "APP_ENV": "production",
-        "TOOLS_MODE": "live",
+        "TOOLS_MODE": "mock",
+        "LIVE_REFUNDS_ENABLED": "0",
+        "AUTH_EMAIL_MODE": "smtp",
         "COOKIE_SECURE": "1",
         "SENTRY_ENVIRONMENT": "staging",
         "LOG_FILE": str(root / "logs" / "staging.log"),
         "DATABASE_URL": merged.get("SUPABASE_DATABASE_URL", ""),
     })
     merged.update(parse_env_file(root / ".env.staging"))
+    for old, new in RENAMED.items():
+        if merged.get(old) and not merged.get(new):
+            merged[new] = merged[old]
+    merged["RESOLV_GOOGLE_OAUTH_ENABLED"] = "1" if merged.get("RESOLV_GOOGLE_CLIENT_ID") else "0"
     return merged
 
 
@@ -94,6 +109,8 @@ def check_settings(env: dict[str, str]) -> Result:
     finally:
         os.environ.clear()
         os.environ.update(saved)
+    if len(env.get("AUTH_VERIFICATION_SECRET", "")) < 32:
+        return Result("settings", "fail", "AUTH_VERIFICATION_SECRET needs at least 32 characters (it signs sign-up codes)")
     if len(env.get("METRICS_TOKEN", "")) < 16:
         return Result("settings", "fail", "METRICS_TOKEN needs at least 16 characters (it guards /metrics)")
     return Result("settings", "ok", "production start-up rules pass; PUBLIC_APP_URL is https")
@@ -115,29 +132,29 @@ def check_database(env: dict[str, str], engine_factory=None) -> Result:
                 "SELECT current_user, rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user")).one()
             locked = conn.execute(text(
                 "SELECT relrowsecurity AND relforcerowsecurity FROM pg_class "
-                "WHERE relname = 'resolv_brand_profiles'")).scalar()
+                "WHERE relname = 'tenant_connections'")).scalar()
         tables = set(inspect(engine).get_table_names())
         engine.dispose()
     except Exception as error:
         return Result("database", "fail", f"cannot connect or read: {type(error).__name__}")
     if superuser or bypass:
         return Result("database", "fail", f"login {user} can bypass row-level security; use the d2c_app login")
-    needed = {"resolv_owner_sessions", "resolv_attempts", "resolv_password_resets",
-              "resolv_oauth_states", "resolv_brand_profiles", "tenants", "owner_accounts", "tenant_connections"}
+    needed = {"tenants", "owner_accounts", "tenant_connections", "pending_registrations", "security_sessions",
+              "password_resets", "oauth_requests", "federated_identities", "delivery_outbox"}
     missing = sorted(needed - tables)
     if missing:
         return Result("database", "fail", f"tables missing: {', '.join(missing)}. Run scripts/supabase_setup.py")
     if not locked:
-        return Result("database", "fail", "resolv_brand_profiles has no tenant lock. Run scripts/supabase_setup.py")
+        return Result("database", "fail", "tenant_connections has no tenant lock. Run scripts/supabase_setup.py")
     return Result("database", "ok", f"login {user}, cannot bypass row-level security, tables and tenant lock in place")
 
 
 def check_google(env, http) -> Result:
-    partial = _pair(env, ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"], "google")
+    partial = _pair(env, ["RESOLV_GOOGLE_CLIENT_ID", "RESOLV_GOOGLE_CLIENT_SECRET"], "google")
     if partial:
         return partial
-    if not env["GOOGLE_CLIENT_ID"].endswith(".apps.googleusercontent.com"):
-        return Result("google", "fail", "GOOGLE_CLIENT_ID does not look like a Google OAuth client id")
+    if not env["RESOLV_GOOGLE_CLIENT_ID"].endswith(".apps.googleusercontent.com"):
+        return Result("google", "fail", "RESOLV_GOOGLE_CLIENT_ID does not look like a Google OAuth client id")
     try:
         issuer = http.get(GOOGLE_DISCOVERY, timeout=8.0).json().get("issuer")
     except Exception as error:
@@ -145,29 +162,6 @@ def check_google(env, http) -> Result:
     if issuer != "https://accounts.google.com":
         return Result("google", "fail", "Google sign-in discovery gave an unexpected issuer")
     return Result("google", "ok", f"client set; redirect URI to register: {_public(env)}{GOOGLE_CALLBACK}")
-
-
-def check_turnstile(env, http) -> Result:
-    partial = _pair(env, ["TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY"], "turnstile")
-    if partial:
-        return partial
-    try:
-        reply = http.post(TURNSTILE_VERIFY, timeout=8.0,
-                          data={"secret": env["TURNSTILE_SECRET_KEY"], "response": "staging-check"}).json()
-    except Exception as error:
-        return Result("turnstile", "fail", f"Cloudflare unreachable: {type(error).__name__}")
-    if "invalid-input-secret" in reply.get("error-codes", []):
-        return Result("turnstile", "fail", "Cloudflare refused TURNSTILE_SECRET_KEY")
-    kind = "Cloudflare test keys (every check passes)" if reply.get("success") else "secret accepted by Cloudflare"
-    return Result("turnstile", "ok", kind)
-
-
-def check_shopify(env) -> Result:
-    partial = _pair(env, ["SHOPIFY_API_KEY", "SHOPIFY_API_SECRET"], "shopify")
-    if partial:
-        return partial
-    return Result("shopify", "ok", f"app key set (the secret is proven on first connect); "
-                                   f"redirect URL to allow: {_public(env)}{SHOPIFY_CALLBACK}")
 
 
 def check_stripe(env, http) -> Result:
@@ -186,18 +180,17 @@ def check_stripe(env, http) -> Result:
 
 
 def check_smtp(env, smtp_factory=smtplib.SMTP) -> Result:
-    host = env.get("SMTP_HOST", "")
+    host = env.get("AUTH_SMTP_HOST", "")
     if not host:
-        return Result("smtp", "fail", "SMTP_HOST empty: password-reset mail is never sent in production mode")
-    if not env.get("SMTP_FROM"):
-        return Result("smtp", "fail", "SMTP_FROM empty")
+        return Result("smtp", "fail", "AUTH_SMTP_HOST empty: nobody can sign up without the emailed code")
+    if not env.get("AUTH_EMAIL_FROM"):
+        return Result("smtp", "fail", "AUTH_EMAIL_FROM empty")
     try:
-        with smtp_factory(host, int(env.get("SMTP_PORT") or 587), timeout=10) as smtp:
+        with smtp_factory(host, int(env.get("AUTH_SMTP_PORT") or 587), timeout=10) as smtp:
             smtp.starttls()
-            if env.get("SMTP_USERNAME"):
-                smtp.login(env["SMTP_USERNAME"], env.get("SMTP_PASSWORD", ""))
+            smtp.login(env.get("AUTH_SMTP_USERNAME", ""), env.get("AUTH_SMTP_PASSWORD", ""))
     except smtplib.SMTPAuthenticationError:
-        return Result("smtp", "fail", "mail server refused SMTP_USERNAME / SMTP_PASSWORD")
+        return Result("smtp", "fail", "mail server refused AUTH_SMTP_USERNAME / AUTH_SMTP_PASSWORD")
     except Exception as error:
         return Result("smtp", "fail", f"mail server unreachable: {type(error).__name__}")
     return Result("smtp", "ok", "signed in to the mail server (nothing sent)")
@@ -208,7 +201,7 @@ def check_proxy(env) -> Result:
     if not trusted:
         return Result("cloudflare", "warn", "TRUSTED_PROXY_IPS empty: lockouts count the tunnel's address, "
                                             "not the owner's (set 127.0.0.1 when cloudflared runs here)")
-    return Result("cloudflare", "ok", f"visitor address read from CF-Connecting-IP for {len(trusted)} proxy address(es)")
+    return Result("cloudflare", "ok", f"visitor address taken from {len(trusted)} proxy address(es)")
 
 
 def check_public_url(env, http) -> Result:
@@ -226,8 +219,6 @@ def run_checks(env, http=None, engine_factory=None, smtp_factory=smtplib.SMTP) -
         check_settings(env),
         check_database(env, engine_factory),
         check_google(env, http),
-        check_turnstile(env, http),
-        check_shopify(env),
         check_stripe(env, http),
         check_smtp(env, smtp_factory),
         check_proxy(env),
@@ -248,7 +239,14 @@ def serve(env: dict[str, str]) -> None:
     (ROOT / "logs").mkdir(exist_ok=True)
     import uvicorn
 
-    uvicorn.run("resolv.app:app", host="127.0.0.1", port=int(env.get("STAGING_PORT") or 8000))
+    uvicorn.run("gateway.main:app", host="127.0.0.1", port=int(env.get("STAGING_PORT") or 8000),
+                proxy_headers=True, forwarded_allow_ips=env.get("TRUSTED_PROXY_IPS") or "127.0.0.1")
+
+
+def worker(env: dict[str, str]) -> int:
+    import subprocess
+
+    return subprocess.run([sys.executable, "-m", "controlplane.worker"], cwd=ROOT, env={**os.environ, **env}).returncode
 
 
 def init(root: Path = ROOT) -> str:
@@ -261,7 +259,7 @@ def init(root: Path = ROOT) -> str:
     if target.exists():
         return ".env.staging already exists: left as it is"
     generated = {"CREDENTIAL_ENCRYPTION_KEYS": Fernet.generate_key().decode(),
-                 "METRICS_TOKEN": secrets.token_urlsafe(32)}
+                 "METRICS_TOKEN": secrets.token_urlsafe(32), "AUTH_VERIFICATION_SECRET": secrets.token_urlsafe(48)}
     lines = []
     for line in (root / ".env.staging.example").read_text(encoding="utf-8").splitlines():
         name = line.split("=", 1)[0]
@@ -273,9 +271,7 @@ def init(root: Path = ROOT) -> str:
 def register_list(public: str) -> str:
     public = public.rstrip("/")
     return ("Register this address (it changes with every quick tunnel):\n"
-            f"  Google  Authorized redirect URI : {public}{GOOGLE_CALLBACK}\n"
-            f"  Shopify App URL                 : {public}/app/connections\n"
-            f"  Shopify Allowed redirection URL : {public}{SHOPIFY_CALLBACK}")
+            f"  Google  Authorized redirect URI : {public}{GOOGLE_CALLBACK}")
 
 
 def set_public_url(url: str, root: Path = ROOT) -> str:
@@ -322,6 +318,8 @@ def main(argv: list[str]) -> int:
     if command == "serve":
         serve(env)
         return 0
+    if command == "worker":
+        return worker(env)
     print(__doc__)
     return 2
 

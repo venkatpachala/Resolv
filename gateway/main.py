@@ -441,6 +441,7 @@ def ready():
         return JSONResponse(status_code=503, content={"ready": False, "db": "unavailable"})
 
 
+@app.head("/health", include_in_schema=False)  # uptime monitors send HEAD
 @app.get("/health")
 def health():
     db_status = "ok"

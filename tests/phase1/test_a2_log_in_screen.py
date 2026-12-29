@@ -19,7 +19,7 @@ def test_the_form_reads_as_designed(client):
 def test_wrong_details_use_the_design_wording_once(client, owner):
     reply = _fail(client, owner["email"])
     assert reply.status_code == 401
-    assert reply.text.count("Email or password is incorrect.") == 1 and 'class="form-error"' in reply.text
+    assert reply.text.count("Invalid email or password") == 1 and 'class="form-error"' in reply.text
     assert f'value="{owner["email"]}"' in reply.text
 
 
@@ -27,9 +27,9 @@ def test_a_locked_account_shows_the_minutes_left_and_a_countdown(client):
     email = f"lock-{uuid.uuid4().hex[:8]}@brand.test"
     _fail(client, email, 5)
     reply = _fail(client, email)
-    assert reply.status_code == 429 and "Too many attempts. Try again in 15 minutes." in reply.text
+    assert reply.status_code == 401 and "Too many attempts. Try again when the timer ends." in reply.text
     left = int(re.search(r'data-lock-seconds="(\d+)"', reply.text).group(1))
-    assert 880 <= left <= 900 and "/_resolv/static/js/login.js" in reply.text
+    assert 50 <= left <= 60 and "/_resolv/static/js/login.js" in reply.text
 
 
 def test_an_unlocked_page_has_no_countdown(client):

@@ -16,9 +16,9 @@ def test_every_stylesheet_the_landing_page_asks_for_is_served(client):
         assert href.startswith("/_resolv/static/") and client.get(href).status_code == 200, href
 
 
-def test_a_signed_in_owner_who_clicks_start_free_can_open_the_console_or_make_another_account(signed_in, owner):
+def test_a_signed_in_owner_who_clicks_start_free_can_open_the_console_or_make_another_account(signed_in):
     page = signed_in.get("/signup", follow_redirects=False)
-    assert page.status_code == 200 and owner["email"] in page.text
+    assert page.status_code == 200 and signed_in.email in page.text
     assert 'href="/app">Open console</a>' in page.text and "Create another account" in page.text
 
 

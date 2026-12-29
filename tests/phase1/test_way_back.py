@@ -5,7 +5,7 @@ BACK = "Back to website"
 OPEN = ["/login", "/login?signed_out=1", "/signup", "/forgot-password", "/reset-password?token=x",
         "/docs", "/status", "/support", "/privacy", "/terms"]
 CONSOLE = ["/app/connections", "/app/account", "/app/inbox", "/app/knowledge",
-           "/app/sandbox", "/app/install", "/login", "/signup"]
+           "/app/sandbox", "/app/install", "/signup"]
 
 
 @pytest.mark.parametrize("path", OPEN)

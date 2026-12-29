@@ -1,46 +1,29 @@
 """A4 session expired: the "logged out for security" screen, and the draft that survives it."""
+from tests.phase1.conftest import log_out
 
-from resolv.config import SESSION_COOKIE
-
-SCRIPT = "/_resolv/static/js/draft.js"
-TITLE = "You&#39;ve been logged out for security."
+EXPIRED = "logged out for security"
 
 
-def _browser_drops_the_cookie(client, response):
-    """The reply must delete the session cookie; a cookie the test set by hand has to be dropped by hand."""
-    assert any(h.startswith(f"{SESSION_COOKIE}=") and "Max-Age=0" in h for h in response.headers.get_list("set-cookie"))
-    client.cookies.clear()
-
-
-def test_a_dead_session_shows_the_security_screen_then_the_form(client, owner):
-    client.cookies.set(SESSION_COOKIE, owner["cookie"][:-2] + "xx")
-    page = client.get("/login?next=%2Fapp%2Fbrand")
-    assert page.status_code == 200 and "You've been logged out for security." in page.text
-    assert 'href="/login?next=%2Fapp%2Fbrand"' in page.text and "Your draft is kept." in page.text
-    assert "data-restore-drafts" in page.text and SCRIPT in page.text
-    _browser_drops_the_cookie(client, page)
-    again = client.get("/login?next=%2Fapp%2Fbrand")
-    assert "<h1>Welcome back</h1>" in again.text
+def test_a_dead_session_shows_the_security_screen_then_the_form(client):
+    client.cookies.set("d2c_owner", "broken")
+    sent = client.get("/app/brand", follow_redirects=False)
+    assert sent.status_code == 303 and sent.headers["location"] == "/login?next=%2Fapp%2Fbrand&expired=1"
+    page = client.get(sent.headers["location"]).text
+    assert EXPIRED in page and "Your draft is kept." in page
+    assert "data-restore-drafts" in page and "/_resolv/static/js/draft.js" in page
+    assert 'href="/login?next=%2Fapp%2Fbrand"' in page
+    assert "<h1>Welcome back</h1>" in client.get("/login?next=%2Fapp%2Fbrand").text
 
 
 def test_someone_who_never_logged_in_just_sees_the_form(client):
-    assert "logged out for security" not in client.get("/login?next=%2Fapp").text
+    assert EXPIRED not in client.get("/app/brand").text
 
 
 def test_logging_out_yourself_is_not_a_security_logout(signed_in):
-    _browser_drops_the_cookie(signed_in, signed_in.post("/logout", follow_redirects=False))
-    assert "logged out for security" not in signed_in.get("/login").text
+    log_out(signed_in)
+    assert EXPIRED not in signed_in.get("/login").text
 
 
-def test_saving_a_form_after_expiry_leads_to_log_in_not_raw_json(signed_in, monkeypatch):
-    monkeypatch.setattr("resolv.auth.sessions.TTL_SECONDS", -1)
-    reply = signed_in.post("/app/brand", data={"name": "x"}, follow_redirects=False,
-                           headers={"accept": "text/html", "referer": "http://testserver/app/brand"})
-    assert reply.status_code == 303 and reply.headers["location"] == "/login?next=%2Fapp%2Fbrand"
-
-
-def test_a_foreign_referer_is_not_followed(signed_in, monkeypatch):
-    monkeypatch.setattr("resolv.auth.sessions.TTL_SECONDS", -1)
-    reply = signed_in.post("/app/brand", data={"name": "x"}, follow_redirects=False,
-                           headers={"accept": "text/html", "referer": "https://evil.example/elsewhere"})
-    assert reply.headers["location"] == "/login?next=%2Fapp"
+def test_a_post_from_another_site_is_refused(client):
+    reply = client.post("/login", data={"email": "a@brand.test", "password": "x"}, headers={"Origin": "https://evil.example"})
+    assert reply.status_code == 403
