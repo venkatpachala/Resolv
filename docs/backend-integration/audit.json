@@ -1,0 +1,332 @@
+{
+  "date_utc": "2026-12-29",
+  "initial_remote_main": "94f9961028d3855e7887f6ed74d30efe8cfaedaa",
+  "integration_branch": "audit/backend-consolidation",
+  "publication_scope": "backend-only tooling and technical documentation; no unpublished frontend",
+  "missing_approved_backend_implementations": [],
+  "branches": [
+    {
+      "ref": "audit/backend-consolidation",
+      "sha": "94f9961028d3855e7887f6ed74d30efe8cfaedaa",
+      "counts": "0\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "checkpoint/backend-release-e4d20cd",
+      "sha": "e4d20cd6cd16c50591bef2899c58baf3be2ccaae",
+      "counts": "67\t8",
+      "ancestor": false
+    },
+    {
+      "ref": "feat/backend-release",
+      "sha": "8e51885fa2f935102c22f8116f80a1c051d95a1f",
+      "counts": "54\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "feat/product-integration",
+      "sha": "4261e7e1d868c3c5ba65690b8b4d83e32cec5a88",
+      "counts": "27\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "feat/product-knowledge",
+      "sha": "d5c755104312356dc8ce05d3f51963ed606b4d6a",
+      "counts": "1\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "feat/product-onboarding",
+      "sha": "fca6fad8793e5279cfa35b7cec9f04dfa3bdbcc4",
+      "counts": "17\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "main",
+      "sha": "6754fbaa32c168d4b216d61741ccdd0c77ae6722",
+      "counts": "67\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin",
+      "sha": "94f9961028d3855e7887f6ed74d30efe8cfaedaa",
+      "counts": "0\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/PRITAM.EXE/cicd",
+      "sha": "170a17257dda0b69b85eb15c60d09f35145e9168",
+      "counts": "59\t114",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/PRITAM.EXE/launch-video",
+      "sha": "d684fbf5af894f7385414afca9d3ec2600b626a7",
+      "counts": "59\t3",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/PRITAM.EXE/local-dev",
+      "sha": "e93404b1cfae93fea835ca068fd70f9396ed83ee",
+      "counts": "0\t124",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/PRITAM.EXE/main",
+      "sha": "5a77e29f8905fca4fbed3e1453317194b4ff27a3",
+      "counts": "76\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/PRITAM.EXE/main-test",
+      "sha": "7454b83f80404911d52483540f223372d03a02df",
+      "counts": "59\t103",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/chore/developer-workflow",
+      "sha": "f2f6ec9b7bc3d58af4c4a72a517620a27ab8467d",
+      "counts": "77\t1",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/codex/production-support-integration",
+      "sha": "d751326f63488f4219c7ac431b9c8628700f2c0a",
+      "counts": "89\t6",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/feat/backend-release",
+      "sha": "8e51885fa2f935102c22f8116f80a1c051d95a1f",
+      "counts": "54\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/edge-serving",
+      "sha": "83e5026d74f98b02160fc12d01cc413d5b63af90",
+      "counts": "72\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/edge-sft-data",
+      "sha": "eb547fb1daf8f32b5a81b8a8a2d59a3fe11fbd35",
+      "counts": "73\t1",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/feat/edge-supervisor-contract",
+      "sha": "c43f91b3ee299c385f55ffdc3217543f3586da54",
+      "counts": "73\t2",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/feat/edge-training",
+      "sha": "600d74397cac4bc7f45ccf143184772b1a39bae2",
+      "counts": "71\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/p0-platform-policy-workflows",
+      "sha": "9e005249c6fedd468543fe7ffcb6c0e89b5f1940",
+      "counts": "108\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/p0d-wire-policy-workflow",
+      "sha": "2dfd626c78513996903caabbebc701c1e78647fd",
+      "counts": "107\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/product-integration",
+      "sha": "4261e7e1d868c3c5ba65690b8b4d83e32cec5a88",
+      "counts": "27\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/product-knowledge",
+      "sha": "d5c755104312356dc8ce05d3f51963ed606b4d6a",
+      "counts": "1\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/product-onboarding",
+      "sha": "fca6fad8793e5279cfa35b7cec9f04dfa3bdbcc4",
+      "counts": "17\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/feat/resolv-edge",
+      "sha": "2fb5c7602286f94559a8368a7258e56cb16c33b5",
+      "counts": "76\t4",
+      "ancestor": false
+    },
+    {
+      "ref": "origin/feature/support-platform",
+      "sha": "3cf0c88bf953e705863f5e5b6942b4dc84fccf92",
+      "counts": "74\t0",
+      "ancestor": true
+    },
+    {
+      "ref": "origin/main",
+      "sha": "94f9961028d3855e7887f6ed74d30efe8cfaedaa",
+      "counts": "0\t0",
+      "ancestor": true
+    }
+  ],
+  "approved_branch_ancestry": {
+    "feat/backend-release": "8e51885fa2f935102c22f8116f80a1c051d95a1f",
+    "feat/product-integration": "4261e7e1d868c3c5ba65690b8b4d83e32cec5a88",
+    "feat/product-knowledge": "d5c755104312356dc8ce05d3f51963ed606b4d6a",
+    "feat/product-onboarding": "fca6fad8793e5279cfa35b7cec9f04dfa3bdbcc4"
+  },
+  "older_checkpoint_source_identity": {
+    "agents": {
+      "checkpoint": "673a96111ace00f452b7efb48c0adfd8c75560d0",
+      "main": "673a96111ace00f452b7efb48c0adfd8c75560d0"
+    },
+    "runtime": {
+      "checkpoint": "e63ab8e817fd3bf72592809865cb72359354c266",
+      "main": "e63ab8e817fd3bf72592809865cb72359354c266"
+    },
+    "workflows": {
+      "checkpoint": "97d92ac67663aba389bd27ad858c8d2c60572694",
+      "main": "97d92ac67663aba389bd27ad858c8d2c60572694"
+    }
+  },
+  "database_sha256": {
+    "/home/venkat/projects/D2C-backend-integration/data/d2c_agent.db": "9f468844973cc94490233fd8d124b8211c3adde2fc3028134a0276a04820be7c"
+  },
+  "other_worktrees_preserved": [
+    "/home/venkat/projects/D2C",
+    "/home/venkat/projects/D2C-backend-release"
+  ],
+  "qualification": {
+    "full_python": 594,
+    "release_gate_python": 530,
+    "deterministic_scenarios": 10,
+    "unauthorized_side_effects": 0,
+    "phase4b": 40,
+    "chromium": 5,
+    "postgres_runners": {
+      "check_postgres_phase2": 0,
+      "check_postgres_phase3": 0,
+      "check_postgres_batch1b": 0,
+      "check_postgres_google": 0,
+      "check_postgres_batch2": 0,
+      "check_postgres_batch3": 0,
+      "phase4b": 0
+    },
+    "python_locked_dependency_audit": "PASS, complete pinned requirements, resolution disabled; no known vulnerabilities",
+    "npm_audit": "PASS, zero findings",
+    "frozen_lock": "PASS",
+    "actionlint": "PASS",
+    "current_backend_secret_scan": "one reviewed false positive: fixed synthetic test configuration in evaluation/check_postgres_phase2.py:16; no actual credential identified",
+    "windows_and_containers": "initial main hosted successful; consolidation-head CI pending"
+  },
+  "not_executed": [
+    "paid HTTP goldens",
+    "live embedding/retrieval/provider/model quality",
+    "live public websites",
+    "production deployment",
+    "hosted database mutations"
+  ],
+  "local_evidence": [
+    {
+      "file": "pytest.log",
+      "bytes": 756,
+      "sha256": "05b2b1de29a7a0862cf7c3d39657b08aa423fad032e35ff883cb8d46be2c7307"
+    },
+    {
+      "file": "release-gate.log",
+      "bytes": 331,
+      "sha256": "281d150602fd5b6ea5cf8b121be6f76faac0493c342c62357e5595ff2fdc2241"
+    },
+    {
+      "file": "shopper.log",
+      "bytes": 125,
+      "sha256": "e89d591accd3eb6510c9c3512e546733de0b0a7780981054745161c858b6a08d"
+    },
+    {
+      "file": "restart.log",
+      "bytes": 421,
+      "sha256": "c8b292c80f45ce615b9b261d4009a733861f6bd9f952753c341cc8596a183173"
+    },
+    {
+      "file": "lock.log",
+      "bytes": 29,
+      "sha256": "e8d93064901b9d9ac00b089ba14453e18b0bba076d558aa40620df79c0e98258"
+    },
+    {
+      "file": "pip-audit-locked.log",
+      "bytes": 265,
+      "sha256": "79d30422388543b2563e1dde76bb7e7857d7ef0c6fdf05c8c71598633ca07e1e"
+    },
+    {
+      "file": "npm-audit.json",
+      "bytes": 358,
+      "sha256": "f9a031af1fd5991a41d6dbf8c4fcafa5b596b094a7d17ad5dea052518cd16fb7"
+    },
+    {
+      "file": "browser.log",
+      "bytes": 1055,
+      "sha256": "83612e8f4c531d751c55ded3bf636b16c90e70ea4d05de0b4f7c6bd44e2e01d0"
+    },
+    {
+      "file": "check_postgres_phase2.log",
+      "bytes": 6514,
+      "sha256": "274c59e23deba19bb7467045fc08611d540694ee5e47e1fb902c7225c8394c42"
+    },
+    {
+      "file": "check_postgres_phase3.log",
+      "bytes": 5029,
+      "sha256": "6e10a5b208e39543d71c34325008957d773945610d9b77c49cd54e10db4e97f3"
+    },
+    {
+      "file": "check_postgres_batch1b.log",
+      "bytes": 188,
+      "sha256": "bcce542763f3fa0d6d890c6b51713c039f0fe7ab99c68216ff70fe2e5bc30394"
+    },
+    {
+      "file": "check_postgres_google.log",
+      "bytes": 184,
+      "sha256": "dd0d7631a98df171abd583f3e3e10998a02c46a698015b76786604e1c49b2d7f"
+    },
+    {
+      "file": "check_postgres_batch2.log",
+      "bytes": 82,
+      "sha256": "fecab6fc374d808fb3e1bb7d9adb6d8a4580402fd793b0e8e00ab7d7d66567b4"
+    },
+    {
+      "file": "check_postgres_batch3.log",
+      "bytes": 921,
+      "sha256": "6cde2a45666d8a0471cd840cdcf0ecd952c03b4e98a43a2398673267c72d915b"
+    },
+    {
+      "file": "phase4b.log",
+      "bytes": 30520,
+      "sha256": "cce0d77642b3080a1c46ee243f6bf3c0a75743efad541b4419c2bc884677f521"
+    },
+    {
+      "file": "postgres-security.json",
+      "bytes": 1872,
+      "sha256": "372374491a6687a9133facbc4a2a58a3761f65167319ba1aae9cf1a8bf69aa5a"
+    },
+    {
+      "file": "actionlint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "current-secrets.json",
+      "bytes": 676,
+      "sha256": "17e97d676c84131168b5148568b8c9ad34f46280f6ef203bf86c25238820bbfe"
+    },
+    {
+      "file": "initial-main-checks.tsv",
+      "bytes": 1291,
+      "sha256": "25379bd067f076254ebd67243a1b1e7e3705040fdbfaedab5083dbc962972a93"
+    }
+  ],
+  "hosted_publication": "See consolidation PR for head-specific CI, merge and final main verification; not asserted in advance."
+}
