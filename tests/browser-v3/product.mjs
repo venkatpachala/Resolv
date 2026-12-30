@@ -137,17 +137,25 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 120_000 
     await chat.getByRole("heading", { name: /Live chat that answers/ }).waitFor();
     assert.equal(await chat.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await chat.screenshot({ path: resolve(evidence, "landing-mobile.png") });
-    await chat.goto(`${base}/w/${me.tenant_id}`);
-    await chat.getByLabel("Customer reference").fill("synthetic-visitor");
-    const chatSession = await clickAndRespond(chat, chat.getByRole("button", { name: "Start", exact: true }), `/w/${me.tenant_id}/session`, "POST");
+    // Opened directly, the window starts open and takes its own anonymous session.
+    const [chatSession] = await Promise.all([
+      chat.waitForResponse((r) => new URL(r.url()).pathname === `/w/${me.tenant_id}/session`),
+      chat.goto(`${base}/w/${me.tenant_id}`),
+    ]);
     assert.equal(chatSession.status(), 200);
     assert.equal(chatSession.request().headers()["x-resolv-widget"], "1");
-    await chat.getByText("Session started").waitFor();
-    await chat.getByLabel("Message").fill(sample.message);
+    await chat.getByLabel("Your question").fill(sample.message);
     const firstMessage = await clickAndRespond(chat, chat.getByRole("button", { name: "Send", exact: true }), "/v1/chat", "POST");
     assert.equal(firstMessage.request().headers()["x-resolv-widget"], "1");
     const first = await json(firstMessage, 200);
-    await chat.getByText(/citations: pilot-policy\.pdf/).waitFor();
+    assert.ok(first.citations.some((source) => source.includes("pilot-policy.pdf")));
+    const answer = first.response.replace(/\n\nSources: [^\n]*$/, "").split("\n")[0];
+    await chat.getByRole("log").getByText(answer).waitFor();
+    // Shoppers never see source file names.
+    assert.equal(await chat.getByRole("log").getByText("pilot-policy.pdf").count(), 0);
+    await chat.screenshot({ path: resolve(evidence, "widget-mobile.png") });
+    await chat.reload();
+    await chat.getByRole("log").getByText(sample.message).waitFor();
     const cases = await json(await merchant("get", "/v1/desk/cases"), 200);
     assert.equal(cases.items.length, 1);
     assert.equal(cases.items[0].id, first.case_id);
