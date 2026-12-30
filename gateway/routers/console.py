@@ -746,5 +746,7 @@ def support_submit(request: Request, email: str = Form(...), note: str = Form(..
 
 @router.get("/w/{tenant}", response_class=HTMLResponse)
 def widget_page(request: Request, tenant: str):
-    safe = "".join(ch for ch in tenant if ch.isalnum() or ch in {"_", "-"}) or "zepto"
-    return _render(request, "widget.html", tenant=safe)
+    from controlplane.keys import tenant_record
+    if tenant_record(tenant) is None:
+        raise HTTPException(404, "brand is unavailable")
+    return owner_ui.render(request, "shopper_widget.html", tenant=tenant)
