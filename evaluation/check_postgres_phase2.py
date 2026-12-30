@@ -7,6 +7,28 @@ from sqlalchemy import create_engine, select, text
 from sqlalchemy.engine import make_url
 
 
+def widget_routes(app, tenant):
+    """The shop-page widget's routes, as the restricted role sees them. Fake model, no network."""
+    from fastapi.testclient import TestClient
+    from evaluation.shopper_fixture import deterministic_models
+    widget = {'X-Resolv-Widget': '1'}
+    with deterministic_models():
+        shopper, stranger = TestClient(app), TestClient(app)
+        assert shopper.get('/widget.js?tenant=' + tenant).status_code == 200
+        assert shopper.get('/w/' + tenant).status_code == 200
+        assert shopper.get('/w/' + tenant + '/config').json()['state'] == 'not_active'
+        assert shopper.get('/w/no-such-brand').status_code == 404
+        for client in (shopper, stranger):
+            assert client.post(f'/w/{tenant}/session', json={'customer_ref': 'widget'}, headers=widget).status_code == 200
+        assert shopper.get('/v1/customer/session').json()['tenant_id'] == tenant
+        asked = shopper.post('/v1/chat', json={'message': 'Talk to a person'}, headers=widget)
+        assert asked.status_code == 200 and asked.json()['disposition'] == 'handoff', asked.text
+        history = f"/v1/customer/cases/{asked.json()['case_id']}/messages"
+        assert len(shopper.get(history).json()['items']) == 2
+        assert stranger.get(history).status_code == 404
+    print('Restricted-role widget routes PASS: page, settings, session, handoff and shopper isolation')
+
+
 def main():
     url = make_url(os.environ['POSTGRES_TEST_ADMIN_URL'])
     if url.database != 'd2c_test':
@@ -51,6 +73,10 @@ def main():
         ensure_tenant(tenant)
         _, key = issue_key(tenant, role='supervisor', mode='test')
     merchant = {'Authorization': 'Bearer '+key}
+    shop = 'pg_shop_' + uuid.uuid4().hex[:12]  # its own tenant: a live chat spends daily quota
+    with use_tenant(shop), provenance_scope('LIVE'):
+        ensure_tenant(shop)
+    widget_routes(app, shop)
     def fixture():
         with use_tenant(tenant), provenance_scope('LIVE'):
             auth = create_customer_session(tenant, uuid.uuid4().hex)
