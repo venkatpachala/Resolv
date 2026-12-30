@@ -15,7 +15,7 @@ def _client(role: str, temperature: float):
     if provider == "ollama":
         return ChatOllama(model=os.getenv(f"{role}_MODEL", os.getenv("OLLAMA_MODEL", "qwen2.5:3b")),
             base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
-            temperature=temperature, num_predict=max_tokens,
+            temperature=temperature, num_predict=max_tokens, reasoning=False,
             num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "4096")), client_kwargs={"timeout": timeout})
     if provider != "openai":
         raise ValueError("LLM_PROVIDER must be openai or ollama")
