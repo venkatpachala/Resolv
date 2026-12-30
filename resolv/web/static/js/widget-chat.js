@@ -7,8 +7,6 @@ window.resolvChat = function (tenant, host) {
   var PATIENCE = 60000;  // how long to wait for an answer
   var WINDOW = 60;       // the server counts messages over this many seconds and sends no wait time with a 429
   var DAILY = "daily request cap reached";
-  // The server has no label for "the policy doesn't cover this", only the bot's fixed sentence.
-  var NOT_COVERED = "The uploaded policy does not specify this. Please contact the support team for confirmation.";
   var panel = document.getElementById("panel");
   var talk = document.getElementById("talk");
   var log = document.getElementById("log");
@@ -19,6 +17,8 @@ window.resolvChat = function (tenant, host) {
   var draftKey = "resolv:" + tenant + ":draft";
   var pendingKey = "resolv:" + tenant + ":pending";
   var teamKey = "resolv:" + tenant + ":team";  // set while the team has this conversation
+  // History carries no disposition, so remember which conversation's last answer was an abstention.
+  var abstainedKey = "resolv:" + tenant + ":abstained";
   var withTeam = false;
   var told = false, joined = false;  // the notice and the divider are shown once
   var seen = {};                     // team replies already on screen
@@ -168,6 +168,8 @@ window.resolvChat = function (tenant, host) {
     count.hidden = !box.value.length;
     count.textContent = box.value.length + "/" + LIMIT;
     send.disabled = !(ready && !busy && !failed && length && length <= LIMIT);
+    // A tap on a suggested question before the chat is ready would otherwise be silently lost.
+    Array.prototype.forEach.call(panel.querySelectorAll(".chip[data-say]"), function (chip) { chip.disabled = !ready; });
   }
   function draft(text) {
     box.value = text;
@@ -294,13 +296,14 @@ window.resolvChat = function (tenant, host) {
           if (response.ok && typeof data.response === "string") {
             write("sessionStorage", pendingKey, null);
             if (data.case_id) write("localStorage", caseKey, data.case_id);
-            var kind = data.disposition || data.status;
+            var kind = data.disposition;
+            write("localStorage", abstainedKey, kind === "abstained" ? data.case_id : null);
             // With a person, the server's reply is only a receipt: it isn't the bot speaking.
             if (kind !== "human_owned") message("assistant", data.response);
             if (kind === "human_owned" || kind === "handoff") toTeam();
             else {
               if (withTeam) toBot();
-              if (data.response === NOT_COVERED) offerNext();
+              if (kind === "abstained") offerNext();
             }
             talk.scrollTop = asked.offsetTop - talk.offsetTop - 8;
             return refresh();
@@ -416,7 +419,7 @@ window.resolvChat = function (tenant, host) {
       .then(function (data) {
         if (!data || mine !== turn) return;
         clear();
-        var last = "", lastReply = "", lastRow = null;
+        var last = "", lastRow = null;
         data.items.forEach(function (row, at) {
           if (row.role === "operator") {
             if (!told) toTeam();
@@ -427,14 +430,13 @@ window.resolvChat = function (tenant, host) {
           }
           if (row.role !== "user") {
             last = row.role;
-            lastReply = row.text;
           }
         });
         if (last === "operator" || read("localStorage", teamKey)) toTeam();
         else {
           host.team(null);
           var end = data.items[data.items.length - 1];
-          if (end && end.role === "assistant" && shown(lastReply) === NOT_COVERED) offerNext();
+          if (end && end.role === "assistant" && read("localStorage", abstainedKey) === id) offerNext();
         }
         finish(data.items, lastRow);
       })

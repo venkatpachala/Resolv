@@ -69,7 +69,8 @@ def _guard_chat(principal) -> None:
 @router.post("/v1/chat", response_model=BufferedChatResponse)
 async def product_chat(body: ChatBody, request: Request):
     # Body tenant_id, auth_level, and verified are accepted and ignored.
-    principal = session_principal(request)
+    # The shopper widget is a shopper even in a browser that is also signed in to the dashboard.
+    principal = None if request.headers.get("x-resolv-widget") else session_principal(request)
     if principal is not None:
         _guard_chat(principal)
         tenant_id = principal.tenant_id
