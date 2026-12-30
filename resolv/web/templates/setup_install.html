@@ -1,11 +1,26 @@
 {% extends "_wizard.html" %}
 {% from "_ui.html" import ic %}
 {% block body %}
-<div class="body is-one"><div class="stack-4">
-  <div class="intro"><span class="eyebrow">Step 4 of 4</span><h2>Add the chat to your store</h2><p>One line of code. Paste it once and the chat appears on every page.</p></div>
+<div class="body is-one" data-install-step><div class="stack-4">
+  <div class="intro"><span class="eyebrow">Step 4 of 4</span><h2>Add the chat to your store, then go live</h2><p>Paste one line of code into your store. You can also skip this and add it later.</p></div>
   {% include "_snippet.html" %}
-  <div data-check-result></div>
+  <div class="banner">{{ ic("alert") }}<span class="text"><b>Installation not verified.</b> We can't check your store's pages yet{% if setup.installation_state == 'skipped' %}, and you chose to skip this for now{% endif %}.</span></div>
+  {% set needs = {"PROFILE_REQUIRED": "Save your brand details", "KNOWLEDGE_REQUIRED": "Publish a policy",
+                  "TEST_ACCEPTANCE_REQUIRED": "Accept a test", "INSTALL_OR_SKIP_REQUIRED": "Add the code to your store, or skip installation"} %}
+  <div class="card"><div class="card-title"><span>{{ "Your chat is paused" if paused else "Your chat is live" if setup.policy_active else "Your chat is off" }}</span></div>
+    {% if paused %}<p class="field-msg">Resolv has paused this assistant, so shoppers can't use it. Contact support.</p>{% endif %}
+    <p class="field-msg">Live chat answers from your published policies. Order checks and refunds stay off.</p>
+    <div class="btn-row">
+      {% if paused %}{% else %}{% if setup.installation_state != 'skipped' %}<button class="btn btn-outline" type="button" data-skip>Skip installation for now</button>{% endif %}
+      {% if setup.policy_active %}<a class="btn btn-outline" href="/w/{{ tenant }}" target="_blank" rel="noopener">Open your chat window</a><button class="btn btn-outline" type="button" data-off>Turn chat off</button>
+      {% else %}<button class="btn btn-primary" type="button" data-live {{ 'disabled' if not setup.completed }}>Go live</button>{% endif %}{% endif %}
+    </div>
+    {% if setup.blockers %}<p class="field-msg">Before you can go live:</p><ul class="field-msg">{% for code in setup.blockers %}<li>{{ needs.get(code, code) }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  <div class="banner" data-problem role="alert" hidden></div>
 </div></div>
 <div class="wizard-foot"><a class="btn btn-outline" href="/app/setup/test">{{ ic("back") }} Back</a>
-  <div class="right"><a class="btn-link" href="/app">I'll do it later</a><button class="btn btn-primary" type="button" data-check data-done="/app">Check installation</button></div></div>
+  <div class="right"><a class="btn btn-primary" href="/app/home">Go to Home</a></div></div>
+<script src="/_resolv/static/js/client.js?v={{ assets }}" defer></script>
+<script src="/_resolv/static/js/setup-steps.js?v={{ assets }}" defer></script>
 {% endblock %}

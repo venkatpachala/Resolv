@@ -14,7 +14,8 @@
   <p>Review your setup progress and support conversations.</p></div>
   <div class="btn-row">
     <span class="status-chip {{ 'is-paused' if shell.state == 'paused' else 'is-live' if shell.state == 'live' and setup.policy_active else 'is-off' }}">{{ shell.state_label }}</span>
-    {% if not setup.completed %}<a class="btn btn-primary" href="{{ next_step }}">Continue setup</a>{% endif %}
+    {% if not setup.completed %}<a class="btn btn-primary" href="{{ next_step }}">Continue setup</a>
+    {% elif not setup.policy_active and shell.state != 'paused' %}<a class="btn btn-primary" href="/app/setup/install">Go live</a>{% endif %}
   </div>
 </div>
 {% if not setup.completed %}<div class="banner is-setup flash">{{ ic("spark") }}<span class="text"><b>Setup in progress.</b> {{ complete }} of {{ steps|length }} steps complete.</span></div>{% endif %}

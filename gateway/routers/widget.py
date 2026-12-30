@@ -1,21 +1,19 @@
-"""One script tag for the brand site. It posts the message and the session cookie."""
+"""One script tag for the brand site, and the public settings its chat window reads."""
 from pathlib import Path
 
 from gateway.contracts import WidgetConfig
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 
 router = APIRouter(tags=["widget"])
-_SCRIPT_PATH = Path(__file__).resolve().parents[1] / "static" / "widget.js"
+_LOADER = Path(__file__).resolve().parents[2] / "resolv" / "web" / "static" / "js" / "widget-loader.js"
 
 
 @router.get("/widget.js")
-def widget_script(tenant: str = "zepto"):
-    if not _SCRIPT_PATH.is_file():
-        raise HTTPException(status_code=404, detail="widget script missing")
-    safe = "".join(ch for ch in tenant if ch.isalnum() or ch in {"_", "-"}) or "zepto"
-    script = _SCRIPT_PATH.read_text(encoding="utf-8").replace("__TENANT__", safe)
-    return Response(content=script, media_type="application/javascript")
+def widget_script():
+    # The loader reads ?tenant= from its own address, so nothing is filled in here.
+    return FileResponse(_LOADER, media_type="application/javascript",
+                        headers={"Cache-Control": "public, max-age=300"})
 
 
 @router.get("/w/{tenant}/config", response_model=WidgetConfig)

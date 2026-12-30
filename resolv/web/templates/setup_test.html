@@ -2,11 +2,20 @@
 {% from "_ui.html" import ic %}
 {% block body %}
 <div class="body is-one"><div class="stack-4">
-  <div class="intro"><span class="eyebrow">Step 3 of 4</span><h2>Try it like a shopper</h2><p>These questions come from your own policies. Nothing here reaches real shoppers.</p></div>
-  {% if not has_policies %}<div class="banner">{{ ic("alert") }}<span class="text">You haven't added policies yet, so the bot will hand questions to you.</span><a class="btn btn-outline btn-sm" href="/app/setup/policies">Add them</a></div>{% endif %}
-  <div class="test-wrap">{% include "_chat.html" %}<div class="retrieved" data-passages hidden></div></div>
+  <div class="intro"><span class="eyebrow">Step 3 of 4</span><h2>Try it like a shopper</h2><p>Nothing here reaches real shoppers or counts toward your daily limit. This test uses a built-in practice model, so it checks which policy is used, not how well the live assistant writes.</p></div>
+  {% if setup.test_accepted %}<div class="banner is-setup" role="status">{{ ic("check") }}<span class="text">You accepted this test. Changing a policy asks you to test again.</span></div>{% endif %}
+  <div class="widget test-chat" data-test-step>
+    <div class="w-head"><div class="who"><b>{{ brand or "Your store" }} · Test</b><span>Not shown to customers</span></div>
+      <button class="btn btn-outline btn-sm" type="button" data-test-new>New conversation</button></div>
+    <div class="w-body" data-test-log role="log" aria-live="polite">
+      <div class="chips stacked">{% for q in ["What is your return policy?", "How long does shipping take?", "Can I cancel my order?"] %}<button class="chip" type="button" data-ask="{{ q }}">{{ q }}</button>{% endfor %}</div>
+    </div>
+    <form class="w-foot" data-test-form><div class="chatbar"><textarea rows="1" maxlength="1000" placeholder="Ask like a shopper would…" aria-label="Question"></textarea><button class="send" type="submit" aria-label="Send">{{ ic("send") }}</button></div></form>
+  </div>
+  <div class="banner" data-problem role="alert" hidden></div>
 </div></div>
-<div class="wizard-foot"><a class="btn btn-outline" href="/app/setup/policies">{{ ic("back") }} Fix a policy</a>
-  <div class="right"><a class="btn-link" href="/app/setup/install">Skip for now</a>
-  <a class="btn btn-primary{{ ' is-disabled' if not tested }}" href="/app/setup/install" data-looks-good>Looks good</a></div></div>
+<div class="wizard-foot"><a class="btn btn-outline" href="/app/knowledge">{{ ic("back") }} Fix a policy</a>
+  <div class="right">{% if setup.test_accepted %}<a class="btn btn-primary" href="/app/setup/install">Continue</a>{% else %}<button class="btn btn-primary" type="button" data-accept disabled>Accept and continue</button>{% endif %}</div></div>
+<script src="/_resolv/static/js/client.js?v={{ assets }}" defer></script>
+<script src="/_resolv/static/js/setup-steps.js?v={{ assets }}" defer></script>
 {% endblock %}

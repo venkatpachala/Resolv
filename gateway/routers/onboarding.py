@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import ValidationError
 
 from controlplane.tenant_context import use_tenant
+from controlplane.keys import tenant_record
 from db.session import SessionLocal
 from gateway import owner_ui
 from gateway.contracts import BrandSettingsUpdate
@@ -203,9 +204,15 @@ def resume_step(request: Request, step: str):
     order = ["brand", "policies", "test", "install"]
     if order.index(step) > order.index(state.current_step) and not state.completed:
         return RedirectResponse(next_path(state), status_code=303)
-    actions = {"policies": ("/app/knowledge", "Open Knowledge"), "test": ("/app/sandbox", "Open merchant Test"),
-               "install": ("/app/install", "Open installation and keys")}
-    path, label = actions[step]
+    if step != "policies":
+        profile, _ = _read(tenant)
+        base = str(request.base_url)
+        account = tenant_record(tenant)
+        return owner_ui.render(request, f"setup_{step}.html", step=order.index(step), setup=state,
+                               brand=profile.get("brand_name", ""), tenant=tenant,
+                               script_url=f"{base}widget.js?tenant={tenant}",
+                               paused=bool(account and account.killed_at),
+                               local=request.url.hostname in {"127.0.0.1", "localhost", "testserver"})
+    path, label = "/app/knowledge", "Open Knowledge"
     return owner_ui.render(request, "onboarding_step.html", shell=_account(request), section="home",
-                           step=order.index(step), setup=state, heading={"policies": "Add your policies", "test": "Try your assistant",
-                           "install": "Install your widget"}[step], action_path=path, action_label=label)
+                           step=order.index(step), setup=state, heading="Add your policies", action_path=path, action_label=label)
