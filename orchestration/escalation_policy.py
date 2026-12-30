@@ -28,6 +28,7 @@ ANGRY_SIGNALS = [
 HUMAN_REQUEST_SIGNALS = [
     "talk to human", "speak to agent", "customer care executive",
     "real person", "human support", "connect me to agent",
+    "talk to a person", "speak to a person", "talk to a human", "speak to a human",
 ]
 
 FRAUD_SIGNALS = [

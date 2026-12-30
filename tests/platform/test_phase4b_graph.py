@@ -326,3 +326,8 @@ def test_actual_graph_verified_refund_with_zero_allowance_is_held(graph_models):
 )
 def test_nonfinancial_actions_do_not_acquire_refund_review_rules(text, intent):
     assert "high_value_refund" not in evaluate_escalation(seed(text, intent=intent))[2]
+
+
+@pytest.mark.parametrize("text", ["Talk to a person", "Can I speak to a human?"])
+def test_asking_for_a_person_escalates(text):
+    assert "human_requested" in evaluate_escalation({"messages": [text]})[2]
