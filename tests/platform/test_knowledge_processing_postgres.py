@@ -49,24 +49,25 @@ def test_00_fresh_rollback_and_serialization(monkeypatch):
     try:
         with engine.connect() as conn:
             assert not inspect(conn).get_table_names(),'requires EMPTY disposable database; no automatic cleanup'
-        normal=migration.migration_steps
+        all_steps=migration.migration_steps
+        normal=lambda: all_steps()[:7]
         def fail(conn):
             normal()[-1][1](conn)
             verify_processing_ownership(conn)
             raise RuntimeError('M2 fresh injected rollback')
         with monkeypatch.context() as patch:
-            patch.setattr(migration,'migration_steps',lambda:[*normal()[:-1],(migration.VERSIONS[-1],fail)])
+            patch.setattr(migration,'migration_steps',lambda:[*normal()[:-1],('007_knowledge_processing_ownership',fail)])
             with pytest.raises(RuntimeError,match='injected'):
-                migration.apply_migrations(engine)
+                migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
         with engine.connect() as conn:
             assert not inspect(conn).get_table_names()
         def apply(_):
             other=admin('resolv_be02_m2_fresh')
-            try:migration.apply_migrations(other)
+            try:migration.apply_migrations(other,through_revision='007_knowledge_processing_ownership')
             finally:other.dispose()
         with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(apply,range(2)))
-        migration.apply_migrations(engine)
-        migration.verify_schema(engine)
+        migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+        migration.verify_schema(engine,through_revision='007_knowledge_processing_ownership')
         with engine.connect() as conn:
             assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
     finally:engine.dispose()
@@ -96,22 +97,23 @@ def test_01_populated_006_upgrade_preserves_every_legacy_value(monkeypatch):
                 conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
         with engine.connect() as conn:
             before={tenant:legacy_snapshot(conn,tenant) for tenant in ('tenant-a','tenant-b')}
-        normal=migration.migration_steps
+        all_steps=migration.migration_steps
+        normal=lambda: all_steps()[:7]
         def fail(conn):
             normal()[-1][1](conn)
             verify_processing_ownership(conn)
             raise RuntimeError('M2 upgrade injected rollback')
         with monkeypatch.context() as patch:
-            patch.setattr(migration,'migration_steps',lambda:[*normal()[:-1],(migration.VERSIONS[-1],fail)])
+            patch.setattr(migration,'migration_steps',lambda:[*normal()[:-1],('007_knowledge_processing_ownership',fail)])
             with pytest.raises(RuntimeError,match='injected'):
-                migration.apply_migrations(engine)
+                migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
         with engine.connect() as conn:
             assert not set(TABLE_NAMES)&set(inspect(conn).get_table_names())
             assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==6
             assert {tenant:legacy_snapshot(conn,tenant) for tenant in before}==before
-        migration.apply_migrations(engine)
-        migration.apply_migrations(engine)
-        migration.verify_schema(engine)
+        migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+        migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+        migration.verify_schema(engine,through_revision='007_knowledge_processing_ownership')
         with engine.begin() as conn:
             assert {tenant:legacy_snapshot(conn,tenant) for tenant in before}==before
             for tenant in before:

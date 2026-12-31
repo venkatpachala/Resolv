@@ -44,9 +44,9 @@ def snapshot(conn):
 
 def test_fresh_replay_and_graph(tmp_path):
     engine=engine_at(tmp_path/'fresh.db')
-    migration.apply_migrations(engine)
-    migration.apply_migrations(engine)
-    migration.verify_schema(engine)
+    migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+    migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+    migration.verify_schema(engine,through_revision='007_knowledge_processing_ownership')
     with engine.begin() as conn:
         assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
         embedding_graph(conn,attempt_graph(conn,owned_job(conn)))
@@ -61,9 +61,9 @@ def test_populated_six_preserved_without_backfill(tmp_path,fk_on):
         seed_legacy(conn)
         seed_legacy(conn,'tenant-b')
         before=snapshot(conn)
-    migration.apply_migrations(engine)
-    migration.verify_schema(engine)
-    migration.apply_migrations(engine)
+    migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+    migration.verify_schema(engine,through_revision='007_knowledge_processing_ownership')
+    migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
     with engine.begin() as conn:
         assert snapshot(conn)==before
         assert all(conn.execute(text('SELECT count(*) FROM '+name)).scalar_one()==0 for name in TABLE_NAMES)
@@ -81,26 +81,27 @@ def test_007_failure_rolls_back_all_ddl_and_records(tmp_path,monkeypatch):
     with engine.begin() as conn:
         seed_legacy(conn)
         before=snapshot(conn)
-    normal=migration.migration_steps
+    all_steps=migration.migration_steps
+    normal=lambda: all_steps()[:7]
     def fail(conn):
         normal()[-1][1](conn)
         raise RuntimeError('injected after 007')
     with monkeypatch.context() as patch:
-        patch.setattr(migration,'migration_steps',lambda:[*normal()[:-1],(migration.VERSIONS[-1],fail)])
+        patch.setattr(migration,'migration_steps',lambda:[*normal()[:-1],('007_knowledge_processing_ownership',fail)])
         with pytest.raises(RuntimeError,match='injected'):
-            migration.apply_migrations(engine)
+            migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
     with engine.connect() as conn:
         assert snapshot(conn)==before
         assert not set(TABLE_NAMES)&set(inspect(conn).get_table_names())
         assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==6
-    migration.apply_migrations(engine)
-    migration.verify_schema(engine)
+    migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+    migration.verify_schema(engine,through_revision='007_knowledge_processing_ownership')
     engine.dispose()
 
 
 def test_incomplete_deferred_graph_rollback(tmp_path):
     engine=engine_at(tmp_path/'incomplete.db')
-    migration.apply_migrations(engine)
+    migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
     with pytest.raises(DBAPIError):
         with engine.begin() as conn:
             attempt_graph(conn,owned_job(conn),include_run=False)
@@ -114,19 +115,19 @@ def test_concurrent_fresh_sqlite_007(tmp_path):
     path=tmp_path/'concurrent.db'
     def run(_):
         engine=engine_at(path)
-        try:migration.apply_migrations(engine)
+        try:migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
         finally:engine.dispose()
     with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(run,range(2)))
     engine=engine_at(path)
-    migration.verify_schema(engine)
+    migration.verify_schema(engine,through_revision='007_knowledge_processing_ownership')
     engine.dispose()
 
 
 def test_schema_verification_detects_guard_drift(tmp_path):
     engine=engine_at(tmp_path/'drift.db')
-    migration.apply_migrations(engine)
+    migration.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
     with engine.begin() as conn:
         conn.exec_driver_sql('DROP TRIGGER m2_processing_attempts_insert')
     with pytest.raises(RuntimeError,match='guard'):
-        migration.verify_schema(engine)
+        migration.verify_schema(engine,through_revision='007_knowledge_processing_ownership')
     engine.dispose()

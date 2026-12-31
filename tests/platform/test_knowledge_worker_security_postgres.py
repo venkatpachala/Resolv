@@ -1,0 +1,433 @@
+"""PREPARED, NOT EXECUTED M3-B gates. New owner-provisioned port 55433 only.
+
+BE02_M3B_PG=1 enables read/negative tests. BE02_M3B_APPLY=1 additionally
+acknowledges initial fresh/upgrade migration tests. No fallback DATABASE_URL,
+existing lab access, database reset, role creation or password literals.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+from threading import Barrier
+
+import pytest
+from sqlalchemy import create_engine, text, inspect, select
+from sqlalchemy.engine import URL
+from sqlalchemy.exc import DBAPIError
+from db import migrate
+from db import knowledge_worker_security as spec
+from db.knowledge_worker_verification import verify_worker_security, verify_worker_columns
+from db.knowledge_worker_attestation import validate_attestation
+
+pytestmark=pytest.mark.skipif(os.getenv('BE02_M3B_PG')!='1',reason='M3-B PostgreSQL provisioning/execution not authorized')
+
+
+def owner(database=spec.DATABASES[0]):
+    assert database in spec.DATABASES
+    engine=create_engine(URL.create('postgresql+psycopg2',username='venkat',database=database,
+        query={'host':'/var/run/postgresql','port':'55433'}),pool_size=2,max_overflow=0,
+        connect_args={'connect_timeout':5,'options':'-c statement_timeout=30000 -c transaction_timeout=120000 -c lock_timeout=2000'})
+    with engine.connect() as conn:
+        assert conn.execute(text('SELECT current_user,session_user,current_database(),current_setting(\'port\')')).one()==('venkat','venkat',database,'55433')
+        assert conn.execute(text('SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).one()==(False,False)
+    return engine
+
+
+def operator_sql(sql):
+    # Administrative role lifecycle/termination is separate from migration execution.
+    # Prepared gate requires explicit owner authorization and peer-authenticated OS postgres.
+    if os.getenv('M3B_OPERATOR_ACK') != '1':
+        raise RuntimeError('Operator role-lifecycle qualification is not authorized')
+    import subprocess
+    result=subprocess.run(['sudo','-n','-u','postgres','psql','-X','-v','ON_ERROR_STOP=1',
+        '-h','/var/run/postgresql','-p','55433','-U','postgres','-d','postgres','-t','-A','-c',sql],capture_output=True,text=True,timeout=15)
+    if result.returncode:
+        raise RuntimeError('Explicit local operator command failed; no credential/authority fallback')
+    return result.stdout.strip()
+
+
+def authenticate(login,database=spec.DATABASES[0]):
+    assert login in spec.pilot_logins(database)
+    # Operator supplies protected libpq PGPASSFILE or an environment secret.
+    return create_engine(URL.create('postgresql+psycopg2',username=login,
+        password=os.environ.get('M3B_PASSWORD_'+login.upper()),host='127.0.0.1',port=55433,database=database),
+        pool_size=1,max_overflow=0,hide_parameters=True,connect_args={'connect_timeout':5})
+
+
+def role_state(login, *, enabled):
+    assert any(login in spec.pilot_logins(db) for db in spec.DATABASES)
+    assert operator_sql("SELECT current_setting('port') || '|' || current_user || '|' || session_user")=='55433|postgres|postgres'
+    operator_sql('ALTER ROLE '+login+(' LOGIN' if enabled else ' NOLOGIN'))
+    if not enabled:
+        expiry=(datetime.now(timezone.utc)+timedelta(hours=23)).isoformat()
+        operator_sql('ALTER ROLE '+login+" VALID UNTIL '"+expiry+"'")
+
+
+def issue(engine,login,tenant,generation,predecessor=None,*,isolation='SERIALIZABLE',barrier=None):
+    with engine.connect().execution_options(isolation_level=isolation) as conn:
+        with conn.begin():
+            conn.exec_driver_sql('SET LOCAL ROLE '+spec.OWNER)
+            if barrier:
+                # Establish snapshots before both issuers proceed.
+                conn.exec_driver_sql('SELECT count(*) FROM knowledge_security.worker_bindings')
+                barrier.wait(timeout=10)
+            conn.execute(text("INSERT INTO knowledge_security.worker_bindings "
+                "(login_oid,login_name,tenant_id,binding_generation,predecessor_login_oid,issue_reason,change_ref,valid_until) "
+                "SELECT r.oid,r.rolname,:tenant,:generation,p.oid,:reason,'m3-controlled-fixture',r.rolvaliduntil "
+                "FROM pg_roles r LEFT JOIN pg_roles p ON p.rolname=:predecessor WHERE r.rolname=:login"),
+                {'tenant':tenant,'generation':generation,'predecessor':predecessor,
+                 'reason':'initial' if predecessor is None else 'rotation','login':login})
+
+
+def revoke(engine,login,barrier=None):
+    with engine.connect().execution_options(isolation_level='SERIALIZABLE') as conn:
+        with conn.begin():
+            conn.exec_driver_sql('SET LOCAL ROLE '+spec.OWNER)
+            if barrier:barrier.wait(timeout=10)
+            conn.execute(text("UPDATE knowledge_security.worker_bindings SET state='revoked',revoked_at=statement_timestamp(),"
+                              "revoked_by=SESSION_USER,revoke_reason='rotation_complete' WHERE login_name=:login"), {'login':login})
+
+
+def active_rows(engine):
+    with engine.begin() as conn:
+        conn.exec_driver_sql('SET LOCAL ROLE '+spec.OWNER)
+        return conn.execute(text("SELECT login_name,binding_generation,state FROM knowledge_security.worker_bindings "
+                                 "WHERE tenant_id='m3-tenant-a' ORDER BY binding_generation")).all()
+
+
+def test_00_operator_attestation_required_before_any_migration():
+    path=Path(os.environ['M3B_CLUSTER_ATTESTATION'])
+    assert path.stat().st_size<=262144
+    report=json.loads(path.read_text())
+    assert validate_attestation(report,expected_system_identifier=os.environ['M3B_CLUSTER_ID'])
+
+
+def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
+    if os.getenv('BE02_M3B_APPLY')!='1':pytest.skip('initial database migration execution requires separate explicit opt-in')
+    engine=owner()
+    try:
+        with engine.connect() as conn:
+            assert not inspect(conn).get_table_names(),'requires NEW empty database; never clears existing rows'
+        normal=migrate.migration_steps
+        def fail(conn):
+            normal()[-1][1](conn)
+            verify_worker_security(conn)
+            raise RuntimeError('injected after 008')
+        with monkeypatch.context() as patch:
+            patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
+            with pytest.raises(RuntimeError,match='injected'):migrate.apply_migrations(engine)
+        with engine.connect() as conn:
+            assert not inspect(conn).get_table_names()
+            assert conn.execute(text("SELECT to_regnamespace('knowledge_security')")).scalar_one() is None
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures=[pool.submit(migrate.apply_migrations,engine) for _ in range(2)]
+            for f in futures:f.result(timeout=60)
+        migrate.apply_migrations(engine)
+        migrate.verify_schema(engine)
+    finally:engine.dispose()
+
+
+def legacy_runtime_permissions(conn):
+    rows=[]
+    for table in spec.TABLES:
+        for verb in ('SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER'):
+            rows.append((table,verb,conn.execute(text("SELECT has_table_privilege('resolv_app',:table,:verb)"),
+                {'table':'public.'+table,'verb':verb}).scalar_one()))
+    return tuple(rows)
+
+
+def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
+    if os.getenv('BE02_M3B_APPLY')!='1':pytest.skip('initial upgrade execution not authorized')
+    from tests.platform.test_knowledge_processing_migration import seed_legacy
+    from tests.platform.test_knowledge_processing_postgres import legacy_snapshot
+    from tests.knowledge_processing_schema_fixtures import context
+    engine=owner(spec.DATABASES[1])
+    try:
+        with engine.connect() as conn:assert not inspect(conn).get_table_names(),'NEW upgrade DB only'
+        migrate.apply_migrations(engine,through_revision='006_knowledge_infrastructure')
+        with engine.begin() as conn:
+            for tenant in ('m3-tenant-a','m3-tenant-b'):seed_legacy(conn,tenant)
+        migrate.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+        with engine.connect() as conn:
+            before={t:legacy_snapshot(conn,t) for t in ('m3-tenant-a','m3-tenant-b')}
+            permissions_before=legacy_runtime_permissions(conn)
+        normal=migrate.migration_steps
+        def fail(conn):
+            normal()[-1][1](conn)
+            raise RuntimeError('008 upgrade rollback')
+        with monkeypatch.context() as patch:
+            patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
+            with pytest.raises(RuntimeError):migrate.apply_migrations(engine)
+        with engine.connect() as conn:
+            assert {t:legacy_snapshot(conn,t) for t in before}==before
+            assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
+        migrate.apply_migrations(engine)
+        migrate.verify_schema(engine)
+        with engine.connect() as conn:
+            assert {t:legacy_snapshot(conn,t) for t in before}==before
+            assert legacy_runtime_permissions(conn)==permissions_before
+    finally:engine.dispose()
+
+
+def test_10_controlled_initial_bindings_and_owned_metadata():
+    from tests.knowledge_processing_schema_fixtures import owned_job,attempt_graph,embedding_graph,context,Q
+    from db.models import TenantAccountRow
+    engine=owner()
+    try:
+        with engine.begin() as conn:
+            # Refuses replay rather than deleting immutable binding tombstones.
+            conn.exec_driver_sql('SET LOCAL ROLE '+spec.OWNER)
+            assert conn.exec_driver_sql('SELECT count(*) FROM knowledge_security.worker_bindings').scalar_one()==0
+        for suffix,tenant in [('a1','m3-tenant-a'),('b1','m3-tenant-b')]:
+            with engine.begin() as conn:
+                conn.execute(TenantAccountRow.__table__.insert().values(id=tenant))
+                graph=embedding_graph(conn,attempt_graph(conn,owned_job(conn,tenant)))
+                from uuid import uuid4
+                conn.execute(Q.insert().values(id=uuid4().hex,tenant_id=tenant,job_id=graph['job'],
+                    attempt_id=graph['attempt'],fence_generation=1,operation_kind='embedding.batch-v1',
+                    operation_key='schema-fixture',operation_fingerprint='a'*64,state='reserved',
+                    calls_ceiling=1,embedding_tokens_ceiling=22,vector_bytes_ceiling=16,
+                    reserved_at=datetime.now(timezone.utc).replace(tzinfo=None)))
+            login='resolv_m3f_'+suffix
+            role_state(login,enabled=False)
+            issue(engine,login,tenant,1)
+            role_state(login,enabled=True)
+        role_state('resolv_m3f_unbound',enabled=False)
+        role_state('resolv_m3f_unbound',enabled=True)
+    finally:engine.dispose()
+
+
+@pytest.mark.parametrize('suffix,tenant',[('a1','m3-tenant-a'),('b1','m3-tenant-b')])
+def test_20_independent_authenticated_forged_context_denial(suffix,tenant):
+    engine=authenticate('resolv_m3f_'+suffix)
+    try:
+        with engine.connect() as conn:
+            assert conn.execute(text('SELECT current_user,session_user')).one()==('resolv_m3f_'+suffix,)*2
+            for scope in ('',tenant,'m3-tenant-b' if suffix=='a1' else 'm3-tenant-a'):
+                conn.execute(text("SELECT set_config('app.tenant_id',:scope,true)"), {'scope':scope})
+                for table in spec.TABLES:
+                    seen=set(conn.exec_driver_sql('SELECT tenant_id FROM public.'+table).scalars())
+                    assert seen == ({tenant} if scope==tenant else set())
+                conn.rollback()
+            conn.execute(text("SELECT set_config('app.tenant_id',:scope,true)"), {'scope':tenant})
+            for table,columns in spec.WORKER_COLUMNS.items():
+                conn.exec_driver_sql('SELECT '+','.join(columns)+' FROM public.'+table+' LIMIT 1').all()
+            from db.session import Base
+            for table in spec.TABLES:
+                for column in set(Base.metadata.tables[table].columns.keys())-set(spec.WORKER_COLUMNS[table]):
+                    with pytest.raises(DBAPIError) as denied,conn.begin_nested():
+                        conn.exec_driver_sql('SELECT '+column+' FROM public.'+table)
+                    assert denied.value.orig.pgcode=='42501'
+            for table,column in [('knowledge_contents','pdf'),('knowledge_contents','chunks_json'),
+                ('knowledge_chunks','text_content'),('knowledge_embeddings','embedding'),
+                ('knowledge_processing_requests','request_canonical'),('knowledge_embedding_artifacts','float32_le')]:
+                with pytest.raises(DBAPIError),conn.begin_nested():conn.exec_driver_sql('SELECT '+column+' FROM public.'+table)
+            for statement in ['SET ROLE venkat','SET ROLE '+spec.OWNER,'SET ROLE '+spec.HELPER_OWNER,
+                              "SET SESSION AUTHORIZATION 'venkat'",'CREATE TABLE public.forbidden (id int)',
+                              'CREATE TEMP TABLE forbidden (id int)','SELECT * FROM public.tenants',
+                              'SELECT * FROM knowledge_security.worker_bindings']:
+                with pytest.raises(DBAPIError),conn.begin_nested():conn.exec_driver_sql(statement)
+            conn.rollback()
+    finally:engine.dispose()
+
+
+def test_21_unbound_login_has_no_scope():
+    engine=authenticate('resolv_m3f_unbound')
+    try:
+        with engine.begin() as conn:
+            conn.exec_driver_sql("SELECT set_config('app.tenant_id','m3-tenant-a',true)")
+            assert conn.exec_driver_sql('SELECT * FROM knowledge_security.worker_scope_v1()').all()==[]
+            assert conn.exec_driver_sql('SELECT id FROM public.knowledge_documents').all()==[]
+    finally:engine.dispose()
+
+
+@pytest.mark.parametrize('table',spec.TABLES)
+def test_22_worker_dml_and_maintenance_denied(table):
+    engine=authenticate('resolv_m3f_b1')
+    try:
+        with engine.begin() as conn:
+            for statement in ['DELETE FROM public.'+table,'TRUNCATE public.'+table,
+                              'UPDATE public.'+table+' SET tenant_id=tenant_id',
+                              "INSERT INTO public."+table+" (tenant_id) VALUES ('m3-tenant-a')",
+                              'SELECT tenant_id FROM public.'+table+' FOR UPDATE',
+                              'SELECT tenant_id FROM public.'+table+' FOR SHARE']:
+                with pytest.raises(DBAPIError) as denied,conn.begin_nested():conn.exec_driver_sql(statement)
+                assert denied.value.orig.pgcode=='42501'
+            import io
+            from psycopg2 import Error as DriverError
+            with pytest.raises(DriverError) as denied,conn.begin_nested():
+                with conn.connection.driver_connection.cursor() as cursor:
+                    cursor.copy_expert('COPY public.'+table+' FROM STDIN',io.StringIO(''))
+            assert denied.value.pgcode=='42501'
+    finally:engine.dispose()
+
+
+def test_23_database_local_verification_does_not_replace_admin_evidence():
+    from db.knowledge_worker_attestation import require_pilot_evidence
+    engine=owner()
+    try:
+        with engine.connect() as conn:
+            verify_worker_security(conn)
+            with pytest.raises(RuntimeError,match='attestation'):
+                require_pilot_evidence(conn,None,expected_system_identifier='not-evidence')
+            for role in spec.pilot_logins(spec.DATABASES[0]):verify_worker_columns(conn,role)
+    finally:engine.dispose()
+
+
+def test_30_registry_tombstones_immutability_and_purge_fk():
+    engine=owner()
+    try:
+        with engine.connect().execution_options(isolation_level='SERIALIZABLE') as conn:
+            tx=conn.begin();conn.exec_driver_sql('SET LOCAL ROLE '+spec.OWNER)
+            for statement in ["UPDATE knowledge_security.worker_bindings SET tenant_id='m3-tenant-b'",
+                              'DELETE FROM knowledge_security.worker_bindings','TRUNCATE knowledge_security.worker_bindings']:
+                with pytest.raises(DBAPIError),conn.begin_nested():conn.exec_driver_sql(statement)
+            tx.rollback()
+        with engine.begin() as conn:
+            with pytest.raises(DBAPIError),conn.begin_nested():
+                conn.exec_driver_sql("DELETE FROM public.tenants WHERE id='m3-tenant-a'")
+    finally:engine.dispose()
+
+
+def test_40_concurrent_generation_two_and_third_active_denial():
+    engine=owner();role_state('resolv_m3f_a2',enabled=False);role_state('resolv_m3f_a3',enabled=False)
+    try:
+        barrier=Barrier(2)
+        def attempt():
+            try:
+                issue(engine,'resolv_m3f_a2','m3-tenant-a',2,'resolv_m3f_a1',barrier=barrier)
+                return 'committed'
+            except DBAPIError as exc:
+                assert exc.orig.pgcode in ('40001','23505','42501')
+                return 'rejected'
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results=list(pool.map(lambda _:attempt(),range(2)))
+        assert sorted(results)==['committed','rejected']
+        with pytest.raises(DBAPIError):issue(engine,'resolv_m3f_a3','m3-tenant-a',3,'resolv_m3f_a2')
+        assert sum(r[2]=='active' for r in active_rows(engine))==2
+        role_state('resolv_m3f_a2',enabled=True)
+        client=authenticate('resolv_m3f_a2')
+        try:
+            with client.connect() as conn:
+                assert conn.exec_driver_sql('SELECT binding_generation FROM knowledge_security.worker_scope_v1()').scalar_one()==2
+        finally:client.dispose()
+    finally:engine.dispose()
+
+
+def test_41_rejected_stale_isolation_generation_reuse_and_revocation_race():
+    engine=owner()
+    try:
+        with pytest.raises(DBAPIError) as stale:
+            issue(engine,'resolv_m3f_a3','m3-tenant-a',3,'resolv_m3f_a2',isolation='REPEATABLE READ')
+        assert stale.value.orig.pgcode=='25001'
+        with pytest.raises(DBAPIError):issue(engine,'resolv_m3f_a3','m3-tenant-a',2,'resolv_m3f_a1')
+        barrier=Barrier(2)
+        def rotation():
+            try:issue(engine,'resolv_m3f_a3','m3-tenant-a',3,'resolv_m3f_a2',barrier=barrier);return True
+            except DBAPIError as exc:
+                assert exc.orig.pgcode in ('40001','42501','23505');return False
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            revocation=pool.submit(revoke,engine,'resolv_m3f_a1',barrier)
+            new=pool.submit(rotation)
+            revocation.result(timeout=30);committed=new.result(timeout=30)
+        if not committed:issue(engine,'resolv_m3f_a3','m3-tenant-a',3,'resolv_m3f_a2')
+        assert len(active_rows(engine))==3
+        assert sum(r[2]=='active' for r in active_rows(engine))==2
+        role_state('resolv_m3f_a3',enabled=True)
+    finally:engine.dispose()
+
+
+def test_42_generation_four_preserves_revoked_tombstones():
+    engine=owner();role_state('resolv_m3f_a4',enabled=False)
+    try:
+        revoke(engine,'resolv_m3f_a2')
+        issue(engine,'resolv_m3f_a4','m3-tenant-a',4,'resolv_m3f_a3')
+        assert [(r[1],r[2]) for r in active_rows(engine)]==[(1,'revoked'),(2,'revoked'),(3,'active'),(4,'active')]
+        role_state('resolv_m3f_a4',enabled=True)
+        with engine.connect().execution_options(isolation_level='SERIALIZABLE') as conn:
+            tx=conn.begin();conn.exec_driver_sql('SET LOCAL ROLE '+spec.OWNER)
+            with pytest.raises(DBAPIError),conn.begin_nested():
+                conn.exec_driver_sql("UPDATE knowledge_security.worker_bindings SET state='active',revoked_at=NULL,revoked_by=NULL,revoke_reason=NULL WHERE binding_generation=1")
+            tx.rollback()
+    finally:engine.dispose()
+
+
+def test_50_prepared_statement_rechecks_binding_on_new_snapshot():
+    engine=owner();client=authenticate('resolv_m3f_a3')
+    try:
+        with client.connect() as conn:
+            conn.exec_driver_sql('PREPARE m3_scope_probe AS SELECT tenant_id FROM knowledge_security.worker_scope_v1()')
+            assert conn.exec_driver_sql('EXECUTE m3_scope_probe').scalar_one()=='m3-tenant-a';conn.commit()
+            revoke(engine,'resolv_m3f_a3')
+            assert conn.exec_driver_sql('EXECUTE m3_scope_probe').all()==[];conn.rollback()
+            conn.exec_driver_sql('DEALLOCATE m3_scope_probe');conn.commit()
+    finally:client.dispose();engine.dispose()
+
+
+def test_51_snapshot_soft_revocation_and_operator_termination_barrier():
+    engine=owner();client=authenticate('resolv_m3f_a4')
+    try:
+        with client.connect().execution_options(isolation_level='REPEATABLE READ') as conn:
+            conn.exec_driver_sql('SELECT tenant_id FROM knowledge_security.worker_scope_v1()').scalar_one()
+            pid=conn.exec_driver_sql('SELECT pg_backend_pid()').scalar_one()
+            revoke(engine,'resolv_m3f_a4')
+            # Explicit documented soft-revocation limitation, not worker support for RR.
+            assert conn.exec_driver_sql('SELECT tenant_id FROM knowledge_security.worker_scope_v1()').scalar_one()=='m3-tenant-a'
+            assert type(pid) is int and pid>0
+            operator_sql('ALTER ROLE resolv_m3f_a4 NOLOGIN')
+            assert operator_sql('SELECT pg_terminate_backend('+str(pid)+')')=='t'
+            with pytest.raises(DBAPIError):conn.exec_driver_sql('SELECT 1')
+    finally:client.dispose();engine.dispose()
+
+
+@pytest.mark.parametrize('statement',[
+    'DROP POLICY knowledge_worker_bound_v1 ON public.knowledge_chunks',
+    'DROP INDEX public.uq_knowledge_versions_tenant_id CASCADE',
+    'ALTER TABLE public.knowledge_index_runs ALTER COLUMN parser_version DROP NOT NULL',
+    'ALTER TABLE public.knowledge_processing_jobs DROP CONSTRAINT uq_kpj_idempotency',
+    'ALTER TABLE public.knowledge_chunks DROP CONSTRAINT fk_kch_index_source',
+    'ALTER TABLE public.knowledge_index_runs DROP CONSTRAINT ck_kir_mode',
+    'ALTER TABLE public.knowledge_chunks ALTER COLUMN search_vector DROP EXPRESSION',
+    'ALTER TABLE public.knowledge_embeddings ALTER COLUMN embedding TYPE public.vector(4)',
+    'REVOKE SELECT ON public.knowledge_processing_jobs FROM resolv_app',
+    'ALTER INDEX public.uq_kpj_state_scope RENAME TO broken_m3_candidate',
+    'ALTER TABLE public.knowledge_processing_attempts ALTER COLUMN worker_login DROP NOT NULL',
+    'ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT uq_kpa_fence',
+    'ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT fk_kpa_request',
+    'ALTER INDEX public.uq_kpa_running RENAME TO broken_m3_partial',
+    'ALTER TABLE public.knowledge_embeddings NO FORCE ROW LEVEL SECURITY',
+    'GRANT UPDATE ON public.knowledge_processing_attempts TO resolv_app',
+    'ALTER FUNCTION public.m2_processing_attempts_insert_fn() SECURITY DEFINER',
+    'ALTER TABLE knowledge_security.worker_bindings DROP CONSTRAINT worker_bindings_tenant_id_fkey',
+    'ALTER DEFAULT PRIVILEGES FOR ROLE resolv_knowledge_security_owner GRANT EXECUTE ON ROUTINES TO PUBLIC',
+    'ALTER TABLE knowledge_security.worker_bindings DISABLE TRIGGER binding_row_guard',
+    'GRANT SELECT (pdf) ON public.knowledge_contents TO resolv_knowledge_reader',
+    'GRANT EXECUTE ON FUNCTION knowledge_security.guard_worker_binding_v1() TO resolv_knowledge_reader',
+])
+def test_60_real_catalog_tamper_rejected_in_rolled_back_transaction(statement):
+    engine=owner()
+    try:
+        with engine.connect() as conn:
+            tx=conn.begin()
+            if 'knowledge_security' in statement:conn.exec_driver_sql('SET LOCAL ROLE '+spec.OWNER)
+            conn.exec_driver_sql(statement)
+            conn.exec_driver_sql('RESET ROLE')
+            with pytest.raises(RuntimeError):verify_worker_security(conn)
+            tx.rollback()
+    finally:engine.dispose()
+
+
+@pytest.mark.parametrize('target',['postgres','template0','template1',spec.DATABASES[1]])
+def test_24_hba_rejects_other_databases_independent_of_client_admission(target):
+    # Arbitrary client, intentionally not authenticate()'s home-database checker.
+    login='resolv_m3f_b1'
+    engine=create_engine(URL.create('postgresql+psycopg2',username=login,
+        password=os.environ.get('M3B_PASSWORD_'+login.upper()),host='127.0.0.1',port=55433,database=target),
+        hide_parameters=True,connect_args={'connect_timeout':5})
+    try:
+        with pytest.raises(DBAPIError) as denied:
+            with engine.connect():pass
+        assert denied.value.orig.pgcode=='28000'
+        assert 'pg_hba.conf rejects connection' in str(denied.value.orig)
+    finally:engine.dispose()
