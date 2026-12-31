@@ -380,8 +380,85 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByRole("button", { name: "All", exact: true }).click();
     await row(one).click();
     await shows("Race check one").waitFor();
-    await page.getByText(/Sources used/).click();
+    await page.getByText(/Sources cited/).click();
     await page.locator("[data-evidence]").getByText(/pilot-policy\.pdf/).first().waitFor();
+    // The mock assistant keeps no passages, so this answer's evidence is supplied here.
+    const cited = await owner.newPage();
+    await cited.route(pattern(one), async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), evidence: [
+        // The same stored passage twice, and the same words from another snapshot.
+        { citations: ["Refund policy"], chunks: ["a", "a", "b"].map((snapshot_id) => (
+          { snapshot_id, chunk_id: "c1", excerpt: "Synthetic passage.", clause: "2", page: null })) },
+        { citations: ["Old policy"], chunks: [] },
+      ] } });
+    });
+    await cited.goto(`${base}/app/inbox?case=${one}`);
+    await cited.getByText("Sources cited: 2 · Passages shown: 2").click();
+    assert.equal(await cited.getByText("Clause 2. Synthetic passage.").count(), 2);
+    await cited.getByText("Cited in answers with passages: Refund policy. A cited source may have no passage here.").waitFor();
+    await cited.getByText("Old policy (passage not available)").waitFor();
+    await cited.close();
+
+    // Unintercepted: the signed-in owner can read the case route the panel uses.
+    const real = await json(await owner.request.get(`${base}/v1/cases/${one}`), 200);
+    assert.equal(real.case_id, one);
+    assert.ok(Array.isArray(real.pending_tasks) && "workflow_status" in real);
+
+    // A slow workflow read holds nothing up, and its late answer never lands on another case.
+    const slow = await owner.newPage();
+    let releaseFlow;
+    const heldFlow = new Promise((done) => { releaseFlow = done; });
+    const synthetic = (status) => ({ json: { workflow_status: status, pending_tasks: [] } });
+    await slow.route(`**/v1/cases/${one}`, async (route) => { await heldFlow; await route.fulfill(synthetic("late_answer")); });
+    await slow.route(`**/v1/cases/${two}`, (route) => route.fulfill(synthetic("second_case")));
+    await slow.goto(`${base}/app/inbox?case=${one}`);
+    await slow.locator("[data-messages]").getByText("Race check one").waitFor();
+    await slow.getByText("Loading workflow status…").waitFor();
+    assert.equal(await slow.getByRole("button", { name: "Take over" }).isEnabled(), true);
+    assert.equal(await slow.getByRole("button", { name: "Resolve", exact: true }).isEnabled(), true);
+    assert.equal(await slow.getByLabel("Reply to the shopper").isEnabled(), true);
+    await slow.getByRole("button", { name: "All", exact: true }).click();
+    await slow.locator(`[data-rows] [data-id="${two}"]`).click();
+    await slow.getByText("Workflow: second case").waitFor();
+    const late = slow.waitForResponse((r) => r.url().endsWith(`/v1/cases/${one}`));
+    releaseFlow();
+    await late;
+    await slow.waitForTimeout(300);
+    assert.equal(await slow.getByText("Workflow: late answer").count(), 0);
+    assert.equal(await slow.getByText("Workflow: second case").isVisible(), true);
+    await slow.close();
+
+    // Synthetic answers from here: the mock assistant raises no approvals.
+    const flow = await owner.newPage();
+    let caseReply = { status: 200, json: { workflow_status: "waiting_approval", pending_tasks: [{ id: "t", type: "refund_approval", amount: 500, order_id: "A-1" }] } };
+    await flow.route(`**/v1/cases/${one}`, (route) => route.fulfill(caseReply));
+    await flow.goto(`${base}/app/inbox?case=${one}`);
+    await flow.getByText("Workflow: waiting approval").waitFor();
+    await flow.getByText("Waiting for approval: refund approval, amount 500, order A-1.").waitFor();
+    assert.equal(await flow.getByRole("link", { name: "Open approvals" }).getAttribute("href"), "/app/approvals");
+    await flow.screenshot({ path: resolve(evidence, "inbox-workflow.png"), fullPage: true });
+    caseReply = { status: 500, json: {} };
+    await flow.reload();
+    await flow.getByText("Couldn't load approval and workflow status.").waitFor();
+    await flow.locator("[data-messages]").getByText("Race check one").waitFor();
+    // The list answering after the failed lookup must not wipe the message.
+    let release;
+    const gate = new Promise((done) => { release = done; });
+    await flow.route(/\/v1\/desk\/cases\?/, async (route) => { await gate; await route.continue(); });
+    const asked = [];  // workflow reads for a conversation the desk route rejects
+    flow.on("request", (r) => { if (r.url().endsWith("/v1/cases/no-such-case")) asked.push(r.url()); });
+    await flow.goto(`${base}/app/inbox?case=no-such-case`);
+    await flow.getByText("That conversation wasn't found.").waitFor();
+    const listed = flow.waitForResponse((r) => r.url().includes("/v1/desk/cases?"));
+    release();
+    await listed;
+    await flow.waitForTimeout(300);
+    assert.equal(await flow.getByText("That conversation wasn't found.").isVisible(), true);
+    assert.equal(new URL(flow.url()).search, "");
+    assert.equal(await flow.locator("[data-case]").isHidden(), true);
+    assert.deepEqual(asked, []);
+    await flow.close();
 
     let held = await hold(pattern(two));
     await row(two).click();
