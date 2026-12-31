@@ -30,9 +30,12 @@
     var date = new Date(iso);
     return isNaN(date) ? "" : date.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   }
-  function warn(text) {
+  // One line for problems. "from" says what raised it, so a success only clears its own.
+  var problemFrom = "";
+  function warn(text, from) {
     problem.textContent = text;
     problem.hidden = !text;
+    problemFrom = text ? from || "" : "";
   }
   function badge(status) {
     var label = LABELS[status] || ["Bot handled", "bot"];
@@ -74,11 +77,11 @@
       more.hidden = !cursor;
       listNote.textContent = rows.children.length ? ""
         : filter === "needs_you" ? "Nothing needs you right now." : "Nothing here yet.";
-      warn("");
+      if (problemFrom === "list") warn("");
     }).catch(function (error) {
       if (mine !== listing) return;
       listNote.textContent = "";
-      warn(error.message);
+      warn(error.message, "list");
     }).then(function () {
       if (!--fetching) more.disabled = false;
     });
@@ -210,6 +213,7 @@
     var mine = ++opening;
     if (current !== id) {
       if (ask.open) ask.close();
+      warn("");
       current = id;
       note.textContent = sending[id] ? "Sending…" : "";
       window.history.replaceState(null, "", "?case=" + encodeURIComponent(id));
@@ -233,6 +237,7 @@
       var data = got[0];
       data.workflow = got[1];
       var first = rendered !== id;
+      if (problemFrom === "case") warn("");
       rendered = id;
       loadingNote.hidden = true;
       none.hidden = true;
@@ -248,7 +253,7 @@
       }
       loadingNote.hidden = true;
       none.hidden = rendered === id;
-      warn(error.status === 404 ? "That conversation wasn't found." : error.message);
+      warn(error.status === 404 ? "That conversation wasn't found." : error.message, "case");
     }).then(function () { loading--; });
   }
 

@@ -405,8 +405,17 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await flow.reload();
     await flow.getByText("Couldn't load approval and workflow status.").waitFor();
     await flow.locator("[data-messages]").getByText("Race check one").waitFor();
+    // The list answering after the failed lookup must not wipe the message.
+    let release;
+    const gate = new Promise((done) => { release = done; });
+    await flow.route(/\/v1\/desk\/cases\?/, async (route) => { await gate; await route.continue(); });
     await flow.goto(`${base}/app/inbox?case=no-such-case`);
     await flow.getByText("That conversation wasn't found.").waitFor();
+    const listed = flow.waitForResponse((r) => r.url().includes("/v1/desk/cases?"));
+    release();
+    await listed;
+    await flow.waitForTimeout(300);
+    assert.equal(await flow.getByText("That conversation wasn't found.").isVisible(), true);
     assert.equal(new URL(flow.url()).search, "");
     assert.equal(await flow.locator("[data-case]").isHidden(), true);
     await flow.close();
