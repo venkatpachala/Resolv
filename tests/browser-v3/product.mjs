@@ -318,6 +318,167 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal((await json(await merchant("get", desk), 200)).conversation.status, "resolved");
     assert.equal((await stranger.request.get(`${base}${desk}`)).status(), 401);
     await storefront(browser, { tenant: me.tenant_id, merchant, question: sample.message, errors });
+    // The merchant inbox, by clicking.
+    await page.goto(`${base}/app/inbox?case=${first.case_id}`);
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByRole("button", { name: "Take over" }).click();
+    await page.getByRole("button", { name: "Give back to bot" }).waitFor();
+    const typed = "Thanks for waiting, we are on it.";
+    await page.getByLabel("Reply to the shopper").fill(typed);
+    await page.getByRole("button", { name: "Reply", exact: true }).click();
+    await page.getByText("Sent in the chat. An email copy is queued.").waitFor();
+    await page.locator("[data-messages]").getByText(typed).waitFor();
+    assert.equal(await page.locator("[data-messages]").getByText(typed).count(), 1);
+    await page.screenshot({ path: resolve(evidence, "inbox.png") });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: resolve(evidence, "inbox-mobile.png") });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    // Resolving asks first: cancelling changes nothing.
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    const confirmResolve = page.getByRole("dialog", { name: "Resolve this conversation?" });
+    await confirmResolve.getByRole("button", { name: "Cancel" }).click();
+    await confirmResolve.waitFor({ state: "hidden" });
+    assert.equal((await json(await merchant("get", desk), 200)).conversation.status, "human_owned");
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await confirmResolve.getByRole("button", { name: "Mark resolved" }).click();
+    await page.getByRole("button", { name: "Reopen" }).waitFor();
+    assert.equal(await page.getByLabel("Reply to the shopper").isDisabled(), true);
+    await page.getByRole("button", { name: "Resolved", exact: true }).click();
+    await page.locator("[data-rows] button").first().waitFor();
+
+    // Slow answers, two conversations: what is on screen is always what an action applies to.
+    const ask = async (message) => {
+      const shopper = await open(browser, { width: 390, height: 844 });
+      const post = (path, data) => shopper.request.post(`${base}${path}`, { data, headers: { Origin: origin, "X-Resolv-Widget": "1" } });
+      await json(await post(`/w/${me.tenant_id}/session`, { customer_ref: "widget" }), 200);
+      return (await json(await post("/v1/chat", { message }), 200)).case_id;
+    };
+    const one = await ask("Race check one: what photographs do you need?");
+    const two = await ask("Race check two: what photographs do you need?");
+    const pattern = (id, rest = "") => `**/v1/desk/cases/${id}${rest}`;
+    // Holds every matching request until released, and counts them.
+    const hold = async (url) => {
+      const waiting = [];
+      let open_ = false;
+      await page.route(url, (route) => (open_ ? route.continue() : waiting.push(route)));
+      return { count: () => waiting.length, release: async () => { open_ = true; await Promise.all(waiting.map((route) => route.continue())); await page.unroute(url); } };
+    };
+    const until = async (check) => { for (let i = 0; i < 100 && !(await check()); i++) await page.waitForTimeout(100); assert.ok(await check()); };
+    const row = (id) => page.locator(`[data-rows] [data-id="${id}"]`);
+    const shows = (text) => page.locator("[data-messages]").getByText(text);
+    const box = page.getByLabel("Reply to the shopper");
+    await page.goto(`${base}/app/inbox`);
+    await page.getByRole("button", { name: "All", exact: true }).click();
+    await row(one).click();
+    await shows("Race check one").waitFor();
+    await page.getByText(/Sources used/).click();
+    await page.locator("[data-evidence]").getByText(/pilot-policy\.pdf/).first().waitFor();
+
+    let held = await hold(pattern(two));
+    await row(two).click();
+    await page.locator("[data-case]").waitFor({ state: "hidden" });
+    assert.equal(await page.getByRole("button", { name: /^(Take over|Give back to bot|Resolve|Reopen)$/ }).count(), 0);
+    await row(one).click();  // left before the other one answered
+    await shows("Race check one").waitFor();
+    await held.release();
+    await page.waitForTimeout(500);
+    assert.equal(await shows("Race check two").count(), 0);
+    assert.equal(new URL(page.url()).searchParams.get("case"), one);
+
+    held = await hold(pattern(one, "/action"));
+    await page.getByRole("button", { name: "Take over" }).dblclick();
+    await page.waitForTimeout(300);
+    assert.equal(held.count(), 1);
+    await row(two).click();
+    await shows("Race check two").waitFor();
+    await held.release();
+    await page.waitForTimeout(800);
+    assert.equal(new URL(page.url()).searchParams.get("case"), two);
+    assert.equal(await shows("Race check one").count(), 0);
+
+    await page.route(pattern(one), (route) => route.fulfill({ status: 500, json: { detail: "broken" } }), { times: 1 });
+    await row(one).click();
+    await page.getByText("Broken.").waitFor();
+    assert.equal(await page.locator("[data-case]").isVisible(), false);
+    await row(one).click();
+    await shows("Race check one").waitFor();
+
+    // A reply in flight: one send, and a newer draft survives it.
+    held = await hold(pattern(one, "/reply"));
+    await box.fill("First answer");
+    await page.getByRole("button", { name: "Reply", exact: true }).dblclick();
+    await box.fill("A second thought");
+    await row(two).click();
+    await shows("Race check two").waitFor();
+    assert.equal(await box.inputValue(), "");
+    assert.equal(held.count(), 1);
+    await held.release();
+    await row(one).click();
+    await shows("First answer").waitFor();
+    assert.equal(await box.inputValue(), "A second thought");
+
+    // A lost answer is retried with the same key, even after the text was edited and put back.
+    const keys = [];
+    await page.route(pattern(one, "/reply"), async (route) => {
+      keys.push(route.request().headers()["idempotency-key"]);
+      if (keys.length === 1) { await route.fetch(); return route.abort(); }
+      return route.continue();
+    });
+    await page.getByRole("button", { name: "Reply", exact: true }).click();
+    await page.getByText(/Your reply is still here/).waitFor();
+    await box.fill("A second thought!");
+    await box.fill("A second thought");
+    await page.getByRole("button", { name: "Reply", exact: true }).click();
+    await until(async () => (await box.inputValue()) === "");
+    assert.equal(keys[0], keys[1]);
+    await page.unroute(pattern(one, "/reply"));
+    await until(async () => (await shows("A second thought").count()) === 1);
+
+    // Resolve asks first: Escape changes nothing, confirm sends once.
+    const actionsSent = [];
+    const countActions = (request) => { if (request.url().endsWith(`${one}/action`)) actionsSent.push(request.postDataJSON().action); };
+    page.on("request", countActions);
+    const dialog = page.getByRole("dialog", { name: "Resolve this conversation?" });
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.deepEqual(actionsSent, []);
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await dialog.getByRole("button", { name: "Mark resolved" }).dblclick();
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Resolve", exact: true }).waitFor();
+    assert.deepEqual(actionsSent, ["resolve", "reopen"]);
+    assert.equal(await box.isDisabled(), false);
+    // Resolved in another tab while the question is open: the question goes away.
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await json(await merchant("post", `/v1/desk/cases/${one}/action`, { action: "resolve" }), 200);
+    await dialog.waitFor({ state: "hidden", timeout: 15000 });
+    assert.deepEqual(actionsSent, ["resolve", "reopen"]);
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Resolve", exact: true }).waitFor();
+    page.off("request", countActions);
+
+    // Resolved elsewhere while this page is behind: the reply is refused and kept.
+    await box.fill("Too late");
+    await json(await merchant("post", `/v1/desk/cases/${one}/action`, { action: "resolve" }), 200);
+    await page.getByRole("button", { name: "Reply", exact: true }).click();
+    await page.getByRole("button", { name: "Reopen" }).waitFor();
+    assert.equal(await box.isDisabled(), true);
+    assert.equal(await box.inputValue(), "Too late");
+
+    // A stale page and an ended session are said plainly, without retrying.
+    await page.goto(`${base}/app/inbox?case=${first.case_id}`);
+    await page.getByRole("button", { name: "Reopen" }).waitFor();
+    await page.route("**/action", (route) => route.fulfill({ status: 403,
+      json: { detail: "CSRF validation failed", error: { code: "CSRF_FAILED" } } }), { times: 1 });
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByText("This page is out of date. Reload it and try again.").waitFor();
+    await owner.clearCookies();
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.waitForURL("**/login?expired=1&next=%2Fapp%2Finbox");
+
     // Handoff contact, against the real routes.
     const second = await open(browser, { width: 390, height: 844 });
     const help = await second.newPage();

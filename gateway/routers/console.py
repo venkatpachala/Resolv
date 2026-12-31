@@ -41,7 +41,7 @@ from db.session import SessionLocal
 from identity.accounts import tenant_for_credentials, valid_email
 from identity.owner_session import COOKIE_NAME, issue_owner_token, read_owner
 from identity.session import create_customer_session
-from interactions.intelligence import IntelligenceError, case_timeline, list_interactions
+from interactions.intelligence import IntelligenceError, case_timeline
 from sqlalchemy import select
 from workflows.approvals import ApprovalError, approve_task, list_tasks, reject_task
 from gateway.v3 import V3_STATIC
@@ -258,16 +258,13 @@ def app_home(request: Request):
 
 
 @router.get("/app/inbox", response_class=HTMLResponse)
-def inbox(request: Request, filter: str = "all"):
-    tenant = _require(request)
-    filt = filter if filter in {"all", "escalated", "waiting_approval"} else "all"
-    kwargs = {"tenant_id": tenant, "limit": 50}
-    if filt == "escalated":
-        kwargs["escalated"] = True
-    elif filt == "waiting_approval":
-        kwargs["outcome"] = "waiting_approval"
-    items = [item for item in list_interactions(**kwargs) if item.get("case_id")]
-    return _render(request, "inbox.html", section="inbox", items=items, filt=filt)
+def inbox(request: Request):
+    """The page is filled by the desk API, which takes the tenant from the owner session."""
+    _require(request)
+    account = owner_ui.account_context(request)
+    if account is None:
+        return RedirectResponse(owner_ui.login_location("/app/inbox", expired=True), status_code=303)
+    return owner_ui.render(request, "inbox.html", section="inbox", shell=account)
 
 
 @router.get("/app/cases/{case_id}", response_class=HTMLResponse)
