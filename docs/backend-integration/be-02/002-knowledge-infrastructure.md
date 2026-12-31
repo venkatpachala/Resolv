@@ -1,6 +1,6 @@
 # ADR BE-02.02: canonical derived knowledge infrastructure
 
-Status: implemented locally; owner review pending. Database release acceptance requires the separately provisioned fresh-install and restricted-role PostgreSQL gate described in [qualification](002-qualification.md). Scope is schema and migration 006 only. Baseline: `b3983b0`; no public API changes.
+Status: accepted by the owner for local database infrastructure qualification on 2026-12-31, subject to documented production/runtime limitations. See [acceptance record](002-acceptance.md). The owner-provisioned fresh-install and restricted-role PostgreSQL gate passed; see [qualification](002-qualification.md). This is not production deployment qualification. Scope is schema and migration 006 only. Baseline: `b3983b0`; no public API changes.
 
 ## Context and decision
 

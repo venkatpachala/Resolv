@@ -6,7 +6,7 @@ Read the [architecture decision](002-knowledge-infrastructure.md) for the schema
 
 ## Acceptance status
 
-Implemented and locally tested, with an outstanding PostgreSQL environment gate. **Do not treat this as fully database-qualified or ready for deployment.** Fresh PostgreSQL installation, fresh-install rollback/serialization and the restricted application-role CRUD/RLS gate require owner provisioning below. These are not replaced by SQLite or owner-role tests. The local lab remains at migration 005 because every lab schema/data change in qualification was rolled back.
+Accepted by the owner for local database infrastructure qualification on 2026-12-31, subject to documented production/runtime limitations; see the separate [acceptance record](002-acceptance.md). The owner provisioned the separate disposable database and restricted-role switching on 2026-12-31. The previously blocked fresh PostgreSQL installation, rollback/serialization and restricted-role CRUD/RLS gate now passed. This is not production deployment or runtime password/pool qualification. The existing lab remains at migration 005; the follow-up gate touched only `resolv_be02_schema_test`, now at migration 006.
 
 No migrations were applied to hosted databases. No provider calls, embeddings, new retrieval path, worker, serving pointer, frontend, financial logic or production deployment was introduced. Existing embedding and chunking defects remain open.
 
@@ -72,9 +72,31 @@ Executed PostgreSQL cases cover vector storage and real `vector_dims`/non-finite
 
 An initial test setup failed because PostgreSQL prohibits creating an index while seeded rows have pending deferred trigger events. The fixture now flushes those checks before migration, preserving normal constraint assertions and rolling the source fixture back afterward. Production upgrades operate on previously committed 005 rows; this was a fixture transaction issue, not a suppressed schema failure.
 
-The skipped gate is `test_fresh_serialized_migration_rollback_replay_and_restricted_role`. It requires an initially empty, separately named disposable database and permission to `SET LOCAL ROLE d2c_test_app`. `venkat` currently has neither CREATEDB nor that role membership. Existing synthetic test-password login was unavailable. No cluster roles/passwords were changed to work around this. Owner-role forced-RLS checks are **not** restricted-role qualification.
+The initially skipped gate was `test_fresh_serialized_migration_rollback_replay_and_restricted_role`. It required an initially empty, separately named disposable database and permission to `SET LOCAL ROLE d2c_test_app`. At the initial run, `venkat` had neither CREATEDB nor that role membership, and existing synthetic test-password login was unavailable. The owner subsequently provisioned the database and granted INHERIT FALSE / SET TRUE membership; the gate has now passed. Owner-role forced-RLS checks were not substituted for restricted-role qualification.
 
-The prepared gate will test fresh failure rollback, two independent connections applying migrations with the advisory lock, ledger/replay, required schema verification, actual restricted-role flags and schema privileges, same-tenant CRUD, cross-tenant denial and absent tenant context. It uses SET LOCAL ROLE on a migration-authenticated local connection; it does not qualify runtime password authentication or production pooling. This gate has not yet run, so its test implementation itself remains pending integration qualification.
+The executed gate tested fresh failure rollback, two independent connections applying migrations with the advisory lock, ledger/replay, required schema verification, actual restricted-role flags and schema privileges, same-tenant CRUD, cross-tenant denial and absent tenant context. It uses SET LOCAL ROLE on a migration-authenticated local connection; it does not qualify runtime password authentication or production pooling.
+
+## Post-provisioning follow-up: 2026-12-31
+
+The existing local review commit remains `d2128d640eba6defe15bc231decf8869ac31e836`; no schema, migration or test code changed for this follow-up. Qualification documentation was updated locally without creating another implementation commit.
+
+Verified database `resolv_be02_schema_test` was initially empty, owned by `venkat`, on port 55432 with pgvector 0.8.1. Confirmed `venkat` can SET ROLE `d2c_test_app`, membership has INHERIT FALSE and SET TRUE, and the restricted role remains NOSUPERUSER/NOBYPASSRLS.
+
+Executed exactly:
+
+```bash
+BE02_PG_SCHEMA=1 uv run --frozen --no-sync pytest \
+  tests/platform/test_knowledge_infrastructure_postgres.py::test_fresh_serialized_migration_rollback_replay_and_restricted_role \
+  -q --disable-warnings
+```
+
+Result: **1 passed**, 9 warnings, 2.06 s; no failures or skips. This closes the previously skipped gate. The test exercised real restricted-role execution, not a mocked authorization result. It qualified same-tenant CRUD on all four new tables, tenant-scoped reads on all four tables, foreign-source and foreign-tenant run insert/update rejection, invisible foreign-row update/delete, and missing-context read/write denial. It did not exhaustively test every possible write payload against each table under the restricted role; the shared RLS policy and separate database integrity tests cover additional structural cases.
+
+Post-run inspection confirmed ledger 001–006 and ENABLE/FORCE RLS on all four new tables in `resolv_be02_schema_test`. Synthetic fixtures remain there for owner inspection. Only read-only verification was performed against `resolv_be02_lab` in this follow-up: its ledger remains 001–005 and all four derived tables remain absent. Historical migration, diagnostic scratch and developer SQLite database fingerprints still match the pre-implementation baseline.
+
+The previous full run remains **720 passed, 1 skipped**; it is not relabeled as a newly executed 721-test run. The formerly skipped test passed separately above. The fresh follow-up SQLite/migration and existing lifecycle run passed **133 tests**, 1,491 warnings, 16.28 s, with no failures or skips. Its command was `uv run --frozen --no-sync pytest tests/platform/test_knowledge_infrastructure.py tests/platform/test_phase2_migrations.py tests/api/test_batch3_knowledge.py tests/api/test_batch3_engineering_audit.py -q --disable-warnings`; it includes all 32 original knowledge lifecycle tests.
+
+Remaining boundaries: runtime password authentication/connection pooling, native Windows, hosted CI/container pgvector provisioning, production rollout/capacity, worker execution, provider embedding calls, retrieval redesign and publication/index activation are not qualified by this schema increment. No hosted Supabase, production credentials, unrelated work or next-increment implementation was touched.
 
 ## Reproduction
 
@@ -106,9 +128,9 @@ BE02_PG_LAB=1 uv run --frozen --no-sync pytest tests -q --disable-warnings
 
 Without the explicit PostgreSQL flags, PostgreSQL-dependent cases are skipped with a reason. Do not report a default SQLite run as the complete PostgreSQL gate. Explicit flags cause connection/provisioning problems to fail, rather than silently skip.
 
-### Owner provisioning for the outstanding gate
+### Owner provisioning for fresh-gate reproduction
 
-Run these administrative commands locally. They target only the dedicated port-55432 cluster and a new disposable database. They neither repurpose the old script's `d2c_test` safety guard nor access hosted services.
+The owner completed these administrative commands locally before the successful follow-up run. For reproduction, they target only the dedicated port-55432 cluster and a new disposable database; do not rerun database creation against the already populated test database. They neither repurpose the old script's `d2c_test` safety guard nor access hosted services.
 
 ```bash
 sudo -u postgres createdb -p 55432 -O venkat resolv_be02_schema_test
@@ -142,4 +164,4 @@ This example is for local operator use after owner review; it is not a productio
 
 ## Next increment proposal: BE-02.03
 
-After owner review and completion of the missing PostgreSQL gate, define and qualify the processor/configuration/provenance interface and transactional indexing lifecycle. Design atomic job claims and fencing, bounded parsing/chunking, full count/dimension/hash validation and failure recovery before wiring any serving-index association. Publication/restore/delete/undo changes require one consistent transactional design and separate regression qualification. No BE-02.03 implementation has begun here.
+After owner review, define and qualify the processor/configuration/provenance interface and transactional indexing lifecycle. Design atomic job claims and fencing, bounded parsing/chunking, full count/dimension/hash validation and failure recovery before wiring any serving-index association. Publication/restore/delete/undo changes require one consistent transactional design and separate regression qualification. No BE-02.03 implementation has begun here.
