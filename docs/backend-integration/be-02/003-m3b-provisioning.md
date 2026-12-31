@@ -167,7 +167,7 @@ BEGIN
            WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_execution
   FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
   WHERE n.nspname='pg_catalog' AND p.proname IN
-   ('lo_create','lo_from_bytea','lo_put','lo_get','lo_open','loread','lowrite','lo_close',
+   ('lo_create','lo_creat','lo_from_bytea','lo_put','lo_get','lo_open','loread','lowrite','lo_close',
     'lo_lseek','lo_lseek64','lo_tell','lo_tell64','lo_truncate','lo_truncate64','lo_unlink','lo_import','lo_export')
  LOOP
   IF routine.public_execution THEN

@@ -6,6 +6,9 @@ from db.session import engine
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 _BOOT = "001_pilot"
 VERSIONS = (_BOOT, "002_conversation_provenance", "003_integrity_and_documents", "004_security_lifecycle", "005_owner_identity", "006_knowledge_infrastructure", "007_knowledge_processing_ownership", "008_knowledge_worker_security")
+# 008 is a dedicated-cluster pilot, never an application startup prerequisite.
+DEFAULT_REVISION = "007_knowledge_processing_ownership"
+DEFAULT_VERSIONS = VERSIONS[:VERSIONS.index(DEFAULT_REVISION) + 1]
 
 
 def _statements(sql):
@@ -39,7 +42,7 @@ def migration_steps():
 
 def _target_versions(through_revision=None):
     if through_revision is None:
-        return VERSIONS
+        return DEFAULT_VERSIONS
     if through_revision not in VERSIONS:
         raise ValueError("Unsupported target revision")
     return VERSIONS[:VERSIONS.index(through_revision)+1]
@@ -110,12 +113,17 @@ def apply_ordered_migrations():
 
 
 if __name__ == '__main__':
+    import argparse
     import os
     from db.session import build_database_engine
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--through-revision', choices=VERSIONS, default=DEFAULT_REVISION,
+                        help='Explicit target; 008 requires the separately provisioned pilot cluster')
+    args = parser.parse_args()
     target = build_database_engine(os.getenv('MIGRATION_DATABASE_URL') or os.getenv('DATABASE_URL'))
     try:
-        apply_migrations(target)
-        verify_schema(target)
-        print('Database migrations verified: ' + VERSIONS[-1])
+        apply_migrations(target, through_revision=args.through_revision)
+        verify_schema(target, through_revision=args.through_revision)
+        print('Database migrations verified: ' + args.through_revision)
     finally:
         target.dispose()

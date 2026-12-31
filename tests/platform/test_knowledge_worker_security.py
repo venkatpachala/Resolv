@@ -58,8 +58,8 @@ def test_migration_ownership_sequence(monkeypatch):
 
 def test_sqlite_008_is_no_security_capability(tmp_path):
     engine=create_engine('sqlite:///'+str(tmp_path/'new.db'))
-    migrate.apply_migrations(engine)
-    migrate.verify_schema(engine)
+    migrate.apply_migrations(engine,through_revision=spec.REVISION)
+    migrate.verify_schema(engine,through_revision=spec.REVISION)
     with engine.connect() as conn:
         assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==8
         assert 'worker_bindings' not in inspect(conn).get_table_names()
@@ -77,9 +77,9 @@ def test_007_upgrade_to_008_noop_preserves_storage(tmp_path):
         seed_legacy(conn,'tenant-b')
     migrate.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
     with engine.connect() as conn:before=snapshot(conn)
-    migrate.apply_migrations(engine)
-    migrate.apply_migrations(engine)
-    migrate.verify_schema(engine)
+    migrate.apply_migrations(engine,through_revision=spec.REVISION)
+    migrate.apply_migrations(engine,through_revision=spec.REVISION)
+    migrate.verify_schema(engine,through_revision=spec.REVISION)
     with engine.connect() as conn:assert snapshot(conn)==before
     engine.dispose()
 
@@ -91,7 +91,7 @@ def test_008_failure_rolls_back_ledger(tmp_path,monkeypatch):
     def fail(conn):
         raise RuntimeError('injected 008 failure')
     monkeypatch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
-    with pytest.raises(RuntimeError,match='injected'):migrate.apply_migrations(engine)
+    with pytest.raises(RuntimeError,match='injected'):migrate.apply_migrations(engine,through_revision=spec.REVISION)
     with engine.connect() as conn:assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
     engine.dispose()
 
@@ -178,9 +178,9 @@ def test_sqlite_concurrent_latest_migrations(tmp_path):
     path=tmp_path/'concurrent-008.db'
     def apply(_):
         engine=create_engine('sqlite:///'+str(path),connect_args={'timeout':30})
-        try:migrate.apply_migrations(engine)
+        try:migrate.apply_migrations(engine,through_revision=spec.REVISION)
         finally:engine.dispose()
     with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(apply,range(2)))
     engine=create_engine('sqlite:///'+str(path))
-    migrate.verify_schema(engine)
+    migrate.verify_schema(engine,through_revision=spec.REVISION)
     engine.dispose()

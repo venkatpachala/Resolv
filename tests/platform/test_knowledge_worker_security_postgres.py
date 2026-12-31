@@ -119,15 +119,15 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
             raise RuntimeError('injected after 008')
         with monkeypatch.context() as patch:
             patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
-            with pytest.raises(RuntimeError,match='injected'):migrate.apply_migrations(engine)
+            with pytest.raises(RuntimeError,match='injected'):migrate.apply_migrations(engine,through_revision=spec.REVISION)
         with engine.connect() as conn:
             assert not inspect(conn).get_table_names()
             assert conn.execute(text("SELECT to_regnamespace('knowledge_security')")).scalar_one() is None
         with ThreadPoolExecutor(max_workers=2) as pool:
-            futures=[pool.submit(migrate.apply_migrations,engine) for _ in range(2)]
+            futures=[pool.submit(migrate.apply_migrations,engine,through_revision=spec.REVISION) for _ in range(2)]
             for f in futures:f.result(timeout=240)
-        migrate.apply_migrations(engine)
-        migrate.verify_schema(engine)
+        migrate.apply_migrations(engine,through_revision=spec.REVISION)
+        migrate.verify_schema(engine,through_revision=spec.REVISION)
     finally:engine.dispose()
 
 
@@ -161,12 +161,12 @@ def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
             raise RuntimeError('008 upgrade rollback')
         with monkeypatch.context() as patch:
             patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
-            with pytest.raises(RuntimeError):migrate.apply_migrations(engine)
+            with pytest.raises(RuntimeError):migrate.apply_migrations(engine,through_revision=spec.REVISION)
         with engine.connect() as conn:
             assert {t:legacy_snapshot(conn,t) for t in before}==before
             assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
-        migrate.apply_migrations(engine)
-        migrate.verify_schema(engine)
+        migrate.apply_migrations(engine,through_revision=spec.REVISION)
+        migrate.verify_schema(engine,through_revision=spec.REVISION)
         with engine.connect() as conn:
             assert {t:legacy_snapshot(conn,t) for t in before}==before
             assert legacy_runtime_permissions(conn)==permissions_before
@@ -444,6 +444,7 @@ def test_24_hba_rejects_other_databases_independent_of_client_admission(target):
 
 @pytest.mark.parametrize('statement',[
     'SELECT pg_catalog.lo_create(0)',
+    'SELECT pg_catalog.lo_creat(-1)',
     "SELECT pg_catalog.lo_from_bytea(0,decode('01','hex'))",
     'SELECT pg_catalog.lo_get(1)',
 ])

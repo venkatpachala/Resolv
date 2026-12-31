@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import create_engine, MetaData, text, inspect
 from db.session import Base
 import db.models
-from db.migrate import VERSIONS, apply_migrations, verify_schema
+from db.migrate import DEFAULT_VERSIONS as VERSIONS, apply_migrations, verify_schema
 
 
 def fresh_engine(path):

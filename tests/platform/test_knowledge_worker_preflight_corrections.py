@@ -24,6 +24,14 @@ def test_binding_owner_uses_policy_with_check_and_only_nine_table_constraints():
     assert not re.search(r'\bCONSTRAINT\b',policies,re.I)
 
 
+def test_alternate_large_object_creation_is_revoked_and_verified():
+    assert 'lo_creat' in spec.BLOCKED_CATALOG_ROUTINES
+    runbook = Path('docs/backend-integration/be-02/003-m3b-provisioning.md').read_text()
+    assert "'lo_create','lo_creat','lo_from_bytea'" in runbook
+    source = Path('tests/platform/test_knowledge_worker_security_postgres.py').read_text()
+    assert "'SELECT pg_catalog.lo_creat(-1)'" in source
+
+
 def test_native_check_inventory_is_independent_from_policy_text(monkeypatch):
     monkeypatch.setattr(verification,'REGISTRY_SQL',spec.REGISTRY_SQL+'\n-- CONSTRAINT ck_kwb_10 CHECK (true) is not a table constraint')
     verification.verify_registry_check_inventory(spec.REGISTRY_CHECK_NAMES)
