@@ -395,6 +395,50 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
       await submit.click();
       await inner.getByText("Your chat timed out").waitFor();
       await context.close();
+
+      // A submission that is still out when the shopper moves on stays recoverable.
+      const late = await shopper(browser, { width: 1280, height: 860 }, errors);
+      const held = [];
+      await late.context.route("**/handoff", (route) => held.push(route));
+      await late.page.goto(`http://127.0.0.1:${shop.address().port}/?tenant=${me.tenant_id}`);
+      await late.chat.locator("#launcher").click();
+      const talk = () => late.chat.getByRole("button", { name: "Talk to a person" }).first().click();
+      const retry = late.chat.getByRole("button", { name: "Leave your contact details" });
+      const failed = late.chat.getByText("Your contact details didn't send.");
+      const fill = () => late.chat.getByLabel("Your email").fill("shopper@example.invalid");
+      const go = () => late.chat.getByRole("button", { name: "Send to the team" }).click();
+      const arrived = async (n) => { for (let i = 0; i < 100 && held.length < n; i++) await late.page.waitForTimeout(100); assert.equal(held.length, n); };
+      const fail = (route) => route.fulfill({ status: 500, json: {} });
+      await talk();
+      await fill(); await go(); await arrived(1);
+      await late.chat.getByRole("button", { name: "Not now" }).click();  // closed while sending
+      await fail(held[0]);
+      await failed.waitFor();
+      await retry.click();
+      await fill(); await go(); await arrived(2);
+      await late.chat.getByLabel("Your question").fill("Are you there?");  // another message while sending
+      await Promise.all([
+        late.page.waitForResponse((r) => new URL(r.url()).pathname === "/v1/chat"),
+        late.chat.getByRole("button", { name: "Send", exact: true }).click(),
+      ]);
+      await late.chat.getByLabel("Your email").waitFor({ state: "detached" });
+      await late.page.waitForTimeout(500);  // the reply is drawn before the submission fails
+      await fail(held[1]);
+      await failed.nth(1).waitFor();
+      await retry.click();
+      await fill(); await go(); await arrived(3);
+      // An old conversation's late answer must not unlock the new one's submission.
+      await late.chat.getByRole("button", { name: "New conversation" }).click();
+      await late.chat.locator("#confirm-yes").click();
+      await talk();
+      await fill(); await go(); await arrived(4);
+      await fail(held[2]);
+      await late.page.waitForTimeout(500);
+      await late.chat.getByRole("button", { name: "Not now" }).click();
+      assert.equal(await retry.count(), 0);  // still sending, so not offered again
+      await fail(held[3]);
+      await retry.waitFor();
+      await late.context.close();
     } finally {
       shop.close();
     }
