@@ -318,10 +318,12 @@ def verify_functions(conn):
     for row in conn.execute(text("SELECT p.oid,n.nspname,p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
                                  "WHERE n.nspname NOT IN ('pg_catalog','information_schema')")).all():
         allowed = row[1:] == ('knowledge_security','worker_scope_v1')
-        actual = conn.execute(text('SELECT has_function_privilege(:role,:oid,\'EXECUTE\')'),
-                              {'role': READER,'oid': row[0]}).scalar_one()
-        if actual != allowed:
-            raise RuntimeError('008 worker callable routine drift')
+        database = conn.execute(text('SELECT current_database()')).scalar_one()
+        for role in (READER, *pilot_logins(database)):
+            actual = conn.execute(text('SELECT has_function_privilege(:role,CAST(:oid AS oid),\'EXECUTE\')'),
+                                  {'role': role,'oid': row[0]}).scalar_one()
+            if actual != allowed:
+                raise RuntimeError('008 worker callable routine drift')
 
 
 def verify_worker_security(conn):
@@ -365,6 +367,9 @@ def verify_login_roles(conn):
             raise RuntimeError('008 pilot login flags or provisioning incomplete')
         parents=conn.execute(text('SELECT r.rolname,m.inherit_option,m.set_option,m.admin_option '
             'FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid WHERE m.member=:oid'),{'oid':row[0]}).all()
+        for schema in ('public','knowledge_security'):
+            if conn.execute(text("SELECT has_schema_privilege(:role,:schema,'CREATE')"), {'role':role,'schema':schema}).scalar_one():
+                raise RuntimeError('008 pilot login schema CREATE privilege')
         if parents!=[(READER,True,False,False)]:
             raise RuntimeError('008 pilot login membership not exact')
         if conn.execute(text('SELECT count(*) FROM pg_auth_members WHERE roleid=:oid'),{'oid':row[0]}).scalar_one():
