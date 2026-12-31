@@ -333,6 +333,71 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
       `/v1/customer/cases/${await help.evaluate((key) => localStorage.getItem(key), `resolv:${me.tenant_id}:case`)}/handoff`, "POST");
     assert.equal(sent.status(), 200);
     await help.getByText(/Your contact details are saved/).waitFor();
+
+    // The same form on a shop on another origin: dismissed, resumed, refused and sent once.
+    const shop = await shopServer();
+    try {
+      const { context, page: front, chat: inner } = await shopper(browser, { width: 1280, height: 860 }, errors);
+      await front.goto(`http://127.0.0.1:${shop.address().port}/?tenant=${me.tenant_id}`);
+      await inner.locator("#launcher").click();
+      await inner.getByRole("button", { name: "Talk to a person" }).first().click();
+      const again = inner.getByRole("button", { name: "Leave your contact details" });
+      await inner.getByRole("button", { name: "Not now" }).click();
+      await again.click();
+      await inner.getByRole("button", { name: "Not now" }).click();
+      await front.reload();  // the open state is remembered
+      await again.click();
+      const email = inner.getByLabel("Your email"), order = inner.getByLabel("Order number (optional)");
+      const submit = inner.getByRole("button", { name: "Send to the team" });
+      await email.fill("shopper@example.invalid");
+      await order.fill("<12>");
+      await submit.click();
+      await inner.getByText("Use letters, numbers, spaces and # . / - only.").waitFor();
+      await order.fill("#10023");
+      const posted = [];
+      let answer = { status: 500, json: {} };
+      await context.route("**/handoff", (route) => {
+        posted.push(route.request().postDataJSON());
+        return answer ? route.fulfill(answer) : route.continue();
+      });
+      await submit.click();
+      await inner.getByText("That didn't send. Check the details and try again.").waitFor();
+      answer = { status: 404, json: { detail: "case not found" } };
+      await submit.click();
+      await inner.getByText("This conversation isn't available any more.").waitFor();
+      await front.reload();
+      await again.click();
+      await email.fill("shopper@example.invalid");
+      answer = null;
+      await submit.dblclick();
+      await inner.getByText(/Your contact details are saved/).waitFor();
+      assert.equal(posted.length, 3);
+      assert.deepEqual(posted[2], { email: "shopper@example.invalid", order_number: null });
+      await front.reload();
+      await inner.getByText("Sent to the team. Their replies will show here.").waitFor();
+      assert.equal(await again.count(), 0);
+      assert.equal(await email.count(), 0);
+      // Sent from elsewhere already (another device): said plainly, and not offered again.
+      await inner.locator("html").evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith(":handoff")).forEach((k) => localStorage.removeItem(k)));
+      await front.reload();
+      await again.click();
+      answer = { status: 409, json: { detail: "handoff contact already submitted" } };
+      await email.fill("other@example.invalid");
+      await submit.click();
+      await inner.getByText("Contact details were already sent for this conversation.").waitFor();
+      assert.equal(await again.count(), 0);
+      // An ended session is said plainly.
+      await inner.locator("html").evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith(":handoff")).forEach((k) => localStorage.removeItem(k)));
+      await front.reload();
+      await again.click();
+      answer = { status: 401, json: {} };
+      await email.fill("shopper@example.invalid");
+      await submit.click();
+      await inner.getByText("Your chat timed out").waitFor();
+      await context.close();
+    } finally {
+      shop.close();
+    }
     assert.deepEqual(errors, []);
   } finally {
     writeFileSync(resolve(evidence, "network.json"), JSON.stringify({ events, errors }, null, 2));

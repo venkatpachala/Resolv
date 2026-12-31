@@ -4,6 +4,8 @@ window.resolvSteps = function (tenant, host) {
   var handoffKey = "resolv:" + tenant + ":handoff";  // the case whose contact was sent
   var open = null;  // the form now on screen
   var turn = 0;     // moves on with the conversation, so late replies are dropped
+  var saved = null;    // the case whose contact was sent, kept here too in case storage is blocked
+  var sending = null;  // the case whose contact is on its way
 
   function read(name) {
     try { return window.localStorage.getItem(name); } catch (e) { return null; }
@@ -102,47 +104,71 @@ window.resolvSteps = function (tenant, host) {
     } else go.textContent = go.dataset.label || go.textContent;
   }
 
+  function done(id) {
+    return saved === id || read(handoffKey) === id;
+  }
+  function record(id) {
+    saved = id;
+    write(handoffKey, id);
+  }
+  // A way back to the form for a conversation with the team whose contact hasn't been sent.
+  function offer() {
+    var id = host.caseId();
+    if (!id || open || done(id) || sending === id) return;
+    var row = element("div", "followups");
+    row.appendChild(button("Leave your contact details", "chip is-strong", handoff));
+    show(row);
+  }
+
   // Where the team can reply. This is a way to reach the shopper, not proof of who they are.
   function handoff() {
     var id = host.caseId();
-    if (!id || read(handoffKey) === id) return;
+    if (!id || done(id) || sending === id || (open && open.dataset.contact === id)) return;
     var email = field("Your email", input("email", { autocomplete: "email", maxlength: 256 }),
                       "So the team can reach you. This doesn't verify an order.");
     var order = field("Order number (optional)", input("text", { maxlength: 64 }));
     var mine = turn;
-    form([email, order], "Send to the team", function (go) {
+    var node = form([email, order], "Send to the team", function (go) {
       var address = email.input.value.trim(), number = order.input.value.trim();
       email.error(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) ? "" : "Enter an email like name@example.com.");
       order.error(!number || /^[\w #./-]+$/.test(number) ? "" : "Use letters, numbers, spaces and # . / - only.");
       if (email.input.getAttribute("aria-invalid") === "true") return email.input.focus();
       if (order.input.getAttribute("aria-invalid") === "true") return order.input.focus();
       busy(go, "Sending…");
+      sending = id;
       post("/v1/customer/cases/" + encodeURIComponent(id) + "/handoff",
            { email: address, order_number: number || null }).then(function (result) {
+        sending = null;
         if (mine !== turn) return;
         if (result.status === 401) return host.expired();
         if (result.ok) {
-          write(handoffKey, id);
+          record(id);
           close();
           host.toTeam();
           notice(result.data.notification_status === "queued"
-            ? "Your contact details are saved and an alert to the team is queued. Replies show here."
+            ? "Your contact details are saved. An alert to the team is queued, not yet delivered. Replies show here."
             : "Your contact details are saved. We couldn't email the team, but this chat is in their inbox.");
         } else if (result.status === 409) {
+          var over = /resolved/.test(result.data.detail || "");
+          if (!over) record(id);
           close();
-          notice(/resolved/.test(result.data.detail || "")
-            ? "This conversation is already resolved. Send a new message if you still need help."
+          notice(over ? "This conversation is already resolved. Send a new message if you still need help."
             : "Contact details were already sent for this conversation.");
+        } else if (result.status === 403 || result.status === 404) {
+          close();
+          notice("This conversation isn't available any more. Send a new message to start again.");
         } else {
           busy(go);
           email.error("That didn't send. Check the details and try again.");
         }
       }).catch(function () {
+        sending = null;
         if (mine !== turn) return;
         busy(go);
         email.error("That didn't send. Check your connection and try again.");
       });
-    }, [button("Not now", "btn btn-ghost btn-sm", close)]);
+    }, [button("Not now", "btn btn-ghost btn-sm", function () { close(); offer(); })]);
+    node.dataset.contact = id;
   }
 
   function reset() {
@@ -150,5 +176,5 @@ window.resolvSteps = function (tenant, host) {
     open = null;
   }
 
-  return { handoff: handoff, close: close, reset: reset };
+  return { handoff: handoff, offer: offer, close: close, reset: reset };
 };

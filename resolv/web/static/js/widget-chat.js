@@ -318,6 +318,7 @@ window.resolvChat = function (tenant, host) {
             if (kind === "human_owned" || kind === "handoff") {
               toTeam();
               if (kind === "handoff") steps.handoff();
+              else steps.offer();
             }
             else {
               if (withTeam) toBot();
@@ -450,13 +451,15 @@ window.resolvChat = function (tenant, host) {
             last = row.role;
           }
         });
-        if (last === "operator" || read("localStorage", teamKey)) toTeam();
+        var team = last === "operator" || read("localStorage", teamKey);
+        if (team) toTeam();
         else {
           host.team(null);
           var end = data.items[data.items.length - 1];
           if (end && end.role === "assistant" && read("localStorage", abstainedKey) === id) offerNext();
         }
         finish(data.items, lastRow);
+        if (team) steps.offer();
       })
       .catch(function () {
         if (mine !== turn) return;
