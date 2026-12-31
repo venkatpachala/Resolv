@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import create_engine, MetaData, text, inspect
 from db.session import Base
 import db.models
-from db.migrate import VERSIONS, apply_migrations, verify_schema
+from db.migrate import DEFAULT_VERSIONS as VERSIONS, apply_migrations, verify_schema
 
 
 def fresh_engine(path):
@@ -27,7 +27,8 @@ def test_upgrade_preserves_historical_unknown_origin(tmp_path,version):
     engine=fresh_engine(tmp_path/'old.db')
     old=MetaData()
     for table in Base.metadata.sorted_tables:
-        if table.name not in {'knowledge_documents','knowledge_versions'}:
+        # A historical 001/002 fixture must exclude later derived-artifact tables.
+        if table.name not in {'knowledge_documents','knowledge_versions'} and not table.info.get('introduced_in'):
             table.to_metadata(old)
     if version=='001_pilot':
         for table in old.tables.values():

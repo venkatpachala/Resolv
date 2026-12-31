@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16
+        image: pgvector/pgvector:0.8.1-pg16
         env:
           POSTGRES_USER: testadmin
           POSTGRES_PASSWORD: integration-only
@@ -42,6 +42,11 @@ jobs:
           python-version: "3.12"
       - run: pip install uv
       - run: uv sync --frozen
+      - name: Provision pgvector in the disposable CI database
+        run: >-
+          docker exec ${{ job.services.postgres.id }}
+          psql -U testadmin -d d2c_test -v ON_ERROR_STOP=1
+          -c 'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;'
       - run: uv run python -m evaluation.check_postgres_phase2
         env:
           POSTGRES_TEST_ADMIN_URL: postgresql+psycopg2://testadmin:integration-only@127.0.0.1:5432/d2c_test
