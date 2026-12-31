@@ -5,7 +5,7 @@ from db.session import engine
 
 MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 _BOOT = "001_pilot"
-VERSIONS = (_BOOT, "002_conversation_provenance", "003_integrity_and_documents", "004_security_lifecycle", "005_owner_identity", "006_knowledge_infrastructure", "007_knowledge_processing_ownership")
+VERSIONS = (_BOOT, "002_conversation_provenance", "003_integrity_and_documents", "004_security_lifecycle", "005_owner_identity", "006_knowledge_infrastructure", "007_knowledge_processing_ownership", "008_knowledge_worker_security")
 
 
 def _statements(sql):
@@ -31,9 +31,10 @@ def migration_steps():
     from db.migrations_v5 import migrate_owner_identity
     from db.migrations_v6 import migrate_knowledge_infrastructure
     from db.migrations_v7 import migrate_processing_ownership
+    from db.migrations_v8 import migrate_worker_security
     return [(_BOOT, _bootstrap), (VERSIONS[1], migrate_provenance), (VERSIONS[2], migrate_integrity),
             (VERSIONS[3], migrate_security), (VERSIONS[4], migrate_owner_identity),
-            (VERSIONS[5], migrate_knowledge_infrastructure), (VERSIONS[6], migrate_processing_ownership)]
+            (VERSIONS[5], migrate_knowledge_infrastructure), (VERSIONS[6], migrate_processing_ownership), (VERSIONS[7], migrate_worker_security)]
 
 
 def _target_versions(through_revision=None):
@@ -91,6 +92,10 @@ def verify_schema(target_engine=None, *, through_revision=None):
             present = {c['name'] for c in inspector.get_columns(table.name)}
             if set(table.columns.keys()) - present:
                 raise RuntimeError('Database columns missing: ' + table.name)
+        if "008_knowledge_worker_security" in expected_versions and conn.dialect.name == "postgresql":
+            from db.knowledge_worker_verification import verify_worker_security
+            verify_worker_security(conn)
+            return
         from db.migrations_v6 import verify_knowledge_infrastructure
         if "006_knowledge_infrastructure" in expected_versions:
             verify_knowledge_infrastructure(conn)
