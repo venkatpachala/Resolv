@@ -23,6 +23,18 @@
   <span class="label-mono">Live conversations without an active handoff</span><span class="big">{{ dashboard.bot_handled_conversations }}</span>
   <p>{{ dashboard.bot_handled_conversations }} of {{ dashboard.total_live_conversations }} live conversations</p>
 </div><a class="btn btn-accent" href="/app/inbox">Open Inbox</a></div>
+{% set level = dashboard.warning_state %}
+{% if level != 'normal' %}<div class="banner is-gap flash" role="status" data-quota-warning>{{ ic("spark") }}<span class="text">{% if level == 'limit_reached' %}<b>Today's shopper messages are used up.</b> Shoppers get no new replies from the assistant until 00:00 UTC.{% else %}<b>80% of today's shopper messages are used.</b> {{ dashboard.remaining }} left until 00:00 UTC.{% endif %}</span></div>{% endif %}
+<div class="grid-3">
+  {% for label, value in [('Live conversations', dashboard.total_live_conversations), ('Resolved', dashboard.resolved_conversations), ('Handed to your team', dashboard.human_handoff_conversations)] %}
+  <div class="card stat"><div class="card-title"><span>{{ label }}</span><span>All time</span></div><span class="value">{{ value }}</span></div>
+  {% endfor %}
+</div>
+<div class="card"><div class="card-title"><span>Shopper messages today</span><span>{{ dashboard.daily_usage }} of {{ dashboard.daily_limit }}</span></div>
+  <progress class="quota" max="{{ dashboard.daily_limit }}" value="{{ [dashboard.daily_usage, dashboard.daily_limit]|min }}" aria-label="Shopper messages used today"></progress>
+  <p class="field-msg">{{ dashboard.remaining }} left today. The count resets at 00:00 UTC. Test messages don't count.</p>
+  {% if dashboard.legacy_conversations_excluded %}<p class="field-msg">{{ dashboard.legacy_conversations_excluded }} older conversation{{ '' if dashboard.legacy_conversations_excluded == 1 else 's' }} of unknown origin {{ 'is' if dashboard.legacy_conversations_excluded == 1 else 'are' }} not counted.</p>{% endif %}
+</div>
 <div class="grid-2 home-grid">
   <div class="list"><div class="empty">
     <span class="art">{{ ic("chat") }}</span><h3>{{ dashboard.needs_you }} {{ 'conversation needs' if dashboard.needs_you == 1 else 'conversations need' }} you</h3>

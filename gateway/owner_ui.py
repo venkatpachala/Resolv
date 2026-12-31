@@ -44,7 +44,7 @@ def render(request: Request, template: str, status_code: int = 200, **context):
     response = TEMPLATES.TemplateResponse(
         request,
         template,
-        {"assets": "v3-int-1", **context},
+        {"assets": "v3-int-2", **context},
         status_code=status_code,
     )
     response.headers["cache-control"] = "no-store"
