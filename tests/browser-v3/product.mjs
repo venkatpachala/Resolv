@@ -318,6 +318,39 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal((await json(await merchant("get", desk), 200)).conversation.status, "resolved");
     assert.equal((await stranger.request.get(`${base}${desk}`)).status(), 401);
     await storefront(browser, { tenant: me.tenant_id, merchant, question: sample.message, errors });
+    // The merchant inbox, by clicking.
+    await page.goto(`${base}/app/inbox?case=${first.case_id}`);
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByRole("button", { name: "Take over" }).click();
+    await page.getByRole("button", { name: "Give back to bot" }).waitFor();
+    const typed = "Thanks for waiting, we are on it.";
+    await page.getByLabel("Reply to the shopper").fill(typed);
+    await page.getByRole("button", { name: "Reply", exact: true }).click();
+    await page.getByText("Sent in the chat. An email copy is queued.").waitFor();
+    await page.locator("[data-messages]").getByText(typed).waitFor();
+    assert.equal(await page.locator("[data-messages]").getByText(typed).count(), 1);
+    await page.screenshot({ path: resolve(evidence, "inbox.png") });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: resolve(evidence, "inbox-mobile.png") });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await page.getByRole("button", { name: "Reopen" }).waitFor();
+    assert.equal(await page.getByLabel("Reply to the shopper").isDisabled(), true);
+    await page.getByRole("button", { name: "Resolved", exact: true }).click();
+    await page.locator("[data-rows] button").first().waitFor();
+
+    // A stale page and an ended session are said plainly, without retrying.
+    await page.goto(`${base}/app/inbox?case=${first.case_id}`);
+    await page.getByRole("button", { name: "Reopen" }).waitFor();
+    await page.route("**/action", (route) => route.fulfill({ status: 403,
+      json: { detail: "CSRF validation failed", error: { code: "CSRF_FAILED" } } }), { times: 1 });
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByText("This page is out of date. Reload it and try again.").waitFor();
+    await owner.clearCookies();
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.waitForURL("**/login?expired=1&next=%2Fapp%2Finbox");
     assert.deepEqual(errors, []);
   } finally {
     writeFileSync(resolve(evidence, "network.json"), JSON.stringify({ events, errors }, null, 2));

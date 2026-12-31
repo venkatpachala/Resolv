@@ -130,4 +130,9 @@
 .chunk .meta b { color: var(--ink); font-weight: 600; }
 .test-wrap { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: var(--space-5); align-items: start; }
 
-.banner[hidden] { display: none !important; }
+/* Inbox rows are buttons, and nothing hidden by the scripts may show through */
+.inbox button.row { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font: inherit; }
+.inbox button.row.is-selected, .inbox button.row:hover { background: var(--canvas); }
+.inbox [data-case] { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.inbox [data-messages] { max-height: 52vh; }
+.banner[hidden], .inbox [hidden] { display: none !important; }
