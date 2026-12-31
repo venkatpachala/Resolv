@@ -10,7 +10,7 @@ from db.knowledge_processing_models import TABLE_NAMES, CANDIDATES
 from db.knowledge_processing_guards import guard_names
 from db.knowledge_worker_security import (
     WORKER_COLUMNS, READER, OWNER, HELPER_OWNER, ROLES, REGISTRY_SQL, GUARD_SQL, SCOPE_SQL,
-    require_postgresql, pilot_logins, BLOCKED_CATALOG_ROUTINES,
+    require_postgresql, pilot_logins, BLOCKED_CATALOG_ROUTINES, REGISTRY_CHECK_NAMES,
 )
 
 
@@ -261,15 +261,26 @@ def verify_registry(conn):
     if not any(r['name']=='ix_worker_bindings_tenant_state' and r['column_names']==['tenant_id','state'] and not r['unique'] for r in indexes):
         raise RuntimeError('008 registry tenant/state index mismatch')
     checks = {r['name'] for r in inspector.get_check_constraints('worker_bindings', schema='knowledge_security')}
-    expected_checks = set(re.findall(r'CONSTRAINT (ck_kwb_\d+)', REGISTRY_SQL))
-    if checks != expected_checks:
-        raise RuntimeError('008 registry CHECK inventory mismatch')
+    verify_registry_check_inventory(checks)
     flags = conn.execute(text("SELECT relrowsecurity,relforcerowsecurity,pg_get_userbyid(relowner) FROM pg_class "
                               "WHERE oid=(SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='knowledge_security' AND c.relname='worker_bindings')")).one()
     if flags != (True,True,OWNER):
         raise RuntimeError('008 registry ownership/RLS mismatch')
     policies = conn.execute(text("SELECT policyname,roles,cmd,qual,with_check,permissive FROM pg_policies "
                                  "WHERE schemaname='knowledge_security' AND tablename='worker_bindings'")).mappings().all()
+    verify_registry_policies(policies)
+    if conn.execute(text("SELECT count(*) FROM pg_constraint WHERE conrelid=(SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='knowledge_security' AND c.relname='worker_bindings') AND NOT convalidated")).scalar_one():
+        raise RuntimeError('008 registry unvalidated constraint')
+
+
+def verify_registry_check_inventory(names):
+    """Named table constraints only; policy SQL is not a table constraint manifest."""
+    if set(names) != REGISTRY_CHECK_NAMES:
+        raise RuntimeError('008 registry CHECK inventory mismatch')
+
+
+def verify_registry_policies(policies):
+    """RLS policy definitions are checked independently of table CHECK names."""
     by_name = {r['policyname']:r for r in policies}
     self_expression = "state='active' AND login_name=SESSION_USER AND login_oid=(SELECT r.oid FROM pg_roles r WHERE r.rolname=SESSION_USER)"
     def norm(s):
@@ -283,8 +294,6 @@ def verify_registry(conn):
         or self_policy['permissive'] != 'PERMISSIVE' or norm(self_policy['qual']) != norm(self_expression)
         or self_policy['with_check'] is not None):
         raise RuntimeError('008 registry policy definition mismatch')
-    if conn.execute(text("SELECT count(*) FROM pg_constraint WHERE conrelid=(SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='knowledge_security' AND c.relname='worker_bindings') AND NOT convalidated")).scalar_one():
-        raise RuntimeError('008 registry unvalidated constraint')
 
 
 def verify_functions(conn):

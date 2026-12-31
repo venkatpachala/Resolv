@@ -1,63 +1,69 @@
 """PREPARED, NOT EXECUTED M3-B gates. New owner-provisioned port 55433 only.
 
 BE02_M3B_PG=1 enables read/negative tests. BE02_M3B_APPLY=1 additionally
-acknowledges initial fresh/upgrade migration tests. No fallback DATABASE_URL,
+acknowledges initial fresh/upgrade migration tests. Explicit M3B_STAGE, pinned
+operator evidence and M3B_OPERATOR_ACK are required. No fallback DATABASE_URL,
 existing lab access, database reset, role creation or password literals.
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-import json
 import os
-from pathlib import Path
 from threading import Barrier
 
 import pytest
-from sqlalchemy import create_engine, text, inspect, select
+from sqlalchemy import create_engine, text, inspect
 from sqlalchemy.engine import URL
 from sqlalchemy.exc import DBAPIError
 from db import migrate
 from db import knowledge_worker_security as spec
 from db.knowledge_worker_verification import verify_worker_security, verify_worker_columns
-from db.knowledge_worker_attestation import validate_attestation
+from tests.knowledge_worker_pg_preflight import (MIGRATION_OPTIONS, COORDINATION_OPTIONS,
+    operator_sql, load_attestation, qualification_nonce, attach_qualification_identity, STAGE_TESTS, stage_for, termination_statement)
 
 pytestmark=pytest.mark.skipif(os.getenv('BE02_M3B_PG')!='1',reason='M3-B PostgreSQL provisioning/execution not authorized')
 
 
+@pytest.fixture(autouse=True)
+def explicit_qualification_stage(request):
+    selected=os.environ.get('M3B_STAGE')
+    if selected not in STAGE_TESTS:
+        pytest.fail('Explicit M3B_STAGE is required; never run all one-shot gates implicitly')
+    if os.environ.get('M3B_OPERATOR_ACK')!='1':
+        pytest.fail('Explicit operator acknowledgment is required before live connections')
+    required=stage_for(request.node.originalname or request.node.name)
+    if required not in ('common',selected):
+        pytest.skip('Gate belongs to a different explicit qualification stage')
+    load_attestation()
+
+
 def owner(database=spec.DATABASES[0]):
     assert database in spec.DATABASES
+    nonce=qualification_nonce()
     engine=create_engine(URL.create('postgresql+psycopg2',username='venkat',database=database,
         query={'host':'/var/run/postgresql','port':'55433'}),pool_size=2,max_overflow=0,
-        connect_args={'connect_timeout':5,'options':'-c statement_timeout=30000 -c transaction_timeout=120000 -c lock_timeout=2000'})
+        connect_args={'connect_timeout':5,'options':MIGRATION_OPTIONS,'application_name':nonce})
+    attach_qualification_identity(engine,login='venkat',database=database,nonce=nonce)
     with engine.connect() as conn:
         assert conn.execute(text('SELECT current_user,session_user,current_database(),current_setting(\'port\')')).one()==('venkat','venkat',database,'55433')
         assert conn.execute(text('SELECT rolsuper,rolbypassrls FROM pg_roles WHERE rolname=current_user')).one()==(False,False)
     return engine
 
 
-def operator_sql(sql):
-    # Administrative role lifecycle/termination is separate from migration execution.
-    # Prepared gate requires explicit owner authorization and peer-authenticated OS postgres.
-    if os.getenv('M3B_OPERATOR_ACK') != '1':
-        raise RuntimeError('Operator role-lifecycle qualification is not authorized')
-    import subprocess
-    result=subprocess.run(['sudo','-n','-u','postgres','psql','-X','-v','ON_ERROR_STOP=1',
-        '-h','/var/run/postgresql','-p','55433','-U','postgres','-d','postgres','-t','-A','-c',sql],capture_output=True,text=True,timeout=15)
-    if result.returncode:
-        raise RuntimeError('Explicit local operator command failed; no credential/authority fallback')
-    return result.stdout.strip()
-
-
-def authenticate(login,database=spec.DATABASES[0]):
+def authenticate(login,database=spec.DATABASES[0],*,coordinated=False):
     assert login in spec.pilot_logins(database)
     # Operator supplies protected libpq PGPASSFILE or an environment secret.
-    return create_engine(URL.create('postgresql+psycopg2',username=login,
+    nonce=qualification_nonce()
+    options={'connect_timeout':5,'application_name':nonce}
+    if coordinated:options['options']=COORDINATION_OPTIONS
+    engine=create_engine(URL.create('postgresql+psycopg2',username=login,
         password=os.environ.get('M3B_PASSWORD_'+login.upper()),host='127.0.0.1',port=55433,database=database),
-        pool_size=1,max_overflow=0,hide_parameters=True,connect_args={'connect_timeout':5})
+        pool_size=1,max_overflow=0,hide_parameters=True,connect_args=options)
+    attach_qualification_identity(engine,login=login,database=database,nonce=nonce)
+    return engine
 
 
 def role_state(login, *, enabled):
     assert any(login in spec.pilot_logins(db) for db in spec.DATABASES)
-    assert operator_sql("SELECT current_setting('port') || '|' || current_user || '|' || session_user")=='55433|postgres|postgres'
     operator_sql('ALTER ROLE '+login+(' LOGIN' if enabled else ' NOLOGIN'))
     if not enabled:
         expiry=(datetime.now(timezone.utc)+timedelta(hours=23)).isoformat()
@@ -97,10 +103,7 @@ def active_rows(engine):
 
 
 def test_00_operator_attestation_required_before_any_migration():
-    path=Path(os.environ['M3B_CLUSTER_ATTESTATION'])
-    assert path.stat().st_size<=262144
-    report=json.loads(path.read_text())
-    assert validate_attestation(report,expected_system_identifier=os.environ['M3B_CLUSTER_ID'])
+    assert load_attestation()
 
 
 def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
@@ -122,7 +125,7 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
             assert conn.execute(text("SELECT to_regnamespace('knowledge_security')")).scalar_one() is None
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures=[pool.submit(migrate.apply_migrations,engine) for _ in range(2)]
-            for f in futures:f.result(timeout=60)
+            for f in futures:f.result(timeout=240)
         migrate.apply_migrations(engine)
         migrate.verify_schema(engine)
     finally:engine.dispose()
@@ -200,7 +203,7 @@ def test_10_controlled_initial_bindings_and_owned_metadata():
 
 @pytest.mark.parametrize('suffix,tenant',[('a1','m3-tenant-a'),('b1','m3-tenant-b')])
 def test_20_independent_authenticated_forged_context_denial(suffix,tenant):
-    engine=authenticate('resolv_m3f_'+suffix)
+    engine=authenticate('resolv_m3f_'+suffix,coordinated=True)
     try:
         with engine.connect() as conn:
             assert conn.execute(text('SELECT current_user,session_user')).one()==('resolv_m3f_'+suffix,)*2
@@ -244,7 +247,7 @@ def test_21_unbound_login_has_no_scope():
 
 @pytest.mark.parametrize('table',spec.TABLES)
 def test_22_worker_dml_and_maintenance_denied(table):
-    engine=authenticate('resolv_m3f_b1')
+    engine=authenticate('resolv_m3f_b1',coordinated=True)
     try:
         with engine.begin() as conn:
             for statement in ['DELETE FROM public.'+table,'TRUNCATE public.'+table,
@@ -355,7 +358,7 @@ def test_42_generation_four_preserves_revoked_tombstones():
 
 
 def test_50_prepared_statement_rechecks_binding_on_new_snapshot():
-    engine=owner();client=authenticate('resolv_m3f_a3')
+    engine=owner();client=authenticate('resolv_m3f_a3',coordinated=True)
     try:
         with client.connect() as conn:
             conn.exec_driver_sql('PREPARE m3_scope_probe AS SELECT tenant_id FROM knowledge_security.worker_scope_v1()')
@@ -367,17 +370,17 @@ def test_50_prepared_statement_rechecks_binding_on_new_snapshot():
 
 
 def test_51_snapshot_soft_revocation_and_operator_termination_barrier():
-    engine=owner();client=authenticate('resolv_m3f_a4')
+    engine=owner();client=authenticate('resolv_m3f_a4',coordinated=True)
     try:
         with client.connect().execution_options(isolation_level='REPEATABLE READ') as conn:
             conn.exec_driver_sql('SELECT tenant_id FROM knowledge_security.worker_scope_v1()').scalar_one()
-            pid=conn.exec_driver_sql('SELECT pg_backend_pid()').scalar_one()
+            pid,nonce=conn.exec_driver_sql("SELECT pg_backend_pid(),current_setting('application_name')").one()
             revoke(engine,'resolv_m3f_a4')
             # Explicit documented soft-revocation limitation, not worker support for RR.
             assert conn.exec_driver_sql('SELECT tenant_id FROM knowledge_security.worker_scope_v1()').scalar_one()=='m3-tenant-a'
             assert type(pid) is int and pid>0
             operator_sql('ALTER ROLE resolv_m3f_a4 NOLOGIN')
-            assert operator_sql('SELECT pg_terminate_backend('+str(pid)+')')=='t'
+            assert operator_sql(termination_statement(pid=pid,login='resolv_m3f_a4',database=spec.DATABASES[0],nonce=nonce))=='t'
             with pytest.raises(DBAPIError):conn.exec_driver_sql('SELECT 1')
         assert all(r[2]=='revoked' for r in active_rows(engine))
         with engine.begin() as conn:
@@ -450,4 +453,13 @@ def test_25_large_object_catalog_calls_denied(statement):
         with engine.begin() as conn:
             with pytest.raises(DBAPIError) as denied,conn.begin_nested():conn.exec_driver_sql(statement)
             assert denied.value.orig.pgcode=='42501'
+    finally:engine.dispose()
+
+
+
+def test_26_default_worker_timeouts_remain_short():
+    engine=authenticate('resolv_m3f_b1')
+    try:
+        with engine.connect() as conn:
+            assert conn.exec_driver_sql("SELECT current_setting('statement_timeout'),current_setting('lock_timeout'),current_setting('transaction_timeout')").one()==('2s','250ms','5s')
     finally:engine.dispose()

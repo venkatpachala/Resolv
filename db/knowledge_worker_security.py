@@ -163,6 +163,7 @@ WORKER_COLUMNS = MappingProxyType({'knowledge_documents': ('id',
                                               'safe_outcome_code')})
 TABLES = tuple(WORKER_COLUMNS)
 POLICY_NAME = 'knowledge_worker_bound_v1'
+REGISTRY_CHECK_NAMES = frozenset('ck_kwb_' + str(n) for n in range(1, 10))
 # PostgreSQL PUBLIC defaults can otherwise permit large-object mutation through SELECT.
 BLOCKED_CATALOG_ROUTINES = ('lo_create','lo_from_bytea','lo_put','lo_get','lo_open','loread','lowrite',
     'lo_close','lo_lseek','lo_lseek64','lo_tell','lo_tell64','lo_truncate','lo_truncate64',
@@ -262,7 +263,7 @@ GRANT SELECT ON knowledge_security.worker_bindings TO resolv_knowledge_binding_r
 ALTER TABLE knowledge_security.worker_bindings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE knowledge_security.worker_bindings FORCE ROW LEVEL SECURITY;
 CREATE POLICY binding_owner ON knowledge_security.worker_bindings
- FOR ALL TO resolv_knowledge_security_owner USING (true) WITH CONSTRAINT ck_kwb_10 CHECK (true);
+ FOR ALL TO resolv_knowledge_security_owner USING (true) WITH CHECK (true);
 CREATE POLICY binding_self ON knowledge_security.worker_bindings
  FOR SELECT TO resolv_knowledge_binding_reader
  USING (state='active' AND login_name=SESSION_USER

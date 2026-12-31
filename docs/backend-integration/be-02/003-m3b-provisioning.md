@@ -10,6 +10,7 @@ Owner-only read checks; stop on any collision. Never drop/recreate/stop an exist
 
 ```bash
 set -euo pipefail
+M3_PROVISIONING_OPTIONS='-c statement_timeout=60000 -c lock_timeout=45000 -c idle_in_transaction_session_timeout=30000 -c transaction_timeout=180000'
 command -v pg_createcluster pg_ctlcluster pg_conftool psql
 pg_lsclusters
 test -z "$(ss -H -ltn 'sport = :55433')"
@@ -56,8 +57,19 @@ host all all ::/0 reject
 sudo chown postgres:postgres /etc/postgresql/18/resolv_be02_m3/pg_hba.conf
 sudo chmod 0640 /etc/postgresql/18/resolv_be02_m3/pg_hba.conf
 sudo pg_ctlcluster 18 resolv_be02_m3 start
-sudo -u postgres psql -X -h /var/run/postgresql -p 55433 -U postgres -d postgres -v ON_ERROR_STOP=1
+sudo -u postgres env PGOPTIONS="$M3_PROVISIONING_OPTIONS" psql -X -h /var/run/postgresql -p 55433 -U postgres -d postgres -v ON_ERROR_STOP=1
 ```
+
+Worker defaults remain 2-second statement / 250-ms lock / 5-second transaction timeouts. They are not suitable for migration/catalog verification or deliberate coordination. The `PGOPTIONS` above applies only to operator provisioning connections; migrations use a separately authenticated venkat connection with the same bounded long profile. Do not change worker role privileges, global worker defaults or use postgres for migration execution.
+
+| Connection purpose | Statement | Lock | Idle in transaction | Transaction | External bound |
+| --- | --- | --- | --- | --- | --- |
+| Ordinary synthetic worker | 2s | 250ms | 5s | 5s | 5s connect |
+| Migration / full local verification / operator provisioning | 60s | 45s | 30s | 180s | Migration concurrency futures 240s |
+| Operator lifecycle / backend proof / attestation collector | 30s | 10s | 30s | 120s | Operator process 150s |
+| Test-only inventory / prepared / old-snapshot coordination probes | 15s | 5s | 30s | 90s | Barrier 10s; no production profile change |
+
+The migration profile permits advisory-lock serialization and complete catalog scans. Its lock timeout is below statement timeout; transaction timeout covers the whole sequence. The coordination profile has idle allowance above the 10-second barrier and allows revocation/termination probes to finish. These are bounded qualification settings, not performance guarantees. An exceeded bound is a measured failure, never a reason to add privileges or remove guards. The short preflight query transaction is rolled back before waiting for the operator subprocess.
 
 In this operator connection, verify identity and collision absence:
 
@@ -106,10 +118,10 @@ No role membership gives workers SET/ADMIN authority. Private owners have no par
 ## 4. NEW databases and ACL/default prerequisites
 
 ```bash
-sudo -u postgres createdb -h /var/run/postgresql -p 55433 -U postgres -T template0 -O venkat resolv_be02_m3_fresh
-sudo -u postgres createdb -h /var/run/postgresql -p 55433 -U postgres -T template0 -O venkat resolv_be02_m3_upgrade
-sudo -u postgres psql -X -h /var/run/postgresql -p 55433 -U postgres -d resolv_be02_m3_fresh -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector WITH SCHEMA public;'
-sudo -u postgres psql -X -h /var/run/postgresql -p 55433 -U postgres -d resolv_be02_m3_upgrade -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector WITH SCHEMA public;'
+sudo -u postgres env PGOPTIONS="$M3_PROVISIONING_OPTIONS" createdb -h /var/run/postgresql -p 55433 -U postgres -T template0 -O venkat resolv_be02_m3_fresh
+sudo -u postgres env PGOPTIONS="$M3_PROVISIONING_OPTIONS" createdb -h /var/run/postgresql -p 55433 -U postgres -T template0 -O venkat resolv_be02_m3_upgrade
+sudo -u postgres env PGOPTIONS="$M3_PROVISIONING_OPTIONS" psql -X -h /var/run/postgresql -p 55433 -U postgres -d resolv_be02_m3_fresh -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector WITH SCHEMA public;'
+sudo -u postgres env PGOPTIONS="$M3_PROVISIONING_OPTIONS" psql -X -h /var/run/postgresql -p 55433 -U postgres -d resolv_be02_m3_upgrade -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION vector WITH SCHEMA public;'
 ```
 
 Require pgvector >=0.8.1. Do not install packages/extensions on another cluster as a fallback. In postgres admin connection:
@@ -173,19 +185,76 @@ To supply test authentication, use a protected operator-managed libpq PGPASSFILE
 Operator read-only attestation (after provisioning, before qualification; report must be <15 minutes old):
 
 ```bash
-sudo -u postgres env PYTHONPATH=/home/venkat/projects/D2C-be02-m3b /home/venkat/projects/D2C-backend-integration/.venv/bin/python -m db.knowledge_worker_attestation --output /tmp/resolv-m3b-cluster-attestation.json
+# Bootstrap the operator pin from the NEW dedicated cluster only. No secret is printed.
+M3B_CLUSTER_ID="$(sudo -u postgres env PGOPTIONS="$M3_PROVISIONING_OPTIONS" psql -X -h /var/run/postgresql -p 55433 -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c 'SELECT system_identifier FROM pg_control_system();')"
+export M3B_CLUSTER_ID
+export M3B_CLUSTER_ATTESTATION=/tmp/resolv-m3b-cluster-attestation.json
+sudo -u postgres env PYTHONPATH=/home/venkat/projects/D2C-be02-m3b /home/venkat/projects/D2C-backend-integration/.venv/bin/python -m db.knowledge_worker_attestation --expected-system-identifier "$M3B_CLUSTER_ID" --output "$M3B_CLUSTER_ATTESTATION"
 ```
 
-Refuses an existing output file. It records safe role/membership/database ACL/HBA/server identity metadata, never passwords. Pin its `system_identifier` separately as `M3B_CLUSTER_ID` from operator evidence; set `M3B_CLUSTER_ATTESTATION` to its path. This trusted operator report is not a self-authenticating credential/token. Normal schema verification does not read HBA/control-system catalogs or grant their access to applications/workers. Missing/malformed/expired/incomplete administrative evidence blocks qualification.
+Refuses an existing output file and refuses a different system identifier before collecting HBA evidence. It records safe role/membership/database ACL/HBA/server identity metadata, never passwords. Compare the pin with the reviewed dedicated-cluster identity; do not replace it automatically from a mismatched report. The collector uses the bounded operator profile, not worker defaults. This trusted operator report is not a self-authenticating credential/token. Normal schema verification does not read HBA/control-system catalogs or grant their access to applications/workers. Missing/malformed/expired/incomplete administrative evidence blocks qualification.
 
-## 6. Separate future execution authorization
+## 6. Exact staged qualification — future authorization required
 
-**The following command is not authorized by completing M3-B.** It both applies migrations on the new DBs and runs controlled role-lifecycle/negative/concurrency tests. Owner must separately authorize PostgreSQL execution, review the prepared source and supply administrative evidence/credentials first:
+**None of the commands below is authorized by the correction pass.** After owner provisioning and explicit PostgreSQL execution authorization, run from `/home/venkat/projects/D2C-be02-m3b` with the reviewed correction commit checked out. No direct/unpinned `python -m db.migrate` invocation is part of this runbook.
+
+Set these non-secret controls only after authorization; provide per-login secrets interactively as described above:
 
 ```bash
-BE02_M3B_PG=1 BE02_M3B_APPLY=1 M3B_OPERATOR_ACK=1 /home/venkat/projects/D2C-backend-integration/.venv/bin/python -m pytest tests/platform/test_knowledge_worker_security_postgres.py -q
+export BE02_M3B_PG=1
+export M3B_OPERATOR_ACK=1
+M3_PY=/home/venkat/projects/D2C-backend-integration/.venv/bin/python
+M3_TEST=tests/platform/test_knowledge_worker_security_postgres.py
 ```
 
-Run from the isolated checkout. First gate validates operator evidence; fresh/upgrade gates refuse populated databases. Tests are a staged one-shot lifecycle through generations 1–4 and retained tombstones, not a resettable fixture. Some final bindings are revoked/NOLOGIN; do not rerun the whole file on that state or delete rows to recover it. Request new disposable provisioning if another initial qualification is needed. No old lab/database is a substitute.
+Every selected gate requires a fresh valid operator report. If more than 15 minutes have elapsed, collect a new report into a **new** path using the same pinned `M3B_CLUSTER_ID`, then update `M3B_CLUSTER_ATTESTATION`; do not overwrite evidence or silently repin. All operator calls use the explicit Unix socket/port/postgres database. They set bounded session timeouts, check current/session user, port, database and `pg_control_system().system_identifier`, then perform the action **on that same psql session**, with ON_ERROR_STOP. A failed pin executes no requested action.
 
-No worker loop, source payload, provider execution, claims, leases, accounting, finalization, purge implementation or activation is enabled. Pool adapter/reset implementation remains M3-C and requires another authorization after M3-B and database qualification review.
+Each migration/reader physical connection has a fresh `application_name` marker. Before test SQL, the harness reads its own PID/identity, ends that preflight transaction, and asks the pinned operator to match PID + marker + login + database in `pg_stat_activity`. A different cluster or reused PID without that marker fails. This is qualification-only verification, not a worker session implementation or a grant of administrative visibility to readers.
+
+Run stages in this exact order, with `-x` to stop on the first unexpected result:
+
+```bash
+# One-shot: both databases must be NEW/empty. Requires explicit migration acknowledgment.
+BE02_M3B_APPLY=1 M3B_STAGE=migration "$M3_PY" -m pytest "$M3_TEST" -q -x
+
+# One-shot: fresh binding registry must be empty. Creates only controlled synthetic fixtures.
+M3B_STAGE=bindings "$M3_PY" -m pytest "$M3_TEST" -q -x
+
+# Repeatable read-only/negative-authentication catalog gates, using persistent B1/unbound fixtures.
+M3B_STAGE=read-only "$M3_PY" -m pytest "$M3_TEST" -q -x
+
+# Repeatable permission/immutability denials; all attempted writes must fail/roll back.
+# Run full negative stage while A1 and B1 are still active.
+M3B_STAGE=negative "$M3_PY" -m pytest "$M3_TEST" -q -x
+
+# Repeatable administrative DDL tampering within rolled-back transactions; NOT read-only.
+M3B_STAGE=tamper "$M3_PY" -m pytest "$M3_TEST" -q -x
+
+# One-shot, ordered: generations 2–4, revocation, prepared statement and termination probes.
+M3B_STAGE=lifecycle "$M3_PY" -m pytest "$M3_TEST" -q -x
+```
+
+The explicit `M3B_STAGE` is mandatory: omitting it fails before a connection or process is opened; tests outside the selected stage are skipped. The common administrative evidence gate is repeated in every stage. No stage is reported executed in this correction pass.
+
+| Stage | Safely rerunnable? | State requirements / effects |
+| --- | --- | --- |
+| `migration` | No, not on successfully migrated DBs | Fresh/upgrade rollback/replay/concurrency and preservation. Refuses populated starts; never clears/recreates a database. |
+| `bindings` | No | Empty registry; issues initial A1/B1 bindings and synthetic owned metadata. Requires explicitly provisioned credentials; never creates roles or resets passwords. |
+| `read-only` | Yes within credential/evidence validity | B1 and unbound login remain usable; pure schema/scope/default-timeout checks and refused cross-database connections. No binding lifecycle changes. |
+| `negative` | Yes before lifecycle | Expected DML/DDL/LOB/authority/immutability denials. A1/B1 positive tenant fixtures must still be active. |
+| `tamper` | Yes | Real DDL within outer transactions that roll back; NOT a read-only operation. Do not run simultaneously with other gates. |
+| `lifecycle` | No | Consumes generations 2–4 and revokes A bindings; A4 is NOLOGIN at completion. Retained tombstones are intentional. |
+
+After successful lifecycle completion, B1 remains the repeatable positive principal. Safe follow-up commands, with fresh evidence/valid B1 credentials:
+
+```bash
+M3B_STAGE=read-only "$M3_PY" -m pytest "$M3_TEST" -q -x
+M3B_STAGE=negative "$M3_PY" -m pytest "$M3_TEST" -q -x -k 'not test_20 or b1'
+M3B_STAGE=tamper "$M3_PY" -m pytest "$M3_TEST" -q -x
+```
+
+The selector excludes only the A1-positive case from `test_20`; A1 is deliberately revoked after lifecycle, so rerunning that positive test would be invalid. No registry cleanup, expiry rewrite, password reset or reactivation is a rerun mechanism. A failed one-shot stage may leave committed preceding fixtures: stop and inspect; request new owner-approved disposable resources if needed. Do not silently restart a stateful stage.
+
+The long snapshot probes and multi-query negative inventories use the explicit coordination profile only for those test connections. `test_26_default_worker_timeouts_remain_short` separately asserts ordinary worker sessions still report `2s`, `250ms`, `5s`. There are no privilege/role/global-setting changes to achieve longer coordination windows.
+
+No worker loop, source payload, provider execution, claims, leases, accounting, finalization, purge implementation or activation is enabled. M3-C remains unimplemented and requires separate authorization. After owner review of these corrections, the next planned action is provisioning and these PostgreSQL qualification stages, not another architecture redesign.

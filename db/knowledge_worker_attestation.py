@@ -82,13 +82,15 @@ def validate_attestation(report, *, expected_system_identifier, now=None):
     return True
 
 
-def collect_attestation(conn):
+def collect_attestation(conn, *, expected_system_identifier):
     """Operator-only read queries. Never called by normal verify_schema or workers."""
     identity = conn.execute(text("SELECT current_user,session_user,current_database(),current_setting('port'),"
                                  "current_setting('listen_addresses'),r.rolsuper FROM pg_roles r WHERE r.rolname=current_user")).one()
     if identity[:4] != ('postgres','postgres','postgres','55433') or identity[5] is not True:
         raise RuntimeError('Collector requires explicit administrator access to new port-55433 cluster')
     system_id = str(conn.execute(text('SELECT system_identifier FROM pg_control_system()')).scalar_one())
+    if system_id != expected_system_identifier:
+        raise RuntimeError('Collector is not connected to the pinned dedicated cluster')
     hba = conn.execute(text('SELECT type,database,user_name,address,netmask,auth_method,options,error '
                             'FROM pg_hba_file_rules ORDER BY rule_number')).all()
     roles = conn.execute(text("SELECT rolname AS name,rolcanlogin AS login,rolinherit AS inherit,rolsuper AS superuser,"
@@ -123,14 +125,16 @@ if __name__ == '__main__':
     from sqlalchemy import create_engine
     parser = argparse.ArgumentParser(description='Read-only administrator attestation, NEW M3 pilot cluster only')
     parser.add_argument('--output', required=True)
+    parser.add_argument('--expected-system-identifier', required=True)
     args = parser.parse_args()
     path = Path(args.output)
     if path.exists():
         raise SystemExit('Refusing to overwrite existing evidence')
-    engine = create_engine('postgresql+psycopg2://postgres@/postgres?host=/var/run/postgresql&port=55433')
+    engine = create_engine('postgresql+psycopg2://postgres@/postgres?host=/var/run/postgresql&port=55433',
+        connect_args={'connect_timeout':5,'options':'-c statement_timeout=30000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=30000 -c transaction_timeout=120000'})
     try:
         with engine.connect() as conn:
-            report = collect_attestation(conn)
+            report = collect_attestation(conn, expected_system_identifier=args.expected_system_identifier)
         with path.open('x') as handle:
             json.dump(report,handle,indent=2)
     finally:
