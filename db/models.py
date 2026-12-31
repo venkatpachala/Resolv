@@ -692,6 +692,7 @@ class KnowledgeDocumentRow(Base):
 class KnowledgeVersionRow(Base):
     """Immutable content identity; lifecycle status is stored on the snapshot."""
     __tablename__ = "knowledge_versions"
+    __table_args__ = (Index("uq_knowledge_versions_tenant_id", "tenant_id", "id", unique=True),)
     id: Mapped[str] = mapped_column(ForeignKey("knowledge_snapshots.id"), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(64), index=True)
     document_id: Mapped[str] = mapped_column(ForeignKey("knowledge_documents.id"), index=True)
@@ -756,3 +757,9 @@ class TenantPauseRow(Base):
     actor_id: Mapped[str] = mapped_column(String(128))
     reason: Mapped[str] = mapped_column(String(256))
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_utcnow)
+
+
+# Canonical derived knowledge models share this Base and public model registry.
+from db.knowledge_models import (  # noqa: E402,F401
+    KnowledgeProcessingJobRow, KnowledgeIndexRunRow, KnowledgeChunkRow, KnowledgeEmbeddingRow,
+)

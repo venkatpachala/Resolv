@@ -1054,6 +1054,7 @@ numpy==2.5.1 \
     # via
     #   langchain-community
     #   langchain-pinecone
+    #   pgvector
     #   rank-bm25
 nvidia-cublas==13.4.3.11 ; sys_platform == 'linux' \
     --hash=sha256:56682374ec2a1c386b20308a834ebb346c438db29db143e6e75b70b1b0009eea \
@@ -1175,6 +1176,10 @@ packaging==24.2 \
     #   langchain-core
     #   langsmith
     #   pinecone-plugin-assistant
+pgvector==0.4.2 \
+    --hash=sha256:322cac0c1dc5d41c9ecf782bd9991b7966685dee3a00bc873631391ed949513a \
+    --hash=sha256:549d45f7a18593783d5eec609ea1684a724ba8405c4cb182a0b2b08aeff04e08
+    # via d2c
 pinecone==7.3.0 \
     --hash=sha256:307edc155621d487c20dc71b76c3ad5d6f799569ba42064190d03917954f9a7b \
     --hash=sha256:315b8fef20320bef723ecbb695dec0aafa75d8434d86e01e5a0e85933e1009a8
