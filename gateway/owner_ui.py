@@ -11,12 +11,14 @@ from security.browser import csrf
 
 TEMPLATES = Jinja2Templates(directory=str(V3_STATIC.parent / "templates"))
 CONSOLE_HOME = "/app"
+# The one console page whose query matters: without it the wizard step opens as brand settings.
+SETUP_BRAND = "/app/brand?setup=1"
 _CONSOLE_PATH = re.compile(r"/app(?:/[a-zA-Z0-9_-]+)*/?")
 
 
 def safe_return(value: str) -> str:
     """Only clean paths within the merchant console can be redirect targets."""
-    return value if _CONSOLE_PATH.fullmatch(value) else CONSOLE_HOME
+    return value if value == SETUP_BRAND or _CONSOLE_PATH.fullmatch(value) else CONSOLE_HOME
 
 
 def login_location(path: str, *, expired: bool = False) -> str:
