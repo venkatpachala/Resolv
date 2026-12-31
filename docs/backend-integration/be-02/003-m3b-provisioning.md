@@ -1,10 +1,10 @@
 # M3-B dedicated pilot provisioning — owner review, NOT executed
 
-This is a proposed operator runbook. **Do not execute it until provisioning and PostgreSQL migration execution are separately authorized.** No cluster, roles, databases or credentials have been provisioned by M3-B. Port 55432 and all existing lab/schema-test/M2/developer databases are excluded.
+Owner update: the dedicated cluster, roles, databases/HBA and credentials are reported provisioned on port 55433, pinned to **7725449361572733740**. Do not repeat the creation sections against this existing cluster. Provisioning was performed by the owner, not by the implementation agent. Attestation generation is addressed below; **PostgreSQL migration 008 execution still requires separate owner authorization**. Port 55432 and all existing lab/schema-test/M2/developer databases remain excluded.
 
 ## 1. Collision and platform checks
 
-Use the isolated checkout `/home/venkat/projects/D2C-be02-m3b`. Review/pin its local security/test commits first. The existing frozen interpreter is `/home/venkat/projects/D2C-backend-integration/.venv/bin/python`; no dependency installation is required. Host inspection found PostgreSQL 18 tools, but actual cluster/extension compatibility is unqualified.
+Use the isolated checkout `/home/venkat/projects/D2C-be02-m3b`. Review/pin its local security/test commits first. The existing frozen interpreter is `/home/venkat/projects/D2C-backend-integration/.venv/bin/python` for venkat qualification only. It is not accessible to the postgres OS account; the [isolated operator capsule](003-m3b-attestation-operator-environment.md) uses a separate minimal system-Python environment outside the private home. Host inspection found PostgreSQL 18 tools, but actual cluster/extension compatibility is unqualified.
 
 Owner-only read checks; stop on any collision. Never drop/recreate/stop an existing cluster to satisfy them:
 
@@ -29,14 +29,23 @@ test ! -e /etc/postgresql/18/resolv_be02_m3
 test ! -e /var/lib/postgresql/18/resolv_be02_m3
 test -z "$(ss -H -ltn 'sport = :55433')"
 sudo pg_createcluster 18 resolv_be02_m3 --port=55433 --start-conf=manual -- --auth-local=peer --auth-host=scram-sha-256
-sudo pg_conftool 18 resolv_be02_m3 set listen_addresses 127.0.0.1
-sudo pg_conftool 18 resolv_be02_m3 set max_connections 32
-sudo pg_conftool 18 resolv_be02_m3 set password_encryption scram-sha-256
-sudo pg_conftool 18 resolv_be02_m3 set statement_timeout 2s
-sudo pg_conftool 18 resolv_be02_m3 set lock_timeout 250ms
-sudo pg_conftool 18 resolv_be02_m3 set idle_in_transaction_session_timeout 5s
-sudo pg_conftool 18 resolv_be02_m3 set transaction_timeout 5s
+# Fresh-cluster setup only. The owner's current cluster is already corrected.
+sudoedit /etc/postgresql/18/resolv_be02_m3/postgresql.conf
 ```
+
+In that dedicated configuration file, use these exact assignments (one single-quote pair around string/unit values):
+
+```text
+listen_addresses = '127.0.0.1'
+max_connections = 32
+password_encryption = 'scram-sha-256'
+statement_timeout = '2s'
+lock_timeout = '250ms'
+idle_in_transaction_session_timeout = '5s'
+transaction_timeout = '5s'
+```
+
+Owner-resolved provisioning issue: unquoted address/unit values prevented startup, and passing literal quote characters through `pg_conftool` resulted in triple-quoted values. Targeted correction of these assignments resolved startup. Do not nest SQL/configuration quotes inside tool arguments or run a broad replacement over the file. Do not rerun/reload/restart the now-correct existing cluster as part of the attestation launcher fix. Runtime privileges, HBA and the reviewed worker limits are unchanged.
 
 Before starting, put this **complete** first-match HBA in `/etc/postgresql/18/resolv_be02_m3/pg_hba.conf`, postgres owner/group, mode 0640. No preceding include/trust/allow rule. It is the exact manifest used by `expected_hba()`:
 
@@ -184,15 +193,13 @@ To supply test authentication, use a protected operator-managed libpq PGPASSFILE
 
 Operator read-only attestation (after provisioning, before qualification; report must be <15 minutes old):
 
-```bash
-# Bootstrap the operator pin from the NEW dedicated cluster only. No secret is printed.
-M3B_CLUSTER_ID="$(sudo -u postgres env PGOPTIONS="$M3_PROVISIONING_OPTIONS" psql -X -h /var/run/postgresql -p 55433 -U postgres -d postgres -At -v ON_ERROR_STOP=1 -c 'SELECT system_identifier FROM pg_control_system();')"
-export M3B_CLUSTER_ID
-export M3B_CLUSTER_ATTESTATION=/tmp/resolv-m3b-cluster-attestation.json
-sudo -u postgres env PYTHONPATH=/home/venkat/projects/D2C-be02-m3b /home/venkat/projects/D2C-backend-integration/.venv/bin/python -m db.knowledge_worker_attestation --expected-system-identifier "$M3B_CLUSTER_ID" --output "$M3B_CLUSTER_ATTESTATION"
-```
+Follow the exact [isolated operator-environment and evidence handoff commands](003-m3b-attestation-operator-environment.md). The previous command attempted to execute the private-home uv/venv interpreter as postgres and failed before Python started. Do not change home/repository/venv permissions or grant database privileges to venkat to bypass peer authentication.
 
-Refuses an existing output file and refuses a different system identifier before collecting HBA evidence. It records safe role/membership/database ACL/HBA/server identity metadata, never passwords. Compare the pin with the reviewed dedicated-cluster identity; do not replace it automatically from a mismatched report. The collector uses the bounded operator profile, not worker defaults. This trusted operator report is not a self-authenticating credential/token. Normal schema verification does not read HBA/control-system catalogs or grant their access to applications/workers. Missing/malformed/expired/incomplete administrative evidence blocks qualification.
+The replacement exports the unchanged **1ca44af** collector/security modules and pinned minimal dependencies into a root-owned capsule outside `/home/venkat`, executes it as postgres with isolated Python and a clean environment, and hands a mode-0600 report back to venkat. Preserve the explicit owner pin **7725449361572733740**; never silently repin from a query/result. The collector still checks its port/database/current+session user/system identity and refuses an existing output path. Regenerate into a new evidence directory after 15 minutes, without overwriting old evidence.
+
+The six existing `M3B_PASSWORD_RESOLV_M3F_*` variables stay in the owner's interactive terminal. Export them by name only and later launch qualification directly from that terminal; the clean operator collector receives none of them. The handoff document gives the exact checks without printing values. No credential file or tracked password is introduced.
+
+Stop after report validation for explicit owner authorization before migration 008. Report metadata is trusted operator-delivered evidence, not a self-authenticating token. Normal runtimes still receive no administrative catalog permissions.
 
 ## 6. Exact staged qualification — future authorization required
 
