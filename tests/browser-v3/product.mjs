@@ -202,7 +202,8 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByLabel("Verification code").fill(fixtureAccess("verification", email).code);
     const verified = await clickAndRespond(page, page.getByRole("button", { name: "Verify email", exact: true }), "/v1/auth/verify-email", "POST");
     assert.equal(verified.status(), 303);
-    await page.waitForURL("**/app/install");
+    await page.waitForURL("**/app/brand?setup=1");
+    await page.goto(`${base}/app/install`);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator("#test-key").waitFor();
     assert.ok((await page.locator("#test-key").innerText()).length > 20);
