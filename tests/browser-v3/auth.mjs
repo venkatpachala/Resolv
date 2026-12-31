@@ -169,7 +169,7 @@ test("Batch 1B actual V3 auth, email verification, recovery and browser boundari
       return field.value === value;
     }, replacementCode));
     await submit(page, "/v1/auth/verify-email", verify, 303);
-    await page.waitForURL("**/app/install");
+    await page.waitForURL("**/app/brand?setup=1");
     await page.getByRole("status").getByText("Account created", { exact: true }).waitFor();
     const session = await currentSession(owner);
     assert.equal(session.status(), 200);

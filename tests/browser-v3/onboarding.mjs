@@ -44,8 +44,6 @@ test("V3 verified merchant brand setup, save exit, settings and widget projectio
     await page.waitForURL("**/verify-email");
     await page.getByLabel("Verification code").fill(fixtureAccess("verification", email).code);
     await page.getByRole("button", { name: "Verify email", exact: true }).click();
-    await page.waitForURL("**/app/install");
-    await page.getByRole("link", { name: "Continue setup" }).click();
     await page.waitForURL("**/app/brand?setup=1");
     assert.equal((await context.request.get(base + "/v1/auth/session")).status(), 200);
     assert.equal((await context.request.get(base + "/v1/desk/settings")).status(), 200);

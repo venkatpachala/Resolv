@@ -26,7 +26,7 @@ def test_signup_sets_owner_cookie_and_shows_keys_once():
     email = f"a-{uuid.uuid4().hex[:8]}@brand.test"
     created = _signup(email)
     assert created.status_code == 303
-    assert created.headers["location"].endswith("/app/install")
+    assert created.headers["location"].endswith("/app")
     cookie = created.cookies.get("d2c_owner")
     assert cookie
     install = client.get("/app/install", cookies={"d2c_owner": cookie})
