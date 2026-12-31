@@ -6,6 +6,10 @@
 .inbox > .list { border: 0; border-right: 1px solid var(--line); border-radius: 0; }
 .inbox .list-search { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
 .thread { display: flex; flex-direction: column; min-width: 0; }
+.evidence { padding: var(--space-3) var(--space-5); border-bottom: 1px solid var(--line); font-size: 13px; }
+.evidence summary { cursor: pointer; color: var(--muted); }
+.evidence > div { max-height: 220px; overflow: auto; }
+.evidence p { margin: var(--space-2) 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .thread-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .thread-head .t { flex: 1; min-width: 200px; display: grid; gap: 4px; }
 .thread-head h3 { font-size: 20px; }
