@@ -112,21 +112,22 @@ def _policy_page(request, tenant, identity, *, history=False, problem="", status
 
 
 def _rows(tenant):
-    """Policies for the list. A cancelled import that never published is not a policy."""
+    """Policies for the list, from version metadata only. A cancelled import that never published is not a policy."""
     rows = []
     for item in knowledge_review.inventory(tenant):
-        states = {v["state"] for v in item["versions"]}
+        versions = item["versions"]  # newest first
+        states = {v["state"] for v in versions}
         if not item["active_version_id"] and not item["deleted"] and states == {"Cancelled"}:
             continue
-        detail = knowledge_review.policy(tenant, item["document_id"])
-        shown = next((v for v in detail["versions"] if v["version_id"] == detail["active_version_id"]), None) \
-            or next((v for v in detail["versions"] if v["state"] != "Cancelled"), detail["versions"][0])
-        draft = next((v["version_id"] for v in detail["versions"] if v["state"] == "Draft"), None)
+        shown = next((v for v in versions if v["version_id"] == item["active_version_id"]), None) \
+            or next((v for v in versions if v["state"] != "Cancelled"), versions[0])
+        newest = next((v for v in versions if v["state"] != "Cancelled"), versions[0])
+        drafts = [v["version_id"] for v in versions if v["state"] == "Draft"]
         state = "Deleted" if item["deleted"] else "Published" if item["active_version_id"] \
-            else "Draft to review" if draft else "Failed" if "Failed" in states else "Not published"
-        rows.append({**detail, "state": state, "draft_id": draft, "category": shown["category"],
+            else "Draft to review" if drafts else "Failed" if "Failed" in states else "Not published"
+        rows.append({**item, "state": state, "drafts": drafts,
                      "source": _SOURCES.get(shown["source_type"], "File"),
-                     "updated": detail["versions"][0]["created_at"][:10]})
+                     "newest": newest["created_at"][:10]})
     return rows
 
 
@@ -134,9 +135,10 @@ def _rows(tenant):
 def listing(request: Request, view: str = "policies"):
     tenant = _tenant(request)
     policies = _rows(tenant)
-    return _render(request, "knowledge.html", policies=policies,
-                   view=view if view in {"policies", "coverage", "unanswered"} else "policies",
-                   coverage=knowledge_review.coverage(tenant))
+    view = view if view in {"policies", "coverage", "unanswered"} else "policies"
+    # Coverage reads published content, so only its own tab asks for it.
+    return _render(request, "knowledge.html", policies=policies, view=view,
+                   coverage=knowledge_review.coverage(tenant) if view == "coverage" else None)
 
 
 @router.get("/app/knowledge/add", response_class=HTMLResponse)

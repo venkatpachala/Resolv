@@ -312,7 +312,7 @@ def test_import_rate_limit_is_a_page_that_keeps_the_text(monkeypatch):
     assert response.status_code == 429 and TEXT in response.text and 'Import limit reached' in response.text
 
 
-def test_list_shows_category_type_and_state_and_hides_cancelled_imports():
+def test_list_shows_source_and_state_and_hides_cancelled_imports():
     client, tenant = merchant()
     with use_tenant(tenant):
         live = store_text(tenant, 'Live shipping', 'shipping', TEXT)
@@ -322,7 +322,7 @@ def test_list_shows_category_type_and_state_and_hides_cancelled_imports():
     client.post('/app/knowledge/import', data={'_csrf': client.cookies['d2c_csrf'], 'kind': 'pdf'},
                 files={'file': ('broken.pdf', b'%PDF-broken', 'application/pdf')})
     page = client.get('/app/knowledge').text
-    for expected in ['Live shipping', 'Shipping', 'Published', 'Waiting draft', 'Draft to review', 'broken.pdf', 'Failed']:
+    for expected in ['Live shipping', 'Text', 'Published', 'Waiting draft', 'Draft to review', 'broken.pdf', 'Failed']:
         assert expected in page, expected
     with use_tenant(tenant):
         ghost = knowledge_review.review(tenant, cancelled)['document_id']
@@ -341,3 +341,65 @@ def test_deleted_policy_offers_undo_on_the_page():
     assert 'This policy is deleted' in page
     assert post(client, f"/app/knowledge/policy/{one['document_id']}/restore/{one['id']}", expected_revision='2').status_code == 303
     assert 'This policy is deleted' not in client.get('/app/knowledge/policy/' + one['document_id']).text
+
+def _row(client, document_id):
+    """The list row for one policy."""
+    page = client.get('/app/knowledge').text
+    return next(row for row in page.split('<tr>') if '/app/knowledge/policy/' + document_id in row)
+
+
+def test_list_keeps_revision_and_dates_the_newest_version_not_a_restore():
+    from datetime import datetime
+    from sqlalchemy import text
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        one = store_text(tenant, 'Returns', 'returns', TEXT)
+        doc = one['document_id']
+        two = store_text(tenant, 'Returns', 'returns', 'Returns require receipts.', document_id=doc, expected_revision=1)
+    # Version rows are immutable through the ORM; plain SQL gives this disposable data distinct dates.
+    with SessionLocal() as db:
+        for version, day in ((one, '2020-01-02'), (two, '2021-03-04')):
+            db.execute(text('update knowledge_versions set created_at = :day where id = :id'),
+                       {'day': day + ' 10:00:00.000000', 'id': version['id']})
+        db.commit()
+    with use_tenant(tenant):
+        restore(tenant, doc, one['id'], 2)
+    assert 'Latest version added' in client.get('/app/knowledge').text
+    row = _row(client, doc)
+    assert '<td>3</td>' in row and '2021-03-04' in row and '2020-01-02' not in row and 'Published' in row
+
+
+def test_list_keeps_every_pending_draft_reachable():
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        doc = store_text(tenant, 'Returns', 'returns', TEXT)['document_id']
+        drafts = [store_text(tenant, 'Returns', 'returns', text, draft=True, document_id=doc, expected_revision=1)['id']
+                  for text in ('Returns require a receipt.', 'Returns require the original box.')]
+    row = _row(client, doc)
+    assert '2 drafts' in row
+    for identity in drafts:
+        assert f'href="/app/knowledge/review/{identity}"' in row
+
+
+def test_list_reads_metadata_only(monkeypatch):
+    from sqlalchemy import event
+    from db.session import engine
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        for name in ('One', 'Two'):
+            doc = store_text(tenant, name, 'returns', TEXT + name)['document_id']
+            store_text(tenant, name, 'returns', TEXT + name + ' again', document_id=doc, expected_revision=1)
+
+    def forbidden(*args):
+        raise AssertionError('the list must not load policy bodies')
+    monkeypatch.setattr(knowledge_review, 'policy', forbidden)
+    statements = []
+
+    def record(connection, cursor, statement, *args):
+        statements.append(statement)
+    event.listen(engine, 'before_cursor_execute', record)
+    try:
+        assert client.get('/app/knowledge').status_code == 200
+    finally:
+        event.remove(engine, 'before_cursor_execute', record)
+    assert statements and not [s for s in statements if 'knowledge_contents' in s]
