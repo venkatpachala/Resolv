@@ -25,6 +25,7 @@ def test_exact_metadata_allowlist_and_definitions_have_no_unbound_parameters():
     for sql in (spec.ALLOWLIST_SQL,spec.REGISTRY_SQL,spec.GUARD_SQL,spec.SCOPE_SQL,spec.POLICY_SQL):
         assert not text(sql)._bindparams
         assert str(text(sql).compile(dialect=postgresql.dialect()))
+    assert {'lo_create','lo_get','lo_from_bytea','lo_import','lo_export','lowrite'} <= set(spec.BLOCKED_CATALOG_ROUTINES)
     assert 'SERIALIZABLE' in spec.GUARD_SQL
     assert 'serializable' in spec.GUARD_SQL
     assert '[1-9][0-9]{0,2}' in spec.REGISTRY_SQL

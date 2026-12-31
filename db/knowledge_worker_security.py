@@ -163,6 +163,10 @@ WORKER_COLUMNS = MappingProxyType({'knowledge_documents': ('id',
                                               'safe_outcome_code')})
 TABLES = tuple(WORKER_COLUMNS)
 POLICY_NAME = 'knowledge_worker_bound_v1'
+# PostgreSQL PUBLIC defaults can otherwise permit large-object mutation through SELECT.
+BLOCKED_CATALOG_ROUTINES = ('lo_create','lo_from_bytea','lo_put','lo_get','lo_open','loread','lowrite',
+    'lo_close','lo_lseek','lo_lseek64','lo_tell','lo_tell64','lo_truncate','lo_truncate64',
+    'lo_unlink','lo_import','lo_export')
 
 def require_postgresql(conn):
     if conn.dialect.name != 'postgresql':

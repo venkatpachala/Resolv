@@ -431,3 +431,17 @@ def test_24_hba_rejects_other_databases_independent_of_client_admission(target):
         assert denied.value.orig.pgcode=='28000'
         assert 'pg_hba.conf rejects connection' in str(denied.value.orig)
     finally:engine.dispose()
+
+
+@pytest.mark.parametrize('statement',[
+    'SELECT pg_catalog.lo_create(0)',
+    "SELECT pg_catalog.lo_from_bytea(0,decode('01','hex'))",
+    'SELECT pg_catalog.lo_get(1)',
+])
+def test_25_large_object_catalog_calls_denied(statement):
+    engine=authenticate('resolv_m3f_b1')
+    try:
+        with engine.begin() as conn:
+            with pytest.raises(DBAPIError) as denied,conn.begin_nested():conn.exec_driver_sql(statement)
+            assert denied.value.orig.pgcode=='42501'
+    finally:engine.dispose()

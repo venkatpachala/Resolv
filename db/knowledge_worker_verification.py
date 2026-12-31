@@ -10,7 +10,7 @@ from db.knowledge_processing_models import TABLE_NAMES, CANDIDATES
 from db.knowledge_processing_guards import guard_names
 from db.knowledge_worker_security import (
     WORKER_COLUMNS, READER, OWNER, HELPER_OWNER, ROLES, REGISTRY_SQL, GUARD_SQL, SCOPE_SQL,
-    require_postgresql, pilot_logins,
+    require_postgresql, pilot_logins, BLOCKED_CATALOG_ROUTINES,
 )
 
 
@@ -316,7 +316,9 @@ def verify_functions(conn):
         raise RuntimeError('008 registry guard drift')
     # Effective callable application routines, including inherited/PUBLIC grants.
     for row in conn.execute(text("SELECT p.oid,n.nspname,p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
-                                 "WHERE n.nspname NOT IN ('pg_catalog','information_schema')")).all():
+                                 "WHERE n.nspname NOT IN ('pg_catalog','information_schema') OR "
+        "(n.nspname='pg_catalog' AND p.proname=ANY(CAST(:blocked AS text[])))"),
+        {'blocked': list(BLOCKED_CATALOG_ROUTINES)}).all():
         allowed = row[1:] == ('knowledge_security','worker_scope_v1')
         database = conn.execute(text('SELECT current_database()')).scalar_one()
         for role in (READER, *pilot_logins(database)):
@@ -334,6 +336,8 @@ def verify_worker_security(conn):
     for table in WORKER_COLUMNS:
         if table not in TABLES and table not in TABLE_NAMES:
             verify_policies(conn, table)
+    if conn.execute(text('SELECT count(*) FROM pg_largeobject_metadata')).scalar_one():
+        raise RuntimeError('008 pilot permits no large-object payload storage')
     verify_private_roles(conn)
     verify_registry(conn)
     verify_functions(conn)
