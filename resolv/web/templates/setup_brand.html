@@ -6,7 +6,7 @@
   <button class="btn-link" type="submit" form="brand-setup" name="intent" value="save_exit">Save and exit</button>
 {% endblock %}
 {% block body %}
-<form id="brand-setup" method="post" action="/app/brand" data-brand-form data-initial-dirty="{{ 'true' if dirty else 'false' }}" style="display:contents">
+<form id="brand-setup" method="post" action="/app/brand?setup=1" data-brand-form data-initial-dirty="{{ 'true' if dirty else 'false' }}" style="display:contents">
 <input type="hidden" name="_csrf" value="{{ csrf_proof }}">
 <input type="hidden" name="expected_revision" value="{{ profile.expected_revision if profile.expected_revision is defined else profile.revision }}">
 <input type="hidden" name="flow" value="setup">

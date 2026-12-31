@@ -13,7 +13,8 @@ class PrincipalBoundary(BaseHTTPMiddleware):
                 from identity.owner_session import read_owner
                 if not read_owner(request.cookies.get('d2c_owner')):
                     from fastapi.responses import RedirectResponse
-                    from gateway.owner_ui import login_location
+                    from gateway.owner_ui import SETUP_BRAND, login_location
+                    if path=='/app/brand' and request.query_params.get('setup')=='1':path=SETUP_BRAND
                     return RedirectResponse(login_location(path, expired=bool(request.cookies.get('d2c_owner'))), status_code=303)
             if path in {'/v1/auth/session','/v1/auth/password'}:
                 from identity.security_sessions import lookup
