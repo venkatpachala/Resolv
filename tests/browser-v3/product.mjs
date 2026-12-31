@@ -374,7 +374,7 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByRole("button", { name: "All", exact: true }).click();
     await row(one).click();
     await shows("Race check one").waitFor();
-    await page.getByText(/Sources used/).click();
+    await page.getByText(/Sources cited/).click();
     await page.locator("[data-evidence]").getByText(/pilot-policy\.pdf/).first().waitFor();
     // The mock assistant keeps no passages, so this answer's evidence is supplied here.
     const cited = await owner.newPage();
@@ -386,13 +386,42 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
       ] } });
     });
     await cited.goto(`${base}/app/inbox?case=${one}`);
-    await cited.getByText("Sources used (2)").click();
+    await cited.getByText("Sources cited: 2 · Passages shown: 1").click();
     await cited.getByText("Clause 2. Synthetic passage.").waitFor();
-    await cited.getByText("Cited: Refund policy").waitFor();
+    await cited.getByText("Cited in answers with passages: Refund policy. A cited source may have no passage here.").waitFor();
     await cited.getByText("Old policy (passage not available)").waitFor();
     await cited.close();
 
-    // Workflow status and approvals come from the case route; a failure to read them is said.
+    // Unintercepted: the signed-in owner can read the case route the panel uses.
+    const real = await json(await owner.request.get(`${base}/v1/cases/${one}`), 200);
+    assert.equal(real.case_id, one);
+    assert.ok(Array.isArray(real.pending_tasks) && "workflow_status" in real);
+
+    // A slow workflow read holds nothing up, and its late answer never lands on another case.
+    const slow = await owner.newPage();
+    let releaseFlow;
+    const heldFlow = new Promise((done) => { releaseFlow = done; });
+    const synthetic = (status) => ({ json: { workflow_status: status, pending_tasks: [] } });
+    await slow.route(`**/v1/cases/${one}`, async (route) => { await heldFlow; await route.fulfill(synthetic("late_answer")); });
+    await slow.route(`**/v1/cases/${two}`, (route) => route.fulfill(synthetic("second_case")));
+    await slow.goto(`${base}/app/inbox?case=${one}`);
+    await slow.locator("[data-messages]").getByText("Race check one").waitFor();
+    await slow.getByText("Loading workflow status…").waitFor();
+    assert.equal(await slow.getByRole("button", { name: "Take over" }).isEnabled(), true);
+    assert.equal(await slow.getByRole("button", { name: "Resolve", exact: true }).isEnabled(), true);
+    assert.equal(await slow.getByLabel("Reply to the shopper").isEnabled(), true);
+    await slow.getByRole("button", { name: "All", exact: true }).click();
+    await slow.locator(`[data-rows] [data-id="${two}"]`).click();
+    await slow.getByText("Workflow: second case").waitFor();
+    const late = slow.waitForResponse((r) => r.url().endsWith(`/v1/cases/${one}`));
+    releaseFlow();
+    await late;
+    await slow.waitForTimeout(300);
+    assert.equal(await slow.getByText("Workflow: late answer").count(), 0);
+    assert.equal(await slow.getByText("Workflow: second case").isVisible(), true);
+    await slow.close();
+
+    // Synthetic answers from here: the mock assistant raises no approvals.
     const flow = await owner.newPage();
     let caseReply = { status: 200, json: { workflow_status: "waiting_approval", pending_tasks: [{ id: "t", type: "refund_approval", amount: 500, order_id: "A-1" }] } };
     await flow.route(`**/v1/cases/${one}`, (route) => route.fulfill(caseReply));

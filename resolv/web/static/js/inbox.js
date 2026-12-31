@@ -19,6 +19,7 @@
   var attempts = {};    // per conversation: {text, key} not yet confirmed, so a retry can't send twice
   var sending = {}, acting = {};  // per conversation
   var listing = 0, fetching = 0, opening = 0, loading = 0, drawn = "";
+  var flows = {}, reading = {};  // workflow reads, by conversation
 
   function element(tag, className, text) {
     var node = document.createElement(tag);
@@ -128,29 +129,43 @@
     });
     return node;
   }
+  // A cited name is not a passage: the two are counted separately.
   function drawEvidence(items) {
-    var lines = find("evidence-list"), count = 0;
+    var lines = find("evidence-list"), sources = [], quoted = [], bare = [], seen = {}, passages = 0;
     lines.replaceChildren();
+    function add(list, name) { if (list.indexOf(name) < 0) list.push(name); }
     (items || []).forEach(function (item) {
-      var chunks = item.chunks || [], cited = item.citations || [];
+      var chunks = item.chunks || [];
+      (item.citations || []).forEach(function (source) {
+        add(sources, source);
+        add(chunks.length ? quoted : bare, source);
+      });
       chunks.forEach(function (chunk) {
+        var key = JSON.stringify([chunk.clause, chunk.page, chunk.excerpt]);
+        if (seen[key]) return;
+        seen[key] = true;
+        passages++;
         var where = [chunk.clause && "Clause " + chunk.clause, chunk.page && "Page " + chunk.page].filter(Boolean).join(" · ");
         var line = element("p", "", chunk.excerpt);
         if (where) line.prepend(element("strong", "", where + ". "));
         lines.appendChild(line);
-        count++;
       });
-      if (!chunks.length) cited.forEach(function (source) { lines.appendChild(element("p", "", source + " (passage not available)")); count++; });
-      else if (cited.length) lines.appendChild(element("p", "field-msg", "Cited: " + cited.join(", ")));
     });
-    evidence.hidden = !count;
-    evidence.querySelector("summary").textContent = "Sources used (" + count + ")";
+    bare.forEach(function (source) {
+      if (quoted.indexOf(source) < 0) lines.appendChild(element("p", "", source + " (passage not available)"));
+    });
+    if (quoted.length) lines.appendChild(element("p", "field-msg", "Cited in answers with passages: " + quoted.join(", ") + ". A cited source may have no passage here."));
+    evidence.hidden = !sources.length && !passages;
+    evidence.querySelector("summary").textContent = "Sources cited: " + sources.length + " · Passages shown: " + passages;
   }
-  // null means the status couldn't be read; that is said rather than shown as "nothing waiting".
+  // undefined is still loading; null couldn't be read, which is said rather than shown as "nothing waiting".
   function drawWorkflow(flow) {
-    var block = find("workflow");
+    var block = find("workflow"), state = flow === undefined ? "loading" : JSON.stringify(flow);
+    if (block.dataset.state === state) return;  // a quiet refresh leaves a focused link alone
+    block.dataset.state = state;
     block.replaceChildren();
-    if (!flow) block.appendChild(element("p", "", "Couldn't load approval and workflow status."));
+    if (flow === undefined) block.appendChild(element("p", "", "Loading workflow status…"));
+    else if (flow === null) block.appendChild(element("p", "", "Couldn't load approval and workflow status."));
     else {
       if (flow.workflow_status) block.appendChild(element("p", "", "Workflow: " + flow.workflow_status.replace(/_/g, " ")));
       (flow.pending_tasks || []).forEach(function (task) {
@@ -164,9 +179,21 @@
     }
     block.hidden = !block.children.length;
   }
+  // Read on its own, so the conversation and its controls never wait for it.
+  function readWorkflow(id) {
+    if (reading[id]) return;
+    reading[id] = true;
+    var tooSlow = new Promise(function (resolve) { window.setTimeout(resolve, 10000, null); });
+    Promise.race([api("GET", "/v1/cases/" + encodeURIComponent(id)), tooSlow]).catch(function () { return null; }).then(function (got) {
+      delete reading[id];
+      flows[id] = got;
+      if (rendered === id) drawWorkflow(got);
+    });
+  }
   function drawCase(data) {
     var c = data.conversation;
-    var state = JSON.stringify([c.status, data.messages.length, data.deliveries, data.handoff, data.evidence, data.workflow]);
+    var state = JSON.stringify([c.status, data.messages.length, data.deliveries, data.handoff, data.evidence]);
+    drawWorkflow(flows[c.id]);
     if (state === drawn) return;  // a quiet refresh leaves focus and scrolling alone
     drawn = state;
     find("subject").textContent = c.subject;
@@ -183,7 +210,6 @@
       meta.appendChild(element("span", "", failed ? "Email failed" : waiting ? "Email queued, not yet delivered" : "Email delivered"));
     }
     if (ask.open && c.status === "resolved") ask.close();  // someone else got there first
-    drawWorkflow(data.workflow);
     drawEvidence(data.evidence);
     actions.replaceChildren();
     if (c.status === "resolved") actions.appendChild(button("Reopen", "reopen", c.id));
@@ -228,14 +254,13 @@
       actions.replaceChildren();
       messages.replaceChildren();
       evidence.open = false;
+      delete flows[id];
       box.value = drafts[id] || "";
     }
     loading++;
-    var flow = api("GET", "/v1/cases/" + encodeURIComponent(id)).catch(function () { return null; });
-    return Promise.all([api("GET", "/v1/desk/cases/" + encodeURIComponent(id)), flow]).then(function (got) {
+    readWorkflow(id);
+    return api("GET", "/v1/desk/cases/" + encodeURIComponent(id)).then(function (data) {
       if (mine !== opening || current !== id) return;
-      var data = got[0];
-      data.workflow = got[1];
       var first = rendered !== id;
       if (problemFrom === "case") warn("");
       rendered = id;
