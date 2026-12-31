@@ -13,6 +13,9 @@ class Domain(str, Enum):
     REQUEST = 'processing-request-v1'
     CHUNK_PLAN = 'chunk-plan-v1'
     EMBEDDING_MANIFEST = 'embedding-manifest-v1'
+    EXECUTION_POLICY = 'execution-policy-v1'
+    ENQUEUE_ENVELOPE = 'enqueue-envelope-v1'
+    EMBEDDING_RUN_MANIFEST = 'embedding-run-manifest-v1'
 
 
 def canonical_bytes(value: object) -> bytes:
