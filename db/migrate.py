@@ -19,7 +19,7 @@ def _bootstrap(conn):
     # Historical bootstrap must not emit PostgreSQL VECTOR columns before the
     # extension prerequisite in 006 has been checked by the migration role.
     Base.metadata.create_all(conn, tables=[table for table in Base.metadata.sorted_tables
-                                         if table.info.get("introduced_in") != "006_knowledge_infrastructure"])
+                                         if not table.info.get("introduced_in")])
     for statement in _statements((MIGRATIONS / "001_pilot.sql").read_text()):
         conn.execute(text(statement))
 
@@ -73,6 +73,8 @@ def verify_schema(target_engine=None):
         if versions != set(VERSIONS):
             raise RuntimeError('Database schema revision is incomplete or incompatible')
         for table in Base.metadata.sorted_tables:
+            if table.info.get("introduced_in") and table.info["introduced_in"] not in VERSIONS:
+                continue
             if table.name not in inspector.get_table_names():
                 raise RuntimeError('Database table missing: ' + table.name)
             present = {c['name'] for c in inspector.get_columns(table.name)}

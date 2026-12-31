@@ -763,3 +763,11 @@ class TenantPauseRow(Base):
 from db.knowledge_models import (  # noqa: E402,F401
     KnowledgeProcessingJobRow, KnowledgeIndexRunRow, KnowledgeChunkRow, KnowledgeEmbeddingRow,
 )
+
+from db.knowledge_processing_models import (  # noqa: E402,F401
+    KnowledgeProcessingRequestRow, KnowledgeProcessingJobStateRow, KnowledgeProcessingAttemptRow,
+    KnowledgeIndexRunBuildRow, KnowledgeEmbeddingArtifactRow, KnowledgeProcessingBudgetReservationRow,
+)
+
+from db.knowledge_processing_models import register_candidate_indexes as _register_knowledge_keys
+_register_knowledge_keys()
