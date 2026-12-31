@@ -56,6 +56,38 @@ def test_migration_ownership_sequence(monkeypatch):
     assert 'REVOKE CREATE ON SCHEMA knowledge_security FROM '+spec.HELPER_OWNER in operations
 
 
+def test_policy_construction_has_only_temporary_schema_resolution_authority(monkeypatch):
+    """Model role/ACL prerequisites, not PostgreSQL execution qualification."""
+    role = 'migration'
+    usage = False
+    calls = []
+
+    def execute(conn, sql):
+        nonlocal role, usage
+        calls.append((role, sql))
+        if sql.startswith('SET LOCAL ROLE '):
+            role = sql.removeprefix('SET LOCAL ROLE ')
+        elif sql == 'RESET ROLE':
+            role = 'migration'
+        elif sql == 'GRANT USAGE ON SCHEMA knowledge_security TO SESSION_USER':
+            assert role == spec.OWNER
+            usage = True
+        elif sql == 'REVOKE USAGE ON SCHEMA knowledge_security FROM SESSION_USER':
+            assert role == spec.OWNER and usage
+            usage = False
+        elif sql == spec.POLICY_SQL:
+            assert role == 'migration' and usage
+
+    monkeypatch.setattr(v8, 'preflight', lambda conn: None)
+    monkeypatch.setattr(v8, '_run', execute)
+    v8.migrate_worker_security(SimpleNamespace(dialect=SimpleNamespace(name='postgresql')))
+    assert role == 'migration' and not usage
+    assert calls[-2:] == [(spec.OWNER, 'REVOKE USAGE ON SCHEMA knowledge_security FROM SESSION_USER'),
+                         (spec.OWNER, 'RESET ROLE')]
+    assert not any('GRANT EXECUTE' in sql and 'TO SESSION_USER' in sql for _, sql in calls)
+    assert not any('GRANT CREATE' in sql and 'TO SESSION_USER' in sql for _, sql in calls)
+
+
 def test_sqlite_008_is_no_security_capability(tmp_path):
     engine=create_engine('sqlite:///'+str(tmp_path/'new.db'))
     migrate.apply_migrations(engine,through_revision=spec.REVISION)

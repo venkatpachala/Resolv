@@ -115,6 +115,7 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
         normal=migrate.migration_steps
         def fail(conn):
             normal()[-1][1](conn)
+            assert_migration_authority_removed(conn)
             verify_worker_security(conn)
             raise RuntimeError('injected after 008')
         with monkeypatch.context() as patch:
@@ -128,7 +129,19 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
             for f in futures:f.result(timeout=240)
         migrate.apply_migrations(engine,through_revision=spec.REVISION)
         migrate.verify_schema(engine,through_revision=spec.REVISION)
+        with engine.connect() as conn:assert_migration_authority_removed(conn)
     finally:engine.dispose()
+
+
+def assert_migration_authority_removed(conn):
+    # OID catalog lookup needs no private-schema name-resolution privilege.
+    assert conn.exec_driver_sql("SELECT current_user=session_user").scalar_one()
+    assert conn.exec_driver_sql("SELECT has_schema_privilege(session_user,n.oid,'USAGE'),"
+        "has_schema_privilege(session_user,n.oid,'CREATE') FROM pg_namespace n "
+        "WHERE n.nspname='knowledge_security'").one() == (False, False)
+    assert conn.exec_driver_sql("SELECT has_function_privilege(session_user,p.oid,'EXECUTE') "
+        "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+        "WHERE n.nspname='knowledge_security' AND p.proname='worker_scope_v1'").scalar_one() is False
 
 
 def legacy_runtime_permissions(conn):
@@ -168,6 +181,7 @@ def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
         migrate.apply_migrations(engine,through_revision=spec.REVISION)
         migrate.verify_schema(engine,through_revision=spec.REVISION)
         with engine.connect() as conn:
+            assert_migration_authority_removed(conn)
             assert {t:legacy_snapshot(conn,t) for t in before}==before
             assert legacy_runtime_permissions(conn)==permissions_before
     finally:engine.dispose()
