@@ -376,6 +376,40 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await shows("Race check one").waitFor();
     await page.getByText(/Sources used/).click();
     await page.locator("[data-evidence]").getByText(/pilot-policy\.pdf/).first().waitFor();
+    // The mock assistant keeps no passages, so this answer's evidence is supplied here.
+    const cited = await owner.newPage();
+    await cited.route(pattern(one), async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), evidence: [
+        { citations: ["Refund policy"], chunks: [{ excerpt: "Synthetic passage.", clause: "2", page: null }] },
+        { citations: ["Old policy"], chunks: [] },
+      ] } });
+    });
+    await cited.goto(`${base}/app/inbox?case=${one}`);
+    await cited.getByText("Sources used (2)").click();
+    await cited.getByText("Clause 2. Synthetic passage.").waitFor();
+    await cited.getByText("Cited: Refund policy").waitFor();
+    await cited.getByText("Old policy (passage not available)").waitFor();
+    await cited.close();
+
+    // Workflow status and approvals come from the case route; a failure to read them is said.
+    const flow = await owner.newPage();
+    let caseReply = { status: 200, json: { workflow_status: "waiting_approval", pending_tasks: [{ id: "t", type: "refund_approval", amount: 500, order_id: "A-1" }] } };
+    await flow.route(`**/v1/cases/${one}`, (route) => route.fulfill(caseReply));
+    await flow.goto(`${base}/app/inbox?case=${one}`);
+    await flow.getByText("Workflow: waiting approval").waitFor();
+    await flow.getByText("Waiting for approval: refund approval, amount 500, order A-1.").waitFor();
+    assert.equal(await flow.getByRole("link", { name: "Open approvals" }).getAttribute("href"), "/app/approvals");
+    await flow.screenshot({ path: resolve(evidence, "inbox-workflow.png"), fullPage: true });
+    caseReply = { status: 500, json: {} };
+    await flow.reload();
+    await flow.getByText("Couldn't load approval and workflow status.").waitFor();
+    await flow.locator("[data-messages]").getByText("Race check one").waitFor();
+    await flow.goto(`${base}/app/inbox?case=no-such-case`);
+    await flow.getByText("That conversation wasn't found.").waitFor();
+    assert.equal(new URL(flow.url()).search, "");
+    assert.equal(await flow.locator("[data-case]").isHidden(), true);
+    await flow.close();
 
     let held = await hold(pattern(two));
     await row(two).click();

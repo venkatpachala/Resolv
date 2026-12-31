@@ -126,26 +126,44 @@
     return node;
   }
   function drawEvidence(items) {
-    var chunks = [], sources = [];
-    (items || []).forEach(function (item) {
-      chunks = chunks.concat(item.chunks || []);
-      if (!(item.chunks || []).length) sources = sources.concat(item.citations || []);
-    });
-    var lines = find("evidence-list");
+    var lines = find("evidence-list"), count = 0;
     lines.replaceChildren();
-    chunks.forEach(function (chunk) {
-      var where = [chunk.clause && "Clause " + chunk.clause, chunk.page && "Page " + chunk.page].filter(Boolean).join(" · ");
-      var line = element("p", "", chunk.excerpt);
-      if (where) line.prepend(element("strong", "", where + ". "));
-      lines.appendChild(line);
+    (items || []).forEach(function (item) {
+      var chunks = item.chunks || [], cited = item.citations || [];
+      chunks.forEach(function (chunk) {
+        var where = [chunk.clause && "Clause " + chunk.clause, chunk.page && "Page " + chunk.page].filter(Boolean).join(" · ");
+        var line = element("p", "", chunk.excerpt);
+        if (where) line.prepend(element("strong", "", where + ". "));
+        lines.appendChild(line);
+        count++;
+      });
+      if (!chunks.length) cited.forEach(function (source) { lines.appendChild(element("p", "", source + " (passage not available)")); count++; });
+      else if (cited.length) lines.appendChild(element("p", "field-msg", "Cited: " + cited.join(", ")));
     });
-    sources.forEach(function (source) { lines.appendChild(element("p", "", source + " (passage not available)")); });
-    evidence.hidden = !lines.children.length;
-    evidence.querySelector("summary").textContent = "Sources used (" + lines.children.length + ")";
+    evidence.hidden = !count;
+    evidence.querySelector("summary").textContent = "Sources used (" + count + ")";
+  }
+  // null means the status couldn't be read; that is said rather than shown as "nothing waiting".
+  function drawWorkflow(flow) {
+    var block = find("workflow");
+    block.replaceChildren();
+    if (!flow) block.appendChild(element("p", "", "Couldn't load approval and workflow status."));
+    else {
+      if (flow.workflow_status) block.appendChild(element("p", "", "Workflow: " + flow.workflow_status.replace(/_/g, " ")));
+      (flow.pending_tasks || []).forEach(function (task) {
+        var parts = [(task.type || "task").replace(/_/g, " "), task.amount != null && "amount " + task.amount, task.order_id && "order " + task.order_id];
+        var line = element("p", "", "Waiting for approval: " + parts.filter(Boolean).join(", ") + ". ");
+        var link = element("a", "btn-link", "Open approvals");
+        link.href = "/app/approvals";
+        line.appendChild(link);
+        block.appendChild(line);
+      });
+    }
+    block.hidden = !block.children.length;
   }
   function drawCase(data) {
     var c = data.conversation;
-    var state = JSON.stringify([c.status, data.messages.length, data.deliveries, data.handoff, data.evidence]);
+    var state = JSON.stringify([c.status, data.messages.length, data.deliveries, data.handoff, data.evidence, data.workflow]);
     if (state === drawn) return;  // a quiet refresh leaves focus and scrolling alone
     drawn = state;
     find("subject").textContent = c.subject;
@@ -162,6 +180,7 @@
       meta.appendChild(element("span", "", failed ? "Email failed" : waiting ? "Email queued, not yet delivered" : "Email delivered"));
     }
     if (ask.open && c.status === "resolved") ask.close();  // someone else got there first
+    drawWorkflow(data.workflow);
     drawEvidence(data.evidence);
     actions.replaceChildren();
     if (c.status === "resolved") actions.appendChild(button("Reopen", "reopen", c.id));
@@ -208,8 +227,11 @@
       box.value = drafts[id] || "";
     }
     loading++;
-    return api("GET", "/v1/desk/cases/" + encodeURIComponent(id)).then(function (data) {
+    var flow = api("GET", "/v1/cases/" + encodeURIComponent(id)).catch(function () { return null; });
+    return Promise.all([api("GET", "/v1/desk/cases/" + encodeURIComponent(id)), flow]).then(function (got) {
       if (mine !== opening || current !== id) return;
+      var data = got[0];
+      data.workflow = got[1];
       var first = rendered !== id;
       rendered = id;
       loadingNote.hidden = true;
@@ -222,10 +244,11 @@
       if (error.status === 404) {
         current = rendered = null;
         panel.hidden = true;
+        window.history.replaceState(null, "", window.location.pathname);
       }
       loadingNote.hidden = true;
       none.hidden = rendered === id;
-      warn(error.message);
+      warn(error.status === 404 ? "That conversation wasn't found." : error.message);
     }).then(function () { loading--; });
   }
 
