@@ -71,6 +71,10 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 .linkish:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 .chatbar textarea { overflow-y: hidden; }
 
+/* Forms inside the conversation */
+.log .inline-form { flex: none; }
+.inline-form .btn-row { flex-wrap: wrap; }
+
 /* A team reply carries a name above it; the buttons under an answer keep their size */
 .from-person .stack { display: grid; gap: 6px; min-width: 0; justify-items: start; }
 .log .followups, .log .notice, .log .divider { flex: none; }
