@@ -62,6 +62,7 @@ test("V3 verified merchant brand setup, save exit, settings and widget projectio
     await page.getByRole("link", { name: "Back to Home", exact: true }).click();
     await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByRole("link", { name: "Brand & widget", exact: true }).click();
+    await page.waitForURL("**/app/brand"); // Load includes the deferred script that draws the preview.
     const greeting = "Welcome to our synthetic store";
     await page.locator('[name="widget_greeting"]').fill(greeting);
     await page.locator('[name="widget_accent_colour"]').fill("#123ABC");
@@ -168,6 +169,52 @@ test("V3 native form rejects an unchanged stale revision across two edited tabs"
     await greeting(b).fill(textB);
     await submit(b, refreshed, textB, 303);
     assert.deepEqual(await snapshot(), { revision: savedA.revision + 1, widget_greeting: textB });
+  } finally {
+    await browser.close();
+  }
+});
+
+test("V3 new merchant saves and leaves setup, finds the test key from the console and resumes", { timeout: 90_000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext()).newPage();
+    const email = randomUUID() + "@example.test";
+    const password = randomUUID();
+    await page.goto(base + "/signup");
+    await page.getByLabel("Brand name", { exact: true }).fill("Resume fixture");
+    await page.getByLabel("Work email").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Create account", exact: true }).click();
+    await page.waitForURL("**/verify-email");
+    await page.getByLabel("Verification code").fill(fixtureAccess("verification", email).code);
+    await page.getByRole("button", { name: "Verify email", exact: true }).click();
+    await page.waitForURL("**/app/brand?setup=1");
+    await page.locator('[name="website_url"]').fill("resume.example.test");
+    await page.locator('[name="support_email"]').fill("care@example.test");
+    await page.locator('[name="timezone"]').fill("Asia/Kolkata");
+    await page.locator('[name="tone"]').fill("Friendly");
+    await page.getByRole("button", { name: "Save and exit", exact: true }).click();
+    await page.waitForURL("**/app/home");
+
+    await page.getByRole("link", { name: "Install", exact: true }).first().click();
+    await page.waitForURL("**/app/install");
+    const first = await page.locator("#test-key").innerText();
+    assert.ok(first.length > 20);
+    await page.reload();
+    assert.equal(await page.locator("#test-key").count(), 0);
+    await page.getByRole("button", { name: "Rotate test key", exact: true }).click();
+    const rotated = await page.locator("#test-key").innerText();
+    assert.ok(rotated.length > 20 && rotated !== first);
+    await page.reload();
+    assert.equal(await page.locator("#test-key").count(), 0);
+
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await page.waitForURL(base + "/");
+    await page.goto(base + "/login");
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.waitForURL("**/app/setup/policies");
   } finally {
     await browser.close();
   }
