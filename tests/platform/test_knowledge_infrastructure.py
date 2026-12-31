@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from uuid import uuid4
 
+# Historical 006 contracts are pinned to 006; current ownership is tested separately.
 import pytest
 from sqlalchemy import create_engine, event, inspect, select, text
 from sqlalchemy.exc import DBAPIError
@@ -70,10 +71,11 @@ def legacy_state(conn, sid):
 
 
 def install_five(engine, monkeypatch):
-    normal = migration.migration_steps
+    all_steps = migration.migration_steps
+    normal = lambda: all_steps()[:6]
     with monkeypatch.context() as patch:
         patch.setattr(migration, 'migration_steps', lambda: normal()[:5])
-        migration.apply_migrations(engine)
+        migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
     # Metadata knows this additive candidate key; a real 005 database does not.
     with engine.begin() as conn:
         conn.exec_driver_sql('DROP INDEX IF EXISTS uq_knowledge_versions_tenant_id')
@@ -86,16 +88,16 @@ def schema(tmp_path, request):
         @event.listens_for(engine, 'connect')
         def enable_fk(dbapi_conn, _):
             dbapi_conn.execute('PRAGMA foreign_keys=ON')
-    migration.apply_migrations(engine)
+    migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
     yield engine
     engine.dispose()
 
 
 def test_fresh_replay_and_generated_storage(schema):
-    migration.apply_migrations(schema)
-    migration.verify_schema(schema)
+    migration.apply_migrations(schema, through_revision='006_knowledge_infrastructure')
+    migration.verify_schema(schema, through_revision='006_knowledge_infrastructure')
     with schema.begin() as conn:
-        assert list(conn.execute(text('SELECT version FROM schema_migrations ORDER BY version')).scalars()) == list(migration.VERSIONS)
+        assert list(conn.execute(text('SELECT version FROM schema_migrations ORDER BY version')).scalars()) == list(migration.VERSIONS[:6])
         sid = source(conn)
         rid = run(conn, sid)
         cid = chunk(conn, sid, rid)
@@ -112,8 +114,8 @@ def test_upgrade_five_preserves_sources_and_pointer(tmp_path, monkeypatch):
         assert not set(TABLES) & set(inspect(conn).get_table_names())
         sid = source(conn)
         before = legacy_state(conn, sid)
-    migration.apply_migrations(engine)
-    migration.verify_schema(engine)
+    migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
+    migration.verify_schema(engine, through_revision='006_knowledge_infrastructure')
     with engine.connect() as conn:
         assert legacy_state(conn, sid) == before
         assert all(conn.execute(text('SELECT count(*) FROM ' + name)).scalar_one() == 0 for name in TABLES)
@@ -126,21 +128,22 @@ def test_failed_six_rolls_back_ddl_and_ledger(tmp_path, monkeypatch):
     with engine.begin() as conn:
         sid = source(conn)
         before = legacy_state(conn, sid)
-    normal = migration.migration_steps
+    all_steps = migration.migration_steps
+    normal = lambda: all_steps()[:6]
     def fail(conn):
         normal()[-1][1](conn)
         raise RuntimeError('injected after 006 DDL')
     with monkeypatch.context() as patch:
-        patch.setattr(migration, 'migration_steps', lambda: [*normal()[:5], (migration.VERSIONS[-1], fail)])
+        patch.setattr(migration, 'migration_steps', lambda: [*normal()[:5], ('006_knowledge_infrastructure', fail)])
         with pytest.raises(RuntimeError, match='injected'):
-            migration.apply_migrations(engine)
+            migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
     with engine.connect() as conn:
         assert not set(TABLES) & set(inspect(conn).get_table_names())
         assert len(conn.execute(text('SELECT version FROM schema_migrations')).all()) == 5
         assert legacy_state(conn, sid) == before
         assert 'uq_knowledge_versions_tenant_id' not in {x['name'] for x in inspect(conn).get_indexes('knowledge_versions')}
-    migration.apply_migrations(engine)
-    migration.verify_schema(engine)
+    migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
+    migration.verify_schema(engine, through_revision='006_knowledge_infrastructure')
     engine.dispose()
 
 
@@ -269,7 +272,7 @@ def test_verification_detects_guard_removal(schema):
     with schema.begin() as conn:
         conn.exec_driver_sql('DROP TRIGGER knowledge_vector_insert')
     with pytest.raises(RuntimeError, match='vector guard'):
-        migration.verify_schema(schema)
+        migration.verify_schema(schema, through_revision='006_knowledge_infrastructure')
 
 
 def test_concurrent_fresh_migration(tmp_path):
@@ -277,11 +280,11 @@ def test_concurrent_fresh_migration(tmp_path):
     def migrate(_):
         engine = create_engine(url, connect_args={'timeout': 30})
         try:
-            migration.apply_migrations(engine)
+            migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
         finally:
             engine.dispose()
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(migrate, range(2)))
     engine = create_engine(url)
-    migration.verify_schema(engine)
+    migration.verify_schema(engine, through_revision='006_knowledge_infrastructure')
     engine.dispose()

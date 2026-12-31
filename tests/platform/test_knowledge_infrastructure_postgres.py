@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from uuid import uuid4
 
+# Historical 006 contracts are pinned to 006; current ownership is tested separately.
 import pytest
 from sqlalchemy import create_engine, inspect, select, text
 from sqlalchemy.exc import DBAPIError
@@ -173,28 +174,29 @@ def test_fresh_serialized_migration_rollback_replay_and_restricted_role(monkeypa
         with engine.connect() as conn:
             assert not inspect(conn).get_table_names(), 'gate requires an initially empty disposable database; never drops existing tables'
             assert conn.execute(text("SELECT pg_has_role('venkat','d2c_test_app','SET')")).scalar_one()
-        normal = migration.migration_steps
+        all_steps = migration.migration_steps
+        normal = lambda: all_steps()[:6]
         def fail(conn):
             normal()[-1][1](conn)
             raise RuntimeError('injected after 006 DDL')
         with monkeypatch.context() as patch:
-            patch.setattr(migration, 'migration_steps', lambda: [*normal()[:5], (migration.VERSIONS[-1], fail)])
+            patch.setattr(migration, 'migration_steps', lambda: [*normal()[:5], ('006_knowledge_infrastructure', fail)])
             with pytest.raises(RuntimeError, match='injected'):
-                migration.apply_migrations(engine)
+                migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
         with engine.connect() as conn:
             assert not inspect(conn).get_table_names()
         def apply(_):
             other = local_engine('resolv_be02_schema_test')
             try:
-                migration.apply_migrations(other)
+                migration.apply_migrations(other, through_revision='006_knowledge_infrastructure')
             finally:
                 other.dispose()
         with ThreadPoolExecutor(max_workers=2) as pool:
             list(pool.map(apply, range(2)))
-        migration.apply_migrations(engine)
-        migration.verify_schema(engine)
+        migration.apply_migrations(engine, through_revision='006_knowledge_infrastructure')
+        migration.verify_schema(engine, through_revision='006_knowledge_infrastructure')
         with engine.begin() as conn:
-            assert list(conn.execute(text('SELECT version FROM schema_migrations ORDER BY version')).scalars()) == list(migration.VERSIONS)
+            assert list(conn.execute(text('SELECT version FROM schema_migrations ORDER BY version')).scalars()) == list(migration.VERSIONS[:6])
             sources = {}
             ids = {}
             for owner in ('tenant-a', 'tenant-b'):

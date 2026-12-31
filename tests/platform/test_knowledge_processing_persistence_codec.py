@@ -40,7 +40,7 @@ def test_invalid_decodings_numbers_and_scalars(raw):
 
 @pytest.mark.parametrize('raw,budget', [('['*33+'0'+']'*33,codec.ParseBudget(4096)),
     ('['+','.join('0' for _ in range(50))+']',codec.ParseBudget(4096,max_nodes=10)),
-    ('"'+'a'*30+'"',codec.ParseBudget(4096,max_string_bytes=10)),(' '*100,codec.ParseBudget(10))])
+    ('"'+'a'*30+'"',codec.ParseBudget(4096,max_string_bytes=10)),(' '*100,codec.ParseBudget(10)),('é'*8,codec.ParseBudget(10))])
 def test_bounds_before_recursive_json_allocation(monkeypatch,raw,budget):
     def forbidden(*args,**kwargs):
         pytest.fail('json.loads must not run for over-budget input')
@@ -120,3 +120,10 @@ def test_synthetic_manifest_storage_qualification():
     text=codec.encode_dto(manifest,codec.MANIFEST_BYTES)
     assert codec.decode_dto(text,type(manifest),codec.MANIFEST_BYTES)==manifest
     assert len(text.encode())<codec.MANIFEST_BYTES
+
+
+@pytest.mark.parametrize('depth',range(32))
+def test_escaped_duplicate_keys_at_every_permitted_nested_object_depth(depth):
+    raw='{"level":'*depth+'{"x":0,"\\u0078":1}'+'}'*depth
+    with pytest.raises(ValueError,match='duplicate'):
+        codec.bounded_json(raw,codec.ParseBudget(4096))

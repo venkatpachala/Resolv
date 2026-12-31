@@ -72,7 +72,17 @@ def _prescan(text: str, budget: ParseBudget):
 def bounded_json(raw: str | bytes, budget: ParseBudget):
     if type(raw) not in (str, bytes) or len(raw) > budget.max_bytes:
         raise ValueError('JSON byte budget/type invalid')
-    binary = raw.encode('utf-8', errors='strict') if type(raw) is str else raw
+    if type(raw) is str:
+        # Count in small bounded buffers before allocating the full UTF-8 copy.
+        # A short non-ASCII str can require more bytes than its character count.
+        size = 0
+        for start in range(0, len(raw), 4096):
+            size += len(raw[start:start+4096].encode('utf-8', errors='strict'))
+            if size > budget.max_bytes:
+                raise ValueError('JSON encoded byte budget exceeded')
+        binary = raw.encode('utf-8', errors='strict')
+    else:
+        binary = raw
     if len(binary) > budget.max_bytes or binary.startswith(b'\xef\xbb\xbf'):
         raise ValueError('JSON byte budget/BOM invalid')
     text = binary.decode('utf-8', errors='strict')
