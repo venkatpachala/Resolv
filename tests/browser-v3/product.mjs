@@ -203,7 +203,10 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     const verified = await clickAndRespond(page, page.getByRole("button", { name: "Verify email", exact: true }), "/v1/auth/verify-email", "POST");
     assert.equal(verified.status(), 303);
     await page.waitForURL("**/app/brand?setup=1");
-    await page.goto(`${base}/app/install`);
+    // The one-time key is reached through the console's own links, never a typed URL.
+    await page.getByRole("link", { name: "Back to Home", exact: true }).click();
+    await page.getByRole("link", { name: "Install", exact: true }).first().click();
+    await page.waitForURL("**/app/install");
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator("#test-key").waitFor();
     assert.ok((await page.locator("#test-key").innerText()).length > 20);
