@@ -387,13 +387,15 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await cited.route(pattern(one), async (route) => {
       const response = await route.fetch();
       await route.fulfill({ response, json: { ...(await response.json()), evidence: [
-        { citations: ["Refund policy"], chunks: [{ excerpt: "Synthetic passage.", clause: "2", page: null }] },
+        // The same stored passage twice, and the same words from another snapshot.
+        { citations: ["Refund policy"], chunks: ["a", "a", "b"].map((snapshot_id) => (
+          { snapshot_id, chunk_id: "c1", excerpt: "Synthetic passage.", clause: "2", page: null })) },
         { citations: ["Old policy"], chunks: [] },
       ] } });
     });
     await cited.goto(`${base}/app/inbox?case=${one}`);
-    await cited.getByText("Sources cited: 2 · Passages shown: 1").click();
-    await cited.getByText("Clause 2. Synthetic passage.").waitFor();
+    await cited.getByText("Sources cited: 2 · Passages shown: 2").click();
+    assert.equal(await cited.getByText("Clause 2. Synthetic passage.").count(), 2);
     await cited.getByText("Cited in answers with passages: Refund policy. A cited source may have no passage here.").waitFor();
     await cited.getByText("Old policy (passage not available)").waitFor();
     await cited.close();
@@ -444,6 +446,8 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     let release;
     const gate = new Promise((done) => { release = done; });
     await flow.route(/\/v1\/desk\/cases\?/, async (route) => { await gate; await route.continue(); });
+    const asked = [];  // workflow reads for a conversation the desk route rejects
+    flow.on("request", (r) => { if (r.url().endsWith("/v1/cases/no-such-case")) asked.push(r.url()); });
     await flow.goto(`${base}/app/inbox?case=no-such-case`);
     await flow.getByText("That conversation wasn't found.").waitFor();
     const listed = flow.waitForResponse((r) => r.url().includes("/v1/desk/cases?"));
@@ -453,6 +457,7 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal(await flow.getByText("That conversation wasn't found.").isVisible(), true);
     assert.equal(new URL(flow.url()).search, "");
     assert.equal(await flow.locator("[data-case]").isHidden(), true);
+    assert.deepEqual(asked, []);
     await flow.close();
 
     let held = await hold(pattern(two));

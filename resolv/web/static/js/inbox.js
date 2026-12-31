@@ -141,7 +141,7 @@
         add(chunks.length ? quoted : bare, source);
       });
       chunks.forEach(function (chunk) {
-        var key = JSON.stringify([chunk.clause, chunk.page, chunk.excerpt]);
+        var key = JSON.stringify(chunk.chunk_id ? [chunk.snapshot_id, chunk.chunk_id] : [chunk.clause, chunk.page, chunk.excerpt]);
         if (seen[key]) return;
         seen[key] = true;
         passages++;
@@ -258,7 +258,6 @@
       box.value = drafts[id] || "";
     }
     loading++;
-    readWorkflow(id);
     return api("GET", "/v1/desk/cases/" + encodeURIComponent(id)).then(function (data) {
       if (mine !== opening || current !== id) return;
       var first = rendered !== id;
@@ -268,6 +267,7 @@
       none.hidden = true;
       panel.hidden = false;
       drawCase(data);
+      readWorkflow(id);  // only for a conversation the desk route has accepted and that is still open
       if (first || !quiet) messages.scrollTop = messages.scrollHeight;
     }).catch(function (error) {
       if (mine !== opening) return;
