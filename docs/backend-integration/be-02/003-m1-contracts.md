@@ -1,6 +1,6 @@
 # BE-02.03 M1: pure processing contracts and offline embeddings
 
-Implemented locally for owner review, 2026-12-31. Scope: M1 only of the [accepted D0 design](003-processing-design.md). [BE-02.02 acceptance](002-acceptance.md) and its qualification records are committed separately. No M2 ownership schema, migration, job repository, worker, source lifecycle, publication, serving-index, provider client or policy/financial execution change is included.
+Accepted by the owner for local pure-contract qualification at `2c7b497`, 2026-12-31; see the separate [M1 acceptance record](003-m1-acceptance.md). Scope: M1 only of the [accepted D0 design](003-processing-design.md). [BE-02.02 acceptance](002-acceptance.md) and its qualification records are committed separately. No M2 ownership schema, migration, job repository, worker, source lifecycle, publication, serving-index, provider client or policy/financial execution change is included.
 
 ## Files and responsibilities
 
