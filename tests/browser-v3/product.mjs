@@ -273,6 +273,12 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.waitForURL("**/app/home");
     await page.getByText("Setup complete", { exact: true }).waitFor();
     await page.getByText("Widget installation was skipped during setup.", { exact: true }).waitFor();
+    await page.getByText("Daily requests used", { exact: true }).waitFor();
+    await page.screenshot({ path: resolve(evidence, "home-dashboard.png"), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: resolve(evidence, "home-dashboard-mobile.png"), fullPage: true });
+    await page.setViewportSize({ width: 1280, height: 720 });
 
     const chat = await stranger.newPage();
     record(chat, events, errors);
