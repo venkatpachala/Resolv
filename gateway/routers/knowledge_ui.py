@@ -12,6 +12,10 @@ from controlplane.shared_limits import allow
 from gateway import owner_ui
 from gateway.routers.onboarding import _account, _tenant, _read, next_path
 
+CATEGORIES = ("returns", "refunds", "shipping", "cancellation", "exchange", "other")
+_SOURCES = {"text": "Text", "pdf": "PDF", "website": "Web page"}
+
+
 class KnowledgeRoute(APIRoute):
     def get_route_handler(self):
         handler = super().get_route_handler()
@@ -19,8 +23,14 @@ class KnowledgeRoute(APIRoute):
             try:
                 return await handler(request)
             except HTTPException as exc:
-                if exc.status_code != 409 or "application/json" in request.headers.get("accept", ""):
+                path = request.url.path
+                if not path.startswith("/app/") or "application/json" in request.headers.get("accept", ""):
                     raise
+                if exc.status_code in {303, 401, 403}:
+                    raise
+                if exc.status_code != 409:
+                    return owner_ui.render(request, "knowledge_error.html", status_code=exc.status_code,
+                        shell=_account(request), section="knowledge", problem=str(exc.detail))
                 form = await request.form()
                 submitted = form.get("body", "")
                 return owner_ui.render(request, "knowledge_conflict.html", status_code=409,
@@ -87,17 +97,43 @@ def _revision(form):
     return int(raw)
 
 
-def _add(request, tenant, *, tab="paste", setup=False, problem="", status=200):
+def _add(request, tenant, *, tab="paste", setup=False, problem="", status=200, typed=None):
     profile, state = _read(tenant)
     return _render(request, "setup_policies.html" if setup else "knowledge_add.html", status=status,
-                   tab=tab, step=1 if setup else -1, setup=state, typed={"link": profile.get("website_url", "")},
+                   tab=tab, step=1 if setup else -1, setup=state,
+                   typed={"link": profile.get("website_url", ""), **(typed or {})},
                    has_policies=state.policies_available, problem=problem)
+
+
+def _policy_page(request, tenant, identity, *, history=False, problem="", status=200, body=None):
+    result = _call(lambda: knowledge_review.policy(tenant, identity))
+    return _render(request, "knowledge_policy.html", status=status, policy=result,
+                   body=result["body"] if body is None else body, history=history, problem=problem)
+
+
+def _rows(tenant):
+    """Policies for the list. A cancelled import that never published is not a policy."""
+    rows = []
+    for item in knowledge_review.inventory(tenant):
+        states = {v["state"] for v in item["versions"]}
+        if not item["active_version_id"] and not item["deleted"] and states == {"Cancelled"}:
+            continue
+        detail = knowledge_review.policy(tenant, item["document_id"])
+        shown = next((v for v in detail["versions"] if v["version_id"] == detail["active_version_id"]), None) \
+            or next((v for v in detail["versions"] if v["state"] != "Cancelled"), detail["versions"][0])
+        draft = next((v["version_id"] for v in detail["versions"] if v["state"] == "Draft"), None)
+        state = "Deleted" if item["deleted"] else "Published" if item["active_version_id"] \
+            else "Draft to review" if draft else "Failed" if "Failed" in states else "Not published"
+        rows.append({**detail, "state": state, "draft_id": draft, "category": shown["category"],
+                     "source": _SOURCES.get(shown["source_type"], "File"),
+                     "updated": detail["versions"][0]["created_at"][:10]})
+    return rows
 
 
 @router.get("/app/knowledge", response_class=HTMLResponse)
 def listing(request: Request, view: str = "policies"):
     tenant = _tenant(request)
-    policies = knowledge_review.inventory(tenant)
+    policies = _rows(tenant)
     return _render(request, "knowledge.html", policies=policies,
                    view=view if view in {"policies", "coverage", "unanswered"} else "policies",
                    coverage=knowledge_review.coverage(tenant))
@@ -123,14 +159,25 @@ async def start(request: Request):
     form = await _form(request)
     kind = _value(form, "kind", "paste")
     setup = _value(form, "flow") == "setup"
-    if not allow("knowledge-import:" + tenant, 20, 3600):
-        raise HTTPException(429, "Import limit reached; retry later")
+    document_id, limited = None, not allow("knowledge-import:" + tenant, 20, 3600)
+
+    def failed(problem, status):
+        """Show the problem where the merchant was, with what they typed."""
+        if document_id:
+            return _policy_page(request, tenant, document_id, problem=problem, status=status)
+        return _add(request, tenant, tab=kind if kind in {"paste", "pdf", "link"} else "paste", setup=setup,
+                    problem=problem, status=status, typed={key: value for key, value in (
+                        ("name", _value(form, "name")[:128]), ("category", _value(form, "category")),
+                        ("text", _value(form, "text")), ("link", _value(form, "link")[:2048])) if value})
+
     try:
+        document_id = _value(form, "document_id") or None
+        if limited:
+            return failed("Import limit reached. Wait a while, then try again.", 429)
         title = _value(form, "name", "Policy").strip() or "Policy"
         category = _value(form, "category", "other")
-        if category not in {"returns", "refunds", "shipping", "cancellation", "exchange", "other"}:
+        if category not in CATEGORIES:
             raise ValueError("Invalid policy category")
-        document_id = _value(form, "document_id") or None
         revision = _revision(form) if document_id else None
         if kind == "paste":
             text = _value(form, "text") or "\n\n".join(
@@ -158,7 +205,7 @@ async def start(request: Request):
     except (ValueError, RuntimeError) as exc:
         # Never reflect parser/driver errors or fetched HTML into an error page.
         problem = str(exc) if isinstance(exc, ValueError) else "PDF processing failed; upload a readable text PDF"
-        return _add(request, tenant, tab=kind if kind in {"paste", "pdf", "link"} else "paste", setup=setup, problem=problem, status=422)
+        return failed(problem, 422)
     finally:
         await form.close()
     return _go("/app/knowledge/review/" + result["id"] + ("?flow=setup" if setup else ""))
@@ -199,8 +246,7 @@ async def cancel(identity: str, request: Request):
 
 @router.get("/app/knowledge/policy/{identity}", response_class=HTMLResponse)
 def policy(identity: str, request: Request, history: bool = False):
-    result = _call(lambda: knowledge_review.policy(_tenant(request), identity))
-    return _render(request, "knowledge_policy.html", policy=result, body=result["body"], history=history)
+    return _policy_page(request, _tenant(request), identity, history=history)
 
 
 @router.post("/app/knowledge/policy/{identity}")
@@ -209,8 +255,13 @@ async def edit(identity: str, request: Request):
     async with _opened_form(request) as form:
         revision, body = _revision(form), _value(form, "body")
         current = await run_in_threadpool(lambda: _call(lambda: knowledge_review.policy(tenant, identity)))
-        result = await run_in_threadpool(lambda: _call(lambda: knowledge.store_text(tenant, current["title"], current["category"], body,
-            document_id=identity, expected_revision=revision, draft=True)))
+        try:
+            result = await run_in_threadpool(lambda: _call(lambda: knowledge.store_text(tenant, current["title"], current["category"], body,
+                document_id=identity, expected_revision=revision, draft=True)))
+        except HTTPException as exc:
+            if exc.status_code != 422:
+                raise
+            return _policy_page(request, tenant, identity, problem=str(exc.detail), status=422, body=body)
     return _go("/app/knowledge/review/" + result["id"])
 
 
@@ -230,6 +281,22 @@ async def undo(identity: str, version_id: str, request: Request):
         revision = _revision(form)
         await run_in_threadpool(lambda: _call(lambda: restore(tenant, identity, version_id, revision)))
     return _go("/app/knowledge/policy/" + identity + "?history=1")
+
+
+# A form post made after the session ends sends login back to the form's own address.
+@router.get("/app/knowledge/import", include_in_schema=False)
+def after_login_import():
+    return _go("/app/knowledge/add")
+
+
+@router.get("/app/knowledge/review/{identity}/{action}", include_in_schema=False)
+def after_login_review(identity: str, action: str):
+    return _go("/app/knowledge/review/" + identity)
+
+
+@router.get("/app/knowledge/policy/{identity}/{action:path}", include_in_schema=False)
+def after_login_policy(identity: str, action: str):
+    return _go("/app/knowledge/policy/" + identity)
 
 
 @router.get("/v1/desk/knowledge/coverage")

@@ -91,6 +91,8 @@ textarea.k-body { min-height: 420px; }
 .k-acts { text-align: right; white-space: nowrap; }
 .k-acts button { border: 0; background: none; cursor: pointer; }
 .k-old { white-space: pre-wrap; overflow-wrap: anywhere; font: 400 13px/1.6 var(--font-sans); max-height: 240px; overflow: auto; }
+@media (max-width: 720px) { .k-list :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(5)) { display: none; } .k-list :is(th, td) { padding-inline: var(--space-2); } .k-list td b { overflow-wrap: anywhere; } .k-list .btn-link { display: block; text-align: left; } }
+.k-list td:nth-child(5) { white-space: nowrap; }
 .k-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 1024px) { .k-page { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) { .k-confirm .btn { padding-inline: 14px; font-size: 14px; } .k-page .table :is(th, td):is(:nth-child(2), :nth-child(4)) { display: none; } .k-page .table :is(th, td) { padding-inline: var(--space-3); } }
