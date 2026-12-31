@@ -29,6 +29,12 @@ window.resolvChat = function (tenant, host) {
   var failed = null;    // {text, key} of a message the server has not confirmed
   var turn = 0;         // moves on when the conversation is replaced, so late replies are dropped
 
+  var steps = window.resolvSteps(tenant, {
+    add: add, toEnd: toEnd, toTeam: toTeam,
+    expired: function () { host.expired(); },
+    caseId: function () { return read("localStorage", caseKey); }
+  });
+
   function read(store, name) {
     try { return window[store].getItem(name); } catch (e) { return null; }
   }
@@ -116,9 +122,16 @@ window.resolvChat = function (tenant, host) {
   function offerNext() {
     dropNext();
     next = element("div", "followups");
+    var here = element("button", "chip is-strong", "Send to the team");
+    here.type = "button";
+    here.addEventListener("click", function () {
+      dropNext();
+      steps.handoff();
+    });
+    next.appendChild(here);
     var email = host.email();
     if (email) {
-      var link = element("a", "chip is-strong", "Email the team");
+      var link = element("a", "chip", "Email the team");
       link.href = "mailto:" + email;
       link.target = "_top";
       next.appendChild(link);
@@ -154,6 +167,7 @@ window.resolvChat = function (tenant, host) {
     told = joined = false;
     seen = {};
     next = null;
+    steps.reset();
   }
   function toEnd() {
     talk.scrollTop = talk.scrollHeight;
@@ -262,6 +276,7 @@ window.resolvChat = function (tenant, host) {
   function deliver(item) {
     var mine = turn;
     dropNext();
+    steps.close();
     var asked = message("user", item.text);
     if (window.navigator.onLine === false) {
       item.why = "You're offline. It hasn't been sent.";
@@ -300,7 +315,10 @@ window.resolvChat = function (tenant, host) {
             write("localStorage", abstainedKey, kind === "abstained" ? data.case_id : null);
             // With a person, the server's reply is only a receipt: it isn't the bot speaking.
             if (kind !== "human_owned") message("assistant", data.response);
-            if (kind === "human_owned" || kind === "handoff") toTeam();
+            if (kind === "human_owned" || kind === "handoff") {
+              toTeam();
+              if (kind === "handoff") steps.handoff();
+            }
             else {
               if (withTeam) toBot();
               if (kind === "abstained") offerNext();

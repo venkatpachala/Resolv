@@ -318,6 +318,21 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal((await json(await merchant("get", desk), 200)).conversation.status, "resolved");
     assert.equal((await stranger.request.get(`${base}${desk}`)).status(), 401);
     await storefront(browser, { tenant: me.tenant_id, merchant, question: sample.message, errors });
+    // Handoff contact, against the real routes.
+    const second = await open(browser, { width: 390, height: 844 });
+    const help = await second.newPage();
+    record(help, events, errors);
+    await help.goto(`${base}/w/${me.tenant_id}`);
+    await help.getByRole("button", { name: "Talk to a person" }).click();
+    await help.getByLabel("Your email").fill("not-an-email");
+    await help.getByRole("button", { name: "Send to the team" }).click();
+    await help.getByText("Enter an email like name@example.com.").waitFor();
+    await help.getByLabel("Your email").fill("shopper@example.invalid");
+    await help.screenshot({ path: resolve(evidence, "widget-handoff-form.png") });
+    const sent = await clickAndRespond(help, help.getByRole("button", { name: "Send to the team" }),
+      `/v1/customer/cases/${await help.evaluate((key) => localStorage.getItem(key), `resolv:${me.tenant_id}:case`)}/handoff`, "POST");
+    assert.equal(sent.status(), 200);
+    await help.getByText(/Your contact details are saved/).waitFor();
     assert.deepEqual(errors, []);
   } finally {
     writeFileSync(resolve(evidence, "network.json"), JSON.stringify({ events, errors }, null, 2));
