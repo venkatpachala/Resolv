@@ -256,3 +256,150 @@ def test_urlencoded_unicode_edit_limit_with_native_csrf():
     too_long=client.post('/app/knowledge/import',files={'_csrf':(None,client.cookies['d2c_csrf']),
         'kind':(None,'paste'),'text':(None,'返'*100001)})
     assert too_long.status_code==422
+
+
+def test_login_after_an_expired_form_post_returns_to_a_real_page():
+    from datetime import datetime, timedelta
+    from urllib.parse import parse_qs, urlsplit
+    from db.models import SecuritySessionRow
+    from identity.security_sessions import digest
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        doc = store_text(tenant, 'Returns', 'returns', TEXT)['document_id']
+    identity = draft(client, TEXT + ' more')
+    missing = client.get('/app/knowledge/policy/snap_missing')
+    assert missing.status_code == 404 and missing.headers['content-type'].startswith('text/html')
+    assert 'Back to Knowledge' in missing.text
+    with SessionLocal() as db:
+        row = db.get(SecuritySessionRow, digest(client.cookies['d2c_owner']))
+        live, row.expires_at = row.expires_at, datetime.utcnow() - timedelta(seconds=1)
+        db.commit()
+    page, review = '/app/knowledge/policy/' + doc, '/app/knowledge/review/' + identity
+    targets = []
+    for path, expected in [('/app/knowledge/import', '/app/knowledge/add'), (page + '/delete', page),
+                           (page + '/restore/' + doc, page), (review + '/confirm', review), (review + '/cancel', review)]:
+        response = post(client, path, expected_revision='1')
+        assert response.status_code == 303
+        targets.append((parse_qs(urlsplit(response.headers['location']).query)['next'][0], expected))
+    with SessionLocal() as db:
+        db.get(SecuritySessionRow, digest(client.cookies['d2c_owner'])).expires_at = live
+        db.commit()
+    for target, expected in targets:
+        response = client.get(target)
+        assert response.status_code == 303 and response.headers['location'] == expected, target
+
+
+def test_failed_import_keeps_typed_input_and_failed_replacement_stays_on_the_policy():
+    client, tenant = merchant()
+    response = post(client, '/app/knowledge/import', kind='paste', name='My shipping rules', category='shipping', text='x' * 100001)
+    assert response.status_code == 422
+    assert 'value="My shipping rules"' in response.text and 'value="shipping" selected' in response.text and 'x' * 200 in response.text
+    with use_tenant(tenant):
+        doc = store_text(tenant, 'Returns', 'returns', TEXT)['document_id']
+    failed = client.post('/app/knowledge/import', data={'_csrf': client.cookies['d2c_csrf'], 'kind': 'pdf',
+        'document_id': doc, 'expected_revision': '1'}, files={'file': ('broken.pdf', b'%PDF-broken', 'application/pdf')})
+    assert failed.status_code == 422
+    assert f'name="document_id" value="{doc}"' in failed.text and 'Add your policies' not in failed.text
+    blank = post(client, '/app/knowledge/policy/' + doc, expected_revision='1', body='   ')
+    assert blank.status_code == 422 and blank.headers['content-type'].startswith('text/html')
+
+
+def test_import_rate_limit_is_a_page_that_keeps_the_text(monkeypatch):
+    from gateway.routers import knowledge_ui
+    client, _ = merchant()
+    monkeypatch.setattr(knowledge_ui, 'allow', lambda *args: False)
+    response = post(client, '/app/knowledge/import', kind='paste', name='Returns', text=TEXT)
+    assert response.status_code == 429 and TEXT in response.text and 'Import limit reached' in response.text
+
+
+def test_list_shows_source_and_state_and_hides_cancelled_imports():
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        live = store_text(tenant, 'Live shipping', 'shipping', TEXT)
+        store_text(tenant, 'Waiting draft', 'refunds', TEXT + ' draft', draft=True)
+    cancelled = draft(client, TEXT + ' cancelled')
+    assert post(client, f'/app/knowledge/review/{cancelled}/cancel').status_code == 303
+    client.post('/app/knowledge/import', data={'_csrf': client.cookies['d2c_csrf'], 'kind': 'pdf'},
+                files={'file': ('broken.pdf', b'%PDF-broken', 'application/pdf')})
+    page = client.get('/app/knowledge').text
+    for expected in ['Live shipping', 'Text', 'Published', 'Waiting draft', 'Draft to review', 'broken.pdf', 'Failed']:
+        assert expected in page, expected
+    with use_tenant(tenant):
+        ghost = knowledge_review.review(tenant, cancelled)['document_id']
+    assert ghost not in page and live['document_id'] in page
+    other, _ = merchant()
+    assert 'Live shipping' not in other.get('/app/knowledge').text
+
+
+def test_deleted_policy_offers_undo_on_the_page():
+    from controlplane.knowledge_versions import deactivate
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        one = store_text(tenant, 'Returns', 'returns', TEXT)
+        deactivate(tenant, one['document_id'], 1)
+    page = client.get('/app/knowledge/policy/' + one['document_id']).text
+    assert 'This policy is deleted' in page
+    assert post(client, f"/app/knowledge/policy/{one['document_id']}/restore/{one['id']}", expected_revision='2').status_code == 303
+    assert 'This policy is deleted' not in client.get('/app/knowledge/policy/' + one['document_id']).text
+
+def _row(client, document_id):
+    """The list row for one policy."""
+    page = client.get('/app/knowledge').text
+    return next(row for row in page.split('<tr>') if '/app/knowledge/policy/' + document_id in row)
+
+
+def test_list_keeps_revision_and_dates_the_newest_version_not_a_restore():
+    from datetime import datetime
+    from sqlalchemy import text
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        one = store_text(tenant, 'Returns', 'returns', TEXT)
+        doc = one['document_id']
+        two = store_text(tenant, 'Returns', 'returns', 'Returns require receipts.', document_id=doc, expected_revision=1)
+    # Version rows are immutable through the ORM; plain SQL gives this disposable data distinct dates.
+    with SessionLocal() as db:
+        for version, day in ((one, '2020-01-02'), (two, '2021-03-04')):
+            db.execute(text('update knowledge_versions set created_at = :day where id = :id'),
+                       {'day': day + ' 10:00:00.000000', 'id': version['id']})
+        db.commit()
+    with use_tenant(tenant):
+        restore(tenant, doc, one['id'], 2)
+    assert 'Latest version added' in client.get('/app/knowledge').text
+    row = _row(client, doc)
+    assert '<td>3</td>' in row and '2021-03-04' in row and '2020-01-02' not in row and 'Published' in row
+
+
+def test_list_keeps_every_pending_draft_reachable():
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        doc = store_text(tenant, 'Returns', 'returns', TEXT)['document_id']
+        drafts = [store_text(tenant, 'Returns', 'returns', text, draft=True, document_id=doc, expected_revision=1)['id']
+                  for text in ('Returns require a receipt.', 'Returns require the original box.')]
+    row = _row(client, doc)
+    assert '2 drafts' in row
+    for identity in drafts:
+        assert f'href="/app/knowledge/review/{identity}"' in row
+
+
+def test_list_reads_metadata_only(monkeypatch):
+    from sqlalchemy import event
+    from db.session import engine
+    client, tenant = merchant()
+    with use_tenant(tenant):
+        for name in ('One', 'Two'):
+            doc = store_text(tenant, name, 'returns', TEXT + name)['document_id']
+            store_text(tenant, name, 'returns', TEXT + name + ' again', document_id=doc, expected_revision=1)
+
+    def forbidden(*args):
+        raise AssertionError('the list must not load policy bodies')
+    monkeypatch.setattr(knowledge_review, 'policy', forbidden)
+    statements = []
+
+    def record(connection, cursor, statement, *args):
+        statements.append(statement)
+    event.listen(engine, 'before_cursor_execute', record)
+    try:
+        assert client.get('/app/knowledge').status_code == 200
+    finally:
+        event.remove(engine, 'before_cursor_execute', record)
+    assert statements and not [s for s in statements if 'knowledge_contents' in s]
