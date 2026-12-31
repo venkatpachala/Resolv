@@ -26,7 +26,16 @@
 
   all(".drop").forEach(function (drop) {
     var input = drop.querySelector("input[type=file]"), name = drop.querySelector("[data-drop-name]");
-    var show = function () { if (input.files[0]) name.textContent = input.files[0].name; };
+    var error = drop.parentElement.querySelector("[data-drop-error]"), label = name.textContent;
+    /* The server cannot answer an oversized upload with a useful message, so stop it here. */
+    var show = function () {
+      var file = input.files[0], problem = "";
+      if (file && file.size > 8 * 1024 * 1024) problem = "That file is over 8 MB. Choose a smaller PDF.";
+      else if (file && !/\.pdf$/i.test(file.name)) problem = "Choose a PDF file.";
+      if (problem) input.value = "";
+      if (error) { error.textContent = problem; error.hidden = !problem; }
+      name.textContent = file && !problem ? file.name : label;
+    };
     input.addEventListener("change", show);
     ["dragover", "drop"].forEach(function (kind) { drop.addEventListener(kind, function (e) {
       e.preventDefault(); if (kind === "drop" && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; show(); } }); });

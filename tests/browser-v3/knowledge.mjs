@@ -78,6 +78,11 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     assert.equal(await stale.getByLabel('Your unsaved text (copy before leaving)').inputValue(),'Stale changes must not publish.');
     await stale.close();
     await page.getByRole('button',{name:'Version history',exact:true}).click();
+    // Declining the confirmation must change nothing.
+    page.once('dialog',d=>d.dismiss());
+    await page.getByRole('button',{name:'Restore version',exact:true}).click();
+    assert.notEqual((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).active_version_id,first);
+    page.once('dialog',d=>d.accept());
     await page.getByRole('button',{name:'Restore version',exact:true}).click();
     await page.waitForURL('**?history=1');
     assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).active_version_id,first);
@@ -179,6 +184,80 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
   } finally {
     mkdirSync(evidence,{recursive:true});
     writeFileSync(resolve(evidence,'knowledge-network.json'),JSON.stringify({events,pageErrors:errors},null,2));
+    await context.close(); await browser.close();
+  }
+});
+
+test('V3 knowledge failures: oversized file, failed replacement, expired session, double submit, mobile list', {timeout:120000},async()=>{
+  const browser = await chromium.launch();
+  const context = await browser.newContext();
+  await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+  const errors=[],imports=[];
+  try {
+    const account = await merchant(context);
+    const page = await context.newPage();
+    page.on('pageerror',e=>errors.push(e.name));
+    page.on('request',r=>{if(r.method()==='POST'&&new URL(r.url()).pathname.startsWith('/app/knowledge/'))imports.push(new URL(r.url()).pathname)});
+    await page.goto(base+'/app/knowledge');
+    await page.getByText('Nothing here yet. Add text, a PDF or a public policy page.').waitFor();
+
+    await page.goto(base+'/app/knowledge/add?tab=pdf');
+    await page.locator('input[type=file]').setInputFiles({name:'huge.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(8*1024*1024+1,'%')});
+    await page.getByText('That file is over 8 MB. Choose a smaller PDF.').waitFor();
+    await page.getByRole('button',{name:'Read policy',exact:true}).click();
+    assert.equal(imports.length,0);
+
+    await page.goto(base+'/app/knowledge/add');
+    await page.getByLabel('Policy name',{exact:true}).fill('A very long returns and exchanges policy name for narrow screens');
+    await page.getByLabel('Policy text',{exact:true}).fill(text);
+    await page.getByRole('button',{name:'Read policy',exact:true}).dblclick();
+    await page.waitForURL('**/app/knowledge/review/**');
+    await page.getByRole('button',{name:'Confirm and publish',exact:true}).dblclick();
+    await page.waitForURL('**/app/knowledge/policy/**');
+    const policyUrl=page.url(), doc=new URL(policyUrl).pathname.split('/').at(-1);
+    assert.equal(imports.filter(p=>p==='/app/knowledge/import').length,1);
+    assert.equal(imports.filter(p=>p.endsWith('/confirm')).length,1);
+
+    await page.locator('summary').filter({hasText:'Replace with PDF'}).click();
+    await page.locator('input[type=file]').setInputFiles({name:'broken.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-broken')});
+    await page.getByRole('button',{name:'Review PDF replacement',exact:true}).click();
+    await page.getByRole('alert').filter({hasText:'The published policy has not changed.'}).waitFor();
+    assert.equal(await page.locator('input[name=document_id]').inputValue(),doc);
+
+    // Session ends while the merchant is on the page; the form post leads to login and back.
+    await page.goto(policyUrl);
+    await context.clearCookies();
+    page.once('dialog',d=>d.accept());
+    await page.getByRole('button',{name:'Delete policy',exact:true}).click();
+    await page.waitForURL('**/login**');
+    await page.getByLabel('Email',{exact:true}).fill(account.email);
+    await page.getByLabel('Password',{exact:true}).fill(account.password);
+    await page.getByRole('button',{name:'Log in',exact:true}).click();
+    await page.waitForURL(policyUrl);
+    assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,false);
+
+    page.once('dialog',d=>d.accept());
+    await page.getByRole('button',{name:'Delete policy',exact:true}).click();
+    await page.waitForURL('**?history=1');
+    await page.goto(policyUrl);
+    await page.getByText('This policy is deleted.').waitFor();
+    await page.setViewportSize({width:390,height:844});
+    mkdirSync(evidence,{recursive:true});
+    await page.screenshot({path:resolve(evidence,'knowledge-deleted-mobile.png')});
+    await page.getByRole('button',{name:'Bring policy back',exact:true}).click();
+    await page.waitForURL('**?history=1');
+    assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,false);
+
+    await page.goto(base+'/app/knowledge');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.equal(await page.locator('.table').evaluate(t=>t.scrollWidth<=t.parentElement.clientWidth),true);
+    await page.screenshot({path:resolve(evidence,'knowledge-list-mobile.png')});
+    await page.setViewportSize({width:1280,height:800});
+    await page.screenshot({path:resolve(evidence,'knowledge-list.png')});
+    await page.goto(base+'/app/knowledge/policy/snap_missing');
+    await page.getByRole('link',{name:'Back to Knowledge',exact:true}).waitFor();
+    assert.deepEqual(errors,[]);
+  } finally {
     await context.close(); await browser.close();
   }
 });
