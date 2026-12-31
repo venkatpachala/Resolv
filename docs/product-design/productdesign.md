@@ -243,15 +243,16 @@ Stripe appears under Connections only when real refunds are switched on.
 
 ![Ops console](v1/10-ops-console.png)
 
-Internal only, behind the ops password, never linked from the owner console.
+Internal only, behind the ops username and password, never linked from the owner console. v3 screens and the full workflow list: [v3/resolv-team-workflows.docx](v3/resolv-team-workflows.docx) and [v3/png/screens/3-resolv-team/](v3/png/screens/3-resolv-team/).
 
 | Page | Purpose | Actions |
 |---|---|---|
-| Health | Is everything up? | Database, worker, model provider, queue depth, error rate (from `/ready` and `/metrics`) |
-| Brands | Support a brand safely | List with status, documents and volume. **Pause** is the kill switch and asks first. |
+| Health | Is everything up? | Database, worker, model provider, queue depth, error rate (from `/ready` and `/metrics`); failed alert emails and webhooks with **Retry**; stale values greyed, never shown as live |
+| Brands | Support a brand safely | List with status, policies and volume; filter by status and **At daily limit**. **Pause** is the kill switch, asks first and needs a reason the owner reads. Read-only brand view with an activity log. |
+| Requests | Work that needs a person | Order checks requests (**Approve** or **Decline** with a reason), data deletion (**Delete data**, confirmed by typing the email), support requests (**Mark done**) |
 | Trace | Debug one message | Search by request id, case or brand. Timeline of gateway, supervisor, retrieval, answer and save, with timings. |
 | Quality | Is it good? | Latest knowledge eval, retrieval and answer scores, the known-gap tests as a to-do list, trend over time |
-| Public status page | Tell users about incidents | Up, degraded or down, with incident notes |
+| Status | Tell users about incidents | **Post incident**, **Post update**, **Resolve**; what is posted appears on the public `/status` page at once |
 
 The figures on the Quality wireframe are the real retrieval baseline measured on 22 December 2026 (BM25 only, three brand policies, 36 questions).
 
@@ -561,11 +562,13 @@ Stripe is not listed until real refunds are switched on.
 
 | Page | Route | Controls |
 |---|---|---|
-| Ops log in | `/ops/login` | Password, **Log in** (primary). Separate from owner accounts. |
+| Ops log in | `/ops/login` | Ops username, ops password, **Log in** (primary). Separate from owner accounts. Locks for 15 minutes after five wrong tries; session lasts 8 hours; **Log out** in the footer menu. |
 | Health | `/ops` | Tiles for database, worker, model provider, queue depth, error rate; **Refresh** (secondary); auto-refresh every 30 seconds |
-| Brands | `/ops/brands` | Search; table with brand, status, documents, conversations (24 h); **Pause** (danger, confirmed) or **Resume** (secondary); **View** opens a read-only brand summary |
+| Brands | `/ops/brands` | Search; filters All, Live, Paused, Setting up, At daily limit; table with brand, status, policies, conversations (24 h); **Pause** (danger, confirmed, reason required) or **Resume** (secondary, only for brands Resolv paused); **View** opens a read-only drawer with the activity log |
+| Requests | `/ops/requests` | Tabs Go live, Deletion, Support, Done; **Approve** (disabled until the checklist is complete), **Decline** with a reason, **Delete data**, **Mark done** with Undo |
 | Trace | `/ops/trace` | Field *"Request id, case id or brand"*, **Search** (primary); timeline of steps with timings; **Copy trace** (secondary) |
-| Quality | `/ops/quality` | Latest eval cards; **Run evals** is not a button in v1 — evals run from the command line and the page shows the latest saved report and its date |
+| Quality | `/ops/quality` | Latest eval cards (real baseline numbers only), release gate Ready or Blocked, known gaps from the xfail tests; **Run evals** is not a button in v1 — evals run from the command line and the page shows the latest saved report and its date |
+| Status (ops) | `/ops/status` | **Post incident** (affected parts, Degraded or Down, title, note), **Post update**, **Resolve** |
 | Status (public) | `/status` | Component list with Operational, Degraded or Down; incident notes. No controls. |
 
 ---

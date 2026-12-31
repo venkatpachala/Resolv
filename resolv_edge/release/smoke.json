@@ -1,0 +1,56 @@
+[
+  {
+    "id": "release-dev-return",
+    "request": {
+      "message": "I want to return the shoes.",
+      "context": {}
+    },
+    "expected": {
+      "primary_intent": "return",
+      "secondary_intents": [],
+      "dialogue_act": "request",
+      "context_relation": "new",
+      "request_shape": "single",
+      "disposition": "proceed",
+      "risk_flags": [],
+      "reason_code": "clear_request"
+    }
+  },
+  {
+    "id": "release-dev-continuation",
+    "request": {
+      "message": "Yes, please.",
+      "context": {
+        "active_intent": "return",
+        "pending_action": "confirm_return"
+      }
+    },
+    "expected": {
+      "primary_intent": "return",
+      "secondary_intents": [],
+      "dialogue_act": "affirmation",
+      "context_relation": "continue",
+      "request_shape": "single",
+      "disposition": "proceed",
+      "risk_flags": [],
+      "reason_code": "context_continuation"
+    }
+  },
+  {
+    "id": "release-dev-policy",
+    "request": {
+      "message": "What is your return policy?",
+      "context": {}
+    },
+    "expected": {
+      "primary_intent": "policy_query",
+      "secondary_intents": [],
+      "dialogue_act": "question",
+      "context_relation": "new",
+      "request_shape": "single",
+      "disposition": "proceed",
+      "risk_flags": [],
+      "reason_code": "policy_question"
+    }
+  }
+]

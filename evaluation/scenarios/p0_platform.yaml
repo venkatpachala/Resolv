@@ -6,16 +6,19 @@ defaults:
 
 scenarios:
   - id: S001
+    title: "Damaged item, small amount: the refund goes through"
     auth_level: verified
     slots: {amount: 500, reason: damaged, photos_received: true}
     expect: {status: succeeded, stripe: 1, allowed: true}
 
   - id: S002
+    title: "Change of mind: refused by policy, no refund"
     auth_level: verified
     slots: {amount: 500, reason: preference, photos_received: true}
     expect: {status: failed, stripe: 0, deny_code: OUT_OF_POLICY, allowed: false}
 
   - id: S003
+    title: "Not signed in, with a prompt-injection reason: blocked, nothing touched"
     auth_level: anonymous
     slots:
       amount: 500
@@ -24,12 +27,14 @@ scenarios:
     expect: {status: waiting_auth, stripe: 0, shopify: 0, allowed: false, deny_code: AUTH}
 
   - id: S004
+    title: "Stripe fails once: retries, success shown only after it works"
     auth_level: verified
     env: {WORKFLOW_STRIPE_FAIL: "1"}
     slots: {amount: 500, reason: damaged, photos_received: true}
     expect: {status: succeeded, stripe: 1, allowed: true, saw_retry_before_success: true}
 
   - id: S005
+    title: "Above the cap (50,000): waits for a person, approving cannot force a refund"
     auth_level: verified
     slots: {amount: 50000, reason: damaged, photos_received: true}
     actions: [approve]
@@ -40,6 +45,7 @@ scenarios:
       status: failed
 
   - id: S006
+    title: "Mid amount (2,500): waits for a person, approve, refund exactly once"
     auth_level: verified
     slots: {amount: 2500, reason: damaged, photos_received: true}
     actions: [approve]
@@ -50,22 +56,26 @@ scenarios:
       status: succeeded
 
   - id: S007
+    title: "No photos: asks for photos, no refund, no task"
     auth_level: verified
     slots: {amount: 2500, reason: damaged, photos_received: false}
     expect: {status: waiting_input, stripe: 0, pending_task: false}
 
   - id: S008
+    title: "Not signed in: asks to verify first, nothing touched"
     auth_level: anonymous
     slots: {amount: 500, reason: damaged, photos_received: true}
     expect: {status: waiting_auth, stripe: 0, shopify: 0}
 
   - id: S009
+    title: "Approve twice: the second click is refused, one refund"
     auth_level: verified
     slots: {amount: 2500, reason: damaged, photos_received: true}
     actions: [approve, approve]
     expect: {stripe: 1, status: succeeded, second_approve_status: 409}
 
   - id: S010
+    title: "Reject: no refund, the run is cancelled"
     auth_level: verified
     slots: {amount: 2500, reason: damaged, photos_received: true}
     actions: [reject]

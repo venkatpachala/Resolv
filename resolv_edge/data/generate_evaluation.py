@@ -1,5 +1,5 @@
 """Generate train-excluded, hand-authored validation/test drafts.
-Run from D2C root: python -m resolv_edge.data.generate_evaluation
+Run from repository root: python -m resolv_edge.data.generate_evaluation
 """
 import collections
 import hashlib
@@ -27,7 +27,7 @@ def generate():
             rows.append({"id":f"{split}-{name}-{i:02}","source":"authored_synthetic_eval",
                          "dataset_version":"eval-v1","split":split,
                          "scenario_group":f"eval-{split}-{name}",
-                         "slice":name,"review_status":"human_reviewed",
+                         "slice":name,"review_status":"synthetic_draft",
                          "input":req,"target":pred})
     P=prediction
     # VALIDATION: 15 distinct groups of 10.

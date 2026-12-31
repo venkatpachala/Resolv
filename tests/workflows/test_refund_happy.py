@@ -19,6 +19,7 @@ def test_verified_small_refund_succeeds_and_calls_stripe_once(world, refund_ctx)
         assert case.status == "resolved"
         steps = db.execute(
             select(WorkflowStepRow).where(WorkflowStepRow.run_id == run.run_id)
+            .order_by(WorkflowStepRow.step_index, WorkflowStepRow.attempt)  # Postgres has no default row order
         ).scalars().all()
         names = [step.step_name for step in steps]
         assert len(names) == len(set(names))

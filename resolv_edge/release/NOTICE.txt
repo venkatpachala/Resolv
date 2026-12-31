@@ -1,0 +1,8 @@
+Resolv Edge V2 research distribution, 2026.
+Authoritative development: https://github.com/venkatpachala/Resolv (feat/resolv-edge).
+Research distribution: https://github.com/venkatpachala/resolv-edge-slm.
+Base model/tokenizer: Qwen Team, Qwen2.5-1.5B-Instruct, revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306, Apache-2.0.
+Data source: Bitext, Bitext Customer Support LLM Chatbot Training Dataset, revision 430d1a89bd93bd1fa23c16f29dd53e73f0087443, CDLA-Sharing-1.0.
+Source data was selected and mapped to supervisor labels; Resolv-authored synthetic additions and labels are included under CDLA-Sharing-1.0.
+Dataset: https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset.
+Data and model/code licenses are separate. Keep this notice and the applicable license with redistributed artifacts. Historical human-review tags do not establish independent adjudication. Initial private hosting does not override recipient license rights. No public Hugging Face upload is authorized as an action in the initial qualification task.

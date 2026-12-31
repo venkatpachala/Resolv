@@ -1,3 +1,5 @@
+**Live landing page:** https://resolv-landing-xi.vercel.app
+
 # Resolv — AI Customer Support
 
 Resolv is a multi-agent customer-support system for direct-to-consumer (D2C) workflows. It combines policy retrieval, task planning, tool execution, verification, and human escalation to support controlled customer-service actions.

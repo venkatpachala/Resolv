@@ -130,7 +130,6 @@ def evaluate_escalation(state: Dict[str, Any]) -> Tuple[bool, Optional[str], Lis
         matched.append("low_confidence")
 
     # 9) policy ambiguity: only when QA already ran with no citations on an action/policy question
-    from identity.service import is_policy_or_info_query
     citations = state.get("citations") or []
     prefetched_docs = state.get("prefetched_docs") or []
     tool_results = state.get("tool_results") or {}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "kind": "model",
+  "release": "v2",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "base_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "files": [
+    {
+      "path": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "NOTICE.txt",
+      "bytes": 1060,
+      "sha256": "71d07eae37098fc3c973734410bac033ab8baaaba6429b32f7669ede557539d8"
+    },
+    {
+      "path": "QWEN-LICENSE.txt",
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4078,
+      "sha256": "ce46866a635cc3e66608322b21d5d6952dad5c6dea2bcfc5be4c6ffaf837b4d4"
+    },
+    {
+      "path": "adapter_config.json",
+      "bytes": 860,
+      "sha256": "b7c4427b92d1514135b9f3530e3fc9134a1f9f460f980c8798a22c7d5fd0d4ae"
+    },
+    {
+      "path": "adapter_model.safetensors",
+      "bytes": 4372840,
+      "sha256": "a0a4e9f9ede0d08fb39c5b39e4718caf361cdc891a384a55bbd34a7a950794ad"
+    },
+    {
+      "path": "added_tokens.json",
+      "bytes": 605,
+      "sha256": "58b54bbe36fc752f79a24a271ef66a0a0830054b4dfad94bde757d851968060b"
+    },
+    {
+      "path": "base_model_config.json",
+      "bytes": 660,
+      "sha256": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670"
+    },
+    {
+      "path": "chat_template.jinja",
+      "bytes": 2507,
+      "sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+    },
+    {
+      "path": "gguf/resolv-edge-v2-q8_0.gguf",
+      "bytes": 1646579264,
+      "sha256": "cb9de4acbd62154ddd4390687905637ef827f79fdfc65c44de2f3d45049fa9a8"
+    },
+    {
+      "path": "inference_example.py",
+      "bytes": 535,
+      "sha256": "98f00b4a4cbb871952ffcc08597a6e1123dbdb55eec56621685f9dc701df5742"
+    },
+    {
+      "path": "merges.txt",
+      "bytes": 1671853,
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 252,
+      "sha256": "aaacdd08a7568aa18ae696e9bb88295d709ac2486911ca321960f9c49f37f4fe"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "bytes": 613,
+      "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+    },
+    {
+      "path": "tokenizer.json",
+      "bytes": 11421896,
+      "sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "bytes": 4686,
+      "sha256": "0a04a9d7d4a62b28482bdfe726c122756de85714fb64166ace92ae75b8f57614"
+    },
+    {
+      "path": "training_config.json",
+      "bytes": 1176,
+      "sha256": "19893649b2f04ae24b9a371b44dd0e3eabc3dac5ceedcd2094581f99201985c7"
+    },
+    {
+      "path": "training_metrics.json",
+      "bytes": 416,
+      "sha256": "7458182aa5ae4cde5bc60f84a9abe7436cf1918e973959bd84fbb73b6075b647"
+    },
+    {
+      "path": "vocab.json",
+      "bytes": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "historical_test_data_included": false
+}

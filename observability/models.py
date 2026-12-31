@@ -6,6 +6,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from langchain_core.callbacks import BaseCallbackHandler
 from prometheus_client import Counter, Histogram
+from observability.external import log_external_call
 
 TOKENS = Counter("d2c_model_tokens_total", "Reported provider tokens", ["model", "direction"])
 CALLS = Counter("d2c_model_calls_total", "Provider model calls", ["model", "status"])
@@ -37,8 +38,8 @@ def end_usage(token):
 
 
 class ModelMetrics(BaseCallbackHandler):
-    def __init__(self, model):
-        self.model, self.starts, self.lock = model, {}, Lock()
+    def __init__(self, model, provider="openai"):
+        self.model, self.provider, self.starts, self.lock = model, provider, {}, Lock()
 
     def on_llm_start(self, serialized, prompts, *, run_id, **kwargs):
         with self.lock:
@@ -50,12 +51,14 @@ class ModelMetrics(BaseCallbackHandler):
     def _finish(self, run_id, status):
         with self.lock:
             start = self.starts.pop(run_id, None)
+        elapsed = time.monotonic() - start if start is not None else 0.0
         if start is not None:
-            LATENCY.labels(self.model).observe(time.monotonic() - start)
+            LATENCY.labels(self.model).observe(elapsed)
         CALLS.labels(self.model, status).inc()
+        return elapsed * 1000
 
     def on_llm_end(self, response, *, run_id, **kwargs):
-        self._finish(run_id, "success")
+        elapsed_ms = self._finish(run_id, "success")
         usage = (response.llm_output or {}).get("token_usage", {})
         input_tokens = int(usage.get("prompt_tokens", 0))
         output_tokens = int(usage.get("completion_tokens", 0))
@@ -65,6 +68,8 @@ class ModelMetrics(BaseCallbackHandler):
                 totals.input_tokens += input_tokens
                 totals.output_tokens += output_tokens
                 totals.calls += 1
+        log_external_call(self.provider, self.model, "ok", elapsed_ms,
+                          input_tokens=input_tokens, output_tokens=output_tokens)
         TOKENS.labels(self.model, "input").inc(input_tokens)
         TOKENS.labels(self.model, "output").inc(output_tokens)
         if os.getenv("MODEL_INPUT_USD_PER_MILLION") and os.getenv("MODEL_OUTPUT_USD_PER_MILLION"):
@@ -73,4 +78,4 @@ class ModelMetrics(BaseCallbackHandler):
             COST.labels(self.model).inc(max(0.0, cost))
 
     def on_llm_error(self, error, *, run_id, **kwargs):
-        self._finish(run_id, "error")
+        log_external_call(self.provider, self.model, "error", self._finish(run_id, "error"), error=error)

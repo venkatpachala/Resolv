@@ -1,0 +1,29 @@
+name: Resolv Edge V2 qualification
+on:
+  push:
+    branches: [feat/resolv-edge]
+    paths: ["resolv_edge/**", "tests/resolv_edge/**", ".github/workflows/resolv-edge.yml"]
+  pull_request:
+    paths: ["resolv_edge/**", "tests/resolv_edge/**", ".github/workflows/resolv-edge.yml"]
+permissions:
+  contents: read
+jobs:
+  scoped-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install './resolv_edge[test]'
+      - run: python -m pytest tests/resolv_edge --confcutdir=tests/resolv_edge -q
+      - run: resolv-edge doctor
+      - name: Historical contracts remain frozen
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          expected = json.loads(Path('resolv_edge/release/contracts-frozen.json').read_text())
+          for name, digest in expected.items():
+              assert hashlib.sha256((Path('resolv_edge') / name).read_bytes()).hexdigest() == digest, name
+          PY

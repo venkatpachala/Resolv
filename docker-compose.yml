@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: d2c
       POSTGRES_PASSWORD: d2c
@@ -9,6 +9,25 @@ services:
       - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U d2c -d d2c"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Throwaway database for `scripts/test-postgres.ps1`. Wiped on every run; port 55432
+  # keeps it away from the dev database above.
+  postgres-test:
+    image: pgvector/pgvector:pg16
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: d2c
+      POSTGRES_PASSWORD: d2c
+      POSTGRES_DB: d2c_test
+    ports:
+      - "55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U d2c -d d2c_test"]
       interval: 2s
       timeout: 5s
       retries: 30

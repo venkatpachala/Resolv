@@ -109,6 +109,7 @@ def test_approved_manager_band_refund_does_not_wait_again():
             assert case_row.status == "resolved"
             steps = db.execute(
                 select(WorkflowStepRow).where(WorkflowStepRow.run_id == view.run_id)
+                .order_by(WorkflowStepRow.step_index, WorkflowStepRow.attempt)  # Postgres has no default row order
             ).scalars().all()
         approval = [step for step in steps if step.step_name == "require_approval"]
         assert approval[-1].status == "success"

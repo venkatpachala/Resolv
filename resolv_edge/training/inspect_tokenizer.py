@@ -19,4 +19,3 @@ print("Decoded:", tokenizer.decode(ids))
 print("Vocabulary size:", len(tokenizer))
 print("EOS token:", tokenizer.eos_token)
 print("EOS ID:", tokenizer.eos_token_id)
-

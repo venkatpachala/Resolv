@@ -1,0 +1,201 @@
+{
+  "pricing": {
+    "currency": "USD",
+    "model_identifiers": [
+      "gpt-4o-mini",
+      "gpt-4o-mini-2024-07-18"
+    ],
+    "per_tokens": "1000000",
+    "uncached_input_rate": "0.15",
+    "cached_input_rate": "0.075",
+    "output_rate": "0.60",
+    "retrieved_on": "2026-12-26",
+    "effective_date": "2024-10-01 published cache-aware rate table; applicability to individual historical account invoices not established",
+    "estimate_label": "Retrospective estimate of recorded standard text-token requests using dated published rates; not invoice spend",
+    "sources": [
+      {
+        "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+        "published_on": "2024-07-18",
+        "supports": "USD 0.15 input and 0.60 output per million tokens"
+      },
+      {
+        "url": "https://openai.com/index/api-prompt-caching/",
+        "published_on": "2024-10-01",
+        "supports": "Exact snapshot gpt-4o-mini-2024-07-18: USD 0.15 uncached input, 0.075 cached input, 0.60 output per million tokens"
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+        "retrieved_on": "2026-12-26",
+        "supports": "Current model documentation corroborates 0.15 / 0.075 / 0.60 text-token rates; current page is not historical account billing evidence"
+      }
+    ],
+    "assumptions": [
+      "Standard synchronous text-token rates; no batch discount",
+      "No assumption that unlogged retries/failures were free",
+      "No account discounts, credits, tax, currency conversion, image/audio/tool charges or TCO estimates included"
+    ]
+  },
+  "records": 465,
+  "runs": [
+    {
+      "run": "openai-improved-smoke5",
+      "cohort": "smoke",
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "actual_models": [
+        "gpt-4o-mini-2024-07-18"
+      ],
+      "requests": 5,
+      "input_tokens": 3330,
+      "cached_input_tokens": 0,
+      "uncached_input_tokens": 3330,
+      "output_tokens": 335,
+      "uncached_input_charge_usd": "0.00049950",
+      "cached_input_charge_usd": "0.000",
+      "output_charge_usd": "0.0002010",
+      "estimated_cost_usd": "0.00070050",
+      "missing_cache_fields": 0,
+      "unknown_cache_write_field": 5,
+      "cost_per_logged_request_usd": "0.00014010",
+      "correct_routes": 4,
+      "correct_operational_decisions": null,
+      "cost_per_correct_route_usd": "0.000175125",
+      "cost_per_correct_operational_decision_usd": null,
+      "projected_1m_same_mix_requests_usd": "140.10000000"
+    },
+    {
+      "run": "openai-improved-validation",
+      "cohort": "full_validation",
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "actual_models": [
+        "gpt-4o-mini-2024-07-18"
+      ],
+      "requests": 150,
+      "input_tokens": 100915,
+      "cached_input_tokens": 0,
+      "uncached_input_tokens": 100915,
+      "output_tokens": 10242,
+      "uncached_input_charge_usd": "0.01513725",
+      "cached_input_charge_usd": "0.000",
+      "output_charge_usd": "0.0061452",
+      "estimated_cost_usd": "0.02128245",
+      "missing_cache_fields": 0,
+      "unknown_cache_write_field": 150,
+      "cost_per_logged_request_usd": "0.000141883",
+      "correct_routes": 82,
+      "correct_operational_decisions": 77,
+      "cost_per_correct_route_usd": "0.0002595420731707317073170731707",
+      "cost_per_correct_operational_decision_usd": "0.0002763954545454545454545454545",
+      "projected_1m_same_mix_requests_usd": "141.88300000"
+    },
+    {
+      "run": "openai-smoke5",
+      "cohort": "smoke",
+      "requested_model": "gpt-4o-mini",
+      "actual_models": [
+        "gpt-4o-mini-2024-07-18"
+      ],
+      "requests": 5,
+      "input_tokens": 1780,
+      "cached_input_tokens": 0,
+      "uncached_input_tokens": 1780,
+      "output_tokens": 335,
+      "uncached_input_charge_usd": "0.00026700",
+      "cached_input_charge_usd": "0.000",
+      "output_charge_usd": "0.0002010",
+      "estimated_cost_usd": "0.00046800",
+      "missing_cache_fields": 0,
+      "unknown_cache_write_field": 5,
+      "cost_per_logged_request_usd": "0.00009360",
+      "correct_routes": 0,
+      "correct_operational_decisions": null,
+      "cost_per_correct_route_usd": null,
+      "cost_per_correct_operational_decision_usd": null,
+      "projected_1m_same_mix_requests_usd": "93.60000000"
+    },
+    {
+      "run": "openai-structured-smoke5",
+      "cohort": "smoke",
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "actual_models": [
+        "gpt-4o-mini-2024-07-18"
+      ],
+      "requests": 5,
+      "input_tokens": 5400,
+      "cached_input_tokens": 3072,
+      "uncached_input_tokens": 2328,
+      "output_tokens": 222,
+      "uncached_input_charge_usd": "0.00034920",
+      "cached_input_charge_usd": "0.0002304",
+      "output_charge_usd": "0.0001332",
+      "estimated_cost_usd": "0.00071280",
+      "missing_cache_fields": 0,
+      "unknown_cache_write_field": 5,
+      "cost_per_logged_request_usd": "0.00014256",
+      "correct_routes": 5,
+      "correct_operational_decisions": null,
+      "cost_per_correct_route_usd": "0.00014256",
+      "cost_per_correct_operational_decision_usd": null,
+      "projected_1m_same_mix_requests_usd": "142.56000000"
+    },
+    {
+      "run": "openai-structured-validation",
+      "cohort": "full_validation",
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "actual_models": [
+        "gpt-4o-mini-2024-07-18"
+      ],
+      "requests": 150,
+      "input_tokens": 163015,
+      "cached_input_tokens": 142336,
+      "uncached_input_tokens": 20679,
+      "output_tokens": 6782,
+      "uncached_input_charge_usd": "0.00310185",
+      "cached_input_charge_usd": "0.0106752",
+      "output_charge_usd": "0.0040692",
+      "estimated_cost_usd": "0.01784625",
+      "missing_cache_fields": 0,
+      "unknown_cache_write_field": 150,
+      "cost_per_logged_request_usd": "0.000118975",
+      "correct_routes": 104,
+      "correct_operational_decisions": 95,
+      "cost_per_correct_route_usd": "0.0001715985576923076923076923077",
+      "cost_per_correct_operational_decision_usd": "0.0001878552631578947368421052632",
+      "projected_1m_same_mix_requests_usd": "118.97500000"
+    },
+    {
+      "run": "openai-validation-v1",
+      "cohort": "full_validation",
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "actual_models": [
+        "gpt-4o-mini-2024-07-18"
+      ],
+      "requests": 150,
+      "input_tokens": 54415,
+      "cached_input_tokens": 0,
+      "uncached_input_tokens": 54415,
+      "output_tokens": 10232,
+      "uncached_input_charge_usd": "0.00816225",
+      "cached_input_charge_usd": "0.000",
+      "output_charge_usd": "0.0061392",
+      "estimated_cost_usd": "0.01430145",
+      "missing_cache_fields": 0,
+      "unknown_cache_write_field": 150,
+      "cost_per_logged_request_usd": "0.000095343",
+      "correct_routes": 64,
+      "correct_operational_decisions": 53,
+      "cost_per_correct_route_usd": "0.00022346015625",
+      "cost_per_correct_operational_decision_usd": "0.0002698386792452830188679245283",
+      "projected_1m_same_mix_requests_usd": "95.34300000"
+    }
+  ],
+  "all_logged_requests_estimated_usd": "0.05531145",
+  "full_validation_estimated_usd": "0.05343015",
+  "smoke_estimated_usd": "0.00188130",
+  "limitations": [
+    "Dated published standard text-token rate estimate, not historical invoice total",
+    "No saved request/billing timestamp or service-tier proof; model snapshot date is not request date",
+    "Unlogged retries/failures/discounts/tax/credits/currency and other billable products are unknown",
+    "Cache read usage is explicit; nullable cache_write_tokens fields do not establish a separate write charge",
+    "Projections hold token/cache mix constant; no measured local energy/hardware/utilization/engineering/fallback TCO"
+  ]
+}

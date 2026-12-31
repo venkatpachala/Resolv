@@ -232,7 +232,7 @@ def generate():
             "dataset_version": VERSION,
             "source": "targeted_synthetic",
             "split": "train",
-            "review_status": "human_reviewed",
+            "review_status": "synthetic_draft",
             "slice": category,
             "scenario_group": f"v2-a-{family}",
             "input": request_json,
@@ -559,7 +559,7 @@ def main():
     print("\nSaved:", OUTPUT)
 
     print(
-        "Review status: human_reviewed "
+        "Review status: synthetic_draft "
         "(human review required)"
     )
 

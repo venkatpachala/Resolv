@@ -1,4 +1,5 @@
 """Staging tooling must reject a wrong target before opening any connection."""
+import sys
 import pytest
 
 
@@ -17,6 +18,7 @@ def test_qualification_runner_requires_explicit_write_scope(monkeypatch):
     assert error.value.code==2
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="needs Unix file ownership")
 def test_secret_file_refuses_group_or_public_read_access(tmp_path):
     from evaluation.supabase_stage import private_read
     path=tmp_path/'synthetic-secret'

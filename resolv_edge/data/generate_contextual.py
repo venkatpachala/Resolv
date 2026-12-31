@@ -1,6 +1,6 @@
 """Generate 600 synthetic, train-only Resolv Edge examples.
 
-Run from D2C root: python -m resolv_edge.data.generate_contextual
+Run from repository root: python -m resolv_edge.data.generate_contextual
 Requires the Phase 1 contracts and validation module.
 """
 from __future__ import annotations
@@ -64,7 +64,7 @@ def generate():
         records.append({"id":f"ctx-{digest}", "dataset_version":VERSION,
                         "source":"synthetic_template", "split":"train",
                         "slice":slice_name, "scenario_group":family,
-                        "review_status":"human_reviewed",
+                        "review_status":"synthetic_draft",
                         "input":req, "target":gold})
 
     # 100: 40 returns + 40 damage + 20 social turns.
