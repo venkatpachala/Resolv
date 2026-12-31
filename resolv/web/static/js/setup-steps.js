@@ -45,7 +45,10 @@
       }).then(function (data) {
         var bubble = waiting.firstChild;
         bubble.textContent = data.response.replace(/\n\nSources: [^\n]*$/, "");
-        var sources = (data.citations || []).filter(function (c) { return c && c !== "N/A"; });
+        // Show policy names, not internal chunk ids or an empty page number.
+        var sources = (data.citations || []).map(function (c) {
+          return String(c || "").replace(/, Clause [^,\s]*_snap_[^,\s]*/, "").replace(/, Page\s*(?=,|$)/, "");
+        }).filter(function (c, i, all) { return c && c !== "N/A" && all.indexOf(c) === i; });
         bubble.appendChild(element("small", "field-msg", sources.length ? "From: " + sources.join(", ") : "No policy was used for this answer."));
         input.value = "";
         if (accept) accept.disabled = false;

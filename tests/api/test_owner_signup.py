@@ -26,7 +26,7 @@ def test_signup_sets_owner_cookie_and_shows_keys_once():
     email = f"a-{uuid.uuid4().hex[:8]}@brand.test"
     created = _signup(email)
     assert created.status_code == 303
-    assert created.headers["location"].endswith("/app/install")
+    assert created.headers["location"].endswith("/app")
     cookie = created.cookies.get("d2c_owner")
     assert cookie
     install = client.get("/app/install", cookies={"d2c_owner": cookie})
@@ -88,3 +88,27 @@ def test_brand_b_inbox_does_not_contain_brand_a_case():
         cookies={"d2c_owner": created_a.cookies.get("d2c_owner")},
     )
     assert marker in own.text
+
+
+def test_new_merchant_enters_setup_and_resumes_the_unfinished_step():
+    email = f"e-{uuid.uuid4().hex[:8]}@example.test"
+    fresh = TestClient(app, follow_redirects=False)
+    assert complete_registration(fresh, email, "correct-horse", form=True).headers["location"] == "/app"
+    assert fresh.get("/app").headers["location"] == "/app/brand?setup=1"
+    saved = fresh.post("/app/brand", data={
+        "brand_name": "Synthetic brand", "website_url": "brand.example.test", "support_email": "care@example.test",
+        "timezone": "Asia/Kolkata", "tone": "Friendly", "flow": "setup", "intent": "save_exit",
+        "expected_revision": str(fresh.get("/v1/desk/settings").json()["revision"]), "_csrf": fresh.cookies["d2c_csrf"]})
+    assert saved.headers["location"] == "/app/home"
+    assert fresh.post("/logout", data={"_csrf": fresh.cookies["d2c_csrf"]}).status_code == 303
+    assert fresh.get("/app").headers["location"].startswith("/login")
+    assert fresh.post("/login", data={"email": email, "password": "correct-horse", "next": "/app"}).headers["location"] == "/app"
+    assert fresh.get("/app").headers["location"] == "/app/setup/policies"
+
+
+def test_json_verification_contract_is_unchanged():
+    api = TestClient(app, follow_redirects=False)
+    verified = complete_registration(api, f"f-{uuid.uuid4().hex[:8]}@example.test", "correct-horse")
+    assert verified.status_code == 200 and "location" not in verified.headers
+    assert set(verified.json()) == {"ok", "tenant_id"}
+    assert verified.cookies.get("d2c_owner")

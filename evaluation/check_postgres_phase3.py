@@ -177,7 +177,7 @@ def main():
                 queued = db.scalar(select(m.OutboxRow).where(m.OutboxRow.dedup_key == 'signup-verification:' + digest(pending) + ':1'))
                 code = open_seal(queued.payload_json['sealed_text'])
             activated = client.post('/v1/auth/verify-email', data={'code': code, '_csrf': flow_csrf(pending)}, headers=origin)
-            assert activated.status_code == 303 and activated.headers['location'] == '/app/install'
+            assert activated.status_code == 303 and activated.headers['location'] == '/app'
             assert client.get('/app/account').status_code == 200
             session = client.get('/v1/auth/session').json()
             token = client.cookies['d2c_owner']

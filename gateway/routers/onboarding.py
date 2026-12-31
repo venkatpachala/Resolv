@@ -59,6 +59,11 @@ def _tenant(request):
     return owner["tenant_id"]
 
 
+def stored_profile(db, tenant):
+    from controlplane.profile import profile
+    return profile(db, tenant)
+
+
 def _read(tenant):
     from controlplane.profile import settings, setup
     with use_tenant(tenant), SessionLocal() as db:
@@ -202,14 +207,19 @@ def resume_step(request: Request, step: str):
     tenant = _tenant(request)
     _, state = _read(tenant)
     order = ["brand", "policies", "test", "install"]
-    if order.index(step) > order.index(state.current_step) and not state.completed:
+    live_install = step == "install" and state.policy_active  # A live chat must stay reachable to turn off.
+    if order.index(step) > order.index(state.current_step) and not state.completed and not live_install:
         return RedirectResponse(next_path(state), status_code=303)
     if step != "policies":
         profile, _ = _read(tenant)
         base = str(request.base_url)
+        with use_tenant(tenant), SessionLocal() as db:
+            progress = stored_profile(db, tenant)[0].get("setup_progress") or {}
+        outdated = bool(progress.get("test_accepted")) and not state.test_accepted
         account = tenant_record(tenant)
         return owner_ui.render(request, f"setup_{step}.html", step=order.index(step), setup=state,
                                brand=profile.get("brand_name", ""), tenant=tenant,
+                               test_outdated=outdated,
                                script_url=f"{base}widget.js?tenant={tenant}",
                                paused=bool(account and account.killed_at),
                                local=request.url.hostname in {"127.0.0.1", "localhost", "testserver"})

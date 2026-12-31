@@ -106,7 +106,7 @@ async def verify(request: Request):
         if form:
             return _page(request, token, status=status, error=message)
         return JSONResponse({"detail": message}, status, headers=NO_STORE)
-    response = (RedirectResponse("/app/install", status_code=303) if form else
+    response = (RedirectResponse("/app", status_code=303) if form else
                 JSONResponse(VerifiedResponse(tenant_id=tenant).model_dump()))
     response.delete_cookie(COOKIE, path="/", secure=cookie_secure() or request.url.scheme == "https",
                            httponly=True, samesite="lax")
