@@ -285,8 +285,9 @@ def test_30_registry_tombstones_immutability_and_purge_fk():
                 with pytest.raises(DBAPIError),conn.begin_nested():conn.exec_driver_sql(statement)
             tx.rollback()
         with engine.begin() as conn:
-            with pytest.raises(DBAPIError),conn.begin_nested():
+            with pytest.raises(DBAPIError) as blocked,conn.begin_nested():
                 conn.exec_driver_sql("DELETE FROM public.tenants WHERE id='m3-tenant-a'")
+            assert blocked.value.orig.pgcode=='23503'
     finally:engine.dispose()
 
 
@@ -378,6 +379,11 @@ def test_51_snapshot_soft_revocation_and_operator_termination_barrier():
             operator_sql('ALTER ROLE resolv_m3f_a4 NOLOGIN')
             assert operator_sql('SELECT pg_terminate_backend('+str(pid)+')')=='t'
             with pytest.raises(DBAPIError):conn.exec_driver_sql('SELECT 1')
+        assert all(r[2]=='revoked' for r in active_rows(engine))
+        with engine.begin() as conn:
+            with pytest.raises(DBAPIError) as blocked,conn.begin_nested():
+                conn.exec_driver_sql("DELETE FROM public.tenants WHERE id='m3-tenant-a'")
+            assert blocked.value.orig.pgcode=='23503'
     finally:client.dispose();engine.dispose()
 
 
