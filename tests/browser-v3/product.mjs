@@ -335,7 +335,14 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: resolve(evidence, "inbox-mobile.png") });
     await page.setViewportSize({ width: 1280, height: 800 });
+    // Resolving asks first: cancelling changes nothing.
     await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    const confirmResolve = page.getByRole("dialog", { name: "Resolve this conversation?" });
+    await confirmResolve.getByRole("button", { name: "Cancel" }).click();
+    await confirmResolve.waitFor({ state: "hidden" });
+    assert.equal((await json(await merchant("get", desk), 200)).conversation.status, "human_owned");
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await confirmResolve.getByRole("button", { name: "Mark resolved" }).click();
     await page.getByRole("button", { name: "Reopen" }).waitFor();
     assert.equal(await page.getByLabel("Reply to the shopper").isDisabled(), true);
     await page.getByRole("button", { name: "Resolved", exact: true }).click();
@@ -428,6 +435,30 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal(keys[0], keys[1]);
     await page.unroute(pattern(one, "/reply"));
     await until(async () => (await shows("A second thought").count()) === 1);
+
+    // Resolve asks first: Escape changes nothing, confirm sends once.
+    const actionsSent = [];
+    const countActions = (request) => { if (request.url().endsWith(`${one}/action`)) actionsSent.push(request.postDataJSON().action); };
+    page.on("request", countActions);
+    const dialog = page.getByRole("dialog", { name: "Resolve this conversation?" });
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.deepEqual(actionsSent, []);
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await dialog.getByRole("button", { name: "Mark resolved" }).dblclick();
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Resolve", exact: true }).waitFor();
+    assert.deepEqual(actionsSent, ["resolve", "reopen"]);
+    assert.equal(await box.isDisabled(), false);
+    // Resolved in another tab while the question is open: the question goes away.
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await json(await merchant("post", `/v1/desk/cases/${one}/action`, { action: "resolve" }), 200);
+    await dialog.waitFor({ state: "hidden", timeout: 15000 });
+    assert.deepEqual(actionsSent, ["resolve", "reopen"]);
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Resolve", exact: true }).waitFor();
+    page.off("request", countActions);
 
     // Resolved elsewhere while this page is behind: the reply is refused and kept.
     await box.fill("Too late");

@@ -107,11 +107,22 @@
       return Promise.all([redraw(id), list(false)]).then(function () { if (problemText) warn(problemText); });
     });
   }
+  var ask = document.querySelector("[data-confirm-resolve]"), asked = null;  // the conversation being resolved
+  ask.querySelector("[data-no]").addEventListener("click", function () { ask.close(); });
+  ask.querySelector("[data-yes]").addEventListener("click", function () {
+    if (!ask.open) return;
+    ask.close();
+    act(asked, "resolve");
+  });
   function button(label, action, id) {
     var node = element("button", "btn btn-sm btn-outline", label);
     node.type = "button";
     node.disabled = !!acting[id];
-    node.addEventListener("click", function () { act(id, action); });
+    node.addEventListener("click", function () {
+      if (action !== "resolve") return act(id, action);
+      asked = id;
+      ask.showModal();
+    });
     return node;
   }
   function drawEvidence(items) {
@@ -150,6 +161,7 @@
       var waiting = data.deliveries.filter(function (d) { return d.status === "queued"; }).length;
       meta.appendChild(element("span", "", failed ? "Email failed" : waiting ? "Email queued, not yet delivered" : "Email delivered"));
     }
+    if (ask.open && c.status === "resolved") ask.close();  // someone else got there first
     drawEvidence(data.evidence);
     actions.replaceChildren();
     if (c.status === "resolved") actions.appendChild(button("Reopen", "reopen", c.id));
@@ -178,6 +190,7 @@
   function open(id, quiet) {
     var mine = ++opening;
     if (current !== id) {
+      if (ask.open) ask.close();
       current = id;
       note.textContent = sending[id] ? "Sending…" : "";
       window.history.replaceState(null, "", "?case=" + encodeURIComponent(id));

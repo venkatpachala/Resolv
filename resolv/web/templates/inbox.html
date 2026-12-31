@@ -29,6 +29,12 @@
     </div>
   </div>
 </div>
+<dialog class="dialog" data-confirm-resolve aria-labelledby="resolve-title">
+  <h3 id="resolve-title">Resolve this conversation?</h3>
+  <p>It moves to Resolved. You can reopen it later.</p>
+  <div class="actions"><button class="btn btn-outline btn-sm" type="button" data-no autofocus>Cancel</button>
+    <button class="btn btn-primary btn-sm" type="button" data-yes>Mark resolved</button></div>
+</dialog>
 <script src="/_resolv/static/js/client.js?v={{ assets }}" defer></script>
 <script src="/_resolv/static/js/inbox.js?v={{ assets }}" defer></script>
 {% endblock %}
