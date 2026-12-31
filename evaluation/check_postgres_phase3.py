@@ -12,7 +12,7 @@ def main():
     if(url.host,url.port,url.database,url.username)!=('127.0.0.1',55432,'d2c_test','testadmin'):raise RuntimeError('Dedicated local d2c_test only')
     os.environ.update(DATABASE_URL=url.render_as_string(hide_password=False),TOOLS_MODE='mock',LIVE_REFUNDS_ENABLED='0',PUBLIC_APP_URL='https://example.test',OPS_SESSION_SECRET=secrets.token_hex(32),KNOWLEDGE_EMBEDDINGS='none',APP_ENV='test',AUTH_EMAIL_MODE='capture',RESOLV_GOOGLE_OAUTH_ENABLED='0')
     from db.session import SessionLocal,Base
-    from db.migrate import apply_migrations,verify_schema,VERSIONS
+    from db.migrate import apply_migrations,verify_schema,DEFAULT_VERSIONS as VERSIONS
     from db import models as m
     from controlplane.tenant_context import use_tenant
     from identity.security_sessions import digest,issue,lookup,revoke

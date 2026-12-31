@@ -69,3 +69,16 @@ def test_minimal_dependency_closure_is_pinned_or_fails_review():
     package['dependencies'].append({'name':'unreviewed-client'})
     with pytest.raises(ValueError,match='closure changed'):
         locked_requirements(lock)
+
+
+def test_missing_reviewed_git_objects_fails_before_export(tmp_path, monkeypatch):
+    import evaluation.prepare_m3b_attestor as exporter
+
+    def missing(*args, **kwargs):
+        raise subprocess.CalledProcessError(128, args[0], stderr=b'missing Git object')
+
+    monkeypatch.setattr(exporter.subprocess, 'check_output', missing)
+    target = tmp_path / 'operator'
+    with pytest.raises(RuntimeError, match='fetch full history'):
+        prepare(target, ROOT)
+    assert not target.exists()

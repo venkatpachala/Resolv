@@ -7,6 +7,16 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import DBAPIError
 
 
+def grant_fixture_tables(conn):
+    """Legacy fixture grants must preserve migration 007's read-only sidecars."""
+    from db.session import Base
+    import db.models
+    from db.knowledge_processing_models import TABLE_NAMES
+    for name in sorted(set(Base.metadata.tables) - set(TABLE_NAMES)):
+        conn.exec_driver_sql(f'GRANT SELECT, INSERT, UPDATE, DELETE ON public."{name}" TO d2c_test_app')
+    conn.exec_driver_sql('GRANT SELECT ON public.schema_migrations TO d2c_test_app')
+
+
 def main():
     admin_url = os.environ["POSTGRES_TEST_ADMIN_URL"]
     if make_url(admin_url).database != "d2c_test":
@@ -25,7 +35,7 @@ def main():
     with engine.begin() as conn:
         conn.execute(text("REVOKE CREATE ON SCHEMA public FROM PUBLIC"))
         conn.execute(text("GRANT USAGE ON SCHEMA public TO d2c_test_app"))
-        conn.execute(text("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO d2c_test_app"))
+        grant_fixture_tables(conn)
         conn.execute(text("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO d2c_test_app"))
         from db.migrations_v5 import install_identity_privileges
         install_identity_privileges(conn, "d2c_test_app")

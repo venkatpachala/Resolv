@@ -15,7 +15,14 @@ No chmod/ACL/group membership change to the home, checkout or existing venv is a
 
 ## Minimal operator capsule
 
-`evaluation/prepare_m3b_attestor.py` exports exactly three immutable Git blobs from **1ca44af**, not an arbitrary current working tree: `db/__init__.py`, `db/knowledge_worker_security.py`, `db/knowledge_worker_attestation.py`. It exports reviewed-lock wheel hashes for only SQLAlchemy 2.0.51, psycopg2-binary 2.9.12, greenlet 3.5.3 and typing-extensions 4.16.0, plus a manifest, checksums and an isolated runner. No migration, application model/session, worker/test client, credential or `.env` file is copied.
+PR 40 correction: the export pin now includes the `lo_creat` denial manifest.
+The collector implementation and owner-supplied cluster pin are unchanged.
+Prior 1ca44af evidence below records the original launcher qualification; it
+does not qualify the corrective export or live PostgreSQL execution. Create a
+new capsule path for the corrective revision; preserve existing capsules. CI
+requires full Git history to export the immutable blobs and lockfile.
+
+`evaluation/prepare_m3b_attestor.py` exports exactly three immutable Git blobs from corrective revision **4b4074a**, not an arbitrary current working tree: `db/__init__.py`, `db/knowledge_worker_security.py`, `db/knowledge_worker_attestation.py`. It exports reviewed-lock wheel hashes for only SQLAlchemy 2.0.51, psycopg2-binary 2.9.12, greenlet 3.5.3 and typing-extensions 4.16.0, plus a manifest, checksums and an isolated runner. No migration, application model/session, worker/test client, credential or `.env` file is copied.
 
 The owner installs this public-code snapshot into a new **root-owned, non-worker-writable** directory under `/opt`, with a dedicated venv made using the accessible system interpreter and `--copies`. Install only locked binary wheels; download them unprivileged, then install offline into this venv as root. This avoids executing a user-writable source tree or a user-home interpreter as postgres. Python `-I` ignores PYTHONPATH, user-site and the caller's working directory; the runner adds only its own verified root-owned `src` directory. It refuses non-isolated invocation or source/dependency mismatches.
 
@@ -29,7 +36,7 @@ Run from the owner's existing interactive WSL Bash terminal. The four small depe
 set -euo pipefail
 set +x
 cd /home/venkat/projects/D2C-be02-m3b
-OP_REVIEWED=1ca44afbb1769661addc1c4f7de0557d80581d89
+OP_REVIEWED=4b4074af512483c3727328fee96232b6400bcb1d
 OP_STAGE=$(mktemp -d /tmp/resolv-m3b-attestor.XXXXXXXX)
 /usr/bin/python3 evaluation/prepare_m3b_attestor.py --output "$OP_STAGE/bundle"
 env -i PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/python3 -m venv "$OP_STAGE/downloader"

@@ -9,7 +9,7 @@ x-app: &app
   restart: unless-stopped
 services:
   db:
-    image: postgres:16
+    image: pgvector/pgvector:0.8.1-pg16
     environment:
       POSTGRES_USER: d2c_migrator
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}

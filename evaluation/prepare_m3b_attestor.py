@@ -11,7 +11,7 @@ from pathlib import Path
 import subprocess
 import tomllib
 
-REVIEWED_REVISION = '1ca44afbb1769661addc1c4f7de0557d80581d89'
+REVIEWED_REVISION = '4b4074af512483c3727328fee96232b6400bcb1d'
 SOURCES = ('db/__init__.py', 'db/knowledge_worker_security.py', 'db/knowledge_worker_attestation.py')
 PACKAGES = frozenset(('sqlalchemy', 'psycopg2-binary', 'greenlet', 'typing-extensions'))
 
@@ -63,7 +63,12 @@ def locked_requirements(lock):
 
 def prepare(output: Path, repository: Path):
     def blob(name):
-        return subprocess.check_output(['git', '-C', str(repository), 'show', REVIEWED_REVISION + ':' + name])
+        try:
+            return subprocess.check_output(['git', '-C', str(repository), 'show', REVIEWED_REVISION + ':' + name],
+                                           stderr=subprocess.PIPE)
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError('Reviewed capsule Git blobs unavailable; fetch full history '
+                               '(actions/checkout fetch-depth: 0). No worktree fallback is permitted') from exc
     lock_bytes = blob('uv.lock')
     requirements, versions = locked_requirements(tomllib.loads(lock_bytes.decode('utf-8')))
     files = {'src/' + name: blob(name) for name in SOURCES}

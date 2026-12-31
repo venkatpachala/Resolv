@@ -1,6 +1,8 @@
 #!/bin/sh
 set -eu
 psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set=app_password="$D2C_APP_DB_PASSWORD" <<'SQL'
+-- Operator-only fresh-volume prerequisite; application migrations never install extensions.
+CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public;
 CREATE ROLE d2c_app LOGIN PASSWORD :'app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
 GRANT CONNECT ON DATABASE d2c TO d2c_app;
 GRANT USAGE ON SCHEMA public TO d2c_app;
