@@ -335,7 +335,14 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await page.screenshot({ path: resolve(evidence, "inbox-mobile.png") });
     await page.setViewportSize({ width: 1280, height: 800 });
+    // Resolving asks first: cancelling changes nothing.
     await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    const ask = page.getByRole("dialog", { name: "Resolve this conversation?" });
+    await ask.getByRole("button", { name: "Cancel" }).click();
+    await ask.waitFor({ state: "hidden" });
+    assert.equal((await json(await merchant("get", desk), 200)).conversation.status, "human_owned");
+    await page.getByRole("button", { name: "Resolve", exact: true }).click();
+    await ask.getByRole("button", { name: "Mark resolved" }).click();
     await page.getByRole("button", { name: "Reopen" }).waitFor();
     assert.equal(await page.getByLabel("Reply to the shopper").isDisabled(), true);
     await page.getByRole("button", { name: "Resolved", exact: true }).click();

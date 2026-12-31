@@ -75,20 +75,30 @@
     });
   }
 
+  function act(id, action) {
+    Array.prototype.forEach.call(actions.children, function (b) { b.disabled = true; });
+    api("POST", "/v1/desk/cases/" + encodeURIComponent(id) + "/action", { action: action }).then(function () {
+      warn("");
+      return Promise.all([open(id, true), list(false)]);
+    }).catch(function (error) {
+      warn(error.message);
+      drawn = "";
+      return open(id, true);
+    });
+  }
+  var ask = document.querySelector("[data-confirm-resolve]"), asked = null;  // the conversation being resolved
+  ask.querySelector("[data-no]").addEventListener("click", function () { ask.close(); });
+  ask.querySelector("[data-yes]").addEventListener("click", function () {
+    ask.close();
+    act(asked, "resolve");
+  });
   function button(label, action, primary) {
     var node = element("button", "btn btn-sm " + (primary ? "btn-primary" : "btn-outline"), label);
     node.type = "button";
     node.addEventListener("click", function () {
-      var id = current;
-      Array.prototype.forEach.call(actions.children, function (b) { b.disabled = true; });
-      api("POST", "/v1/desk/cases/" + encodeURIComponent(id) + "/action", { action: action }).then(function () {
-        warn("");
-        return Promise.all([open(id, true), list(false)]);
-      }).catch(function (error) {
-        warn(error.message);
-        drawn = "";
-        return open(id, true);
-      });
+      if (action !== "resolve") return act(current, action);
+      asked = current;
+      ask.showModal();
     });
     return node;
   }
