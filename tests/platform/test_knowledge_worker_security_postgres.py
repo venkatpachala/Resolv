@@ -35,6 +35,9 @@ def explicit_qualification_stage(request):
     if required not in ('common',selected):
         pytest.skip('Gate belongs to a different explicit qualification stage')
     load_attestation()
+    # Each stage runs independently; no earlier binding/verifier test may be
+    # relied on to register canonical parents, columns or candidate indexes.
+    import db.models  # noqa: F401
 
 
 def owner(database=spec.DATABASES[0]):
