@@ -1,10 +1,12 @@
 # BE-02.03 M3-C — connection and session-management design review
 
 Status: **DESIGN ONLY; no M3-C implementation authorized or performed**.
-Prepared 2027-01-01 against M3-B candidate
-`3140a5f73f292be0f3b2402e6f0846386d835468`. M3-B owner acceptance and final-state
-review are separate pending decisions. This proposal does not amend the accepted
-M1/M2 contracts or implement M4–M9.
+Presented for detailed owner review on 2027-01-01 against accepted M3-B
+implementation `3140a5f73f292be0f3b2402e6f0846386d835468`.
+[M3-B owner acceptance](003-m3b-owner-acceptance.md) and final-state verification
+are complete. M3-C design approval and implementation authorization remain
+separate, pending decisions. This proposal does not amend accepted M1/M2
+contracts or implement M4–M9.
 
 ## 1. Scope and relationship to the approved roadmap
 
@@ -232,3 +234,67 @@ prerequisite before production worker enablement.
 - Authorize isolated native resources without altering preserved terminal fixtures.
 - Explicitly authorize one implementation checkpoint at a time. No code, database
   query, provisioning, worker execution or deployment follows from this design alone.
+
+
+## 11. Detailed review packet — proposed implementation inventory
+
+These paths are proposals for a later explicitly authorized checkpoint. No file
+listed below is created by this documentation-only presentation.
+
+| Proposed path | Responsibility | First checkpoint |
+|---|---|---|
+| `controlplane/knowledge_processing/worker_security.py` | Immutable trusted target/principal and safe error types; secret reference protocol, with no database or network effects at import. | C1 |
+| `db/knowledge_worker_session.py` | Dedicated engine bootstrap, authenticated admission, read-only facade, cleanup owner and physical discard. Pool/reset/cancel code follows only after C2 acceptance. | C2, then C3 |
+| `tests/platform/test_knowledge_worker_session_contracts.py` | Strict authority boundaries, immutable configuration, errors/redaction and clean-process import tests. | C1 |
+| `tests/platform/test_knowledge_worker_sessions.py` | Offline DBAPI/engine doubles for lifecycle, bounds, cleanup and cancel races. Such doubles do not qualify PostgreSQL. | C2/C3 |
+| `tests/platform/test_knowledge_worker_sessions_postgres.py` | Separately gated independent-login, isolation, projection, reuse and cancellation qualification on reviewed resources. | C2/C3 |
+| M3-C implementation/qualification notes under this directory | Versioned commands, synthetic resource inventory, outcomes, limitations and review decisions. | Every checkpoint |
+
+Reuse canonical models/shared Base and the existing argument-free scope helper.
+No migrations, registry issuance service, permission expansion or source lifecycle
+changes are part of this inventory. Discovery of a missing permission is a review
+stop, not permission to broaden the grant matrix.
+
+### Security invariants and explicit negative tests
+
+| ID | Invariant / required positive and negative evidence |
+|---|---|
+| C-S1 | One immutable login/home DB/tenant/credential epoch per engine. Reject caller tenant overrides, rekeying, ambient web principal and shared/pooler identities. |
+| C-S2 | Scope is freshly derived from independently authenticated session identity. Wrong login/OID/generation, zero/multiple scope rows, expiry/revocation and forged GUC must deny. |
+| C-S3 | Every admitted read is READ COMMITTED READ ONLY with transaction-local tenant context. Reject autocommit, retained snapshots and unexpected open transaction; no authority cache. |
+| C-S4 | Only the existing metadata projection is returned, detached and row/byte bounded. Forbidden columns, caller SQL/identifiers, cursor escape and partial-result success claims fail. |
+| C-S5 | One cleanup owner; only a provably clean same-identity session can return to its pool. Reset failure, disconnect, unread result, timeout/cancel or uncertain driver state causes physical discard. |
+| C-S6 | Cancellation belongs to the exact checked-out connection/operation. Late cancel cannot reach the next checkout or another tenant; no late result survives deadline/close. |
+| C-S7 | Credentials, connection URLs and cancellation material never enter DTOs, persisted manifests, repr/logs or returned errors. Error and cleanup paths receive the same redaction tests. |
+| C-S8 | No job mutation, worker loop, source payload access or privileged operator callback exists. RLS and final privilege inventories remain independent of facade checks. |
+
+The initial NullPool path must pass C-S1–C-S4/C-S7–C-S8 using independently
+authenticated native connections before pooling is considered. C3 adds complete
+C-S5/C-S6 coverage, state poisoning and connection ownership races; an offline
+mock pass alone cannot satisfy a native acceptance gate.
+
+### Checkpoint acceptance details
+
+- **C0 review only:** owner decides the trusted configuration authority, secret
+  resolution boundary, local transport, helper response checks, reset candidate,
+  isolated native fixture plan and priority of outstanding CHECK/index/legacy
+  policy security follow-ups. No implementation follows from presentation.
+- **C1 pure contracts:** strict configuration and redaction/import tests pass;
+  no database/network/provider effects, no migration or connection pool. Owner
+  reviews a scoped commit before C2 authorization.
+- **C2 reference adapter:** after separately authorized provisioning/execution,
+  independent direct-login admission/projection tests and all applicable prior
+  regressions pass; all read paths close/rollback and no preserved M3-B fixture
+  changes occur. No QueuePool, hidden retry or provider execution is enabled.
+- **C3 pooling/cancellation:** after separate approval, poison/reset/discard,
+  concurrency, exhaustion, timeout, late-cancel and shutdown tests pass. Any state
+  that cannot be verified clean is discarded. The exact driver/reset behavior
+  receives native evidence; provisional bounds remain nonproduction settings.
+- **C4 security acceptance:** owner reviews implementation inventory, negative
+  native matrix, regression results, resource preservation and residual risk.
+  This does not authorize M4 or production workers.
+
+No C1–C4 implementation or additional native access is requested by this packet.
+The immediate decision is detailed C0 design review. Branch synchronization and
+combined upstream regression qualification remain separate publication/integration
+work, as described in the [publication preflight](003-m3b-publication-preflight.md).
