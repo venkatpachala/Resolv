@@ -160,40 +160,152 @@ def legacy_runtime_permissions(conn):
     return tuple(rows)
 
 
-def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
-    if os.getenv('BE02_M3B_APPLY')!='1':pytest.skip('initial upgrade execution not authorized')
+def qualify_populated_upgrade(engine, monkeypatch, *, resume=False):
     from tests.platform.test_knowledge_processing_migration import seed_legacy
     from tests.platform.test_knowledge_processing_postgres import legacy_snapshot
-    from tests.knowledge_processing_schema_fixtures import context
-    engine=owner(spec.DATABASES[1])
-    try:
+    if not resume:
         with engine.connect() as conn:assert not inspect(conn).get_table_names(),'NEW upgrade DB only'
         migrate.apply_migrations(engine,through_revision='006_knowledge_infrastructure')
-        with engine.begin() as conn:
-            for tenant in ('m3-tenant-a','m3-tenant-b'):
-                seed_legacy(conn,tenant)
-                conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
-                conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
-        migrate.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
-        with engine.connect() as conn:
-            before={t:legacy_snapshot(conn,t) for t in ('m3-tenant-a','m3-tenant-b')}
-            permissions_before=legacy_runtime_permissions(conn)
-        normal=migrate.migration_steps
-        def fail(conn):
-            normal()[-1][1](conn)
-            raise RuntimeError('008 upgrade rollback')
-        with monkeypatch.context() as patch:
-            patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
-            with pytest.raises(RuntimeError):migrate.apply_migrations(engine,through_revision=spec.REVISION)
-        with engine.connect() as conn:
-            assert {t:legacy_snapshot(conn,t) for t in before}==before
-            assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
-        migrate.apply_migrations(engine,through_revision=spec.REVISION)
-        migrate.verify_schema(engine,through_revision=spec.REVISION)
-        with engine.connect() as conn:
-            assert_migration_authority_removed(conn)
-            assert {t:legacy_snapshot(conn,t) for t in before}==before
-            assert legacy_runtime_permissions(conn)==permissions_before
+    with engine.begin() as conn:
+        if resume:
+            from tests.knowledge_worker_upgrade import admit_empty006, save_evidence
+            evidence=admit_empty006(conn)
+            save_evidence('resume-empty-006-admission', evidence=evidence)
+        for tenant in ('m3-tenant-a','m3-tenant-b'):
+            seed_legacy(conn,tenant)
+            conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+            conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+    migrate.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+    with engine.connect() as conn:
+        before={t:legacy_snapshot(conn,t) for t in ('m3-tenant-a','m3-tenant-b')}
+        permissions_before=legacy_runtime_permissions(conn)
+        if resume:
+            save_evidence('resume-populated-007-baseline', snapshot=before, permissions=permissions_before)
+    normal=migrate.migration_steps
+    def fail(conn):
+        normal()[-1][1](conn)
+        raise RuntimeError('008 upgrade rollback')
+    with monkeypatch.context() as patch:
+        patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
+        with pytest.raises(RuntimeError):migrate.apply_migrations(engine,through_revision=spec.REVISION)
+    with engine.connect() as conn:
+        assert {t:legacy_snapshot(conn,t) for t in before}==before
+        assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
+    migrate.apply_migrations(engine,through_revision=spec.REVISION)
+    migrate.verify_schema(engine,through_revision=spec.REVISION)
+    with engine.connect() as conn:
+        assert_migration_authority_removed(conn)
+        assert {t:legacy_snapshot(conn,t) for t in before}==before
+        assert legacy_runtime_permissions(conn)==permissions_before
+
+
+def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
+    if os.getenv('BE02_M3B_APPLY')!='1':pytest.skip('initial upgrade execution not authorized')
+    engine=owner(spec.DATABASES[1])
+    try:
+        qualify_populated_upgrade(engine,monkeypatch)
+    finally:engine.dispose()
+
+
+def test_03_resume_empty_006_populated_upgrade(monkeypatch):
+    from tests.knowledge_worker_upgrade import require_upgrade_authorization, serialized_upgrade, save_evidence
+    require_upgrade_authorization('upgrade-resume')
+    # Refuse unsafe/missing evidence destination before opening a live engine.
+    save_evidence('resume-start', baseline='127df48a28b40e63a133df7093576662fbe80f50')
+    engine=owner(spec.DATABASES[1])
+    try:
+        with serialized_upgrade(engine,'upgrade-resume') as locked:
+            qualify_populated_upgrade(locked,monkeypatch,resume=True)
+        save_evidence('resume-pass', result='populated 007 to 008 qualified from empty committed 006')
+    finally:engine.dispose()
+
+
+@pytest.mark.parametrize('case', ['unflushed','flushed','wrong-tenant','missing-parent','invalid-active','concurrent-writer'])
+def test_04_rollback_only_upgrade_fixture_integrity(case):
+    """Prepared native checks; writes always rolled back, COMMIT prohibited."""
+    from uuid import uuid4
+    from db import models
+    from tests.knowledge_processing_schema_fixtures import source, context
+    from tests.platform.test_knowledge_processing_migration import seed_legacy
+    from tests.knowledge_worker_upgrade import (require_upgrade_authorization, serialized_upgrade,
+                                               admit_empty006, save_evidence, forbid_commit)
+    require_upgrade_authorization('upgrade-fixture')
+    save_evidence('fixture-start', case=case)
+    engine=owner(spec.DATABASES[1])
+    try:
+        with serialized_upgrade(engine,'upgrade-fixture') as locked, forbid_commit(locked.conn) as attempts:
+            conn=locked.conn
+            tx=conn.begin()
+            pre=None
+            try:
+                pre=admit_empty006(conn)
+                save_evidence('fixture-pre', case=case, evidence=pre)
+                def exercise():
+                    if case in ('unflushed','flushed'):
+                        for tenant in ('m3-tenant-a','m3-tenant-b'):
+                            seed_legacy(conn,tenant)
+                            if case=='flushed':
+                                conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                                conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+                        # Execute the same pending queue as commit without ever
+                        # attempting COMMIT, even if the negative assertion fails.
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                    elif case=='invalid-active':
+                        sid,did=source(conn,'m3-tenant-a')
+                        other,_=source(conn,'m3-tenant-a')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+                        conn.execute(models.KnowledgeDocumentRow.__table__.update().where(
+                            models.KnowledgeDocumentRow.id==did).values(active_version_id=other))
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                    else:
+                        _,document=source(conn,'m3-tenant-b')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+                        context(conn,'m3-tenant-a')
+                        sid=uuid4().hex
+                        conn.execute(models.KnowledgeSnapshotRow.__table__.insert().values(
+                            id=sid,tenant_id='m3-tenant-a',filename='Negative fixture',status='ingested'))
+                        conn.execute(models.KnowledgeVersionRow.__table__.insert().values(id=sid,
+                            tenant_id='m3-tenant-a',document_id=document if case=='wrong-tenant' else uuid4().hex,
+                            source_type='text',content_digest='a'*64))
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                if case=='concurrent-writer':
+                    with engine.connect() as peer:
+                        peer_tx=peer.begin()
+                        try:
+                            with pytest.raises(DBAPIError) as blocked:
+                                peer.exec_driver_sql('LOCK TABLE public.knowledge_documents IN ROW EXCLUSIVE MODE NOWAIT')
+                            assert blocked.value.orig.pgcode=='55P03'
+                        finally:
+                            peer_tx.rollback()
+                elif case=='flushed':
+                    exercise()
+                    for tenant in ('m3-tenant-a','m3-tenant-b'):
+                        context(conn,tenant)
+                        for table in ('knowledge_documents','knowledge_versions','knowledge_snapshots',
+                                      'knowledge_contents','knowledge_processing_jobs','knowledge_index_runs',
+                                      'knowledge_chunks','knowledge_embeddings'):
+                            assert conn.exec_driver_sql('SELECT count(*) FROM public.'+table).scalar_one()==1
+                else:
+                    with pytest.raises(DBAPIError) as failure:
+                        exercise()
+                    assert failure.value.orig.pgcode==('23503' if case=='missing-parent' else 'P0001')
+                    if case!='missing-parent':
+                        assert ('invalid active document version' if case=='invalid-active' else
+                                'invalid version parent') in str(failure.value.orig)
+            finally:
+                tx.rollback()
+                if pre is not None:
+                    post_tx=conn.begin()
+                    try:
+                        post=admit_empty006(conn)
+                        assert post==pre, 'Rollback-only fixture changed logical catalog/row state'
+                        save_evidence('fixture-rollback', case=case, before=pre, after=post,
+                                      logical_state_equal=True, commit_attempts=attempts)
+                    finally:
+                        post_tx.rollback()
+                assert attempts==[], 'Fixture regression attempted COMMIT'
     finally:engine.dispose()
 
 

@@ -93,6 +93,8 @@ def attach_qualification_identity(engine, *, login, database, nonce):
 
 
 STAGE_TESTS = {
+    'upgrade-resume': {'test_03_resume_empty_006_populated_upgrade'},
+    'upgrade-fixture': {'test_04_rollback_only_upgrade_fixture_integrity'},
     'migration': {'test_01_fresh_rollback_replay_serialized_migration',
                   'test_02_populated_007_upgrade_preservation_and_rollback'},
     'bindings': {'test_10_controlled_initial_bindings_and_owned_metadata'},
