@@ -17,6 +17,7 @@ from sqlalchemy.exc import DBAPIError
 from db import migrate
 from db import knowledge_worker_security as spec
 from db.knowledge_worker_verification import verify_worker_security, verify_worker_columns
+from tests.knowledge_worker_hba_assertions import assert_explicit_hba_rejection
 from tests.knowledge_worker_pg_preflight import (MIGRATION_OPTIONS, COORDINATION_OPTIONS,
     operator_sql, load_attestation, qualification_nonce, attach_qualification_identity, STAGE_TESTS, stage_for, termination_statement)
 
@@ -660,8 +661,8 @@ def test_24_hba_rejects_other_databases_independent_of_client_admission(target):
     try:
         with pytest.raises(DBAPIError) as denied:
             with engine.connect():pass
-        assert denied.value.orig.pgcode=='28000'
-        assert 'pg_hba.conf rejects connection' in str(denied.value.orig)
+        assert_explicit_hba_rejection(denied.value.orig, host='127.0.0.1', login=login,
+                                     database=target, port=55433)
     finally:engine.dispose()
 
 
