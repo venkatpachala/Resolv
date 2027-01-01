@@ -256,20 +256,53 @@ def verify_private_roles(conn):
         raise RuntimeError('008 private schema ownership changed')
 
 
+# (column, pg_catalog type name, atttypmod, attnotnull) in physical order.
+REGISTRY_NATIVE_COLUMNS = (
+    ('login_oid', 'oid', -1, True),
+    ('login_name', 'name', -1, True),
+    ('tenant_id', 'varchar', 68, True),
+    ('binding_generation', 'int8', -1, True),
+    ('predecessor_login_oid', 'oid', -1, False),
+    ('issue_reason', 'text', -1, True),
+    ('change_ref', 'varchar', 132, True),
+    ('created_at', 'timestamptz', -1, True),
+    ('created_by', 'name', -1, True),
+    ('valid_until', 'timestamptz', -1, True),
+    ('state', 'text', -1, True),
+    ('revoked_at', 'timestamptz', -1, False),
+    ('revoked_by', 'name', -1, False),
+    ('revoke_reason', 'text', -1, False),
+)
+
+
+def verify_registry_columns(conn):
+    """Check exact native identity; reflection maps NAME to generic VARCHAR.
+
+    Resolve the relation through its namespace OID, independent of search_path
+    and private-schema USAGE. Include dropped attributes to reject substitutions
+    and physical gaps rather than hiding them in a name-keyed dictionary.
+    """
+    rows = conn.execute(text(
+        "SELECT a.attnum,a.attname,tn.nspname,t.typname,t.typtype,"
+        "a.atttypmod,a.attnotnull,a.attisdropped "
+        "FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+        "JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid "
+        "LEFT JOIN pg_catalog.pg_type t ON t.oid=a.atttypid "
+        "LEFT JOIN pg_catalog.pg_namespace tn ON tn.oid=t.typnamespace "
+        "WHERE n.nspname='knowledge_security' AND c.relname='worker_bindings' "
+        "AND c.relkind='r' AND a.attnum>0 ORDER BY a.attnum"
+    )).all()
+    expected = [(i, name, 'pg_catalog', native, 'b', typmod, notnull, False)
+                for i, (name, native, typmod, notnull)
+                in enumerate(REGISTRY_NATIVE_COLUMNS, 1)]
+    if [tuple(row) for row in rows] != expected:
+        raise RuntimeError('008 registry columns/types/nullability mismatch')
+
+
 def verify_registry(conn):
     inspector = inspect(conn)
-    expected = {
-        'login_oid': ('OID',False), 'login_name': ('NAME',False), 'tenant_id': ('VARCHAR(64)',False),
-        'binding_generation': ('BIGINT',False), 'predecessor_login_oid': ('OID',True),
-        'issue_reason': ('TEXT',False), 'change_ref': ('VARCHAR(128)',False),
-        'created_at': ('TIMESTAMP WITH TIME ZONE',False), 'created_by': ('NAME',False),
-        'valid_until': ('TIMESTAMP WITH TIME ZONE',False), 'state': ('TEXT',False),
-        'revoked_at': ('TIMESTAMP WITH TIME ZONE',True), 'revoked_by': ('NAME',True), 'revoke_reason': ('TEXT',True),
-    }
-    columns = {r['name']: (r['type'].compile(dialect=conn.dialect),r['nullable'])
-               for r in inspector.get_columns('worker_bindings', schema='knowledge_security')}
-    if columns != expected:
-        raise RuntimeError('008 registry columns/types/nullability mismatch')
+    verify_registry_columns(conn)
     if inspector.get_pk_constraint('worker_bindings', schema='knowledge_security')['constrained_columns'] != ['login_oid']:
         raise RuntimeError('008 registry primary key mismatch')
     unique = {tuple(r['column_names']) for r in inspector.get_unique_constraints('worker_bindings', schema='knowledge_security')}

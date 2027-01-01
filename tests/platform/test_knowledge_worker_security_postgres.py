@@ -134,9 +134,10 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
 
 
 def assert_migration_authority_removed(conn):
-    # Exercise every native policy family within
+    # Exercise the real catalog query and every native policy family within
     # the existing authorized fresh/upgrade gates, including injected rollback.
-    from db.knowledge_worker_verification import verify_policies
+    from db.knowledge_worker_verification import verify_registry_columns, verify_policies
+    verify_registry_columns(conn)
     for table in spec.WORKER_COLUMNS:
         verify_policies(conn, table)
     # OID catalog lookup needs no private-schema name-resolution privilege.
@@ -444,6 +445,42 @@ def test_60_real_catalog_tamper_rejected_in_rolled_back_transaction(statement):
             with pytest.raises(RuntimeError):verify_worker_security(conn)
             tx.rollback()
     finally:engine.dispose()
+
+
+@pytest.mark.parametrize('statements', [
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN revoked_by TYPE varchar",),
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN revoked_by TYPE text",),
+    ("CREATE DOMAIN knowledge_security.native_name_domain AS pg_catalog.name",
+     "ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN revoked_by TYPE knowledge_security.native_name_domain"),
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN change_ref TYPE varchar(129)",),
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN created_by DROP NOT NULL",),
+    ("ALTER TABLE knowledge_security.worker_bindings ADD COLUMN unexpected text",),
+    ("ALTER TABLE knowledge_security.worker_bindings DROP COLUMN revoke_reason CASCADE",),
+    ("ALTER TABLE knowledge_security.worker_bindings DROP COLUMN revoked_by CASCADE",
+     "ALTER TABLE knowledge_security.worker_bindings ADD COLUMN revoked_by name"),
+], ids=['varchar-for-name', 'text-for-name', 'domain-for-name', 'typmod',
+        'nullability', 'extra-column', 'missing-column', 'dropped-readded'])
+def test_61_native_registry_attribute_tamper_rollback(statements):
+    """Prepared real catalog gate; always rollback, including DDL errors."""
+    from db.knowledge_worker_verification import verify_registry_columns
+    engine = owner()
+    try:
+        with engine.connect() as conn:
+            tx = conn.begin()
+            try:
+                verify_registry_columns(conn)
+                conn.exec_driver_sql('SET LOCAL ROLE ' + spec.OWNER)
+                for statement in statements:
+                    conn.exec_driver_sql(statement)
+                conn.exec_driver_sql('RESET ROLE')
+                with pytest.raises(RuntimeError, match='columns/types/nullability'):
+                    verify_registry_columns(conn)
+            finally:
+                tx.rollback()
+        with engine.connect() as conn:
+            verify_registry_columns(conn)
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.parametrize('target',['postgres','template0','template1',spec.DATABASES[1]])

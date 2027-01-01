@@ -80,5 +80,3 @@ def test_native_policies(table, fault):
     else:
         with pytest.raises(RuntimeError):
             verifier.verify_policies(conn, table)
-
-
