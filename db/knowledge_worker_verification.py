@@ -444,6 +444,8 @@ def verify_functions(conn):
 def verify_worker_security(conn):
     """Database-local verification only. This never certifies cluster/HBA readiness."""
     require_postgresql(conn)
+    # Standalone callers must register canonical FK parents and candidate keys.
+    import db.models  # noqa: F401
     verify_legacy_006(conn)
     verify_legacy_007(conn)
     for table in WORKER_COLUMNS:
