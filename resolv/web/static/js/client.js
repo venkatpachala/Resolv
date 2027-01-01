@@ -39,7 +39,10 @@ window.resolvApi = (function () {
           throw problem(401, "Your session ended. Log in again.");
         }
         var wait = Number(response.headers.get("Retry-After")) || 0;
-        throw problem(response.status, explain(response.status, data, wait), wait);
+        var message = explain(response.status, data, wait);
+        // For a refusal or a fault on our side, name the server's reference so support can find it.
+        var reference = (response.status === 403 || response.status >= 500) && data.error && data.error.request_id;
+        throw problem(response.status, reference ? message + " Reference: " + reference : message, wait);
       });
     }, function () {
       throw problem(0, "We couldn't reach the server. Check your connection and try again.");

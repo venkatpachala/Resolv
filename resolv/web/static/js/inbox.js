@@ -20,6 +20,7 @@
   var sending = {}, acting = {};  // per conversation
   var listing = 0, fetching = 0, opening = 0, loading = 0, drawn = "";
   var flows = {}, reading = {};  // workflow reads, by conversation
+  var changed = find("changed"), known = {};  // the team's side of each conversation as last seen
 
   function element(tag, className, text) {
     var node = document.createElement(tag);
@@ -101,10 +102,13 @@
     if (acting[id]) return;
     acting[id] = true;
     if (rendered === id) lockActions(true);
+    if (current === id) changed.hidden = true;
     api("POST", "/v1/desk/cases/" + encodeURIComponent(id) + "/action", { action: action }).then(function () {
+      delete known[id];  // our own change
       warn("");
       return "";
     }, function (error) {
+      if (error.status !== 409) delete known[id];  // it may have gone through
       return current === id ? error.message : "A change to another conversation didn't go through. " + error.message;
     }).then(function (problemText) {
       delete acting[id];
@@ -190,8 +194,22 @@
       if (rendered === id) drawWorkflow(got);
     });
   }
+  // Who has the conversation, and how often the team has written. The bot's own turns don't count.
+  function teamSide(data) {
+    var status = data.conversation.status;
+    var replies = data.messages.filter(function (m) { return m.author === "operator"; }).length;
+    return (status === "resolved" || status === "human_owned" ? status : "bot") + " " + replies;
+  }
+  // Says so when that changed without us, in another tab or by a teammate. The draft is left alone.
+  function noticeChange(data) {
+    var id = data.conversation.id, now = teamSide(data);
+    if (acting[id] || sending[id]) return;  // ours, still on its way
+    if (known[id] && known[id] !== now) changed.hidden = false;
+    known[id] = now;
+  }
   function drawCase(data) {
     var c = data.conversation;
+    noticeChange(data);
     var state = JSON.stringify([c.status, data.messages.length, data.deliveries, data.handoff, data.evidence]);
     drawWorkflow(flows[c.id]);
     if (state === drawn) return;  // a quiet refresh leaves focus and scrolling alone
@@ -255,6 +273,8 @@
       messages.replaceChildren();
       evidence.open = false;
       delete flows[id];
+      delete known[id];
+      changed.hidden = true;
       box.value = drafts[id] || "";
     }
     loading++;
@@ -295,13 +315,16 @@
     sending[id] = true;
     send.disabled = true;
     note.textContent = "Sending…";
+    changed.hidden = true;
     api("POST", "/v1/desk/cases/" + encodeURIComponent(id) + "/reply", { body: text }, { "Idempotency-Key": attempt.key }).then(function (data) {
       delete attempts[id];
+      delete known[id];
       if ((drafts[id] || "").trim() === text) delete drafts[id];  // anything typed since stays
       if (current !== id) return;
       box.value = drafts[id] || "";
       note.textContent = data.email_status === "queued" ? "Sent in the chat. An email copy is queued." : "Sent in the chat.";
     }).catch(function (error) {
+      if (error.status !== 409) delete known[id];
       if (current === id) note.textContent = error.message + " Your reply is still here.";
     }).then(function () {
       delete sending[id];
