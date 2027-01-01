@@ -140,3 +140,9 @@
 .inbox [data-case] { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .inbox [data-messages] { max-height: 52vh; }
 .banner[hidden], .inbox [hidden] { display: none !important; }
+
+/* Daily message allowance on the home page. */
+.quota { width: 100%; height: 8px; border: 0; border-radius: var(--r-pill); overflow: hidden; background: var(--ink-100); accent-color: var(--ink); }
+.quota::-webkit-progress-bar { background: var(--ink-100); }
+.quota::-webkit-progress-value { background: var(--ink); }
+.quota::-moz-progress-bar { background: var(--ink); }

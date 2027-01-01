@@ -273,6 +273,12 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.waitForURL("**/app/home");
     await page.getByText("Setup complete", { exact: true }).waitFor();
     await page.getByText("Widget installation was skipped during setup.", { exact: true }).waitFor();
+    await page.getByText("Daily requests used", { exact: true }).waitFor();
+    await page.screenshot({ path: resolve(evidence, "home-dashboard.png"), fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: resolve(evidence, "home-dashboard-mobile.png"), fullPage: true });
+    await page.setViewportSize({ width: 1280, height: 720 });
 
     const chat = await stranger.newPage();
     record(chat, events, errors);
@@ -374,8 +380,85 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByRole("button", { name: "All", exact: true }).click();
     await row(one).click();
     await shows("Race check one").waitFor();
-    await page.getByText(/Sources used/).click();
+    await page.getByText(/Sources cited/).click();
     await page.locator("[data-evidence]").getByText(/pilot-policy\.pdf/).first().waitFor();
+    // The mock assistant keeps no passages, so this answer's evidence is supplied here.
+    const cited = await owner.newPage();
+    await cited.route(pattern(one), async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...(await response.json()), evidence: [
+        // The same stored passage twice, and the same words from another snapshot.
+        { citations: ["Refund policy"], chunks: ["a", "a", "b"].map((snapshot_id) => (
+          { snapshot_id, chunk_id: "c1", excerpt: "Synthetic passage.", clause: "2", page: null })) },
+        { citations: ["Old policy"], chunks: [] },
+      ] } });
+    });
+    await cited.goto(`${base}/app/inbox?case=${one}`);
+    await cited.getByText("Sources cited: 2 · Passages shown: 2").click();
+    assert.equal(await cited.getByText("Clause 2. Synthetic passage.").count(), 2);
+    await cited.getByText("Cited in answers with passages: Refund policy. A cited source may have no passage here.").waitFor();
+    await cited.getByText("Old policy (passage not available)").waitFor();
+    await cited.close();
+
+    // Unintercepted: the signed-in owner can read the case route the panel uses.
+    const real = await json(await owner.request.get(`${base}/v1/cases/${one}`), 200);
+    assert.equal(real.case_id, one);
+    assert.ok(Array.isArray(real.pending_tasks) && "workflow_status" in real);
+
+    // A slow workflow read holds nothing up, and its late answer never lands on another case.
+    const slow = await owner.newPage();
+    let releaseFlow;
+    const heldFlow = new Promise((done) => { releaseFlow = done; });
+    const synthetic = (status) => ({ json: { workflow_status: status, pending_tasks: [] } });
+    await slow.route(`**/v1/cases/${one}`, async (route) => { await heldFlow; await route.fulfill(synthetic("late_answer")); });
+    await slow.route(`**/v1/cases/${two}`, (route) => route.fulfill(synthetic("second_case")));
+    await slow.goto(`${base}/app/inbox?case=${one}`);
+    await slow.locator("[data-messages]").getByText("Race check one").waitFor();
+    await slow.getByText("Loading workflow status…").waitFor();
+    assert.equal(await slow.getByRole("button", { name: "Take over" }).isEnabled(), true);
+    assert.equal(await slow.getByRole("button", { name: "Resolve", exact: true }).isEnabled(), true);
+    assert.equal(await slow.getByLabel("Reply to the shopper").isEnabled(), true);
+    await slow.getByRole("button", { name: "All", exact: true }).click();
+    await slow.locator(`[data-rows] [data-id="${two}"]`).click();
+    await slow.getByText("Workflow: second case").waitFor();
+    const late = slow.waitForResponse((r) => r.url().endsWith(`/v1/cases/${one}`));
+    releaseFlow();
+    await late;
+    await slow.waitForTimeout(300);
+    assert.equal(await slow.getByText("Workflow: late answer").count(), 0);
+    assert.equal(await slow.getByText("Workflow: second case").isVisible(), true);
+    await slow.close();
+
+    // Synthetic answers from here: the mock assistant raises no approvals.
+    const flow = await owner.newPage();
+    let caseReply = { status: 200, json: { workflow_status: "waiting_approval", pending_tasks: [{ id: "t", type: "refund_approval", amount: 500, order_id: "A-1" }] } };
+    await flow.route(`**/v1/cases/${one}`, (route) => route.fulfill(caseReply));
+    await flow.goto(`${base}/app/inbox?case=${one}`);
+    await flow.getByText("Workflow: waiting approval").waitFor();
+    await flow.getByText("Waiting for approval: refund approval, amount 500, order A-1.").waitFor();
+    assert.equal(await flow.getByRole("link", { name: "Open approvals" }).getAttribute("href"), "/app/approvals");
+    await flow.screenshot({ path: resolve(evidence, "inbox-workflow.png"), fullPage: true });
+    caseReply = { status: 500, json: {} };
+    await flow.reload();
+    await flow.getByText("Couldn't load approval and workflow status.").waitFor();
+    await flow.locator("[data-messages]").getByText("Race check one").waitFor();
+    // The list answering after the failed lookup must not wipe the message.
+    let release;
+    const gate = new Promise((done) => { release = done; });
+    await flow.route(/\/v1\/desk\/cases\?/, async (route) => { await gate; await route.continue(); });
+    const asked = [];  // workflow reads for a conversation the desk route rejects
+    flow.on("request", (r) => { if (r.url().endsWith("/v1/cases/no-such-case")) asked.push(r.url()); });
+    await flow.goto(`${base}/app/inbox?case=no-such-case`);
+    await flow.getByText("That conversation wasn't found.").waitFor();
+    const listed = flow.waitForResponse((r) => r.url().includes("/v1/desk/cases?"));
+    release();
+    await listed;
+    await flow.waitForTimeout(300);
+    assert.equal(await flow.getByText("That conversation wasn't found.").isVisible(), true);
+    assert.equal(new URL(flow.url()).search, "");
+    assert.equal(await flow.locator("[data-case]").isHidden(), true);
+    assert.deepEqual(asked, []);
+    await flow.close();
 
     let held = await hold(pattern(two));
     await row(two).click();
@@ -468,6 +551,99 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByRole("button", { name: "Reopen" }).waitFor();
     assert.equal(await box.isDisabled(), true);
     assert.equal(await box.inputValue(), "Too late");
+    const changed = "This conversation changed somewhere else. You're seeing the latest now.";
+    await page.getByText(changed).waitFor();
+
+    // Two tabs on one conversation: the tab left behind is told, and its draft is kept.
+    const three = await ask("Two tabs check: what photographs do you need?");
+    const tab = async () => {
+      const view = await owner.newPage();
+      view.on("pageerror", (error) => errors.push(error.name));
+      await view.goto(`${base}/app/inbox?case=${three}`);
+      await view.getByRole("button", { name: "Take over" }).waitFor();
+      return view;
+    };
+    const behind = await tab(), ahead = await tab();
+    const draftBox = behind.getByLabel("Reply to the shopper");
+    await draftBox.fill("My half-written answer");
+    await ahead.getByRole("button", { name: "Take over" }).click();
+    await ahead.getByRole("button", { name: "Give back to bot" }).waitFor();
+    await behind.getByText(changed).waitFor({ timeout: 15000 });
+    await behind.getByRole("button", { name: "Give back to bot" }).waitFor();
+    assert.equal(await draftBox.inputValue(), "My half-written answer");
+    // The tab that made the change is not told about its own.
+    await ahead.getByLabel("Reply to the shopper").fill("Answered from the other tab.");
+    await ahead.getByRole("button", { name: "Reply", exact: true }).click();
+    await ahead.getByText(/Sent in the chat/).waitFor();
+    await ahead.locator("[data-messages]").getByText("Answered from the other tab.").waitFor();
+    assert.equal(await ahead.getByText(changed).isVisible(), false);
+    // Another teammate's reply counts as a change, even with the status unchanged.
+    await behind.locator("[data-messages]").getByText("Answered from the other tab.").waitFor({ timeout: 15000 });
+    assert.equal(await behind.getByText(changed).isVisible(), true);
+    assert.equal(await draftBox.inputValue(), "My half-written answer");
+    // Picking another conversation clears the notice.
+    await behind.getByRole("button", { name: "All", exact: true }).click();
+    await behind.locator(`[data-rows] [data-id="${one}"]`).click();
+    await behind.locator("[data-messages]").getByText("Race check one").waitFor();
+    assert.equal(await behind.getByText(changed).isVisible(), false);
+    await behind.close();
+    await ahead.close();
+
+    // Handed to another teammate: same status and messages, only the assignee differs. The DTO is
+    // synthetic, so this covers what the screen does, not two operators claiming at the backend.
+    const handed = await owner.newPage();
+    let assignee = null;
+    await handed.route(pattern(three), async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      if (assignee) data.conversation.assignee = assignee;
+      await route.fulfill({ response, json: data });
+    });
+    await handed.goto(`${base}/app/inbox?case=${three}`);
+    await handed.getByRole("button", { name: "Give back to bot" }).waitFor();
+    await handed.getByLabel("Reply to the shopper").fill("Still typing");
+    assert.equal(await handed.getByText(changed).isVisible(), false);
+    assignee = "Synthetic teammate";
+    await handed.getByText(changed).waitFor({ timeout: 15000 });
+    assert.equal(await handed.getByLabel("Reply to the shopper").inputValue(), "Still typing");
+    await handed.close();
+
+    // A refused request names the reference the server gave it; a conflict needs none.
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Resolve", exact: true }).waitFor();
+    await page.route(pattern(one, "/action"), (route) => route.fulfill({ status: 500,
+      json: { detail: "Request could not be completed", error: { code: "REQUEST_FAILED", request_id: "synthetic-reference-1" } } }), { times: 1 });
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByText("Request could not be completed. Reference: synthetic-reference-1").waitFor();
+    await page.route(pattern(one, "/action"), (route) => route.fulfill({ status: 409,
+      json: { detail: "reopen the case first", error: { code: "CONFLICT", request_id: "synthetic-reference-2" } } }), { times: 1 });
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByText("Reopen the case first.").waitFor();
+    assert.equal(await page.getByText("synthetic-reference-2").count(), 0);
+    // Synthetic refusals: a 403 names its reference when it has one; 422 and 429 never do.
+    for (const [status, error, shown] of [
+      [403, { request_id: "synthetic-reference-3" }, "Not allowed here. Reference: synthetic-reference-3"],
+      [403, {}, "Not allowed here."],
+      [422, { request_id: "synthetic-reference-4" }, "Check the request."],
+      [429, { request_id: "synthetic-reference-5" }, "Too many requests. Try again in 60 seconds."],
+      [500, {}, "Request could not be completed."],
+    ]) {
+      const detail = { 403: "not allowed here", 422: "check the request", 500: "request could not be completed" }[status];
+      await page.route(pattern(one, "/action"), (route) => route.fulfill({ status, json: { detail, error } }), { times: 1 });
+      await page.getByRole("button", { name: "Give back to bot" }).click();
+      await page.getByText(shown, { exact: true }).waitFor();
+    }
+
+    // A teammate writes, then our own action is refused: their change is still announced.
+    assert.equal(await page.getByText(changed).isVisible(), false);
+    await json(await merchant("post", `/v1/desk/cases/${one}/reply`, { body: "A teammate wrote this." },
+      { "Idempotency-Key": randomUUID() }), 200);
+    await page.route(pattern(one, "/action"), (route) => route.fulfill({ status: 422,
+      json: { detail: "that was refused" } }), { times: 1 });
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByText("That was refused.", { exact: true }).waitFor();
+    await page.locator("[data-messages]").getByText("A teammate wrote this.").waitFor();
+    assert.equal(await page.getByText(changed).isVisible(), true);
 
     // A stale page and an ended session are said plainly, without retrying.
     await page.goto(`${base}/app/inbox?case=${first.case_id}`);
