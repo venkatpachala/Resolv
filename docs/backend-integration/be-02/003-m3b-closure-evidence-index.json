@@ -1,0 +1,2425 @@
+{
+  "format_version": 1,
+  "classification": "derived audit index only; no raw catalog/attestation/credential contents",
+  "audited_implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+  "recorded_at": "2027-01-01T17:24:07.800055+00:00",
+  "counts": {
+    "collected": 83,
+    "unique_logged_passes": 81,
+    "owner_reported_fresh_case": 1,
+    "superseded_original_upgrade": 1,
+    "unique_applicable_cases": 82
+  },
+  "logs": [
+    {
+      "evidence_group": "bindings.hCXZvK7I",
+      "file": "pytest.txt",
+      "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad",
+      "implementation_is_ancestor": true,
+      "sha256": "3166493976dbc6ce6a981587be5cf459ae35788619558d5a247f71004d52174c",
+      "summary": "2 passed, 16 warnings in 2.14s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_10_controlled_initial_bindings_and_owned_metadata"
+      ],
+      "failed": [],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "lifecycle.dzaaqOqY",
+      "file": "pytest.txt",
+      "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+      "implementation_is_ancestor": true,
+      "sha256": "4d56b5e578891cf51d825f992d64fdacd1fc631873959af772d93f7f446c44dc",
+      "summary": "6 passed, 77 deselected in 3.37s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_40_concurrent_generation_two_and_third_active_denial",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_41_rejected_stale_isolation_generation_reuse_and_revocation_race",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_42_generation_four_preserves_revoked_tombstones",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_50_prepared_statement_rechecks_binding_on_new_snapshot",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_51_snapshot_soft_revocation_and_operator_termination_barrier"
+      ],
+      "failed": [],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "negative-stage-init.KnXc2fNF",
+      "file": "pytest.txt",
+      "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+      "implementation_is_ancestor": true,
+      "sha256": "fe48b4a822e9ce836b6ff86d56a0492a3307ddc8767d657ac502f2f8eea3a1be",
+      "summary": "22 passed in 3.19s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[a1-m3-tenant-a]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[b1-m3-tenant-b]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_documents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_versions]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_snapshots]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_contents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_jobs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_runs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embeddings]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_requests]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_job_state]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_attempts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_run_builds]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embedding_artifacts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_budget_reservations]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_create(0)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_creat(-1)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_from_bytea(0,decode('01','hex'))]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_get(1)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_30_registry_tombstones_immutability_and_purge_fk"
+      ],
+      "failed": [],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "negative.bKmdmtrE",
+      "file": "pytest.txt",
+      "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975",
+      "implementation_is_ancestor": true,
+      "sha256": "1c6f78144ba3514abd481bfe56c8f57bb28b22c25dadc7e075e26ca4693de890",
+      "summary": "1 failed, 1 passed, 10 skipped in 1.83s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration"
+      ],
+      "failed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[a1-m3-tenant-a]"
+      ],
+      "skipped": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_01_fresh_rollback_replay_serialized_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_02_populated_007_upgrade_preservation_and_rollback",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_03_resume_empty_006_populated_upgrade",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[unflushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[flushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[wrong-tenant]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[missing-parent]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[invalid-active]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[concurrent-writer]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_10_controlled_initial_bindings_and_owned_metadata"
+      ],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "post-revocation.VontSkwy",
+      "file": "negative.txt",
+      "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+      "implementation_is_ancestor": true,
+      "sha256": "234e3d95c74e778957bad93e3330d9f4d96f0347a6091572726d751c8b8151cd",
+      "summary": "21 passed, 61 skipped, 1 deselected in 2.14s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[b1-m3-tenant-b]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_documents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_versions]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_snapshots]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_contents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_jobs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_runs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embeddings]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_requests]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_job_state]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_attempts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_run_builds]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embedding_artifacts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_budget_reservations]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_30_registry_tombstones_immutability_and_purge_fk",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_create(0)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_creat(-1)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_from_bytea(0,decode('01','hex'))]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_get(1)]"
+      ],
+      "failed": [],
+      "skipped": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_01_fresh_rollback_replay_serialized_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_02_populated_007_upgrade_preservation_and_rollback",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_03_resume_empty_006_populated_upgrade",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[unflushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[flushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[wrong-tenant]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[missing-parent]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[invalid-active]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[concurrent-writer]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_10_controlled_initial_bindings_and_owned_metadata",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_21_unbound_login_has_no_scope",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_23_database_local_verification_does_not_replace_admin_evidence",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_40_concurrent_generation_two_and_third_active_denial",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_41_rejected_stale_isolation_generation_reuse_and_revocation_race",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_42_generation_four_preserves_revoked_tombstones",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_50_prepared_statement_rechecks_binding_on_new_snapshot",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_51_snapshot_soft_revocation_and_operator_termination_barrier",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP POLICY knowledge_worker_bound_v1 ON public.knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP INDEX public.uq_knowledge_versions_tenant_id CASCADE]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs ALTER COLUMN parser_version DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_jobs DROP CONSTRAINT uq_kpj_idempotency]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks DROP CONSTRAINT fk_kch_index_source]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs DROP CONSTRAINT ck_kir_mode]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks ALTER COLUMN search_vector DROP EXPRESSION]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings ALTER COLUMN embedding TYPE public.vector(4)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[REVOKE SELECT ON public.knowledge_processing_jobs FROM resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpj_state_scope RENAME TO broken_m3_candidate]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts ALTER COLUMN worker_login DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT uq_kpa_fence]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT fk_kpa_request]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpa_running RENAME TO broken_m3_partial]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings NO FORCE ROW LEVEL SECURITY]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT UPDATE ON public.knowledge_processing_attempts TO resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER FUNCTION public.m2_processing_attempts_insert_fn() SECURITY DEFINER]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DROP CONSTRAINT worker_bindings_tenant_id_fkey]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER DEFAULT PRIVILEGES FOR ROLE resolv_knowledge_security_owner GRANT EXECUTE ON ROUTINES TO PUBLIC]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DISABLE TRIGGER binding_row_guard]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT SELECT (pdf) ON public.knowledge_contents TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT EXECUTE ON FUNCTION knowledge_security.guard_worker_binding_v1() TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[varchar-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[text-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[domain-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[typmod]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[nullability]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[extra-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[missing-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[dropped-readded]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[missing]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[renamed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[additional]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[cascade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[restrict]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferrable]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferred]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[unvalidated]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[reordered-columns]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[postgres]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template0]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template1]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[resolv_be02_m3_upgrade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_26_default_worker_timeouts_remain_short"
+      ],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "post-revocation.VontSkwy",
+      "file": "read-only.txt",
+      "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+      "implementation_is_ancestor": true,
+      "sha256": "8addf01e34a1dacfe974b133e250ac9df6ca8c04c04266485fcd2d2fbeb85c0a",
+      "summary": "8 passed, 75 skipped in 3.76s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_21_unbound_login_has_no_scope",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_23_database_local_verification_does_not_replace_admin_evidence",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[postgres]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template0]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template1]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[resolv_be02_m3_upgrade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_26_default_worker_timeouts_remain_short"
+      ],
+      "failed": [],
+      "skipped": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_01_fresh_rollback_replay_serialized_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_02_populated_007_upgrade_preservation_and_rollback",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_03_resume_empty_006_populated_upgrade",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[unflushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[flushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[wrong-tenant]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[missing-parent]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[invalid-active]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[concurrent-writer]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_10_controlled_initial_bindings_and_owned_metadata",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[a1-m3-tenant-a]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[b1-m3-tenant-b]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_documents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_versions]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_snapshots]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_contents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_jobs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_runs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embeddings]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_requests]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_job_state]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_attempts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_run_builds]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embedding_artifacts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_budget_reservations]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_30_registry_tombstones_immutability_and_purge_fk",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_40_concurrent_generation_two_and_third_active_denial",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_41_rejected_stale_isolation_generation_reuse_and_revocation_race",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_42_generation_four_preserves_revoked_tombstones",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_50_prepared_statement_rechecks_binding_on_new_snapshot",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_51_snapshot_soft_revocation_and_operator_termination_barrier",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP POLICY knowledge_worker_bound_v1 ON public.knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP INDEX public.uq_knowledge_versions_tenant_id CASCADE]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs ALTER COLUMN parser_version DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_jobs DROP CONSTRAINT uq_kpj_idempotency]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks DROP CONSTRAINT fk_kch_index_source]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs DROP CONSTRAINT ck_kir_mode]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks ALTER COLUMN search_vector DROP EXPRESSION]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings ALTER COLUMN embedding TYPE public.vector(4)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[REVOKE SELECT ON public.knowledge_processing_jobs FROM resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpj_state_scope RENAME TO broken_m3_candidate]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts ALTER COLUMN worker_login DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT uq_kpa_fence]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT fk_kpa_request]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpa_running RENAME TO broken_m3_partial]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings NO FORCE ROW LEVEL SECURITY]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT UPDATE ON public.knowledge_processing_attempts TO resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER FUNCTION public.m2_processing_attempts_insert_fn() SECURITY DEFINER]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DROP CONSTRAINT worker_bindings_tenant_id_fkey]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER DEFAULT PRIVILEGES FOR ROLE resolv_knowledge_security_owner GRANT EXECUTE ON ROUTINES TO PUBLIC]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DISABLE TRIGGER binding_row_guard]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT SELECT (pdf) ON public.knowledge_contents TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT EXECUTE ON FUNCTION knowledge_security.guard_worker_binding_v1() TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[varchar-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[text-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[domain-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[typmod]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[nullability]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[extra-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[missing-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[dropped-readded]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[missing]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[renamed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[additional]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[cascade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[restrict]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferrable]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferred]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[unvalidated]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[reordered-columns]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_create(0)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_creat(-1)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_from_bytea(0,decode('01','hex'))]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_get(1)]"
+      ],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "read-only-hba.obtUgfaB",
+      "file": "pytest.txt",
+      "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975",
+      "implementation_is_ancestor": true,
+      "sha256": "f782d48d477927ce2029b390c9f3aa0dcb74d16aafac584e5ff9dd976ea29b4c",
+      "summary": "8 passed in 3.43s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_21_unbound_login_has_no_scope",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_23_database_local_verification_does_not_replace_admin_evidence",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[postgres]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template0]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template1]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[resolv_be02_m3_upgrade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_26_default_worker_timeouts_remain_short"
+      ],
+      "failed": [],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "read-only-init.zDBHzGzq",
+      "file": "pytest.txt",
+      "implementation": "463b6e6f94accec30a8d57f91f4a57ca06c41844",
+      "implementation_is_ancestor": true,
+      "sha256": "349b6f4025f6b68370ecd121307588dcca8ec49a5ad5e6e2a7bba550a4c9196c",
+      "summary": "1 failed, 3 passed in 3.60s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_21_unbound_login_has_no_scope",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_23_database_local_verification_does_not_replace_admin_evidence"
+      ],
+      "failed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[postgres]"
+      ],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "read-only.wPO4eKIT",
+      "file": "pytest.txt",
+      "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad",
+      "implementation_is_ancestor": true,
+      "sha256": "afcba69971bb82e356d6c04940f3ff2c6a6499bf69b97d0f27ea0af737317ce8",
+      "summary": "1 failed, 2 passed, 26 skipped in 1.55s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_21_unbound_login_has_no_scope"
+      ],
+      "failed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_23_database_local_verification_does_not_replace_admin_evidence"
+      ],
+      "skipped": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_01_fresh_rollback_replay_serialized_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_02_populated_007_upgrade_preservation_and_rollback",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_03_resume_empty_006_populated_upgrade",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[unflushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[flushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[wrong-tenant]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[missing-parent]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[invalid-active]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[concurrent-writer]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_10_controlled_initial_bindings_and_owned_metadata",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[a1-m3-tenant-a]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[b1-m3-tenant-b]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_documents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_versions]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_snapshots]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_contents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_jobs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_runs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embeddings]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_requests]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_job_state]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_attempts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_run_builds]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embedding_artifacts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_budget_reservations]"
+      ],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "tamper.CEuPT6eM",
+      "file": "pytest.txt",
+      "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+      "implementation_is_ancestor": true,
+      "sha256": "672e15bd6149e1b39241c0ea22f33a902ae1737166d4505ca635e2e682ca3250",
+      "summary": "40 passed, 43 deselected in 7.63s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP POLICY knowledge_worker_bound_v1 ON public.knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP INDEX public.uq_knowledge_versions_tenant_id CASCADE]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs ALTER COLUMN parser_version DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_jobs DROP CONSTRAINT uq_kpj_idempotency]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks DROP CONSTRAINT fk_kch_index_source]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs DROP CONSTRAINT ck_kir_mode]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks ALTER COLUMN search_vector DROP EXPRESSION]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings ALTER COLUMN embedding TYPE public.vector(4)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[REVOKE SELECT ON public.knowledge_processing_jobs FROM resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpj_state_scope RENAME TO broken_m3_candidate]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts ALTER COLUMN worker_login DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT uq_kpa_fence]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT fk_kpa_request]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpa_running RENAME TO broken_m3_partial]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings NO FORCE ROW LEVEL SECURITY]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT UPDATE ON public.knowledge_processing_attempts TO resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER FUNCTION public.m2_processing_attempts_insert_fn() SECURITY DEFINER]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DROP CONSTRAINT worker_bindings_tenant_id_fkey]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER DEFAULT PRIVILEGES FOR ROLE resolv_knowledge_security_owner GRANT EXECUTE ON ROUTINES TO PUBLIC]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DISABLE TRIGGER binding_row_guard]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT SELECT (pdf) ON public.knowledge_contents TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT EXECUTE ON FUNCTION knowledge_security.guard_worker_binding_v1() TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[varchar-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[text-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[domain-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[typmod]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[nullability]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[extra-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[missing-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[dropped-readded]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[missing]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[renamed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[additional]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[cascade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[restrict]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferrable]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferred]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[unvalidated]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[reordered-columns]"
+      ],
+      "failed": [],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "tamper.UHfzvN7W",
+      "file": "pytest.txt",
+      "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+      "implementation_is_ancestor": true,
+      "sha256": "b46f060f52ae91e8adfb957457ce3909ab14f786abcfa2ba4323de0b9412070d",
+      "summary": "40 passed, 43 skipped in 9.13s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP POLICY knowledge_worker_bound_v1 ON public.knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP INDEX public.uq_knowledge_versions_tenant_id CASCADE]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs ALTER COLUMN parser_version DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_jobs DROP CONSTRAINT uq_kpj_idempotency]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks DROP CONSTRAINT fk_kch_index_source]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs DROP CONSTRAINT ck_kir_mode]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks ALTER COLUMN search_vector DROP EXPRESSION]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings ALTER COLUMN embedding TYPE public.vector(4)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[REVOKE SELECT ON public.knowledge_processing_jobs FROM resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpj_state_scope RENAME TO broken_m3_candidate]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts ALTER COLUMN worker_login DROP NOT NULL]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT uq_kpa_fence]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT fk_kpa_request]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpa_running RENAME TO broken_m3_partial]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings NO FORCE ROW LEVEL SECURITY]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT UPDATE ON public.knowledge_processing_attempts TO resolv_app]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER FUNCTION public.m2_processing_attempts_insert_fn() SECURITY DEFINER]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DROP CONSTRAINT worker_bindings_tenant_id_fkey]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER DEFAULT PRIVILEGES FOR ROLE resolv_knowledge_security_owner GRANT EXECUTE ON ROUTINES TO PUBLIC]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DISABLE TRIGGER binding_row_guard]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT SELECT (pdf) ON public.knowledge_contents TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT EXECUTE ON FUNCTION knowledge_security.guard_worker_binding_v1() TO resolv_knowledge_reader]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[varchar-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[text-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[domain-for-name]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[typmod]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[nullability]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[extra-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[missing-column]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[dropped-readded]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[missing]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[renamed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[additional]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[cascade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[restrict]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferrable]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferred]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[unvalidated]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[reordered-columns]"
+      ],
+      "failed": [],
+      "skipped": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_01_fresh_rollback_replay_serialized_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_02_populated_007_upgrade_preservation_and_rollback",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_03_resume_empty_006_populated_upgrade",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[unflushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[flushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[wrong-tenant]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[missing-parent]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[invalid-active]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[concurrent-writer]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_10_controlled_initial_bindings_and_owned_metadata",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[a1-m3-tenant-a]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[b1-m3-tenant-b]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_21_unbound_login_has_no_scope",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_documents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_versions]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_snapshots]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_contents]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_jobs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_runs]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_chunks]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embeddings]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_requests]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_job_state]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_attempts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_run_builds]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embedding_artifacts]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_budget_reservations]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_23_database_local_verification_does_not_replace_admin_evidence",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_30_registry_tombstones_immutability_and_purge_fk",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_40_concurrent_generation_two_and_third_active_denial",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_41_rejected_stale_isolation_generation_reuse_and_revocation_race",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_42_generation_four_preserves_revoked_tombstones",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_50_prepared_statement_rechecks_binding_on_new_snapshot",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_51_snapshot_soft_revocation_and_operator_termination_barrier",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[postgres]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template0]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template1]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[resolv_be02_m3_upgrade]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_create(0)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_creat(-1)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_from_bytea(0,decode('01','hex'))]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_get(1)]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_26_default_worker_timeouts_remain_short"
+      ],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "pytest.txt",
+      "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad",
+      "implementation_is_ancestor": true,
+      "sha256": "9ea0cb968916885b76688a21eb816d68fb035b33dd78086d815793028c365caf",
+      "summary": "7 passed, 36 warnings in 9.06s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[unflushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[flushed]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[wrong-tenant]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[missing-parent]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[invalid-active]",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[concurrent-writer]"
+      ],
+      "failed": [],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    },
+    {
+      "evidence_group": "upgrade-resume.RLEyySlL",
+      "file": "pytest.txt",
+      "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad",
+      "implementation_is_ancestor": true,
+      "sha256": "75fcc8181f7ab7cf06a94ceb9e0d1008d2286ab65f6754b5571da83bb7955356",
+      "summary": "2 passed, 8 warnings in 3.31s",
+      "passed": [
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+        "tests/platform/test_knowledge_worker_security_postgres.py::test_03_resume_empty_006_populated_upgrade"
+      ],
+      "failed": [],
+      "skipped": [],
+      "passed_function_bodies_match_current": true
+    }
+  ],
+  "private_file_integrity_index": [
+    {
+      "evidence_group": "8573076-20261231T195322Z",
+      "file": "aborted-read-only-precheck.json",
+      "bytes": 294,
+      "sha256": "560c9cdea88d7d3f79e3465ef27b18e52d4da745cbe2f786f357e59a0aeecb21"
+    },
+    {
+      "evidence_group": "8573076-20261231T195322Z",
+      "file": "native-policy-diagnostic.json",
+      "bytes": 81571,
+      "sha256": "241d729cb50e3d4f04603a5f85693b549aa8feb61f175cf8c07a32d1869bfe97"
+    },
+    {
+      "evidence_group": "bindings.hCXZvK7I",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "219c8b3a0a568291d957a1b367e5032c223679959e02a72c1d9461c80a67cd8e"
+    },
+    {
+      "evidence_group": "bindings.hCXZvK7I",
+      "file": "pytest.txt",
+      "bytes": 856,
+      "sha256": "3166493976dbc6ce6a981587be5cf459ae35788619558d5a247f71004d52174c"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T084627Z",
+      "file": "metadata.json",
+      "bytes": 113,
+      "sha256": "79f87694925718f55ed466f1e51f7a3951df5eb3bb3701be203123c351e653f7"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T084627Z",
+      "file": "resolv_be02_m3_fresh.json",
+      "bytes": 29255,
+      "sha256": "e896457a2985f40a16387624e7c9eb717aff017dad3aec21a5838568974eb400"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T084627Z",
+      "file": "resolv_be02_m3_upgrade.json",
+      "bytes": 29257,
+      "sha256": "0cf9eca1ed202f980f7adf1f1f985d72e7ba1a7cb62e96aaae2a313bde159563"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T090524Z",
+      "file": "metadata.json",
+      "bytes": 113,
+      "sha256": "da7594b14a92345c187d6de6b7e1c5239f9d11c4bb8e6e49cd8694fec1d3a753"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T090524Z",
+      "file": "resolv_be02_m3_fresh.json",
+      "bytes": 29255,
+      "sha256": "e896457a2985f40a16387624e7c9eb717aff017dad3aec21a5838568974eb400"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T090524Z",
+      "file": "resolv_be02_m3_upgrade.json",
+      "bytes": 29257,
+      "sha256": "0cf9eca1ed202f980f7adf1f1f985d72e7ba1a7cb62e96aaae2a313bde159563"
+    },
+    {
+      "evidence_group": "cf5858c-fk-downstream-20270101T0907Z",
+      "file": "diagnostic-runner.py",
+      "bytes": 18630,
+      "sha256": "dbe93b2ba006ebccd0bb89ee2ad4aee0703f63eab0a97345432bb9eae4ffdae9"
+    },
+    {
+      "evidence_group": "cf5858c-fk-downstream-20270101T0907Z",
+      "file": "downstream-diagnostic.json",
+      "bytes": 4645842,
+      "sha256": "998a49374bfb1fb176de159d2aacf549838b01b6807c1587ca0e0b0a914cdfcd"
+    },
+    {
+      "evidence_group": "cf5858c-fk-downstream-20270101T0907Z",
+      "file": "offline-catalog-audit.json",
+      "bytes": 692,
+      "sha256": "7831080996d436dc256c377cff1e25e2eae9aae90c4acce52dcc07b384e366c5"
+    },
+    {
+      "evidence_group": "lifecycle.dzaaqOqY",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "57d200059e9b33b6b943a88a93b8346b92c888138d926dc16f1b1cbaf9527514"
+    },
+    {
+      "evidence_group": "lifecycle.dzaaqOqY",
+      "file": "pytest.txt",
+      "bytes": 1430,
+      "sha256": "4d56b5e578891cf51d825f992d64fdacd1fc631873959af772d93f7f446c44dc"
+    },
+    {
+      "evidence_group": "negative-stage-init.KnXc2fNF",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "57d200059e9b33b6b943a88a93b8346b92c888138d926dc16f1b1cbaf9527514"
+    },
+    {
+      "evidence_group": "negative-stage-init.KnXc2fNF",
+      "file": "pytest.txt",
+      "bytes": 3730,
+      "sha256": "fe48b4a822e9ce836b6ff86d56a0492a3307ddc8767d657ac502f2f8eea3a1be"
+    },
+    {
+      "evidence_group": "negative.bKmdmtrE",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "0eb5762e102ec1d973d3d4c925218590b6915423980a83766e32eb6811af3940"
+    },
+    {
+      "evidence_group": "negative.bKmdmtrE",
+      "file": "pytest.txt",
+      "bytes": 2961,
+      "sha256": "1c6f78144ba3514abd481bfe56c8f57bb28b22c25dadc7e075e26ca4693de890"
+    },
+    {
+      "evidence_group": "post-revocation.VontSkwy",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "57d200059e9b33b6b943a88a93b8346b92c888138d926dc16f1b1cbaf9527514"
+    },
+    {
+      "evidence_group": "post-revocation.VontSkwy",
+      "file": "negative.txt",
+      "bytes": 13618,
+      "sha256": "234e3d95c74e778957bad93e3330d9f4d96f0347a6091572726d751c8b8151cd"
+    },
+    {
+      "evidence_group": "post-revocation.VontSkwy",
+      "file": "read-only.txt",
+      "bytes": 13748,
+      "sha256": "8addf01e34a1dacfe974b133e250ac9df6ca8c04c04266485fcd2d2fbeb85c0a"
+    },
+    {
+      "evidence_group": "read-only-hba.obtUgfaB",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "0eb5762e102ec1d973d3d4c925218590b6915423980a83766e32eb6811af3940"
+    },
+    {
+      "evidence_group": "read-only-hba.obtUgfaB",
+      "file": "pytest.txt",
+      "bytes": 1715,
+      "sha256": "f782d48d477927ce2029b390c9f3aa0dcb74d16aafac584e5ff9dd976ea29b4c"
+    },
+    {
+      "evidence_group": "read-only-init.zDBHzGzq",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "6a02623e4c646ee003b1359621a9d296137f6922c8a53002b530e3a29b803269"
+    },
+    {
+      "evidence_group": "read-only-init.zDBHzGzq",
+      "file": "pytest.txt",
+      "bytes": 3690,
+      "sha256": "349b6f4025f6b68370ecd121307588dcca8ec49a5ad5e6e2a7bba550a4c9196c"
+    },
+    {
+      "evidence_group": "read-only.wPO4eKIT",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "219c8b3a0a568291d957a1b367e5032c223679959e02a72c1d9461c80a67cd8e"
+    },
+    {
+      "evidence_group": "read-only.wPO4eKIT",
+      "file": "pytest.txt",
+      "bytes": 6347,
+      "sha256": "afcba69971bb82e356d6c04940f3ff2c6a6499bf69b97d0f27ea0af737317ce8"
+    },
+    {
+      "evidence_group": "tamper.CEuPT6eM",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "57d200059e9b33b6b943a88a93b8346b92c888138d926dc16f1b1cbaf9527514"
+    },
+    {
+      "evidence_group": "tamper.CEuPT6eM",
+      "file": "pytest.txt",
+      "bytes": 7735,
+      "sha256": "672e15bd6149e1b39241c0ea22f33a902ae1737166d4505ca635e2e682ca3250"
+    },
+    {
+      "evidence_group": "tamper.UHfzvN7W",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "57d200059e9b33b6b943a88a93b8346b92c888138d926dc16f1b1cbaf9527514"
+    },
+    {
+      "evidence_group": "tamper.UHfzvN7W",
+      "file": "pytest.txt",
+      "bytes": 13716,
+      "sha256": "b46f060f52ae91e8adfb957457ce3909ab14f786abcfa2ba4323de0b9412070d"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-pre-155a231592c5409ab80b0d3556d3c56e.json",
+      "bytes": 1167265,
+      "sha256": "3984c7f93c435c488423ddb7d26c1f6d26ecb1093f4b1ab8673d5e91ce39aae4"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-pre-6cd8ee63456a4183b2167c5a43cc0155.json",
+      "bytes": 1167262,
+      "sha256": "39903b7b9f0463610fc69a23aaf2e195637a6189686a13dd6b92604ad9ef3c22"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-pre-79d2a8a51855447abe063a2990644a1b.json",
+      "bytes": 1167270,
+      "sha256": "8d22f1c44cceac502cd32ed3875ced802feefe18625a429e3e5cb87abdcd732f"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-pre-a9e7072c59b044db80014a27865b2ea6.json",
+      "bytes": 1167267,
+      "sha256": "c93e8249124ef96da8097c0f1fb0ad94cdaaccc3a1fba65d2bd52efdea34b2fa"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-pre-bc8ff274b2de4b0280e10ee62c0f0741.json",
+      "bytes": 1167267,
+      "sha256": "ee670b4111f37f2b2dc34f3826d47ec91c3cf0b456d8608a818dc3c800279142"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-pre-e6a0c59633674280b437e6fd1f646111.json",
+      "bytes": 1167260,
+      "sha256": "fee90270d44c83d7bfb89cc2d1f969c2e78fce71efdf36edc32bbc7a5bbbe3f3"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-rollback-1cd33651137f47e4825b9339b8fa678c.json",
+      "bytes": 2334553,
+      "sha256": "79a14ffc572c6f56e8b32dc2dddac89be2067d60d4cbad68165849b53746c87a"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-rollback-4b6d2c69483d406899d862b3d32b6050.json",
+      "bytes": 2334558,
+      "sha256": "57c2325f551669b7f5ba7dc6b5a8090b384be6979713d3054bcff53f34d26386"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-rollback-7091f0491caa42458ea14838836a933b.json",
+      "bytes": 2334550,
+      "sha256": "18f59a59b26b2204bad770b3326d70c734cd53a4d7db8e82ced1613d098ceb4c"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-rollback-78e4051b2af74966adecb8acc7003aa2.json",
+      "bytes": 2334555,
+      "sha256": "bed411e0d713e9f50ae192fef23604fb50393d97cf0ab9587b23126ad1e7e8a7"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-rollback-7ec246a437ba45ad8e6fe5b4af62474b.json",
+      "bytes": 2334548,
+      "sha256": "361b88af6447bf41ac696e9b3b574cd5fe1f725e5bd3394e482d3d367ca93fb9"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-rollback-ac49921f97a841f2a19335ac594f9c60.json",
+      "bytes": 2334555,
+      "sha256": "b20ee80119418ac8a407e8599bb78dc291fae32b819517c247d0c1f4d02f3f4a"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-start-10519e19988b4f6cafc8a5d2a2e595b7.json",
+      "bytes": 23,
+      "sha256": "ead254192274207f78adac5c9a09c9ce220389a9ed668003d0950bd32dcb8ada"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-start-13e00a622583410c8ffed323ff56abf4.json",
+      "bytes": 30,
+      "sha256": "bd394aad4f2383e4aed8022f542ebac5245c2ded145a1ffb3d0d55b42b1f024d"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-start-43a9877acc7644c780be4a74ca31b2e3.json",
+      "bytes": 25,
+      "sha256": "12d5751536c3939b726721a04e8f9da7c8ecb9522c090b9365fa7be547055f50"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-start-80979171a30344e6affbd31379000df5.json",
+      "bytes": 28,
+      "sha256": "2ff8688cfec6ef951587bdde825d1e5ec1878e283bbfaa91ed274fca6f52a72f"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-start-98aaec929ba74a8cb4e657d0a8f4b073.json",
+      "bytes": 33,
+      "sha256": "7ed7fb6763dbe609163fc9f0f4a3c33846d84c9c5f46c400fd6fb801092f81ae"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "fixture-start-a800cd72741b45e5acf574fe89dc2e2f.json",
+      "bytes": 30,
+      "sha256": "8a81647d380202e6323873ac2545c878e4ca6914f4eb45d446ed0fb1fcf86dcd"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "219c8b3a0a568291d957a1b367e5032c223679959e02a72c1d9461c80a67cd8e"
+    },
+    {
+      "evidence_group": "upgrade-fixture.Y4FZIZJd",
+      "file": "pytest.txt",
+      "bytes": 1539,
+      "sha256": "9ea0cb968916885b76688a21eb816d68fb035b33dd78086d815793028c365caf"
+    },
+    {
+      "evidence_group": "upgrade-resume.RLEyySlL",
+      "file": "implementation.txt",
+      "bytes": 41,
+      "sha256": "219c8b3a0a568291d957a1b367e5032c223679959e02a72c1d9461c80a67cd8e"
+    },
+    {
+      "evidence_group": "upgrade-resume.RLEyySlL",
+      "file": "pytest.txt",
+      "bytes": 844,
+      "sha256": "75fcc8181f7ab7cf06a94ceb9e0d1008d2286ab65f6754b5571da83bb7955356"
+    },
+    {
+      "evidence_group": "upgrade-resume.RLEyySlL",
+      "file": "resume-empty-006-admission-43824d5ce5f74ba282dc587b927d2041.json",
+      "bytes": 1167239,
+      "sha256": "eeb689e7c7f1e8b37567606ae3722d381ab0f454c5c73529489100b9bbb925fc"
+    },
+    {
+      "evidence_group": "upgrade-resume.RLEyySlL",
+      "file": "resume-pass-bc09d432d52e4993b1b3d29576574910.json",
+      "bytes": 73,
+      "sha256": "a523c2afe16d6fe3fd904cd2110d9d220e9da9edb60409b41907f7a971f7a653"
+    },
+    {
+      "evidence_group": "upgrade-resume.RLEyySlL",
+      "file": "resume-populated-007-baseline-d55a217930fa42758fba62a0f6f3239e.json",
+      "bytes": 13779,
+      "sha256": "3c72e971c49df56e9c0da5883f1636b3387f7f210cd8e428693879d4ea3b092f"
+    },
+    {
+      "evidence_group": "upgrade-resume.RLEyySlL",
+      "file": "resume-start-9fa97a2c53e74927b64219d36f5f1ef4.json",
+      "bytes": 60,
+      "sha256": "c4e5c34d38866641e2a8cdf79a3809306512d7e5ac8beba35cc329aa9b9d9761"
+    }
+  ],
+  "case_reconciliation": [
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_00_operator_attestation_required_before_any_migration",
+      "passed_evidence": [
+        {
+          "group": "bindings.hCXZvK7I",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        },
+        {
+          "group": "lifecycle.dzaaqOqY",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        },
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "upgrade-fixture.Y4FZIZJd",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        },
+        {
+          "group": "upgrade-resume.RLEyySlL",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_01_fresh_rollback_replay_serialized_migration",
+      "passed_evidence": [],
+      "status": "owner_reported_pass_no_transcript"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_02_populated_007_upgrade_preservation_and_rollback",
+      "passed_evidence": [],
+      "status": "superseded_by_guarded_resume"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_03_resume_empty_006_populated_upgrade",
+      "passed_evidence": [
+        {
+          "group": "upgrade-resume.RLEyySlL",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[unflushed]",
+      "passed_evidence": [
+        {
+          "group": "upgrade-fixture.Y4FZIZJd",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[flushed]",
+      "passed_evidence": [
+        {
+          "group": "upgrade-fixture.Y4FZIZJd",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[wrong-tenant]",
+      "passed_evidence": [
+        {
+          "group": "upgrade-fixture.Y4FZIZJd",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[missing-parent]",
+      "passed_evidence": [
+        {
+          "group": "upgrade-fixture.Y4FZIZJd",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[invalid-active]",
+      "passed_evidence": [
+        {
+          "group": "upgrade-fixture.Y4FZIZJd",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_04_rollback_only_upgrade_fixture_integrity[concurrent-writer]",
+      "passed_evidence": [
+        {
+          "group": "upgrade-fixture.Y4FZIZJd",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_10_controlled_initial_bindings_and_owned_metadata",
+      "passed_evidence": [
+        {
+          "group": "bindings.hCXZvK7I",
+          "file": "pytest.txt",
+          "implementation": "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[a1-m3-tenant-a]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[b1-m3-tenant-b]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_21_unbound_login_has_no_scope",
+      "passed_evidence": [
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_documents]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_versions]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_snapshots]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_contents]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_jobs]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_runs]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_chunks]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embeddings]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_requests]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_job_state]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_attempts]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_index_run_builds]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_embedding_artifacts]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_22_worker_dml_and_maintenance_denied[knowledge_processing_budget_reservations]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_23_database_local_verification_does_not_replace_admin_evidence",
+      "passed_evidence": [
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_30_registry_tombstones_immutability_and_purge_fk",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_40_concurrent_generation_two_and_third_active_denial",
+      "passed_evidence": [
+        {
+          "group": "lifecycle.dzaaqOqY",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_41_rejected_stale_isolation_generation_reuse_and_revocation_race",
+      "passed_evidence": [
+        {
+          "group": "lifecycle.dzaaqOqY",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_42_generation_four_preserves_revoked_tombstones",
+      "passed_evidence": [
+        {
+          "group": "lifecycle.dzaaqOqY",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_50_prepared_statement_rechecks_binding_on_new_snapshot",
+      "passed_evidence": [
+        {
+          "group": "lifecycle.dzaaqOqY",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_51_snapshot_soft_revocation_and_operator_termination_barrier",
+      "passed_evidence": [
+        {
+          "group": "lifecycle.dzaaqOqY",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP POLICY knowledge_worker_bound_v1 ON public.knowledge_chunks]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[DROP INDEX public.uq_knowledge_versions_tenant_id CASCADE]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs ALTER COLUMN parser_version DROP NOT NULL]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_jobs DROP CONSTRAINT uq_kpj_idempotency]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks DROP CONSTRAINT fk_kch_index_source]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_index_runs DROP CONSTRAINT ck_kir_mode]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_chunks ALTER COLUMN search_vector DROP EXPRESSION]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings ALTER COLUMN embedding TYPE public.vector(4)]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[REVOKE SELECT ON public.knowledge_processing_jobs FROM resolv_app]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpj_state_scope RENAME TO broken_m3_candidate]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts ALTER COLUMN worker_login DROP NOT NULL]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT uq_kpa_fence]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_processing_attempts DROP CONSTRAINT fk_kpa_request]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER INDEX public.uq_kpa_running RENAME TO broken_m3_partial]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE public.knowledge_embeddings NO FORCE ROW LEVEL SECURITY]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT UPDATE ON public.knowledge_processing_attempts TO resolv_app]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER FUNCTION public.m2_processing_attempts_insert_fn() SECURITY DEFINER]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DROP CONSTRAINT worker_bindings_tenant_id_fkey]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER DEFAULT PRIVILEGES FOR ROLE resolv_knowledge_security_owner GRANT EXECUTE ON ROUTINES TO PUBLIC]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[ALTER TABLE knowledge_security.worker_bindings DISABLE TRIGGER binding_row_guard]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT SELECT (pdf) ON public.knowledge_contents TO resolv_knowledge_reader]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_60_real_catalog_tamper_rejected_in_rolled_back_transaction[GRANT EXECUTE ON FUNCTION knowledge_security.guard_worker_binding_v1() TO resolv_knowledge_reader]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[varchar-for-name]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[text-for-name]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[domain-for-name]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[typmod]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[nullability]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[extra-column]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[missing-column]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_61_native_registry_attribute_tamper_rollback[dropped-readded]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[missing]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[renamed]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[additional]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[cascade]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[restrict]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferrable]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[deferred]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[unvalidated]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_62_native_registry_fk_tamper_rollback[reordered-columns]",
+      "passed_evidence": [
+        {
+          "group": "tamper.UHfzvN7W",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[postgres]",
+      "passed_evidence": [
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template0]",
+      "passed_evidence": [
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[template1]",
+      "passed_evidence": [
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_24_hba_rejects_other_databases_independent_of_client_admission[resolv_be02_m3_upgrade]",
+      "passed_evidence": [
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_create(0)]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_creat(-1)]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_from_bytea(0,decode('01','hex'))]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_25_large_object_catalog_calls_denied[SELECT pg_catalog.lo_get(1)]",
+      "passed_evidence": [
+        {
+          "group": "negative-stage-init.KnXc2fNF",
+          "file": "pytest.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "negative.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        }
+      ],
+      "status": "logged_pass"
+    },
+    {
+      "nodeid": "tests/platform/test_knowledge_worker_security_postgres.py::test_26_default_worker_timeouts_remain_short",
+      "passed_evidence": [
+        {
+          "group": "post-revocation.VontSkwy",
+          "file": "read-only.txt",
+          "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468"
+        },
+        {
+          "group": "read-only-hba.obtUgfaB",
+          "file": "pytest.txt",
+          "implementation": "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+        }
+      ],
+      "status": "logged_pass"
+    }
+  ],
+  "fixture_rollback_checks": [
+    {
+      "case": "wrong-tenant",
+      "pre_post_equal": true,
+      "commit_attempts": 0,
+      "sha256": "79a14ffc572c6f56e8b32dc2dddac89be2067d60d4cbad68165849b53746c87a"
+    },
+    {
+      "case": "concurrent-writer",
+      "pre_post_equal": true,
+      "commit_attempts": 0,
+      "sha256": "57c2325f551669b7f5ba7dc6b5a8090b384be6979713d3054bcff53f34d26386"
+    },
+    {
+      "case": "unflushed",
+      "pre_post_equal": true,
+      "commit_attempts": 0,
+      "sha256": "18f59a59b26b2204bad770b3326d70c734cd53a4d7db8e82ced1613d098ceb4c"
+    },
+    {
+      "case": "invalid-active",
+      "pre_post_equal": true,
+      "commit_attempts": 0,
+      "sha256": "bed411e0d713e9f50ae192fef23604fb50393d97cf0ab9587b23126ad1e7e8a7"
+    },
+    {
+      "case": "flushed",
+      "pre_post_equal": true,
+      "commit_attempts": 0,
+      "sha256": "361b88af6447bf41ac696e9b3b574cd5fe1f725e5bd3394e482d3d367ca93fb9"
+    },
+    {
+      "case": "missing-parent",
+      "pre_post_equal": true,
+      "commit_attempts": 0,
+      "sha256": "b20ee80119418ac8a407e8599bb78dc291fae32b819517c247d0c1f4d02f3f4a"
+    }
+  ],
+  "source_preservation": [
+    {
+      "path": "db/migrations/001_pilot.sql",
+      "sha256": "05edeb130fdf0aa6adb1aaa706568289c671ea938fc62532209c69394cb61bd5",
+      "unchanged_from": "ee42902c6f418028ace232199e45ed270d14168e"
+    },
+    {
+      "path": "db/migrations_v2.py",
+      "sha256": "99d9adbf8348f40079d84e0229205ab8f7f2352c5dbd1ebc1f5e3219c9fb3470",
+      "unchanged_from": "ee42902c6f418028ace232199e45ed270d14168e"
+    },
+    {
+      "path": "db/migrations_v3.py",
+      "sha256": "68df362e7d7918ccac8dc62b24609c3250a0d6f711bbade0b8d803c3b165f4bf",
+      "unchanged_from": "ee42902c6f418028ace232199e45ed270d14168e"
+    },
+    {
+      "path": "db/migrations_v4.py",
+      "sha256": "ffa2c10765e648c6f02b68cd3b49b01d3649c6a3387873a66257ee93526636d5",
+      "unchanged_from": "ee42902c6f418028ace232199e45ed270d14168e"
+    },
+    {
+      "path": "db/migrations_v5.py",
+      "sha256": "7b9c6acabc56b47a515dd1fe7860bf4d86fc3a69b7afa2817192b1d89ba745fa",
+      "unchanged_from": "ee42902c6f418028ace232199e45ed270d14168e"
+    },
+    {
+      "path": "db/migrations_v6.py",
+      "sha256": "495cdf4cb1acc0559c0edf243af2aaa3fee104525b43d3cc935e8b93fc6e6039",
+      "unchanged_from": "ee42902c6f418028ace232199e45ed270d14168e"
+    },
+    {
+      "path": "db/migrations_v7.py",
+      "sha256": "6b117aefb4eb7f58e720ed426e4e8adf33403230478827956cd414439c55cf2d",
+      "unchanged_from": "ee42902c6f418028ace232199e45ed270d14168e"
+    },
+    {
+      "path": "db/migrations_v8.py",
+      "sha256": "06f741cd79ee91817533789c2867512c9b9f1002f9178912a1a0524b29994dbe",
+      "unchanged_from": "8573076805e271ea190cb8a854a96c77d9d9b2ff"
+    },
+    {
+      "path": "db/knowledge_worker_security.py",
+      "sha256": "806b8cec7000c37402fe6143002081300377b5736d76875c8d4b64b0d7151d0b",
+      "unchanged_from": "4b4074af512483c3727328fee96232b6400bcb1d"
+    },
+    {
+      "path": "db/knowledge_worker_attestation.py",
+      "sha256": "b979a81cc0262b89e3883e25e89e3e3f021651653541d6bda6fdf5bb2757b511",
+      "unchanged_from": "4b4074af512483c3727328fee96232b6400bcb1d"
+    },
+    {
+      "path": "db/__init__.py",
+      "sha256": "b1ae8721a91e1e4b15c725982842fc2cdcb79deb734ad331fbd2e73ec8381706",
+      "unchanged_from": "4b4074af512483c3727328fee96232b6400bcb1d"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "beed71df83c42a5d2a17191bdbd327222695a4c5821502e47f84d5569e2fef57",
+      "unchanged_from": "4b4074af512483c3727328fee96232b6400bcb1d"
+    }
+  ],
+  "accepted_ancestors": [
+    "d2128d640eba6defe15bc231decf8869ac31e836",
+    "2c7b4974b5787fd9da0f6ba62d11eb0f80d6f5e0",
+    "ee42902c6f418028ace232199e45ed270d14168e",
+    "3832f3634232b691cc99f001cdd93ec5325917cd",
+    "127df48a28b40e63a133df7093576662fbe80f50",
+    "f0ddb32bc5b0236377c6af0c86bab4dd220ccdad",
+    "463b6e6f94accec30a8d57f91f4a57ca06c41844",
+    "2f7327ebbd5b1fbe443f0493cd03b22afadbc975"
+  ],
+  "implementation_inventory_since_sync": [
+    {
+      "path": ".github/workflows/free-deploy.yml",
+      "change": "M",
+      "sha256": "9d815234efda2f24d6af4622523f5fca270219411af7eb41f6c858dd61167094"
+    },
+    {
+      "path": ".github/workflows/gate.yml",
+      "change": "M",
+      "sha256": "ffb99cf1f8ae7f3facc27fa3d738b9959a54905a702fa6fbf43cd12706a2ae9b"
+    },
+    {
+      "path": ".github/workflows/product-integration.yml",
+      "change": "M",
+      "sha256": "358c11133198c4d6b3f8df8c72661b35d55e5bac85476a6e429ceabc22532093"
+    },
+    {
+      "path": ".github/workflows/release-gate.yml",
+      "change": "M",
+      "sha256": "4ff1c8f91bd46962c1b97954dfa191717ef4e93af947289e939f6b1e5f2f8d46"
+    },
+    {
+      "path": "compose.production.yml",
+      "change": "M",
+      "sha256": "7331bc1fbf437dce25118fcb7111d83816a8c94831ccba3b0ddc512eb24a5862"
+    },
+    {
+      "path": "db/knowledge_worker_attestation.py",
+      "change": "A",
+      "sha256": "b979a81cc0262b89e3883e25e89e3e3f021651653541d6bda6fdf5bb2757b511"
+    },
+    {
+      "path": "db/knowledge_worker_security.py",
+      "change": "A",
+      "sha256": "806b8cec7000c37402fe6143002081300377b5736d76875c8d4b64b0d7151d0b"
+    },
+    {
+      "path": "db/knowledge_worker_verification.py",
+      "change": "A",
+      "sha256": "e221d2c0a42c6589608fe84c4747eaa8d6a1c3aad682263666f56d9f7e2ac07d"
+    },
+    {
+      "path": "db/migrate.py",
+      "change": "M",
+      "sha256": "a53b832ab0ac192a0203a11c395927c18c4ad5fb45f27cca41f99129421904c7"
+    },
+    {
+      "path": "db/migrations_v8.py",
+      "change": "A",
+      "sha256": "06f741cd79ee91817533789c2867512c9b9f1002f9178912a1a0524b29994dbe"
+    },
+    {
+      "path": "deployments/free/compose.yml",
+      "change": "M",
+      "sha256": "38c428b6c08061987ba6b4e168d2b4fda74628e203e800c2868675afc6339c81"
+    },
+    {
+      "path": "deployments/init-postgres.sh",
+      "change": "M",
+      "sha256": "3c00f35755b24dfe4420c0f4ba0ecd2fe752c49175914281d9cdd277248b2271"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-attestation-operator-environment.md",
+      "change": "A",
+      "sha256": "9c3f028c118d18922c97264060639ef672c65d01d87b110cdf6cf4b8793d0b60"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-hba-startup-error-correction.md",
+      "change": "A",
+      "sha256": "6c70683a8034845d1a15eba886c4c75fbb25fe6b1b55f565d21cb1db5056975c"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-implementation.md",
+      "change": "A",
+      "sha256": "795409fb3866b7a1fe613186dfd71c55efbd10e3f368c7a75c2e9705106212a9"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-native-fk-verifier-correction.md",
+      "change": "A",
+      "sha256": "7051c1b19040c7d12a31084f981b03a98c2e0429148d677430a38d35cf016491"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-native-stage-initialization.md",
+      "change": "A",
+      "sha256": "bcee268095f58dcc73e83a93d5e05458fd23978c5730d54192f7d4542538c337"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-native-verifier-correction.md",
+      "change": "A",
+      "sha256": "e68597c569c6e3bd4eda579ad8f279e4d4918a45f354ef4ddf6246a904b724e5"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-native-verifier-diagnostic.md",
+      "change": "A",
+      "sha256": "a61a29023881c737be4441f63f2f2014c37939babf40ff0f0ebd926e89dfb428"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-policy-construction-correction.md",
+      "change": "A",
+      "sha256": "a980178fe107548706287765f1b57753a35935c3612a47141319247964188434"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-pr40-corrections.md",
+      "change": "A",
+      "sha256": "57b9c64d105e86f0b2d5e3890aa1baf0d031b702c33e4a5fbec34880d21c68aa"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-preflight-corrections.md",
+      "change": "A",
+      "sha256": "5d61263136969c4ad7083cb2d962327beac20b81ee8e679faaee8ae8b0a45e44"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-provisioning.md",
+      "change": "A",
+      "sha256": "2a7cafac3920ba36353d426c479e4598126a30c0bb4ebef483e3dba663060652"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-retention-fk-investigation.md",
+      "change": "A",
+      "sha256": "763201a498387484e0077c5b1408ac845916a145763fb45bdb6b5b7b5e5385a0"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-retention-fk-native-diagnostic.md",
+      "change": "A",
+      "sha256": "445b4a8145b29a1674ab1dc8cd26dca3192e712fb299d93d5d8f907a893019fc"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-standalone-verifier-initialization.md",
+      "change": "A",
+      "sha256": "165594b7322d9a8b0a8c9dbabd32effb3c46cd9b1b8b59bdddcdd85be98ab654"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-synchronization.md",
+      "change": "A",
+      "sha256": "affc4fff7867e5b1d68e7b5d4f823ee03d26a83810bf6c7c351464344c8a59f4"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-upgrade-fixture-correction.md",
+      "change": "A",
+      "sha256": "cb5af9298e003b06d3bcded3a1a84d34ab2b3654f769febd09f2ed6a58f3eb8f"
+    },
+    {
+      "path": "docs/backend-integration/be-02/003-m3b-upgrade-fixture-investigation.md",
+      "change": "A",
+      "sha256": "aedf1ecd44d9962041a8439965f65c268564c718dc0cae4f4e71e81ac6ae2d46"
+    },
+    {
+      "path": "evaluation/check_postgres.py",
+      "change": "M",
+      "sha256": "1dc2f0a10ff564945e3d9e646073609c73ac67b3ee2288a30c22ad89708cc8d0"
+    },
+    {
+      "path": "evaluation/check_postgres_phase3.py",
+      "change": "M",
+      "sha256": "a23cf07b3fed487fd3824c97a64492238157ae4c8df750419b0dd927c690b335"
+    },
+    {
+      "path": "evaluation/prepare_m3b_attestor.py",
+      "change": "A",
+      "sha256": "d955cf0d652cd4e95229bfc0ae16920ed52ceb5b3e33bfcc46b39febe8cfe153"
+    },
+    {
+      "path": "tests/knowledge_worker_hba_assertions.py",
+      "change": "A",
+      "sha256": "51e75e62b5a5ca709f9114aca1569637e96cf7c00a5a4f766a29b04068aa7190"
+    },
+    {
+      "path": "tests/knowledge_worker_pg_preflight.py",
+      "change": "A",
+      "sha256": "7116c5964bf7eef7ce70887fef2e976ea06c8154b976a06b4040932073d72f20"
+    },
+    {
+      "path": "tests/knowledge_worker_upgrade.py",
+      "change": "A",
+      "sha256": "02e57e6a2b7f634822a85badf330c39333bb028963ce3984bea970e36c571ddd"
+    },
+    {
+      "path": "tests/platform/test_knowledge_processing_migration.py",
+      "change": "M",
+      "sha256": "e8ec9d00d390925daf2456417c7afe26d45d16bf844252d4354a2e49018c312d"
+    },
+    {
+      "path": "tests/platform/test_knowledge_processing_postgres.py",
+      "change": "M",
+      "sha256": "bddb830b837a182a23133bd88cc7654fe6d6972afe3d50e99991a68a5734a99a"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_attestor_capsule.py",
+      "change": "A",
+      "sha256": "6759063ee0a496269ea5118c10f092b7720e28a643a3546bbd6f1e8f657ee297"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_hba_assertions.py",
+      "change": "A",
+      "sha256": "1903a5e7e934260cd72bbe75b1f07bdeb6c8a95c5d01deb592403b6a10ac48b4"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_initialization.py",
+      "change": "A",
+      "sha256": "26679cd33f87b35ae942f229e6cdbb737c4f5fce4eb92b9edbc6cd4b4a874517"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_native_foreign_keys.py",
+      "change": "A",
+      "sha256": "52464d95e59dffc26a213a25725ee1624f6694953fdae082e09c4fea248d5253"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_native_policies.py",
+      "change": "A",
+      "sha256": "c8dee55ffe509d38326ec75362b84808437cb1e87f78714cacf32f274e19eb7f"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_native_registry.py",
+      "change": "A",
+      "sha256": "36fe981f628ab422f950359e0e5e194c5e0c14639d8d841e74c24b0a7febc6e5"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_preflight_corrections.py",
+      "change": "A",
+      "sha256": "e0c928b76aadad87bf13351e1ca4768abac6730da42ade4a30e8b1c39f159577"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_security.py",
+      "change": "A",
+      "sha256": "f93c095f6c53a840ecaa8c12ca13ada1705b07c40429e423845c767ab34a13de"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_security_postgres.py",
+      "change": "A",
+      "sha256": "f42f43727e179fd835b57673b54c6fb2a793c2fb32dd73df28ed731dda77988b"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_stage_initialization.py",
+      "change": "A",
+      "sha256": "cfbdc92901b89c83971c1409a51187ae0e336567bfc8e3a06d81a205236046c8"
+    },
+    {
+      "path": "tests/platform/test_knowledge_worker_upgrade_resume.py",
+      "change": "A",
+      "sha256": "5257cf555090f310378016170c23f9921eb18f58a57c1309935c954ea7550a77"
+    },
+    {
+      "path": "tests/platform/test_migration_pilot_opt_in.py",
+      "change": "A",
+      "sha256": "b8b8d5a78ddb16b2992f2bc677933f2040bd77ddef1eb0238441cdab0cc65f4e"
+    },
+    {
+      "path": "tests/platform/test_phase2_migrations.py",
+      "change": "M",
+      "sha256": "6009f3e2048039bc8e3dc4a98c588230f731d6d5926cd06acf5772e0137707e5"
+    },
+    {
+      "path": "tests/platform/test_postgres_ci_prerequisites.py",
+      "change": "A",
+      "sha256": "5d8c6007c2c37dde05d26c6bbcccda62cb076c8b5d29eb11626644cdb4bbb4ce"
+    }
+  ],
+  "fresh_gate_evidence_gap": "Owner reports 2 passed in 4.21s at 127df48; no saved raw transcript in the available private evidence directories. No fresh gate rerun.",
+  "post_revocation_exclusion": [
+    "tests/platform/test_knowledge_worker_security_postgres.py::test_20_independent_authenticated_forged_context_denial[a1-m3-tenant-a]"
+  ],
+  "verification_scope": "local files/logs and offline collection only; no live database queries or acceptance implied",
+  "historically_recorded_private_hashes_confirmed": [
+    {
+      "evidence_group": "8573076-20261231T195322Z",
+      "file": "native-policy-diagnostic.json",
+      "bytes": 81571,
+      "sha256": "241d729cb50e3d4f04603a5f85693b549aa8feb61f175cf8c07a32d1869bfe97"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T084627Z",
+      "file": "resolv_be02_m3_fresh.json",
+      "bytes": 29255,
+      "sha256": "e896457a2985f40a16387624e7c9eb717aff017dad3aec21a5838568974eb400"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T084627Z",
+      "file": "resolv_be02_m3_upgrade.json",
+      "bytes": 29257,
+      "sha256": "0cf9eca1ed202f980f7adf1f1f985d72e7ba1a7cb62e96aaae2a313bde159563"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T090524Z",
+      "file": "resolv_be02_m3_fresh.json",
+      "bytes": 29255,
+      "sha256": "e896457a2985f40a16387624e7c9eb717aff017dad3aec21a5838568974eb400"
+    },
+    {
+      "evidence_group": "cf5858c-fk-20270101T090524Z",
+      "file": "resolv_be02_m3_upgrade.json",
+      "bytes": 29257,
+      "sha256": "0cf9eca1ed202f980f7adf1f1f985d72e7ba1a7cb62e96aaae2a313bde159563"
+    },
+    {
+      "evidence_group": "cf5858c-fk-downstream-20270101T0907Z",
+      "file": "downstream-diagnostic.json",
+      "bytes": 4645842,
+      "sha256": "998a49374bfb1fb176de159d2aacf549838b01b6807c1587ca0e0b0a914cdfcd"
+    },
+    {
+      "evidence_group": "cf5858c-fk-downstream-20270101T0907Z",
+      "file": "offline-catalog-audit.json",
+      "bytes": 692,
+      "sha256": "7831080996d436dc256c377cff1e25e2eae9aae90c4acce52dcc07b384e366c5"
+    }
+  ],
+  "fresh_gate_and_authority_assertion_bodies_match_127df48": true,
+  "latest_offline_result": {
+    "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+    "passed": 1556,
+    "skipped": 104,
+    "failed": 0,
+    "seconds": 57.71,
+    "qualification": "previous implementation-stage run; not rerun during closure"
+  }
+}
