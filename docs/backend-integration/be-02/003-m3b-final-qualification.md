@@ -4,9 +4,10 @@ Audited implementation: **3140a5f73f292be0f3b2402e6f0846386d835468**,
 `feat/be-02-m3b-integration`. Evidence reviewed 2027-01-01.
 
 Status: all planned owner-run stages are reported successful, with the available
-logs reconciled below. **Owner acceptance is not yet recorded.** Final live-state
-inspection is separately proposed and has not been authorized/executed. This
-report qualifies neither production readiness nor M3-C implementation.
+logs reconciled below. The subsequently authorized final live-state inspection
+**passed on both pilot databases** on 2027-01-01; see the
+[execution results](003-m3b-final-state-results.md). **Owner acceptance is not yet
+recorded.** This report qualifies neither production readiness nor M3-C implementation.
 
 ## 1. Evidence provenance and Git preservation
 
@@ -34,7 +35,8 @@ is `3832f3634232b691cc99f001cdd93ec5325917cd`.
 The original checkout remains untouched with its preexisting untracked
 `tests/api/test_be02_embedding_baseline.py`, SHA256
 `c762f2d5f3f03526017294b8d892653f177d764a70a9a1341097343668e5d636`.
-No database was connected during this closure audit. No new remote sync,
+The initial closure audit was file-only. The subsequent explicitly authorized
+read-only inspection is recorded separately below. No new remote sync,
 publication, CI success, deployment or production state is asserted.
 
 ## 2. Implemented boundary and inventory
@@ -66,8 +68,8 @@ implementation inventory.
 ## 3. Tenant-binding security architecture
 
 - Dedicated local cluster: port **55433**, pinned identifier
-  **7725449361572733740**. PostgreSQL 18.7 / pgvector 0.8.1 are the owner-reported
-  laboratory environment; current exact server state awaits the final read plan.
+  **7725449361572733740**. Final observation independently confirmed PostgreSQL
+  18.7 / pgvector 0.8.1 on both dedicated pilot databases.
 - Each worker authenticates independently with one immutable home-database
   login, OID/name binding, tenant, generation and expiry. Tenant GUC alone is
   never worker authority. Querying another tenant's GUC returns no matching rows.
@@ -162,13 +164,12 @@ revocation. The deliberate REPEATABLE READ case demonstrates the retained-snapsh
 limitation, followed by pinned operator NOLOGIN and exact-backend termination.
 The worker receives no backend signaling privilege.
 
-The test's asserted end state for fresh tenant A is generations 1–4 retained
-and revoked. Tenant B/B1 remains the preexisting positive control. This is an
-inference from passing assertions, **not a current final-state query**. LOGIN
-flags are not equivalent to binding state: not all revoked principals are
-necessarily NOLOGIN. No role reactivation or credential reset is warranted.
-Upgrade registry rows are expected absent from the executed path; the plan
-will observe rather than fabricate that state.
+The authorized final observation confirmed fresh tenant A generations 1–4
+retained as revoked tombstones; B1 remains active. A1–A3 retain LOGIN while A4
+is NOLOGIN: LOGIN flags are distinct from binding state. The upgrade registry
+is empty and all nine upgrade identities are NOLOGIN. No role reactivation,
+credential reset or new worker authentication occurred. Exact observations and
+limitations are in the [final-state results](003-m3b-final-state-results.md).
 
 Post-revocation read-only repeats all eight cases. Post-revocation negative
 reports 21 passed, 61 skipped and one deselected. The explicitly omitted case is
@@ -209,11 +210,17 @@ Latest implementation-stage full offline suite at 3140a5f: **1,556 passed,
 focused initialization: 35 passed. These original logs remain available and their
 summaries were inspected; the full suite was not rerun for documentation closure.
 
-This pass performed file/log/hash/ancestry/source-preservation audits and offline
-native **collection only**: 83 cases, 0.44s. It did not connect to PostgreSQL,
-generate fresh administrative evidence, rerun migration/binding/lifecycle/tamper
-stages, query final state or call paid providers. Document/index consistency and
-link checks are recorded separately at final delivery, not as native passes.
+The initial closure pass performed file/log/hash/ancestry/source-preservation
+audits and offline native **collection only**: 83 cases, 0.44s. The subsequent
+owner-authorized final-state inspection generated fresh administrative attestation
+and ran both existing schema/security verifiers as independently authenticated
+venkat. Both exact 001–008 ledgers, registry/tombstones, effective privilege
+matrices and all fourteen RLS inventories passed. Before/after logical snapshots
+matched per database; every observer ended in ROLLBACK with zero commit attempts.
+The [results and evidence hashes](003-m3b-final-state-results.md) describe the
+read-only safeguards and diagnostic transport. No pytest stage or offline suite
+was rerun for this documentation update; no paid provider was called. These
+observations add no unique collected cases.
 
 ## 9. Limitations and security follow-ups
 
@@ -239,14 +246,14 @@ link checks are recorded separately at final delivery, not as native passes.
 - No processing worker, job discovery loop, enqueue/claim/lease/fencing execution,
   source payload access, embeddings/provider dispatch, budget accounting,
   readiness/finalization, serving-index activation, Shopify or financial execution.
-- Final live-state inspection and explicit owner acceptance remain pending. The
-  fresh transcript gap and post-revocation A1 exclusion must remain visible.
+- Final live-state inspection passed; explicit owner acceptance remains pending.
+  The fresh transcript gap and post-revocation A1 exclusion remain visible.
 
 ## 10. Owner actions and next boundary
 
-Review the [final-state read-only plan](003-m3b-final-state-verification-plan.md)
-and authorize it separately before any query. Review the
+Review the completed [final-state results](003-m3b-final-state-results.md) and
 [draft acceptance record](003-m3b-owner-acceptance-draft.md); it records no approval.
+The authorized observation is complete and provides no authority to repeat it.
 The [M3-C design](003-m3c-session-design-review.md) is a proposal only. Accepting
 M3-B does not authorize implementing it or M4–M9, publication or deployment.
 

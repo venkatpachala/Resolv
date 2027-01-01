@@ -1,8 +1,14 @@
 # M3-B final-state read-only verification plan
 
-Status: **prepared for owner authorization; not executed**. Baseline implementation
-`3140a5f73f292be0f3b2402e6f0846386d835468`. This document authorizes no query.
-It does not rerun qualification or implement a new verifier/runtime service.
+Status: **owner authorized; executed successfully on 2027-01-01**. Baseline
+implementation `3140a5f73f292be0f3b2402e6f0846386d835468`, approved plan at
+`ce1fe8ae2bdd9e0803da116e956b508e0202095f`. See the
+[completed execution results](003-m3b-final-state-results.md).
+
+The original plan body below is preserved as the reviewed specification; its
+future-tense instructions and authorization request describe the pre-execution
+state. Execution is complete, not authority to repeat queries or stages. Owner
+acceptance and M3-C implementation remain separate decisions.
 
 ## Scope and admission
 

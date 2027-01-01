@@ -2421,5 +2421,136 @@
     "failed": 0,
     "seconds": 57.71,
     "qualification": "previous implementation-stage run; not rerun during closure"
+  },
+  "final_state_verification": {
+    "status": "passed; final owner acceptance remains pending",
+    "implementation": "3140a5f73f292be0f3b2402e6f0846386d835468",
+    "approved_plan_documentation_head": "ce1fe8ae2bdd9e0803da116e956b508e0202095f",
+    "started_at": "2027-01-01T17:45:11.054481+00:00",
+    "finished_at": "2027-01-01T17:45:16.248590+00:00",
+    "evidence_group": "final-state.9ahboxe4",
+    "attestation_recorded_at": "2027-01-01T17:43:09.838360+00:00",
+    "hba_rules_validated": 10,
+    "administrative_role_inventory": 21,
+    "home_database_privilege_entries": 90,
+    "backend_certification_count": 4,
+    "worker_logins_attempted": 0,
+    "stage_tests_rerun": 0,
+    "case_reconciliation_unchanged": true,
+    "files": [
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "administrative-attestation.json",
+        "bytes": 23356,
+        "sha256": "d70ed825158faaf0d8db2304acb0d840af6c57517bd4d831b91324f784a08575"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "attestation-execution.json",
+        "bytes": 348,
+        "sha256": "53e2240b50d1135348b3dbee49d9ad238ccef38c34687f30e24dc6bf19f32dcd"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "execution-context.json",
+        "bytes": 326,
+        "sha256": "576d52733d6b4d5e4c32070c0a2f5f0da5a3c637ef7bd93b49488a2240622b1e"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "inspection-result.json",
+        "bytes": 6348,
+        "sha256": "0d828ea4883e5aa005132bd7c0712196d0493973a943200a8fbb6a6216e7634a"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "inspection-start.json",
+        "bytes": 366,
+        "sha256": "f51a8ccd152f320e104841dd5784b7dc748348c7130a03f5dfca43a3bf247277"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "resolv_be02_m3_fresh-after.json",
+        "bytes": 1709179,
+        "sha256": "0be9a984f177e85539adab0660f8683311a22dfe7e817058bc6ca1eea6404817"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "resolv_be02_m3_fresh-before.json",
+        "bytes": 1709179,
+        "sha256": "d6dcead843b68449b5ed87be8ea34cf2f907fc0b28aa2ee0beff7a092d4e19a6"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "resolv_be02_m3_upgrade-after.json",
+        "bytes": 1705596,
+        "sha256": "dd037bc8fcf5279e1fbf1a27f86726d4be38e9c4df594daa0fc24030f2f41ad1"
+      },
+      {
+        "evidence_group": "final-state.9ahboxe4",
+        "file": "resolv_be02_m3_upgrade-before.json",
+        "bytes": 1705596,
+        "sha256": "fae2427d78914ffdedd88c6f816afb1c8c837a9f19ec9d8c7a4b64cea87a418c"
+      }
+    ],
+    "databases": [
+      {
+        "database": "resolv_be02_m3_fresh",
+        "ledger": [
+          "001_pilot",
+          "002_conversation_provenance",
+          "003_integrity_and_documents",
+          "004_security_lifecycle",
+          "005_owner_identity",
+          "006_knowledge_infrastructure",
+          "007_knowledge_processing_ownership",
+          "008_knowledge_worker_security"
+        ],
+        "server": "18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)",
+        "operator_read_only": "on",
+        "schema_verifier": true,
+        "standalone_security_verifier": true,
+        "logical_state_identical": true,
+        "snapshot_before_sha256": "ddf5acf9f25cfc2c656294033f074ba2265ce277ed014cd00c4ebc0fc6a30d6b",
+        "snapshot_after_sha256": "ddf5acf9f25cfc2c656294033f074ba2265ce277ed014cd00c4ebc0fc6a30d6b",
+        "owner_commit_attempts": 0,
+        "owner_rollback_events": 2,
+        "effective_matrix_rows": {
+          "effective_relations": 570,
+          "effective_columns": 2030,
+          "effective_routines": 220,
+          "effective_schemas": 20
+        }
+      },
+      {
+        "database": "resolv_be02_m3_upgrade",
+        "ledger": [
+          "001_pilot",
+          "002_conversation_provenance",
+          "003_integrity_and_documents",
+          "004_security_lifecycle",
+          "005_owner_identity",
+          "006_knowledge_infrastructure",
+          "007_knowledge_processing_ownership",
+          "008_knowledge_worker_security"
+        ],
+        "server": "18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)",
+        "operator_read_only": "on",
+        "schema_verifier": true,
+        "standalone_security_verifier": true,
+        "logical_state_identical": true,
+        "snapshot_before_sha256": "9b6cc9d1a39dec06bc0c75fe7f77d1da1612c5b862a455bacd1a55745db46ccb",
+        "snapshot_after_sha256": "9b6cc9d1a39dec06bc0c75fe7f77d1da1612c5b862a455bacd1a55745db46ccb",
+        "owner_commit_attempts": 0,
+        "owner_rollback_events": 2,
+        "effective_matrix_rows": {
+          "effective_relations": 570,
+          "effective_columns": 2030,
+          "effective_routines": 220,
+          "effective_schemas": 20
+        }
+      }
+    ],
+    "transport_note": "Immutable capsule collector called on READ ONLY connection after its manifest/dependency check. Existing backend identity certification used a process-local real READ ONLY PID/nonce SELECT transport; no repository or capsule source changed."
   }
 }

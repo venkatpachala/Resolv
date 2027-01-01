@@ -28,8 +28,8 @@ The owner reports all planned stages passed. The
 ## Decisions required before recording acceptance
 
 - [ ] Review scope and exact evidence reconciliation, including transcript gap.
-- [ ] Authorize and review the [final-state plan](003-m3b-final-state-verification-plan.md),
-  or explicitly record an owner decision to defer it. It has not executed.
+- [x] Owner authorized the final-state plan; execution passed on both databases.
+- [ ] Review the [completed final-state results](003-m3b-final-state-results.md).
 - [ ] Review preserved CHECK-expression/index drift and legacy WITH CHECK follow-ups.
 - [ ] Retain snapshot-bounded revocation, credential scaling, metadata exposure,
   purge incompatibility and other limitations from the closure report.
@@ -52,7 +52,8 @@ qualifications remain version-specific and private raw evidence stays outside Gi
 - Owner decision: **pending**.
 - Acceptance date: **pending**.
 - Accepted implementation SHA: **pending owner confirmation**.
-- Final-state verification decision/result: **pending**.
+- Final-state verification decision/result: **owner authorized; execution PASSED
+  on both pilot databases, 2027-01-01; final acceptance review pending**.
 - Explicit retained conditions/follow-up owners: **pending**.
 - M3-C implementation authorization: **not granted by this record**.
 
