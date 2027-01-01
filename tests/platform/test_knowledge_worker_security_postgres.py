@@ -170,7 +170,10 @@ def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
         with engine.connect() as conn:assert not inspect(conn).get_table_names(),'NEW upgrade DB only'
         migrate.apply_migrations(engine,through_revision='006_knowledge_infrastructure')
         with engine.begin() as conn:
-            for tenant in ('m3-tenant-a','m3-tenant-b'):seed_legacy(conn,tenant)
+            for tenant in ('m3-tenant-a','m3-tenant-b'):
+                seed_legacy(conn,tenant)
+                conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
         migrate.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
         with engine.connect() as conn:
             before={t:legacy_snapshot(conn,t) for t in ('m3-tenant-a','m3-tenant-b')}
