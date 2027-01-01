@@ -300,6 +300,58 @@ def verify_registry_columns(conn):
         raise RuntimeError('008 registry columns/types/nullability mismatch')
 
 
+def verify_registry_foreign_keys(conn):
+    """Require exact PG18 retention FKs, independent of deparser/search_path.
+
+    SQLAlchemy's ignore_search_path reflection can label a public target with
+    the source's private schema. Resolve both expected relation OIDs directly,
+    then compare native FK identities, ordered attributes and semantic flags.
+    Keep rows as a list: a set/dictionary would hide duplicate constraints.
+    """
+    registry_oid, tenants_oid = conn.execute(text(
+        "SELECT "
+        "(SELECT c.oid FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='knowledge_security' AND c.relname='worker_bindings' AND c.relkind='r'),"
+        "(SELECT c.oid FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname='tenants' AND c.relkind='r')"
+    )).one()
+    if registry_oid is None or tenants_oid is None or registry_oid == tenants_oid:
+        raise RuntimeError('008 registry retention FK relation identity mismatch')
+    rows = conn.execute(text(
+        "SELECT k.conname,k.conrelid,sn.nspname,src.relname,src.relkind,"
+        "k.confrelid,rn.nspname,dst.relname,dst.relkind,"
+        "ARRAY(SELECT a.attname FROM pg_catalog.unnest(k.conkey) WITH ORDINALITY x(num,ord) "
+        "LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=k.conrelid "
+        "AND a.attnum=x.num AND a.attnum>0 AND NOT a.attisdropped ORDER BY x.ord),"
+        "ARRAY(SELECT a.attname FROM pg_catalog.unnest(k.confkey) WITH ORDINALITY x(num,ord) "
+        "LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=k.confrelid "
+        "AND a.attnum=x.num AND a.attnum>0 AND NOT a.attisdropped ORDER BY x.ord),"
+        "k.confupdtype,k.confdeltype,k.confmatchtype,k.condeferrable,k.condeferred,"
+        "k.convalidated,k.conenforced,k.conislocal,k.coninhcount,k.connoinherit,k.conparentid "
+        "FROM pg_catalog.pg_constraint k "
+        "JOIN pg_catalog.pg_class src ON src.oid=k.conrelid "
+        "JOIN pg_catalog.pg_namespace sn ON sn.oid=src.relnamespace "
+        "LEFT JOIN pg_catalog.pg_class dst ON dst.oid=k.confrelid "
+        "LEFT JOIN pg_catalog.pg_namespace rn ON rn.oid=dst.relnamespace "
+        "WHERE k.conrelid=CAST(:registry_oid AS oid) AND k.contype='f' ORDER BY k.conname"
+    ), {'registry_oid': registry_oid}).all()
+    # NO ACTION, SIMPLE, nondeferrable/immediate, validated/enforced, local,
+    # no inherited copies, NO INHERIT and no parent constraint (PG18).
+    semantics = ('a', 'a', 's', False, False, True, True, True, 0, True, 0)
+    expected = [
+        ('worker_bindings_tenant_id_fkey', registry_oid, 'knowledge_security', 'worker_bindings', 'r',
+         tenants_oid, 'public', 'tenants', 'r', ['tenant_id'], ['id'], *semantics),
+        ('worker_bindings_tenant_id_predecessor_login_oid_fkey', registry_oid,
+         'knowledge_security', 'worker_bindings', 'r', registry_oid, 'knowledge_security',
+         'worker_bindings', 'r', ['tenant_id', 'predecessor_login_oid'], ['tenant_id', 'login_oid'],
+         *semantics),
+    ]
+    if [tuple(row) for row in rows] != expected:
+        raise RuntimeError('008 registry retention FK mismatch')
+
+
 def verify_registry(conn):
     inspector = inspect(conn)
     verify_registry_columns(conn)
@@ -308,12 +360,7 @@ def verify_registry(conn):
     unique = {tuple(r['column_names']) for r in inspector.get_unique_constraints('worker_bindings', schema='knowledge_security')}
     if unique != {('login_name',),('tenant_id','login_oid'),('tenant_id','binding_generation')}:
         raise RuntimeError('008 registry uniqueness mismatch')
-    fks = inspector.get_foreign_keys('worker_bindings', schema='knowledge_security', postgresql_ignore_search_path=True)
-    expected_fk = {('public','tenants',('tenant_id',),('id',)),
-                   ('knowledge_security','worker_bindings',('tenant_id','predecessor_login_oid'),('tenant_id','login_oid'))}
-    actual_fk = {(r['referred_schema'] or 'knowledge_security',r['referred_table'],tuple(r['constrained_columns']),tuple(r['referred_columns'])) for r in fks}
-    if actual_fk != expected_fk or any(r.get('options',{}).get(k,'NO ACTION') != 'NO ACTION' for r in fks for k in ('ondelete','onupdate')):
-        raise RuntimeError('008 registry retention FK mismatch')
+    verify_registry_foreign_keys(conn)
     indexes = inspector.get_indexes('worker_bindings', schema='knowledge_security')
     if not any(r['name']=='ix_worker_bindings_tenant_state' and r['column_names']==['tenant_id','state'] and not r['unique'] for r in indexes):
         raise RuntimeError('008 registry tenant/state index mismatch')
