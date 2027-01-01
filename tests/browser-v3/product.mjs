@@ -589,6 +589,25 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await behind.close();
     await ahead.close();
 
+    // Handed to another teammate: same status and messages, only the assignee differs. The DTO is
+    // synthetic, so this covers what the screen does, not two operators claiming at the backend.
+    const handed = await owner.newPage();
+    let assignee = null;
+    await handed.route(pattern(three), async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      if (assignee) data.conversation.assignee = assignee;
+      await route.fulfill({ response, json: data });
+    });
+    await handed.goto(`${base}/app/inbox?case=${three}`);
+    await handed.getByRole("button", { name: "Give back to bot" }).waitFor();
+    await handed.getByLabel("Reply to the shopper").fill("Still typing");
+    assert.equal(await handed.getByText(changed).isVisible(), false);
+    assignee = "Synthetic teammate";
+    await handed.getByText(changed).waitFor({ timeout: 15000 });
+    assert.equal(await handed.getByLabel("Reply to the shopper").inputValue(), "Still typing");
+    await handed.close();
+
     // A refused request names the reference the server gave it; a conflict needs none.
     await page.getByRole("button", { name: "Reopen" }).click();
     await page.getByRole("button", { name: "Resolve", exact: true }).waitFor();
@@ -601,6 +620,30 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByRole("button", { name: "Give back to bot" }).click();
     await page.getByText("Reopen the case first.").waitFor();
     assert.equal(await page.getByText("synthetic-reference-2").count(), 0);
+    // Synthetic refusals: a 403 names its reference when it has one; 422 and 429 never do.
+    for (const [status, error, shown] of [
+      [403, { request_id: "synthetic-reference-3" }, "Not allowed here. Reference: synthetic-reference-3"],
+      [403, {}, "Not allowed here."],
+      [422, { request_id: "synthetic-reference-4" }, "Check the request."],
+      [429, { request_id: "synthetic-reference-5" }, "Too many requests. Try again in 60 seconds."],
+      [500, {}, "Request could not be completed."],
+    ]) {
+      const detail = { 403: "not allowed here", 422: "check the request", 500: "request could not be completed" }[status];
+      await page.route(pattern(one, "/action"), (route) => route.fulfill({ status, json: { detail, error } }), { times: 1 });
+      await page.getByRole("button", { name: "Give back to bot" }).click();
+      await page.getByText(shown, { exact: true }).waitFor();
+    }
+
+    // A teammate writes, then our own action is refused: their change is still announced.
+    assert.equal(await page.getByText(changed).isVisible(), false);
+    await json(await merchant("post", `/v1/desk/cases/${one}/reply`, { body: "A teammate wrote this." },
+      { "Idempotency-Key": randomUUID() }), 200);
+    await page.route(pattern(one, "/action"), (route) => route.fulfill({ status: 422,
+      json: { detail: "that was refused" } }), { times: 1 });
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByText("That was refused.", { exact: true }).waitFor();
+    await page.locator("[data-messages]").getByText("A teammate wrote this.").waitFor();
+    assert.equal(await page.getByText(changed).isVisible(), true);
 
     // A stale page and an ended session are said plainly, without retrying.
     await page.goto(`${base}/app/inbox?case=${first.case_id}`);
