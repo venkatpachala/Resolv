@@ -551,6 +551,99 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByRole("button", { name: "Reopen" }).waitFor();
     assert.equal(await box.isDisabled(), true);
     assert.equal(await box.inputValue(), "Too late");
+    const changed = "This conversation changed somewhere else. You're seeing the latest now.";
+    await page.getByText(changed).waitFor();
+
+    // Two tabs on one conversation: the tab left behind is told, and its draft is kept.
+    const three = await ask("Two tabs check: what photographs do you need?");
+    const tab = async () => {
+      const view = await owner.newPage();
+      view.on("pageerror", (error) => errors.push(error.name));
+      await view.goto(`${base}/app/inbox?case=${three}`);
+      await view.getByRole("button", { name: "Take over" }).waitFor();
+      return view;
+    };
+    const behind = await tab(), ahead = await tab();
+    const draftBox = behind.getByLabel("Reply to the shopper");
+    await draftBox.fill("My half-written answer");
+    await ahead.getByRole("button", { name: "Take over" }).click();
+    await ahead.getByRole("button", { name: "Give back to bot" }).waitFor();
+    await behind.getByText(changed).waitFor({ timeout: 15000 });
+    await behind.getByRole("button", { name: "Give back to bot" }).waitFor();
+    assert.equal(await draftBox.inputValue(), "My half-written answer");
+    // The tab that made the change is not told about its own.
+    await ahead.getByLabel("Reply to the shopper").fill("Answered from the other tab.");
+    await ahead.getByRole("button", { name: "Reply", exact: true }).click();
+    await ahead.getByText(/Sent in the chat/).waitFor();
+    await ahead.locator("[data-messages]").getByText("Answered from the other tab.").waitFor();
+    assert.equal(await ahead.getByText(changed).isVisible(), false);
+    // Another teammate's reply counts as a change, even with the status unchanged.
+    await behind.locator("[data-messages]").getByText("Answered from the other tab.").waitFor({ timeout: 15000 });
+    assert.equal(await behind.getByText(changed).isVisible(), true);
+    assert.equal(await draftBox.inputValue(), "My half-written answer");
+    // Picking another conversation clears the notice.
+    await behind.getByRole("button", { name: "All", exact: true }).click();
+    await behind.locator(`[data-rows] [data-id="${one}"]`).click();
+    await behind.locator("[data-messages]").getByText("Race check one").waitFor();
+    assert.equal(await behind.getByText(changed).isVisible(), false);
+    await behind.close();
+    await ahead.close();
+
+    // Handed to another teammate: same status and messages, only the assignee differs. The DTO is
+    // synthetic, so this covers what the screen does, not two operators claiming at the backend.
+    const handed = await owner.newPage();
+    let assignee = null;
+    await handed.route(pattern(three), async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      if (assignee) data.conversation.assignee = assignee;
+      await route.fulfill({ response, json: data });
+    });
+    await handed.goto(`${base}/app/inbox?case=${three}`);
+    await handed.getByRole("button", { name: "Give back to bot" }).waitFor();
+    await handed.getByLabel("Reply to the shopper").fill("Still typing");
+    assert.equal(await handed.getByText(changed).isVisible(), false);
+    assignee = "Synthetic teammate";
+    await handed.getByText(changed).waitFor({ timeout: 15000 });
+    assert.equal(await handed.getByLabel("Reply to the shopper").inputValue(), "Still typing");
+    await handed.close();
+
+    // A refused request names the reference the server gave it; a conflict needs none.
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await page.getByRole("button", { name: "Resolve", exact: true }).waitFor();
+    await page.route(pattern(one, "/action"), (route) => route.fulfill({ status: 500,
+      json: { detail: "Request could not be completed", error: { code: "REQUEST_FAILED", request_id: "synthetic-reference-1" } } }), { times: 1 });
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByText("Request could not be completed. Reference: synthetic-reference-1").waitFor();
+    await page.route(pattern(one, "/action"), (route) => route.fulfill({ status: 409,
+      json: { detail: "reopen the case first", error: { code: "CONFLICT", request_id: "synthetic-reference-2" } } }), { times: 1 });
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByText("Reopen the case first.").waitFor();
+    assert.equal(await page.getByText("synthetic-reference-2").count(), 0);
+    // Synthetic refusals: a 403 names its reference when it has one; 422 and 429 never do.
+    for (const [status, error, shown] of [
+      [403, { request_id: "synthetic-reference-3" }, "Not allowed here. Reference: synthetic-reference-3"],
+      [403, {}, "Not allowed here."],
+      [422, { request_id: "synthetic-reference-4" }, "Check the request."],
+      [429, { request_id: "synthetic-reference-5" }, "Too many requests. Try again in 60 seconds."],
+      [500, {}, "Request could not be completed."],
+    ]) {
+      const detail = { 403: "not allowed here", 422: "check the request", 500: "request could not be completed" }[status];
+      await page.route(pattern(one, "/action"), (route) => route.fulfill({ status, json: { detail, error } }), { times: 1 });
+      await page.getByRole("button", { name: "Give back to bot" }).click();
+      await page.getByText(shown, { exact: true }).waitFor();
+    }
+
+    // A teammate writes, then our own action is refused: their change is still announced.
+    assert.equal(await page.getByText(changed).isVisible(), false);
+    await json(await merchant("post", `/v1/desk/cases/${one}/reply`, { body: "A teammate wrote this." },
+      { "Idempotency-Key": randomUUID() }), 200);
+    await page.route(pattern(one, "/action"), (route) => route.fulfill({ status: 422,
+      json: { detail: "that was refused" } }), { times: 1 });
+    await page.getByRole("button", { name: "Give back to bot" }).click();
+    await page.getByText("That was refused.", { exact: true }).waitFor();
+    await page.locator("[data-messages]").getByText("A teammate wrote this.").waitFor();
+    assert.equal(await page.getByText(changed).isVisible(), true);
 
     // A stale page and an ended session are said plainly, without retrying.
     await page.goto(`${base}/app/inbox?case=${first.case_id}`);
