@@ -1,11 +1,15 @@
 # BE-02.03 M3-C — connection and session-management design review
 
-Status: **DESIGN ONLY; no M3-C implementation authorized or performed**.
+Status: **C0 architecture approved with owner decisions; C1 pure contracts only
+authorized**. See the [controlling C0/C1 decision record](003-m3c-c0-decisions.md).
+C2–C4 remain unimplemented and unauthorized. The design body below is the
+reviewed proposal; future-tense authorization requests are historical, subject
+to that separate decision record.
 Presented for detailed owner review on 2027-01-01 against accepted M3-B
 implementation `3140a5f73f292be0f3b2402e6f0846386d835468`.
 [M3-B owner acceptance](003-m3b-owner-acceptance.md) and final-state verification
-are complete. M3-C design approval and implementation authorization remain
-separate, pending decisions. This proposal does not amend accepted M1/M2
+are complete. C0 approval and the C1-only authorization are separately recorded;
+later implementation checkpoints remain pending decisions. This proposal does not amend accepted M1/M2
 contracts or implement M4–M9.
 
 ## 1. Scope and relationship to the approved roadmap
