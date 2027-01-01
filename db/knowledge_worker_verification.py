@@ -14,7 +14,31 @@ from db.knowledge_worker_security import (
 )
 
 
+# Historical 003 policies intentionally differ from 006/007 in WITH CHECK.
+# Closed manifest: never infer a policy family from an unreviewed relation name.
+_LEGACY_CHECK = "tenant_id = current_setting('app.tenant_id', true)"
+ORIGINAL_POLICY_MANIFEST = {
+    'knowledge_documents': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_versions': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_snapshots': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_contents': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_processing_jobs': (PREDICATE, PREDICATE),
+    'knowledge_index_runs': (PREDICATE, PREDICATE),
+    'knowledge_chunks': (PREDICATE, PREDICATE),
+    'knowledge_embeddings': (PREDICATE, PREDICATE),
+    'knowledge_processing_requests': (PREDICATE, PREDICATE),
+    'knowledge_processing_job_state': (PREDICATE, PREDICATE),
+    'knowledge_processing_attempts': (PREDICATE, PREDICATE),
+    'knowledge_processing_budget_reservations': (PREDICATE, PREDICATE),
+    'knowledge_index_run_builds': (PREDICATE, PREDICATE),
+    'knowledge_embedding_artifacts': (PREDICATE, PREDICATE),
+}
+
+
 def verify_policies(conn, table):
+    if table not in ORIGINAL_POLICY_MANIFEST:
+        raise RuntimeError("008 unreviewed policy relation: " + table)
+    expected_using, expected_check = ORIGINAL_POLICY_MANIFEST[table]
     flags = conn.execute(text('SELECT relrowsecurity,relforcerowsecurity FROM pg_class '
                               'WHERE oid=to_regclass(:table)'), {'table': 'public.' + table}).one()
     rows = conn.execute(text("SELECT policyname,roles,cmd,qual,with_check,permissive FROM pg_policies "
@@ -25,8 +49,8 @@ def verify_policies(conn, table):
         raise RuntimeError('008 exact forced policy inventory mismatch: ' + table)
     original = by_name[old]
     if (original['roles'] != ['public'] or original['cmd'] != 'ALL' or original['permissive'] != 'PERMISSIVE'
-        or _normalized_policy(original['qual']) != _normalized_policy(PREDICATE)
-        or _normalized_policy(original['with_check']) != _normalized_policy(PREDICATE)):
+        or _normalized_policy(original['qual']) != _normalized_policy(expected_using)
+        or _normalized_policy(original['with_check']) != _normalized_policy(expected_check)):
         raise RuntimeError('008 original permissive tenant policy changed: ' + table)
     worker = by_name['knowledge_worker_bound_v1']
     # PostgreSQL deparses a scalar subselect with an optional generated alias.

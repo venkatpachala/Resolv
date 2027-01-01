@@ -134,6 +134,11 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
 
 
 def assert_migration_authority_removed(conn):
+    # Exercise every native policy family within
+    # the existing authorized fresh/upgrade gates, including injected rollback.
+    from db.knowledge_worker_verification import verify_policies
+    for table in spec.WORKER_COLUMNS:
+        verify_policies(conn, table)
     # OID catalog lookup needs no private-schema name-resolution privilege.
     assert conn.exec_driver_sql("SELECT current_user=session_user").scalar_one()
     assert conn.exec_driver_sql("SELECT has_schema_privilege(session_user,n.oid,'USAGE'),"
