@@ -1,5 +1,8 @@
 # M3-B owner acceptance — DRAFT FOR REVIEW
 
+Historical draft preserved unchanged below. The subsequent explicit owner decision
+is recorded separately in [final owner acceptance](003-m3b-owner-acceptance.md).
+
 **Status: NOT ACCEPTED. Owner approval pending.** Prepared 2027-01-01.
 No approval, signature or acceptance date is inferred from successful stage logs.
 

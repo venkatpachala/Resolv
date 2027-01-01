@@ -1,4 +1,4 @@
-# M3-B final local-pilot qualification report — owner review candidate
+# M3-B final local-pilot qualification report — owner accepted
 
 Audited implementation: **3140a5f73f292be0f3b2402e6f0846386d835468**,
 `feat/be-02-m3b-integration`. Evidence reviewed 2027-01-01.
@@ -6,8 +6,8 @@ Audited implementation: **3140a5f73f292be0f3b2402e6f0846386d835468**,
 Status: all planned owner-run stages are reported successful, with the available
 logs reconciled below. The subsequently authorized final live-state inspection
 **passed on both pilot databases** on 2027-01-01; see the
-[execution results](003-m3b-final-state-results.md). **Owner acceptance is not yet
-recorded.** This report qualifies neither production readiness nor M3-C implementation.
+[execution results](003-m3b-final-state-results.md). **Owner acceptance was explicitly recorded on 2027-01-01** in the
+[separate acceptance record](003-m3b-owner-acceptance.md). This report qualifies neither production readiness nor M3-C implementation.
 
 ## 1. Evidence provenance and Git preservation
 
@@ -246,13 +246,14 @@ observations add no unique collected cases.
 - No processing worker, job discovery loop, enqueue/claim/lease/fencing execution,
   source payload access, embeddings/provider dispatch, budget accounting,
   readiness/finalization, serving-index activation, Shopify or financial execution.
-- Final live-state inspection passed; explicit owner acceptance remains pending.
+- Final live-state inspection passed; explicit owner acceptance is recorded separately.
   The fresh transcript gap and post-revocation A1 exclusion remain visible.
 
 ## 10. Owner actions and next boundary
 
-Review the completed [final-state results](003-m3b-final-state-results.md) and
-[draft acceptance record](003-m3b-owner-acceptance-draft.md); it records no approval.
+The owner accepted the completed [final-state results](003-m3b-final-state-results.md)
+and qualification report; see the [acceptance record](003-m3b-owner-acceptance.md).
+The [historical draft](003-m3b-owner-acceptance-draft.md) remains preserved.
 The authorized observation is complete and provides no authority to repeat it.
 The [M3-C design](003-m3c-session-design-review.md) is a proposal only. Accepting
 M3-B does not authorize implementing it or M4–M9, publication or deployment.
