@@ -72,11 +72,43 @@
     Array.prototype.forEach.call(test.querySelectorAll("[data-ask]"), function (chip) {
       chip.addEventListener("click", function () { ask(chip.getAttribute("data-ask")); });
     });
-    document.querySelector("[data-test-new]").addEventListener("click", function () {
-      if (busy) return;
-      session = null;
-      say(problem, "");
+    // Speech is only another way to type the question. It goes through the same test conversation.
+    var voice = test.querySelector("[data-test-voice]");
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (voice && Recognition) {
+      voice.hidden = false;
+      voice.addEventListener("click", function () {
+        var listening = new Recognition();
+        voice.disabled = true;
+        say(problem, "");
+        listening.onresult = function (event) { ask(event.results[0][0].transcript); };
+        listening.onerror = function () { say(problem, "Speech recognition failed. Type your question instead."); };
+        listening.onend = function () { voice.disabled = false; };
+        listening.start();
+      });
+    }
+    // A new conversation ends the old test session on the server. The screen only clears once it has.
+    var fresh = document.querySelector("[data-test-new]");
+    var clear = function () {
       Array.prototype.forEach.call(log.querySelectorAll(".msg"), function (row) { row.remove(); });
+    };
+    fresh.addEventListener("click", function () {
+      if (busy) return;
+      say(problem, "");
+      if (!session) return clear();
+      busy = fresh.disabled = send.disabled = true;
+      api("POST", "/v1/desk/test/sessions/" + encodeURIComponent(session) + "/reset").then(function (data) {
+        session = data.session_id;
+        clear();
+      }).catch(function (error) {
+        if (error.status === 404) {
+          session = null;
+          return clear();
+        }
+        say(problem, error.message);
+      }).then(function () {
+        busy = fresh.disabled = send.disabled = false;
+      });
     });
     if (accept) accept.addEventListener("click", function () {
       accept.disabled = true;

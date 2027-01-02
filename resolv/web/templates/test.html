@@ -1,8 +1,28 @@
 {% extends "_console.html" %}
 {% from "_ui.html" import ic %}
 {% block main %}
-<div class="page-head"><div class="t"><span class="eyebrow">Try it</span><h1>Test the bot</h1><p>Ask like a shopper. Answers come from your live policies.</p></div>
-  <div class="btn-row"><button class="btn btn-outline" type="button" data-chat-new>New conversation</button></div></div>
+<div class="page-head"><div class="t"><span class="eyebrow">Try it</span><h1>Test the bot</h1><p>Ask like a shopper. This test uses a built-in practice model, so it checks which policy is used, not how well the live assistant writes.</p></div></div>
+{% if error %}<div class="banner flash" role="alert"><span class="text">{{ error }}</span></div>{% endif %}
 <div class="banner is-test flash">{{ ic("flask") }}<span class="text">Test mode. Conversations here aren't shown to customers or counted.</span></div>
-<div class="test-wrap">{% include "_chat.html" %}<div class="retrieved" data-passages hidden></div></div>
+{% if test_outdated %}<div class="banner is-setup flash" role="status">{{ ic("alert") }}<span class="text"><b>Your policies changed since you accepted your test.</b> <a class="btn-link" href="/app/setup/test">Accept a new test</a></span></div>{% endif %}
+<div class="test-wrap">
+  <div class="widget test-chat" data-test-step>
+    <div class="w-head"><div class="who"><b>{{ shell.brand }} · Test</b><span>Not shown to customers</span></div>
+      <button class="btn btn-outline btn-sm" type="button" data-test-new>New conversation</button></div>
+    <div class="w-body" data-test-log role="log" aria-live="polite">
+      <div class="chips stacked">{% for q in ["What is your return policy?", "How long does shipping take?", "Can I cancel my order?"] %}<button class="chip" type="button" data-ask="{{ q }}">{{ q }}</button>{% endfor %}</div>
+    </div>
+    <form class="w-foot" data-test-form><div class="chatbar"><textarea rows="1" maxlength="1000" placeholder="Ask like a shopper would…" aria-label="Question"></textarea><button class="send" type="submit" aria-label="Send">{{ ic("send") }}</button></div>
+      <button class="btn-link" type="button" data-test-voice hidden>Speak your question</button></form>
+  </div>
+  <div class="banner" data-problem role="alert" hidden></div>
+</div>
+<div class="card" style="gap:var(--space-3)">
+  <div class="card-title"><span>Check before a live API key</span><span>{{ "Passed" if passed else "Not passed" }}</span></div>
+  <p class="field-msg">Runs three practice questions, including a refund that must wait for approval. Only needed if you call the API with your own key.</p>
+  <form method="post" action="/app/sandbox/run" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><button class="btn btn-outline btn-sm" type="submit">Run check</button></form>
+  {% if steps %}<ul class="checklist">{% for step in steps %}<li class="{{ 'is-ok' if step.passed else 'is-miss' }}"><span class="mk" aria-hidden="true">{% if step.passed %}{{ ic("check") }}{% else %}!{% endif %}</span><span><b>{{ "Passed" if step.passed else "Failed" }}</b><small>{{ step.detail }}</small></span></li>{% endfor %}</ul>{% endif %}
+</div>
+<script src="/_resolv/static/js/client.js?v={{ assets }}" defer></script>
+<script src="/_resolv/static/js/setup-steps.js?v={{ assets }}" defer></script>
 {% endblock %}
