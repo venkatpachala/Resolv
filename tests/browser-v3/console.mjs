@@ -3,17 +3,14 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { chromium, firefox, webkit } from "playwright";
-import { fixtureAccess } from "./fixture.mjs";
+import { engine, fixtureAccess, launch } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || "../../artifacts/browser-v3");
-const engines = { chromium, firefox, webkit };
-const engine = process.env.E2E_BROWSER || "chromium";
 
 for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 375, height: 812 }]]) {
   test(`console: Test, Install, keys, pause and connections (${engine}, ${label})`, { timeout: 120_000 }, async () => {
-    const browser = await engines[engine].launch();
+    const browser = await launch();
     mkdirSync(evidence, { recursive: true });
     const errors = [];
     try {

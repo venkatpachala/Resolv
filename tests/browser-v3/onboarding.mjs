@@ -3,8 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { chromium } from "playwright";
-import { fixtureAccess } from "./fixture.mjs";
+import { fixtureAccess, launch } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || "../../artifacts/browser-v3");
@@ -23,7 +22,7 @@ async function verifiedMerchant(context, brand) {
 }
 
 test("V3 verified merchant brand setup, save exit, settings and widget projection", { timeout: 120000 }, async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   const context = await browser.newContext();
   const events = [];
   const errors = [];
@@ -106,7 +105,7 @@ test("V3 verified merchant brand setup, save exit, settings and widget projectio
 });
 
 test("V3 native form rejects an unchanged stale revision across two edited tabs", { timeout: 45_000 }, async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   try {
     const context = await browser.newContext();
     const tenant = await verifiedMerchant(context, "Concurrent fixture");
@@ -175,7 +174,7 @@ test("V3 native form rejects an unchanged stale revision across two edited tabs"
 });
 
 test("V3 new merchant saves and leaves setup, finds the test key from the console and resumes", { timeout: 90_000 }, async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   try {
     const page = await (await browser.newContext()).newPage();
     const email = randomUUID() + "@example.test";

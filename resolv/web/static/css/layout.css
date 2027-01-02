@@ -31,7 +31,7 @@
 .main { min-width: 0; padding: var(--space-6) var(--space-7) var(--space-8); display: grid; gap: var(--space-5); align-content: start; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
 .page-head .t { display: grid; gap: var(--space-2); }
-.page-head h1 { font-size: 34px; }
+.page-head h1 { font-size: 34px; overflow-wrap: anywhere; }
 .page-head p { color: var(--muted); font-size: 14.5px; }
 
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }

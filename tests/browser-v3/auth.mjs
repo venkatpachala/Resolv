@@ -3,8 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { chromium } from "playwright";
-import { fixtureAccess } from "./fixture.mjs";
+import { engine, fixtureAccess, launch } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || "../../artifacts/browser-v3");
@@ -37,10 +36,13 @@ async function open(browser, viewport = { width: 1280, height: 800 }) {
 }
 
 async function submit(page, path, button, status) {
+  const loaded = page.waitForEvent("load").catch(() => {}); // Only awaited when the form loads a new page.
   const [result] = await Promise.all([
     page.waitForResponse((response) => new URL(response.url()).pathname === path && response.request().method() === "POST"),
     button.click(),
   ]);
+  // Without this WebKit cancels the next visit because the answer is still loading.
+  if (result.request().isNavigationRequest()) await loaded;
   if (status !== undefined) assert.equal(result.status(), status, path);
   return result.status();
 }
@@ -48,7 +50,9 @@ async function submit(page, path, button, status) {
 const currentSession = (context) => context.request.get(`${base}/v1/auth/session`);
 async function sessionToken(context) {
   const owner = (await context.cookies()).find((item) => item.name === "d2c_owner");
-  assert.ok(owner && owner.httpOnly && owner.sameSite === "Lax", "canonical owner cookie must be HttpOnly and Lax");
+  // Playwright's WebKit on Windows reports every cookie as SameSite=None, whatever the server sent.
+  const lax = (engine === "webkit" && process.platform === "win32") || owner?.sameSite === "Lax";
+  assert.ok(owner && owner.httpOnly && lax, "canonical owner cookie must be HttpOnly and Lax");
   return owner.value;
 }
 
@@ -89,7 +93,7 @@ async function assertNoOverflow(page) {
 }
 
 test("Batch 1B actual V3 auth, email verification, recovery and browser boundaries", { timeout: 135_000 }, async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   mkdirSync(evidence, { recursive: true });
   try {
     const { context: owner, page } = await open(browser);
@@ -98,7 +102,9 @@ test("Batch 1B actual V3 auth, email verification, recovery and browser boundari
     await page.getByRole("heading", { name: "Start free" }).waitFor();
     await page.screenshot({ path: resolve(evidence, "v3-signup-desktop.png") });
     await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "← Back to website");
+    // WebKit, like Safari, leaves links out of the Tab order unless the person turns that on.
+    assert.equal(await page.evaluate(() => document.activeElement.textContent.trim() || document.activeElement.labels?.[0]?.textContent.trim()),
+      engine === "webkit" ? "Brand name" : "← Back to website");
     await page.getByLabel("Brand name").fill("Synthetic auth brand");
     await page.getByLabel("Work email").fill("not-an-email");
     await page.getByLabel("Password", { exact: true }).fill("short");
@@ -165,7 +171,7 @@ test("Batch 1B actual V3 auth, email verification, recovery and browser boundari
     assert.ok(await code.evaluate((field, value) => {
       const clipboard = new DataTransfer();
       clipboard.setData("text/plain", `${value.slice(0, 3)} ${value.slice(3)}`);
-      field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: clipboard, bubbles: true, cancelable: true }));
+      field.dispatchEvent(new ClipboardEvent("paste", { clipboardData: clipboard, data: clipboard.getData("text/plain"), dataType: "text/plain", bubbles: true, cancelable: true }));
       return field.value === value;
     }, replacementCode));
     await submit(page, "/v1/auth/verify-email", verify, 303);

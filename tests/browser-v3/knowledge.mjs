@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { chromium } from 'playwright';
-import { fixtureAccess } from './fixture.mjs';
+import { fixtureAccess, launch } from './fixture.mjs';
 const base = process.env.E2E_BASE_URL || 'http://127.0.0.1:18080';
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || '../../artifacts/browser-v3');
+// These buttons reload the address they are on, so waiting for the URL would not wait at all.
+const reloads = (page, button) => Promise.all([page.waitForEvent('load'), button.click()]);
 const text = 'Returns are accepted within thirty days in original packaging. Shipping takes five business days.';
 
 async function merchant(context) {
@@ -28,7 +29,7 @@ async function confirm(page) {
 }
 
 test('V3 knowledge onboarding, review, publication, history, restore, delete, PDF and isolation', {timeout:120000},async()=>{
-  const browser = await chromium.launch();
+  const browser = await launch();
   const context = await browser.newContext();
   await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
   const events=[],errors=[];
@@ -83,17 +84,14 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
     await page.getByRole('button',{name:'Restore version',exact:true}).click();
     assert.notEqual((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).active_version_id,first);
     page.once('dialog',d=>d.accept());
-    await page.getByRole('button',{name:'Restore version',exact:true}).click();
-    await page.waitForURL('**?history=1');
+    await reloads(page, page.getByRole('button',{name:'Restore version',exact:true}));
     assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).active_version_id,first);
     await page.getByRole('button',{name:'Close',exact:true}).click();
     page.once('dialog',d=>d.accept());
-    await page.getByRole('button',{name:'Delete policy',exact:true}).click();
-    await page.waitForURL('**?history=1');
+    await reloads(page, page.getByRole('button',{name:'Delete policy',exact:true}));
     assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,true);
     assert.equal(await page.getByRole('button',{name:'Undo deletion',exact:true}).count(),1);
-    await page.getByRole('button',{name:'Undo deletion',exact:true}).click();
-    await page.waitForURL('**?history=1');
+    await reloads(page, page.getByRole('button',{name:'Undo deletion',exact:true}));
     const undone=(await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json());
     assert.equal(undone.deleted,false);
     assert.equal(undone.active_version_id,first);
@@ -189,7 +187,7 @@ test('V3 knowledge onboarding, review, publication, history, restore, delete, PD
 });
 
 test('V3 knowledge failures: oversized file, failed replacement, expired session, double submit, mobile list', {timeout:120000},async()=>{
-  const browser = await chromium.launch();
+  const browser = await launch();
   const context = await browser.newContext();
   await context.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
   const errors=[],imports=[];
@@ -237,15 +235,13 @@ test('V3 knowledge failures: oversized file, failed replacement, expired session
     assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,false);
 
     page.once('dialog',d=>d.accept());
-    await page.getByRole('button',{name:'Delete policy',exact:true}).click();
-    await page.waitForURL('**?history=1');
+    await reloads(page, page.getByRole('button',{name:'Delete policy',exact:true}));
     await page.goto(policyUrl);
     await page.getByText('This policy is deleted.').waitFor();
     await page.setViewportSize({width:390,height:844});
     mkdirSync(evidence,{recursive:true});
     await page.screenshot({path:resolve(evidence,'knowledge-deleted-mobile.png')});
-    await page.getByRole('button',{name:'Bring policy back',exact:true}).click();
-    await page.waitForURL('**?history=1');
+    await reloads(page, page.getByRole('button',{name:'Bring policy back',exact:true}));
     assert.equal((await (await context.request.get(base+`/v1/knowledge/${doc}/active`)).json()).deleted,false);
 
     await page.goto(base+'/app/knowledge');
