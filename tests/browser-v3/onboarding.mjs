@@ -202,13 +202,17 @@ test("V3 new merchant saves and leaves setup, finds the test key from the consol
     assert.ok(first.length > 20);
     await page.reload();
     assert.equal(await page.locator("#test-key").count(), 0);
-    await page.getByRole("button", { name: "Rotate test key", exact: true }).click();
+    await page.getByRole("button", { name: "Replace test key", exact: true }).click();
+    await page.getByRole("button", { name: "Replace key", exact: true }).click();
+    await page.locator("#test-key").waitFor();
     const rotated = await page.locator("#test-key").innerText();
     assert.ok(rotated.length > 20 && rotated !== first);
     await page.reload();
     assert.equal(await page.locator("#test-key").count(), 0);
 
-    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await page.locator("summary.me").click();
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
+    await page.locator("dialog.logout-ask").getByRole("button", { name: "Log out", exact: true }).click();
     await page.waitForURL(base + "/");
     await page.goto(base + "/login");
     await page.getByLabel("Email").fill(email);
