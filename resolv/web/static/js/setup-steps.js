@@ -72,6 +72,21 @@
     Array.prototype.forEach.call(test.querySelectorAll("[data-ask]"), function (chip) {
       chip.addEventListener("click", function () { ask(chip.getAttribute("data-ask")); });
     });
+    // Speech is only another way to type the question. It goes through the same test conversation.
+    var voice = test.querySelector("[data-test-voice]");
+    var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (voice && Recognition) {
+      voice.hidden = false;
+      voice.addEventListener("click", function () {
+        var listening = new Recognition();
+        voice.disabled = true;
+        say(problem, "");
+        listening.onresult = function (event) { ask(event.results[0][0].transcript); };
+        listening.onerror = function () { say(problem, "Speech recognition failed. Type your question instead."); };
+        listening.onend = function () { voice.disabled = false; };
+        listening.start();
+      });
+    }
     document.querySelector("[data-test-new]").addEventListener("click", function () {
       if (busy) return;
       session = null;
