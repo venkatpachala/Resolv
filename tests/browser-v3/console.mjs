@@ -121,6 +121,12 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
       await page.locator('form[action="/app/connections/stripe"]').getByRole("button", { name: "Save" }).click();
       await text("Token ending 4242.");
       assert.equal((await page.content()).includes(secret), false);
+      // A saved token is never shown as a working connection, and nothing is switched on by it.
+      await text("Saved, not verified");
+      await text("A saved token isn't a qualified connection.");
+      assert.equal(await page.getByText(/^(Live|Connected)$|Live tools are on/).count(), 0);
+      const activation = await (await context.request.get(base + "/v1/desk/order-check-requests")).json();
+      assert.ok(activation.items.every((item) => item.enabled === false));
       await button("Check saved Stripe token").click();
       await page.getByRole("status").first().waitFor();
       await page.getByLabel("Store address").fill("not-a-shop.example");

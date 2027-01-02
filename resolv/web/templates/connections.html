@@ -2,7 +2,7 @@
 {% from "_ui.html" import ic %}
 {% block settings %}
 {% set names = {"shopify": "Shopify", "stripe": "Stripe", "gmail": "Gmail", "whatsapp": "WhatsApp"} %}
-{% if check %}<div class="banner" role="status"><span class="text">{{ check }}</span></div>{% endif %}
+{% if check %}<div class="banner" role="status"><span class="text">{{ check }} The provider wasn't contacted.</span></div>{% endif %}
 <div class="card">
   <div class="card-title"><span style="color:var(--ink);font-weight:600">Email alerts</span></div>
   {% if support_email %}<p class="field-msg"><span style="min-width:0;overflow-wrap:anywhere">When a shopper in your live chat asks for a person, an email is queued to <b>{{ support_email }}</b>. Delivery isn't confirmed here; the conversation is always in your <a class="btn-link" href="/app/inbox">Inbox</a>.</span></p>
@@ -17,7 +17,7 @@
 </div>
 {% for card in cards %}
 <div class="card">
-  <div class="card-title"><span style="color:var(--ink);font-weight:600">{{ names.get(card.provider, card.provider) }}</span><span>{{ card.badge | capitalize }}</span></div>
+  <div class="card-title"><span style="color:var(--ink);font-weight:600">{{ names.get(card.provider, card.provider) }}</span><span>{{ "Unavailable" if not card.can_save else "Saved, not verified" if card.token_last4 else "Not connected" }}</span></div>
   <p class="field-msg">{{ card.detail }}{% if card.shop_domain %} Store: {{ card.shop_domain }}.{% endif %}{% if card.token_last4 %} Token ending {{ card.token_last4 }}.{% endif %}</p>
   {% if card.can_save %}
   <form method="post" action="/app/connections/{{ card.provider }}" class="form" data-once>
@@ -28,7 +28,7 @@
   </form>
   {% if card.token_last4 %}<form method="post" action="/app/connections/{{ card.provider }}/test" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><div class="btn-row"><button class="btn btn-ghost btn-sm" type="submit" aria-label="Check saved {{ names.get(card.provider, card.provider) }} token">Check saved token</button></div></form>{% endif %}
   {% endif %}
-  <p class="field-msg">{{ card.live_toggle }}</p>
+  {% if card.can_save %}<p class="field-msg">A saved token isn't a qualified connection. Order checks and refunds stay off until the provider is qualified.</p>{% endif %}
 </div>
 {% endfor %}
 <script src="/_resolv/static/js/client.js?v={{ assets }}" defer></script>
