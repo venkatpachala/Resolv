@@ -68,7 +68,17 @@ def migrate_worker_security(conn):
     _run(conn, 'RESET ROLE')
     _run(conn, f'SET LOCAL ROLE {OWNER}')
     _run(conn, f'REVOKE CREATE ON SCHEMA knowledge_security FROM {HELPER_OWNER}')
+    # The public-table owner must resolve the helper while parsing policies.
+    # SESSION_USER remains the independently authenticated migration identity
+    # through SET ROLE; no name is accepted from application input. Parsing does
+    # not execute the helper, so do not grant routine EXECUTE or registry access.
+    _run(conn, 'GRANT USAGE ON SCHEMA knowledge_security TO SESSION_USER')
     _run(conn, 'RESET ROLE')
     _run(conn, f'REVOKE REFERENCES (id) ON public.tenants FROM {OWNER}')
     _run(conn, POLICY_SQL)
     _run(conn, ALLOWLIST_SQL)
+    # GRANT/REVOKE are transactional. Failure above rolls the grant back with
+    # all 008 DDL; success removes it before the outer migration can commit.
+    _run(conn, f'SET LOCAL ROLE {OWNER}')
+    _run(conn, 'REVOKE USAGE ON SCHEMA knowledge_security FROM SESSION_USER')
+    _run(conn, 'RESET ROLE')
