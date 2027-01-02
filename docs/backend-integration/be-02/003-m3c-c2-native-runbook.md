@@ -1,8 +1,12 @@
 # C2 isolated native harness — executable owner runbook
 
-**REVIEW ONLY. Do not execute provisioning or native commands until separately
-authorized.** 2027-01-02. The assistant has run only read-only tool preflight,
-syntax checks, offline tests and inert collection. No resource exists yet.
+**STOPPED-CLUSTER NOTICE — 2027-01-02.** Owner creation at `cc3ba8e` produced
+cluster `7726123599513313618`; startup failed because the root-owned control
+parent was `0700`. Do not rerun creation or proceed through these blocks.
+Use the separately reviewed [access correction](003-m3c-c2-control-access-correction.md)
+and [owner repair commands](003-m3c-c2-control-access-owner-commands.md).
+The original ordered provisioning sequence below is retained for provenance;
+its earlier pre-provisioning status is superseded. Native tests remain unexecuted.
 
 Controlling records: [offline acceptance](003-m3c-c2-offline-acceptance.md),
 [explicit namespace-local decision](003-m3c-c2-namespace-decision.md),
@@ -97,6 +101,10 @@ chmod 700 "$C2_EVIDENCE"
 non-host operator namespace, existing paths or existing resolv_c2. Start refuses
 an occupied internal port or socket; no service manager touches existing clusters.
 The receipt is root-owned read-only metadata; raw evidence lives separately.
+The direct venkat receipt read below assumes verified named traversal/read ACLs.
+For the already-created stopped cluster, use the pinned value and privileged
+digest checks in the correction commands instead; never read it prematurely or
+change its recorded creation source to match a later checkout.
 
 ```bash
 c2_op create > "$C2_EVIDENCE/create.txt"
