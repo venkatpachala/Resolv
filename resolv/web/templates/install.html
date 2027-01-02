@@ -1,14 +1,67 @@
 {% extends "_console.html" %}
 {% from "_ui.html" import ic %}
+{% macro reveal(id, secret, label) %}
+<p class="field-msg"><span style="min-width:0;overflow-wrap:anywhere"><b>Shown once.</b> Copy this {{ label }} now and keep it somewhere safe.</span></p>
+<div class="code"><pre id="{{ id }}">{{ secret }}</pre><button class="copy" type="button" data-copy-from="{{ id }}">Copy</button></div>
+{% endmacro %}
 {% block main %}
 <div class="page-head"><div class="t"><span class="eyebrow">Your store</span><h1>Install the widget</h1><p>Add one line to your store. It works with Shopify and any website.</p></div></div>
-<div class="split home-grid">
-  <div class="card" style="gap:var(--space-4)">{% include "_snippet.html" %}</div>
-  <div class="stack-4">
-    <div data-check-result>{% if installed %}<div class="result is-ok">{{ ic("check") }}<div>Detected on your store</div></div>{% endif %}</div>
-    <button class="btn btn-primary" type="button" data-check style="justify-self:start">Check installation</button>
-    <div class="card"><div class="card-title"><span style="color:var(--ink);font-weight:600">Preview</span><a class="btn-link" href="/app/brand">Change appearance</a></div>
-      <div class="btn-row" style="justify-content:flex-end"><span class="nudge">Questions? Ask us</span><span class="launcher" style="background:{{ colour }}"><svg width="24" height="24" style="color:#fff"><use href="#mark"/></svg></span></div></div>
+{% if error %}<div class="banner flash" role="alert" tabindex="-1" autofocus><span class="text">{{ error }}</span></div>{% endif %}
+<div class="banner flash" data-problem role="alert" hidden></div>
+<div class="stack-4">
+  <div class="card" style="gap:var(--space-4)">
+    <div class="card-title"><span style="color:var(--ink);font-weight:600">Add the chat to your store</span><a class="btn-link" href="/app/brand">Change appearance</a></div>
+    {% include "_snippet.html" %}
+    <p class="field-msg">We can't check your store's pages yet, so installation isn't verified.</p>
   </div>
+
+  <div class="card">
+    <div class="card-title"><span>Chat status</span><span>{{ "Paused" if killed else "Live" if setup.policy_active else "Off" }}</span></div>
+    <p class="field-msg">{% if killed %}Shoppers can't use the assistant while it's paused.{% elif setup.policy_active %}Shoppers get answers from your published policies.{% else %}Shoppers can't chat until you go live.{% endif %} Order checks and refunds stay off.</p>
+    <div class="btn-row">
+      <a class="btn btn-outline btn-sm" href="/app/setup/install">{{ "Turn chat off" if setup.policy_active else "Go live" }}</a>
+      {% if killed %}<button class="btn btn-primary btn-sm" type="button" data-pause="false">Resume chat</button>
+      {% else %}<button class="btn btn-danger btn-sm" type="button" data-open="pause-chat">Pause chat</button>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span style="color:var(--ink);font-weight:600">API keys</span></div>
+    <p class="field-msg">The chat snippet doesn't need a key. Keys are only for calling the API yourself. A widget key can't approve anything.</p>
+
+    <h3>Test key</h3>
+    {% if test_secret %}{{ reveal("test-key", test_secret, "test key") }}{% else %}<p class="field-msg">{{ "Starts with " ~ test_prefix ~ "…" if test_prefix else "No test key yet." }}</p>{% endif %}
+    <div class="btn-row">
+      {% if test_prefix %}<button class="btn btn-outline btn-sm" type="button" data-open="rotate-key">Replace test key</button>
+      {% else %}<form method="post" action="/app/install/test-key" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><button class="btn btn-outline btn-sm" type="submit">Create test key</button></form>{% endif %}
+    </div>
+
+    <h3>Live key</h3>
+    {% if live_secret %}{{ reveal("live-key", live_secret, "live key") }}{% else %}<p class="field-msg">{{ "Starts with " ~ live_prefix ~ "…" if live_prefix else "Not created." }}</p>{% endif %}
+    {% if not sandbox_passed %}<p class="field-msg"><span style="min-width:0;overflow-wrap:anywhere">Available after the <a class="btn-link" href="/app/sandbox">check on the Test page</a> passes.</span></p>
+    {% elif not live_prefix %}<form method="post" action="/app/install/live-key" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><button class="btn btn-outline btn-sm" type="submit">Create live key</button></form>
+    <p class="field-msg">A live key still uses test tools. Refunds and order checks stay off.</p>{% endif %}
+
+    {% if supervisor_secret or supervisor_prefix %}<h3>Supervisor test key</h3>
+    {% if supervisor_secret %}<p class="field-msg">This is not the widget key. Never put it in your store's pages.</p>{{ reveal("supervisor-key", supervisor_secret, "supervisor key") }}
+    {% else %}<p class="field-msg">Starts with {{ supervisor_prefix }}…</p>{% endif %}{% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Webhook</span><span>Last delivery: {{ last_status or "none" }}</span></div>
+    {% if last_error %}<p class="field-msg">{{ last_error }}</p>{% endif %}
+    <form method="post" action="/app/install/webhook" class="form" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}">
+      <div class="field"><label class="field-label" for="webhook-url">Address to notify</label><input class="control" id="webhook-url" name="url" type="url" value="{{ webhook_url }}" placeholder="https://example.com/resolv" required></div>
+      <div class="btn-row"><button class="btn btn-outline btn-sm" type="submit">Save address</button></div></form>
+  </div>
+
+  <p class="field-msg"><span style="min-width:0;overflow-wrap:anywhere">Turning on live tools and deleting your data are handled by Resolv. <a class="btn-link" href="/support">Contact support</a>.</span></p>
 </div>
+
+<dialog class="dialog" id="pause-chat" aria-labelledby="pause-title"><h3 id="pause-title">Pause the chat?</h3><p>Shoppers stop getting answers until you resume it.</p>
+  <div class="actions"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-danger" type="button" data-pause="true">Pause chat</button></div></dialog>
+<dialog class="dialog" id="rotate-key" aria-labelledby="rotate-title"><h3 id="rotate-title">Replace the test key?</h3><p>The current key stops working at once. Anything using it needs the new one.</p>
+  <form method="post" action="/app/install/rotate-test-key" class="actions" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><button class="btn btn-ghost" type="button" data-close>Cancel</button><button class="btn btn-primary" type="submit">Replace key</button></form></dialog>
+<script src="/_resolv/static/js/client.js?v={{ assets }}" defer></script>
+<script src="/_resolv/static/js/install.js?v={{ assets }}" defer></script>
 {% endblock %}

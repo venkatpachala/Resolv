@@ -93,6 +93,8 @@ def attach_qualification_identity(engine, *, login, database, nonce):
 
 
 STAGE_TESTS = {
+    'upgrade-resume': {'test_03_resume_empty_006_populated_upgrade'},
+    'upgrade-fixture': {'test_04_rollback_only_upgrade_fixture_integrity'},
     'migration': {'test_01_fresh_rollback_replay_serialized_migration',
                   'test_02_populated_007_upgrade_preservation_and_rollback'},
     'bindings': {'test_10_controlled_initial_bindings_and_owned_metadata'},
@@ -104,7 +106,9 @@ STAGE_TESTS = {
                  'test_22_worker_dml_and_maintenance_denied',
                  'test_25_large_object_catalog_calls_denied',
                  'test_30_registry_tombstones_immutability_and_purge_fk'},
-    'tamper': {'test_60_real_catalog_tamper_rejected_in_rolled_back_transaction'},
+    'tamper': {'test_60_real_catalog_tamper_rejected_in_rolled_back_transaction',
+               'test_61_native_registry_attribute_tamper_rollback',
+               'test_62_native_registry_fk_tamper_rollback'},
     'lifecycle': {'test_40_concurrent_generation_two_and_third_active_denial',
                   'test_41_rejected_stale_isolation_generation_reuse_and_revocation_race',
                   'test_42_generation_four_preserves_revoked_tombstones',
