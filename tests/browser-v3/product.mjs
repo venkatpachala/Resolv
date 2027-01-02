@@ -696,6 +696,33 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal(await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     await help.screenshot({ path: resolve(evidence, "widget-photo.png") });
 
+    // Verification is off for this brand, so nothing offers it. With the server's flag on and synthetic
+    // answers, a wrong code is refused, the right one verifies, and the offer goes away.
+    assert.equal(await help.getByRole("button", { name: "Verify your order" }).count(), 0);
+    await help.route(`**/w/${me.tenant_id}`, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace("<body ", '<body data-verify="on" ') });
+    });
+    await help.route("**/v1/customer/verification**", (route) => {
+      const body = route.request().postDataJSON();
+      if (body.order_id) return route.fulfill({ json: { challenge_id: "synthetic", message: "If the order has a registered email, a code will be sent there." } });
+      return route.fulfill(body.code === "123456" ? { json: { verified: true } } : { status: 400, json: { detail: "code is invalid or expired" } });
+    });
+    await help.reload();
+    await help.getByRole("button", { name: "Verify your order" }).click();
+    await help.getByLabel("Order number").fill("A-100");
+    await help.getByRole("button", { name: "Send code" }).click();
+    await help.getByLabel("6-digit code").fill("000000");
+    await help.getByRole("button", { name: "Confirm" }).click();
+    await help.getByText("That code is wrong or has expired.").waitFor();
+    await help.getByLabel("6-digit code").fill("123456");
+    await help.getByRole("button", { name: "Confirm" }).click();
+    await help.getByText("Your order is verified for this conversation.").waitFor();
+    assert.equal(await help.getByRole("button", { name: "Verify your order" }).count(), 0);
+    assert.equal(await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await help.screenshot({ path: resolve(evidence, "widget-verified.png") });
+    await help.unrouteAll();
+
     // The same form on a shop on another origin: dismissed, resumed, refused and sent once.
     const shop = await shopServer();
     try {

@@ -6,6 +6,7 @@ window.resolvSteps = function (tenant, host) {
   var turn = 0;     // moves on with the conversation, so late replies are dropped
   var saved = null;    // the case whose contact was sent, kept here too in case storage is blocked
   var sending = null;  // the submission still out: {id} of its case. Only that submission clears it.
+  var verified = null; // the case whose order was verified in this window
 
   function read(name) {
     try { return window.localStorage.getItem(name); } catch (e) { return null; }
@@ -111,17 +112,24 @@ window.resolvSteps = function (tenant, host) {
     saved = id;
     write(handoffKey, id);
   }
-  function chip(label, run) {
+  function chips(list) {
     var row = element("div", "followups");
-    row.appendChild(button(label, "chip is-strong", run));
+    list.forEach(function (item) { row.appendChild(button(item[0], "chip is-strong", item[1])); });
     show(row);
+  }
+  // After the contact details: a photo, and order verification where the server offers it.
+  function extras(id, photoLabel) {
+    var list = [[photoLabel, photo]];
+    var done = verified === id || read("resolv:" + tenant + ":verified") === id;
+    if (document.body.getAttribute("data-verify") === "on" && !done) list.push(["Verify your order", verify]);
+    chips(list);
   }
   // A way back to the form for a conversation with the team: contact details first, then a photo.
   function offer() {
     var id = host.caseId();
     if (!id || open || (sending && sending.id === id)) return;
-    if (done(id)) chip("Add a photo", photo);
-    else chip("Leave your contact details", handoff);
+    if (done(id)) extras(id, "Add a photo");
+    else chips([["Leave your contact details", handoff]]);
   }
 
   // One PNG or JPEG for the conversation with the team. The server checks the file again.
@@ -149,7 +157,7 @@ window.resolvSteps = function (tenant, host) {
               if (open === node) close();
               // No screen in the team's inbox shows photos yet, so don't let the shopper rely on one.
               notice("Photo saved with this conversation. The team can't see it in their inbox yet, so describe the problem in a message too.");
-              return chip("Add another photo", photo);
+              return extras(id, "Add another photo");
             }
             busy(go);
             if (response.status === 403 || response.status === 404) {
@@ -165,6 +173,81 @@ window.resolvSteps = function (tenant, host) {
           picked.error("That photo didn't send. Check your connection and try again.");
         });
     }, [button("Not now", "btn btn-ghost btn-sm", function () { close(); offer(); })]);
+  }
+
+  // A code sent to the order's own email. The server never says whether the order exists.
+  function verify() {
+    var id = host.caseId();
+    if (!id) return;
+    var mine = turn;
+    var later = function () { return button("Not now", "btn btn-ghost btn-sm", function () { close(); offer(); }); };
+    function gone(node) {
+      if (open === node) close();
+      notice("This conversation isn't available any more. Send a new message to start again.");
+    }
+    // Refusals the shopper can't fix here: say so once and leave the other choices.
+    function closed(node, status) {
+      if (open === node) close();
+      notice(status === 429 ? "Too many codes were requested. Try again in an hour."
+        : "Order verification isn't available right now. The team can still help you here.");
+      offer();
+    }
+    function ask() {
+      var order = field("Order number", input("text", { maxlength: 64, autocomplete: "off" }),
+                        "We send a code to the email on that order.");
+      var node = form([order], "Send code", function (go) {
+        var number = order.input.value.trim();
+        order.error(!number ? "Enter the order number." : "");
+        if (!number) return order.input.focus();
+        busy(go, "Sending…");
+        post("/v1/customer/verification", { case_id: id, order_id: number }).then(function (result) {
+          if (mine !== turn) return;
+          if (result.status === 401) return host.expired();
+          if (result.ok) {
+            if (open !== node) return;
+            return code(result.data.challenge_id, result.data.message);
+          }
+          busy(go);
+          if (result.status === 403 || result.status === 404) return gone(node);
+          if (result.status === 409 || result.status === 429 || result.status === 503) return closed(node, result.status);
+          order.error("That didn't send. Check the order number and try again.");
+        }).catch(function () {
+          if (mine !== turn) return;
+          busy(go);
+          order.error("That didn't send. Check your connection and try again.");
+        });
+      }, [later()]);
+    }
+    function code(challenge, message) {
+      var digits = field("6-digit code", input("text", { maxlength: 6, inputmode: "numeric", autocomplete: "one-time-code" }),
+                         String(message || "") + " It expires in 10 minutes.");
+      var node = form([digits], "Confirm", function (go) {
+        var value = digits.input.value.trim();
+        digits.error(/^\d{6}$/.test(value) ? "" : "Enter the 6 digits from the email.");
+        if (!/^\d{6}$/.test(value)) return digits.input.focus();
+        busy(go, "Checking…");
+        post("/v1/customer/verification/" + encodeURIComponent(challenge), { code: value }).then(function (result) {
+          if (mine !== turn) return;
+          if (result.status === 401) return host.expired();
+          if (result.ok) {
+            verified = id;
+            write("resolv:" + tenant + ":verified", id);
+            if (open === node) close();
+            notice("Your order is verified for this conversation.");
+            return offer();
+          }
+          busy(go);
+          if (result.status === 403 || result.status === 404) return gone(node);
+          if (result.status === 429 || result.status === 503) return closed(node, result.status);
+          digits.error("That code is wrong or has expired.");
+        }).catch(function () {
+          if (mine !== turn) return;
+          busy(go);
+          digits.error("That didn't go through. Check your connection and try again.");
+        });
+      }, [button("Use another order", "btn btn-ghost btn-sm", ask), later()]);
+    }
+    ask();
   }
 
   // Where the team can reply. This is a way to reach the shopper, not proof of who they are.
