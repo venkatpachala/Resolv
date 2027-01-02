@@ -264,6 +264,8 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     await page.getByRole("button", { name: "Accept and continue" }).click();
     await page.waitForURL("**/app/setup/install");
     assert.equal(await page.getByRole("button", { name: "Go live" }).isDisabled(), true);
+    await page.locator("[data-preview-name]").filter({ hasText: /\S/ }).waitFor();
+    await page.screenshot({ path: resolve(evidence, "setup-install-preview.png"), fullPage: true });
     await page.getByText("Add the code to your store, or skip installation").waitFor();
     await page.getByRole("button", { name: "Skip installation for now" }).click();
     await page.getByRole("button", { name: "Go live" }).and(page.locator(":enabled")).waitFor();

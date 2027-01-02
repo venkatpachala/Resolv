@@ -21,7 +21,36 @@
     var send = form.querySelector("button");
     var problem = document.querySelector("[data-problem]");
     var accept = document.querySelector("[data-accept]");
-    var session = null, busy = false;
+    var session = null, busy = false, shown = {};  // evidence already put under an answer
+    // The text the answer was built from, read back from the test session. It never delays the answer.
+    var passages = function (id, bubble) {
+      return api("GET", "/v1/desk/test/sessions/" + encodeURIComponent(id) + "/evidence").then(function (data) {
+        var chunks = [], cited = false, seen = {};
+        (data.items || []).forEach(function (item) {
+          if (shown[item.interaction_id]) return;
+          shown[item.interaction_id] = true;
+          cited = true;
+          (item.chunks || []).forEach(function (chunk) {
+            if (!seen[chunk.excerpt]) chunks.push(chunk);
+            seen[chunk.excerpt] = true;
+          });
+        });
+        if (!chunks.length) {
+          if (cited) bubble.appendChild(element("small", "field-msg", "The passage behind this answer isn't available."));
+          return;
+        }
+        var box = element("details", "sources");
+        box.appendChild(element("summary", "", "Retrieved text (" + chunks.length + ")"));
+        chunks.forEach(function (chunk) {
+          var where = [chunk.clause && chunk.clause.indexOf("_snap_") < 0 && "Clause " + chunk.clause,
+                       chunk.page && "Page " + chunk.page].filter(Boolean).join(" · ");
+          box.appendChild(element("p", "field-msg", (where ? where + ". " : "") + chunk.excerpt));
+        });
+        bubble.appendChild(box);
+      }).catch(function () {
+        bubble.appendChild(element("small", "field-msg", "Couldn't load the retrieved text."));
+      });
+    };
     var message = function (from, text) {
       var row = element("div", "msg from-" + from);
       row.appendChild(element("div", "bubble", text));
@@ -52,6 +81,7 @@
         bubble.appendChild(element("small", "field-msg", sources.length ? "From: " + sources.join(", ") : "No policy was used for this answer."));
         input.value = "";
         if (accept) accept.disabled = false;
+        passages(session, bubble);
       }).catch(function (error) {
         asked.remove();
         waiting.remove();
@@ -139,6 +169,28 @@
       var button = document.querySelector(selector);
       if (button) button.addEventListener("click", function () { fn(button); });
     };
+    // The same public settings the shopper's chat reads. A failure just leaves the preview out.
+    var preview = document.querySelector("[data-preview]");
+    if (preview) {
+      window.fetch("/w/" + encodeURIComponent(preview.getAttribute("data-preview")) + "/config", { cache: "no-store" })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (brand) {
+          if (!brand) return;
+          var set = function (name, value) { preview.querySelector("[data-preview-" + name + "]").textContent = value; };
+          set("name", brand.display_name);
+          set("mark", brand.display_name.charAt(0).toUpperCase());
+          set("greeting", brand.greeting);
+          set("side", "The chat button sits at the bottom " + (brand.position === "bottom_left" ? "left" : "right") + " of your pages.");
+          // The brand colour, with black or white on top, whichever reads better.
+          var n = parseInt(brand.accent_colour.slice(1), 16);
+          var channel = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+          var light = 0.2126 * channel(n >> 16) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+          var mark = preview.querySelector("[data-preview-mark]");
+          mark.style.background = brand.accent_colour;
+          mark.style.color = light > 0.179 ? "#0F0F0F" : "#FFFFFF";
+          preview.hidden = false;
+        }).catch(function () { preview.hidden = true; });
+    }
     on("[data-skip]", function (b) { run(b, "PUT", "/v1/desk/setup", { skip_installation: true }); });
     on("[data-live]", function (b) { run(b, "POST", "/v1/desk/activation", { enabled: true }); });
     on("[data-off]", function (b) { run(b, "POST", "/v1/desk/activation", { enabled: false }); });

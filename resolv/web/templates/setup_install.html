@@ -4,6 +4,13 @@
 <div class="body is-one" data-install-step><div class="stack-4">
   <div class="intro"><span class="eyebrow">Step 4 of 4</span><h2>Add the chat to your store, then go live</h2><p>Paste one line of code into your store. You can also skip this and add it later.</p></div>
   {% include "_snippet.html" %}
+  <div class="card" data-preview="{{ tenant }}" hidden>
+    <div class="card-title"><span>Preview</span></div>
+    <p class="field-msg">How the chat looks with your saved brand settings. This is a picture, not your store.</p>
+    <div class="w-head" data-preview-head><span class="avatar" data-preview-mark></span><div class="who"><b data-preview-name></b></div></div>
+    <div class="msg from-bot"><div class="bubble" data-preview-greeting></div></div>
+    <p class="field-msg" data-preview-side></p>
+  </div>
   <div class="banner">{{ ic("alert") }}<span class="text"><b>Installation not verified.</b> We can't check your store's pages yet{% if setup.installation_state == 'skipped' %}, and you chose to skip this for now{% endif %}.</span></div>
   {% if test_outdated %}<div class="banner is-setup" role="status">{{ ic("alert") }}<span class="text"><b>Your policies changed since you accepted your test.</b> <a class="btn-link" href="/app/setup/test">Test again</a></span></div>{% endif %}
   {% set needs = {"PROFILE_REQUIRED": "Save your brand details", "KNOWLEDGE_REQUIRED": "Publish a policy",
