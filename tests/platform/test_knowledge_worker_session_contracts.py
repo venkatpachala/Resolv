@@ -9,7 +9,7 @@ import sys
 import pytest
 
 from controlplane.knowledge_processing.worker_security import (
-    CredentialReference, ReviewedWorkerAuthority, SafeWorkerDiagnostic,
+    CredentialReference, ReviewedLocalWorkerProfile, ReviewedWorkerAuthority, SafeWorkerDiagnostic,
     TransactionWorkerPrincipal, TrustedWorkerTarget, WorkerContractError,
     WorkerCredential, WorkerErrorCode, WorkerResourceBounds, WorkerSecretResolver,
     safe_worker_diagnostic,
@@ -26,9 +26,15 @@ def bounds(**changes):
     return replace(WorkerResourceBounds(100, 65536, 4096, 1000, 5000, 2000, 250), **changes)
 
 
+def profile(**changes):
+    return replace(ReviewedLocalWorkerProfile(TX, AUTHORITY, "7000000000000000001",
+        "resolv_be02_m3_fresh", "m3-tenant-b", "resolv_m3f_b1", 12345, 1,
+        CredentialReference(REF, EPOCH)), **changes)
+
+
 def target(**changes):
     return replace(TrustedWorkerTarget(AUTHORITY, "m3-tenant-b", "resolv_m3f_b1",
-                   "resolv_be02_m3_fresh", 12345, 1, CredentialReference(REF, EPOCH), bounds()),
+                   "resolv_be02_m3_fresh", 12345, 1, CredentialReference(REF, EPOCH), bounds(), profile()),
                    **changes)
 
 
@@ -86,9 +92,7 @@ def test_aggregate_configuration_consistency(changes):
     ("authority_record_id", "00000000-0000-0000-0000-000000000000"),
     ("credential", {"reference_id": REF, "credential_epoch": EPOCH}),
     ("bounds", asdict(bounds())), ("contract_version", True),
-    ("contract_version", 2), ("profile", "production"),
-    ("socket_directory", "/tmp/other"), ("port", 5432), ("port", 55432),
-    ("port", "55433"), ("system_identifier", "other"),
+    ("contract_version", 1), ("profile", "production"),
     ("pool_mode", "queue"), ("max_connections", 2), ("max_overflow", 1),
     ("automatic_retries", 1), ("automatic_retries", False),
     ("isolation_level", "REPEATABLE READ"), ("read_only", False), ("read_only", 1),
@@ -99,7 +103,8 @@ def test_authority_and_admission_profile_reject_unreviewed_values(name, bad):
 
 
 def test_upgrade_profile_has_its_own_home_identity():
-    t = target(login_name="resolv_m3u_b1", home_database="resolv_be02_m3_upgrade")
+    t = target(login_name="resolv_m3u_b1", home_database="resolv_be02_m3_upgrade",
+               profile=profile(login_name="resolv_m3u_b1", home_database="resolv_be02_m3_upgrade"))
     assert t.home_database.endswith("upgrade")
 
 
@@ -147,7 +152,7 @@ def test_transaction_association_and_lifetime_bounds(changes):
 def test_transaction_identity_is_explicit_not_a_cached_bearer():
     assert principal().transaction_id != principal(transaction_id=REF).transaction_id
     with pytest.raises(WorkerContractError):
-        principal(target=target(binding_generation=2))
+        principal(target=target(binding_generation=2, profile=profile(binding_generation=2)))
 
 
 def test_ambient_authority_and_secrets_do_not_change_contracts(monkeypatch):
@@ -245,7 +250,8 @@ sys.addaudithook(audit)
 from controlplane.knowledge_processing.worker_security import *
 ref=CredentialReference('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002')
 b=WorkerResourceBounds(1,128,64,100,5000,2000,250)
-t=TrustedWorkerTarget('00000000-0000-4000-8000-000000000003','tenant','resolv_m3f_b1','resolv_be02_m3_fresh',123,1,ref,b)
+p=ReviewedLocalWorkerProfile('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000003','7000000000000000001','resolv_be02_m3_fresh','tenant','resolv_m3f_b1',123,1,ref)
+t=TrustedWorkerTarget('00000000-0000-4000-8000-000000000003','tenant','resolv_m3f_b1','resolv_be02_m3_fresh',123,1,ref,b,p)
 assert t.bounds.scan_row_limit==2
 assert safe_worker_diagnostic(RuntimeError('sensitive-sentinel')).code is WorkerErrorCode.OPERATION_FAILED
 assert not any(x=='db' or x.startswith('db.') for x in sys.modules)
@@ -256,3 +262,35 @@ print('pure worker contracts passed')
         capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "pure worker contracts passed"
+
+
+@pytest.mark.parametrize("field,value", [
+    ("transport", "unix"), ("host", "/var/run/postgresql"), ("host", "localhost"),
+    ("host", "169.254.169.254"), ("port", 55433), ("port", 55432),
+    ("port", 5432), ("port", True), ("server_port", 5432),
+    ("system_identifier", "7725449361572733740"), ("system_identifier", "0"),
+    ("system_identifier", "18446744073709551616"),
+    ("home_database", "resolv_be02_lab"), ("login_name", "resolv_m3f_a0"),
+])
+def test_worker_profiles_exclude_admin_transport_and_preserved_cluster(field,value):
+    with pytest.raises(WorkerContractError):
+        profile(**{field:value})
+
+
+@pytest.mark.parametrize("field,value", [
+    ("expected_role_oid",12346), ("binding_generation",2), ("tenant_id","other"),
+    ("authority_record_id",REF), ("credential",CredentialReference(AUTHORITY,REF)),
+])
+def test_target_requires_exact_operator_profile_association(field,value):
+    with pytest.raises(WorkerContractError) as exc:
+        target(**{field:value})
+    assert exc.value.code is WorkerErrorCode.AUTHORITY_MISMATCH
+
+
+def test_no_default_profile_or_arbitrary_connection_options():
+    data = {k:getattr(target(),k) for k in type(target()).__dataclass_fields__ if k!='profile'}
+    with pytest.raises(TypeError):
+        TrustedWorkerTarget(**data)
+    for extra in ('dsn','socket_directory','options','sslmode'):
+        with pytest.raises(TypeError):
+            ReviewedLocalWorkerProfile(**{**asdict(profile()),extra:'unreviewed'})

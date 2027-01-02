@@ -150,6 +150,50 @@ class WorkerResourceBounds:
 
 
 @dataclass(frozen=True, slots=True)
+class ReviewedLocalWorkerProfile:
+    """Operator-reviewed exact association; never loaded from job/web input.
+
+    C2 has no default profile. The separate cluster's pin/OID/epoch must be
+    supplied after independently reviewed provisioning, not discovered by workers.
+    The internal port/names preserve immutable 008 semantics in an isolated
+    network/container; host port 55434 cannot select the preserved 55433 service.
+    """
+    profile_id: str
+    authority_record_id: str
+    system_identifier: str
+    home_database: str
+    tenant_id: str
+    login_name: str
+    expected_role_oid: int
+    binding_generation: int
+    credential: CredentialReference
+    transport: str = "loopback-tcp-scram"
+    host: str = "127.0.0.1"
+    port: int = 55434
+    server_port: int = 55433
+
+    def __post_init__(self):
+        _uuid(self.profile_id)
+        _uuid(self.authority_record_id)
+        _identifier(self.system_identifier, r"[1-9][0-9]{0,19}")
+        _require(int(self.system_identifier) < 2**64 and
+                 self.system_identifier != "7725449361572733740")
+        _identifier(self.tenant_id, r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}")
+        _identifier(self.login_name, r"resolv_m3[fu]_([ab][1-9][0-9]{0,2}|unbound)")
+        _integer(self.expected_role_oid, 1, 2**32 - 1)
+        _integer(self.binding_generation, 1, 2**63 - 1)
+        _require(type(self.credential) is CredentialReference)
+        prefixes = {"resolv_be02_m3_fresh": "resolv_m3f_",
+                    "resolv_be02_m3_upgrade": "resolv_m3u_"}
+        _require(type(self.home_database) is str and self.home_database in prefixes)
+        _require(self.login_name.startswith(prefixes[self.home_database]))
+        _require(type(self.transport) is str and self.transport == "loopback-tcp-scram")
+        _require(type(self.host) is str and self.host == "127.0.0.1")
+        _integer(self.port, 55434, 55434)
+        _integer(self.server_port, 55433, 55433)
+
+
+@dataclass(frozen=True, slots=True)
 class TrustedWorkerTarget:
     """Internal reviewed configuration, not a serializable processing request.
 
@@ -166,11 +210,8 @@ class TrustedWorkerTarget:
     binding_generation: int
     credential: CredentialReference
     bounds: WorkerResourceBounds
-    contract_version: int = 1
-    profile: str = "m3-local-pilot-v1"
-    socket_directory: str = "/var/run/postgresql"
-    port: int = 55433
-    system_identifier: str = "7725449361572733740"
+    profile: ReviewedLocalWorkerProfile
+    contract_version: int = 2
     pool_mode: str = "null"
     max_connections: int = 1
     max_overflow: int = 0
@@ -186,24 +227,19 @@ class TrustedWorkerTarget:
         _integer(self.binding_generation, 1, 2**63 - 1)
         _require(type(self.credential) is CredentialReference)
         _require(type(self.bounds) is WorkerResourceBounds)
-        _integer(self.contract_version, 1, 1)
-        _integer(self.port, 55433, 55433)
-        for name, expected in (("profile", "m3-local-pilot-v1"),
-                               ("socket_directory", "/var/run/postgresql"),
-                               ("system_identifier", "7725449361572733740"),
-                               ("pool_mode", "null"), ("isolation_level", "READ COMMITTED")):
+        _integer(self.contract_version, 2, 2)
+        _require(type(self.profile) is ReviewedLocalWorkerProfile)
+        for name, expected in (("pool_mode", "null"), ("isolation_level", "READ COMMITTED")):
             value = getattr(self, name)
             _require(type(value) is str and value == expected)
         for value, expected in ((self.max_connections, 1), (self.max_overflow, 0),
                                 (self.automatic_retries, 0)):
             _integer(value, expected, expected)
         _require(type(self.read_only) is bool and self.read_only)
-        _require(type(self.home_database) is str)
-        prefixes = {"resolv_be02_m3_fresh": "resolv_m3f_",
-                    "resolv_be02_m3_upgrade": "resolv_m3u_"}
-        _require(self.home_database in prefixes)
-        _require(self.login_name.startswith(prefixes[self.home_database]) and
-                 len(self.login_name) > len(prefixes[self.home_database]))
+        for name in ("authority_record_id", "tenant_id", "login_name", "home_database",
+                     "expected_role_oid", "binding_generation", "credential"):
+            _require(getattr(self, name) == getattr(self.profile, name),
+                     WorkerErrorCode.AUTHORITY_MISMATCH)
 
 
 @runtime_checkable
