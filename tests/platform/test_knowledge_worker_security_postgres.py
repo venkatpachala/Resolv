@@ -17,6 +17,7 @@ from sqlalchemy.exc import DBAPIError
 from db import migrate
 from db import knowledge_worker_security as spec
 from db.knowledge_worker_verification import verify_worker_security, verify_worker_columns
+from tests.knowledge_worker_hba_assertions import assert_explicit_hba_rejection
 from tests.knowledge_worker_pg_preflight import (MIGRATION_OPTIONS, COORDINATION_OPTIONS,
     operator_sql, load_attestation, qualification_nonce, attach_qualification_identity, STAGE_TESTS, stage_for, termination_statement)
 
@@ -34,6 +35,9 @@ def explicit_qualification_stage(request):
     if required not in ('common',selected):
         pytest.skip('Gate belongs to a different explicit qualification stage')
     load_attestation()
+    # Each stage runs independently; no earlier binding/verifier test may be
+    # relied on to register canonical parents, columns or candidate indexes.
+    import db.models  # noqa: F401
 
 
 def owner(database=spec.DATABASES[0]):
@@ -115,6 +119,7 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
         normal=migrate.migration_steps
         def fail(conn):
             normal()[-1][1](conn)
+            assert_migration_authority_removed(conn)
             verify_worker_security(conn)
             raise RuntimeError('injected after 008')
         with monkeypatch.context() as patch:
@@ -128,7 +133,26 @@ def test_01_fresh_rollback_replay_serialized_migration(monkeypatch):
             for f in futures:f.result(timeout=240)
         migrate.apply_migrations(engine,through_revision=spec.REVISION)
         migrate.verify_schema(engine,through_revision=spec.REVISION)
+        with engine.connect() as conn:assert_migration_authority_removed(conn)
     finally:engine.dispose()
+
+
+def assert_migration_authority_removed(conn):
+    # Exercise the real catalog query and every native policy family within
+    # the existing authorized fresh/upgrade gates, including injected rollback.
+    from db.knowledge_worker_verification import verify_registry_columns, verify_registry_foreign_keys, verify_policies
+    verify_registry_columns(conn)
+    verify_registry_foreign_keys(conn)
+    for table in spec.WORKER_COLUMNS:
+        verify_policies(conn, table)
+    # OID catalog lookup needs no private-schema name-resolution privilege.
+    assert conn.exec_driver_sql("SELECT current_user=session_user").scalar_one()
+    assert conn.exec_driver_sql("SELECT has_schema_privilege(session_user,n.oid,'USAGE'),"
+        "has_schema_privilege(session_user,n.oid,'CREATE') FROM pg_namespace n "
+        "WHERE n.nspname='knowledge_security'").one() == (False, False)
+    assert conn.exec_driver_sql("SELECT has_function_privilege(session_user,p.oid,'EXECUTE') "
+        "FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+        "WHERE n.nspname='knowledge_security' AND p.proname='worker_scope_v1'").scalar_one() is False
 
 
 def legacy_runtime_permissions(conn):
@@ -140,36 +164,152 @@ def legacy_runtime_permissions(conn):
     return tuple(rows)
 
 
-def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
-    if os.getenv('BE02_M3B_APPLY')!='1':pytest.skip('initial upgrade execution not authorized')
+def qualify_populated_upgrade(engine, monkeypatch, *, resume=False):
     from tests.platform.test_knowledge_processing_migration import seed_legacy
     from tests.platform.test_knowledge_processing_postgres import legacy_snapshot
-    from tests.knowledge_processing_schema_fixtures import context
-    engine=owner(spec.DATABASES[1])
-    try:
+    if not resume:
         with engine.connect() as conn:assert not inspect(conn).get_table_names(),'NEW upgrade DB only'
         migrate.apply_migrations(engine,through_revision='006_knowledge_infrastructure')
-        with engine.begin() as conn:
-            for tenant in ('m3-tenant-a','m3-tenant-b'):seed_legacy(conn,tenant)
-        migrate.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
-        with engine.connect() as conn:
-            before={t:legacy_snapshot(conn,t) for t in ('m3-tenant-a','m3-tenant-b')}
-            permissions_before=legacy_runtime_permissions(conn)
-        normal=migrate.migration_steps
-        def fail(conn):
-            normal()[-1][1](conn)
-            raise RuntimeError('008 upgrade rollback')
-        with monkeypatch.context() as patch:
-            patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
-            with pytest.raises(RuntimeError):migrate.apply_migrations(engine,through_revision=spec.REVISION)
-        with engine.connect() as conn:
-            assert {t:legacy_snapshot(conn,t) for t in before}==before
-            assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
-        migrate.apply_migrations(engine,through_revision=spec.REVISION)
-        migrate.verify_schema(engine,through_revision=spec.REVISION)
-        with engine.connect() as conn:
-            assert {t:legacy_snapshot(conn,t) for t in before}==before
-            assert legacy_runtime_permissions(conn)==permissions_before
+    with engine.begin() as conn:
+        if resume:
+            from tests.knowledge_worker_upgrade import admit_empty006, save_evidence
+            evidence=admit_empty006(conn)
+            save_evidence('resume-empty-006-admission', evidence=evidence)
+        for tenant in ('m3-tenant-a','m3-tenant-b'):
+            seed_legacy(conn,tenant)
+            conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+            conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+    migrate.apply_migrations(engine,through_revision='007_knowledge_processing_ownership')
+    with engine.connect() as conn:
+        before={t:legacy_snapshot(conn,t) for t in ('m3-tenant-a','m3-tenant-b')}
+        permissions_before=legacy_runtime_permissions(conn)
+        if resume:
+            save_evidence('resume-populated-007-baseline', snapshot=before, permissions=permissions_before)
+    normal=migrate.migration_steps
+    def fail(conn):
+        normal()[-1][1](conn)
+        raise RuntimeError('008 upgrade rollback')
+    with monkeypatch.context() as patch:
+        patch.setattr(migrate,'migration_steps',lambda:[*normal()[:-1],(spec.REVISION,fail)])
+        with pytest.raises(RuntimeError):migrate.apply_migrations(engine,through_revision=spec.REVISION)
+    with engine.connect() as conn:
+        assert {t:legacy_snapshot(conn,t) for t in before}==before
+        assert conn.execute(text('SELECT count(*) FROM schema_migrations')).scalar_one()==7
+    migrate.apply_migrations(engine,through_revision=spec.REVISION)
+    migrate.verify_schema(engine,through_revision=spec.REVISION)
+    with engine.connect() as conn:
+        assert_migration_authority_removed(conn)
+        assert {t:legacy_snapshot(conn,t) for t in before}==before
+        assert legacy_runtime_permissions(conn)==permissions_before
+
+
+def test_02_populated_007_upgrade_preservation_and_rollback(monkeypatch):
+    if os.getenv('BE02_M3B_APPLY')!='1':pytest.skip('initial upgrade execution not authorized')
+    engine=owner(spec.DATABASES[1])
+    try:
+        qualify_populated_upgrade(engine,monkeypatch)
+    finally:engine.dispose()
+
+
+def test_03_resume_empty_006_populated_upgrade(monkeypatch):
+    from tests.knowledge_worker_upgrade import require_upgrade_authorization, serialized_upgrade, save_evidence
+    require_upgrade_authorization('upgrade-resume')
+    # Refuse unsafe/missing evidence destination before opening a live engine.
+    save_evidence('resume-start', baseline='127df48a28b40e63a133df7093576662fbe80f50')
+    engine=owner(spec.DATABASES[1])
+    try:
+        with serialized_upgrade(engine,'upgrade-resume') as locked:
+            qualify_populated_upgrade(locked,monkeypatch,resume=True)
+        save_evidence('resume-pass', result='populated 007 to 008 qualified from empty committed 006')
+    finally:engine.dispose()
+
+
+@pytest.mark.parametrize('case', ['unflushed','flushed','wrong-tenant','missing-parent','invalid-active','concurrent-writer'])
+def test_04_rollback_only_upgrade_fixture_integrity(case):
+    """Prepared native checks; writes always rolled back, COMMIT prohibited."""
+    from uuid import uuid4
+    from db import models
+    from tests.knowledge_processing_schema_fixtures import source, context
+    from tests.platform.test_knowledge_processing_migration import seed_legacy
+    from tests.knowledge_worker_upgrade import (require_upgrade_authorization, serialized_upgrade,
+                                               admit_empty006, save_evidence, forbid_commit)
+    require_upgrade_authorization('upgrade-fixture')
+    save_evidence('fixture-start', case=case)
+    engine=owner(spec.DATABASES[1])
+    try:
+        with serialized_upgrade(engine,'upgrade-fixture') as locked, forbid_commit(locked.conn) as attempts:
+            conn=locked.conn
+            tx=conn.begin()
+            pre=None
+            try:
+                pre=admit_empty006(conn)
+                save_evidence('fixture-pre', case=case, evidence=pre)
+                def exercise():
+                    if case in ('unflushed','flushed'):
+                        for tenant in ('m3-tenant-a','m3-tenant-b'):
+                            seed_legacy(conn,tenant)
+                            if case=='flushed':
+                                conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                                conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+                        # Execute the same pending queue as commit without ever
+                        # attempting COMMIT, even if the negative assertion fails.
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                    elif case=='invalid-active':
+                        sid,did=source(conn,'m3-tenant-a')
+                        other,_=source(conn,'m3-tenant-a')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+                        conn.execute(models.KnowledgeDocumentRow.__table__.update().where(
+                            models.KnowledgeDocumentRow.id==did).values(active_version_id=other))
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                    else:
+                        _,document=source(conn,'m3-tenant-b')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL DEFERRED')
+                        context(conn,'m3-tenant-a')
+                        sid=uuid4().hex
+                        conn.execute(models.KnowledgeSnapshotRow.__table__.insert().values(
+                            id=sid,tenant_id='m3-tenant-a',filename='Negative fixture',status='ingested'))
+                        conn.execute(models.KnowledgeVersionRow.__table__.insert().values(id=sid,
+                            tenant_id='m3-tenant-a',document_id=document if case=='wrong-tenant' else uuid4().hex,
+                            source_type='text',content_digest='a'*64))
+                        conn.exec_driver_sql('SET CONSTRAINTS ALL IMMEDIATE')
+                if case=='concurrent-writer':
+                    with engine.connect() as peer:
+                        peer_tx=peer.begin()
+                        try:
+                            with pytest.raises(DBAPIError) as blocked:
+                                peer.exec_driver_sql('LOCK TABLE public.knowledge_documents IN ROW EXCLUSIVE MODE NOWAIT')
+                            assert blocked.value.orig.pgcode=='55P03'
+                        finally:
+                            peer_tx.rollback()
+                elif case=='flushed':
+                    exercise()
+                    for tenant in ('m3-tenant-a','m3-tenant-b'):
+                        context(conn,tenant)
+                        for table in ('knowledge_documents','knowledge_versions','knowledge_snapshots',
+                                      'knowledge_contents','knowledge_processing_jobs','knowledge_index_runs',
+                                      'knowledge_chunks','knowledge_embeddings'):
+                            assert conn.exec_driver_sql('SELECT count(*) FROM public.'+table).scalar_one()==1
+                else:
+                    with pytest.raises(DBAPIError) as failure:
+                        exercise()
+                    assert failure.value.orig.pgcode==('23503' if case=='missing-parent' else 'P0001')
+                    if case!='missing-parent':
+                        assert ('invalid active document version' if case=='invalid-active' else
+                                'invalid version parent') in str(failure.value.orig)
+            finally:
+                tx.rollback()
+                if pre is not None:
+                    post_tx=conn.begin()
+                    try:
+                        post=admit_empty006(conn)
+                        assert post==pre, 'Rollback-only fixture changed logical catalog/row state'
+                        save_evidence('fixture-rollback', case=case, before=pre, after=post,
+                                      logical_state_equal=True, commit_attempts=attempts)
+                    finally:
+                        post_tx.rollback()
+                assert attempts==[], 'Fixture regression attempted COMMIT'
     finally:engine.dispose()
 
 
@@ -427,6 +567,93 @@ def test_60_real_catalog_tamper_rejected_in_rolled_back_transaction(statement):
     finally:engine.dispose()
 
 
+@pytest.mark.parametrize('statements', [
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN revoked_by TYPE varchar",),
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN revoked_by TYPE text",),
+    ("CREATE DOMAIN knowledge_security.native_name_domain AS pg_catalog.name",
+     "ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN revoked_by TYPE knowledge_security.native_name_domain"),
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN change_ref TYPE varchar(129)",),
+    ("ALTER TABLE knowledge_security.worker_bindings ALTER COLUMN created_by DROP NOT NULL",),
+    ("ALTER TABLE knowledge_security.worker_bindings ADD COLUMN unexpected text",),
+    ("ALTER TABLE knowledge_security.worker_bindings DROP COLUMN revoke_reason CASCADE",),
+    ("ALTER TABLE knowledge_security.worker_bindings DROP COLUMN revoked_by CASCADE",
+     "ALTER TABLE knowledge_security.worker_bindings ADD COLUMN revoked_by name"),
+], ids=['varchar-for-name', 'text-for-name', 'domain-for-name', 'typmod',
+        'nullability', 'extra-column', 'missing-column', 'dropped-readded'])
+def test_61_native_registry_attribute_tamper_rollback(statements):
+    """Prepared real catalog gate; always rollback, including DDL errors."""
+    from db.knowledge_worker_verification import verify_registry_columns
+    engine = owner()
+    try:
+        with engine.connect() as conn:
+            tx = conn.begin()
+            try:
+                verify_registry_columns(conn)
+                conn.exec_driver_sql('SET LOCAL ROLE ' + spec.OWNER)
+                for statement in statements:
+                    conn.exec_driver_sql(statement)
+                conn.exec_driver_sql('RESET ROLE')
+                with pytest.raises(RuntimeError, match='columns/types/nullability'):
+                    verify_registry_columns(conn)
+            finally:
+                tx.rollback()
+        with engine.connect() as conn:
+            verify_registry_columns(conn)
+    finally:
+        engine.dispose()
+
+
+# Self-FK mutations need only the existing registry owner's authority. The
+# temporary public.tenants REFERENCES grant remains revoked; never regrant it.
+_SELF_FK = 'worker_bindings_tenant_id_predecessor_login_oid_fkey'
+_DROP_SELF_FK = 'ALTER TABLE knowledge_security.worker_bindings DROP CONSTRAINT ' + _SELF_FK
+_ADD_SELF_FK = ('ALTER TABLE knowledge_security.worker_bindings ADD CONSTRAINT ' + _SELF_FK +
+    ' FOREIGN KEY (tenant_id,predecessor_login_oid) REFERENCES '
+    'knowledge_security.worker_bindings(tenant_id,login_oid)')
+
+
+@pytest.mark.parametrize('statements', [
+    (_DROP_SELF_FK,),
+    ('ALTER TABLE knowledge_security.worker_bindings RENAME CONSTRAINT ' + _SELF_FK + ' TO wrong_fk',),
+    ('ALTER TABLE knowledge_security.worker_bindings ADD CONSTRAINT extra_fk '
+     'FOREIGN KEY (tenant_id,predecessor_login_oid) REFERENCES '
+     'knowledge_security.worker_bindings(tenant_id,login_oid)',),
+    (_DROP_SELF_FK, _ADD_SELF_FK + ' ON UPDATE CASCADE'),
+    (_DROP_SELF_FK, _ADD_SELF_FK + ' ON DELETE RESTRICT'),
+    ('ALTER TABLE knowledge_security.worker_bindings ALTER CONSTRAINT ' + _SELF_FK +
+     ' DEFERRABLE INITIALLY IMMEDIATE',),
+    ('ALTER TABLE knowledge_security.worker_bindings ALTER CONSTRAINT ' + _SELF_FK +
+     ' DEFERRABLE INITIALLY DEFERRED',),
+    (_DROP_SELF_FK, _ADD_SELF_FK + ' NOT VALID'),
+    (_DROP_SELF_FK,
+     'ALTER TABLE knowledge_security.worker_bindings ADD CONSTRAINT ' + _SELF_FK +
+     ' FOREIGN KEY (predecessor_login_oid,tenant_id) REFERENCES '
+     'knowledge_security.worker_bindings(login_oid,tenant_id)'),
+], ids=['missing', 'renamed', 'additional', 'cascade', 'restrict', 'deferrable',
+        'deferred', 'unvalidated', 'reordered-columns'])
+def test_62_native_registry_fk_tamper_rollback(statements):
+    """Prepared PG18 gate: baseline, native rejection, rollback, baseline."""
+    from db.knowledge_worker_verification import verify_registry_foreign_keys
+    engine = owner()
+    try:
+        with engine.connect() as conn:
+            tx = conn.begin()
+            try:
+                verify_registry_foreign_keys(conn)
+                conn.exec_driver_sql('SET LOCAL ROLE ' + spec.OWNER)
+                for statement in statements:
+                    conn.exec_driver_sql(statement)
+                conn.exec_driver_sql('RESET ROLE')
+                with pytest.raises(RuntimeError, match='retention FK mismatch'):
+                    verify_registry_foreign_keys(conn)
+            finally:
+                tx.rollback()
+        with engine.connect() as conn:
+            verify_registry_foreign_keys(conn)
+    finally:
+        engine.dispose()
+
+
 @pytest.mark.parametrize('target',['postgres','template0','template1',spec.DATABASES[1]])
 def test_24_hba_rejects_other_databases_independent_of_client_admission(target):
     # Arbitrary client, intentionally not authenticate()'s home-database checker.
@@ -437,8 +664,8 @@ def test_24_hba_rejects_other_databases_independent_of_client_admission(target):
     try:
         with pytest.raises(DBAPIError) as denied:
             with engine.connect():pass
-        assert denied.value.orig.pgcode=='28000'
-        assert 'pg_hba.conf rejects connection' in str(denied.value.orig)
+        assert_explicit_hba_rejection(denied.value.orig, host='127.0.0.1', login=login,
+                                     database=target, port=55433)
     finally:engine.dispose()
 
 

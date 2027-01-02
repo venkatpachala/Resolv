@@ -363,22 +363,33 @@ def reject_from_app(request: Request, task_id: str, note: str = Form("")):
     return _decide(request, task_id, "reject", note)
 
 
+def _console(request: Request, tenant: str, template: str, section: str, **context) -> HTMLResponse:
+    """A page in the console shell, with the same setup state and store badge as Home."""
+    from controlplane.profile import setup as setup_state
+    from controlplane.tenant_context import use_tenant
+    from gateway.routers.onboarding import _account, stored_profile
+
+    with use_tenant(tenant), SessionLocal() as db:
+        state = setup_state(db, tenant)
+        progress = stored_profile(db, tenant)[0].get("setup_progress") or {}
+    shell = _account(request)
+    if shell["state"] != "paused":
+        shell["state"] = "live" if state.policy_active else "unavailable"
+        shell["state_label"] = "Policy assistant enabled" if state.policy_active else "Not active"
+    context.setdefault("error", request.query_params.get("error"))
+    return owner_ui.render(
+        request, template, shell=shell, section=section, setup=state,
+        test_outdated=bool(progress.get("test_accepted")) and not state.test_accepted,
+        **context,
+    )
+
+
 @router.get("/app/sandbox", response_class=HTMLResponse)
 def sandbox_page(request: Request):
     tenant = _require(request)
     row = tenant_record(tenant)
-    return _render(
-        request,
-        "sandbox.html",
-        section="sandbox",
-        passed=bool(row and row.sandbox_passed_at),
-        turn=None,
-        steps=None,
-        citations="",
-        workflow_status="",
-        missing="",
-        tools=[],
-    )
+    return _console(request, tenant, "test.html", "test",
+                    passed=bool(row and row.sandbox_passed_at), steps=None)
 
 
 async def _owner_turn(request: Request, tenant: str, message: str) -> dict:
@@ -427,18 +438,10 @@ async def sandbox_script(request: Request):
 
         mark_sandbox_passed(tenant)
     row = tenant_record(tenant)
-    last = turns[-1] if turns else {}
-    return _render(
-        request,
-        "sandbox.html",
-        section="sandbox",
+    return _console(
+        request, tenant, "test.html", "test",
         passed=bool(row and row.sandbox_passed_at),
-        turn={"message": STEPS[-1]["message"], "response": last.get("response") or ""},
         steps=report["steps"],
-        citations=", ".join(str(item) for item in (last.get("citations") or [])),
-        workflow_status=last.get("workflow_status") or "",
-        missing=", ".join(str(item) for item in (last.get("missing_inputs") or [])),
-        tools=_tool_names(last),
         error=None if report["passed"] else "Sandbox did not pass",
     )
 
@@ -548,18 +551,24 @@ def knowledge_sample(request: Request):
 
 @router.get("/app/connections", response_class=HTMLResponse)
 def connections_page(request: Request):
+    from controlplane.tenant_context import use_tenant
+    from gateway.routers.onboarding import _read
+    from gateway.routers.release import order_check_status
+
     tenant = _require(request)
     row = tenant_record(tenant)
-    return _render(
-        request,
-        "connections.html",
-        section="connections",
+    with use_tenant(tenant):
+        requests = order_check_status(request)["items"]
+    return _console(
+        request, tenant, "connections.html", "connections",
         cards=list_cards(
             tenant,
             sandbox_passed=bool(row and row.sandbox_passed_at),
             live_enabled=bool(row and row.live_enabled_at),
         ),
         check=request.query_params.get("check"),
+        support_email=_read(tenant)[0].get("support_email"),
+        order_request=requests[0] if requests else None,
     )
 
 
@@ -595,9 +604,8 @@ def _key_context(request: Request, tenant: str) -> dict:
     hook = get_endpoint(tenant) or {}
     origin = str(request.base_url).rstrip("/")
     return {
-        "section": "install",
-        "tenant": tenant,
-        "origin": origin,
+        "script_url": f"{origin}/widget.js?tenant={tenant}",
+        "local": request.url.hostname in {"127.0.0.1", "localhost", "testserver"},
         "sandbox_passed": bool(row and row.sandbox_passed_at),
         "live_enabled": bool(row and row.live_enabled_at),
         "killed": bool(row and row.killed_at),
@@ -616,7 +624,7 @@ def _key_context(request: Request, tenant: str) -> dict:
 @router.get("/app/install", response_class=HTMLResponse)
 def install_page(request: Request):
     tenant = _require(request)
-    return _render(request, "install.html", **_key_context(request, tenant))
+    return _console(request, tenant, "install.html", "install", **_key_context(request, tenant))
 
 
 @router.post("/app/install/test-key")

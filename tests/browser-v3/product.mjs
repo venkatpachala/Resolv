@@ -220,7 +220,9 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     });
     assert.equal(invalid.status(), 403);
 
-    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await page.locator("summary.me").click();
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
+    await page.locator("dialog.logout-ask").getByRole("button", { name: "Log out", exact: true }).click();
     await page.waitForURL(`${base}/`);
     assert.equal((await owner.request.get(`${base}/v1/me`)).status(), 401);
     await page.goto(`${base}/login`);

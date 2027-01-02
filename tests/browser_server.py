@@ -31,6 +31,8 @@ def main():
             CREDENTIAL_ENCRYPTION_KEYS=encryption_key,
             PUBLIC_APP_URL="https://reset.example.test", TRUSTED_BROWSER_ORIGINS=f"http://127.0.0.1:{port}",
             TRUSTED_WIDGET_ORIGINS="", ALLOW_LEGACY_ACTOR_HEADERS="0",
+            # Synthetic operations login for the ops page journey.
+            OPS_USER="ops-browser", OPS_PASSWORD="synthetic-ops-password",
         )
         from evaluation.shopper_fixture import deterministic_models
         from gateway.main import app

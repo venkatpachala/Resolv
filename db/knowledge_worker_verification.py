@@ -14,7 +14,31 @@ from db.knowledge_worker_security import (
 )
 
 
+# Historical 003 policies intentionally differ from 006/007 in WITH CHECK.
+# Closed manifest: never infer a policy family from an unreviewed relation name.
+_LEGACY_CHECK = "tenant_id = current_setting('app.tenant_id', true)"
+ORIGINAL_POLICY_MANIFEST = {
+    'knowledge_documents': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_versions': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_snapshots': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_contents': (PREDICATE, _LEGACY_CHECK),
+    'knowledge_processing_jobs': (PREDICATE, PREDICATE),
+    'knowledge_index_runs': (PREDICATE, PREDICATE),
+    'knowledge_chunks': (PREDICATE, PREDICATE),
+    'knowledge_embeddings': (PREDICATE, PREDICATE),
+    'knowledge_processing_requests': (PREDICATE, PREDICATE),
+    'knowledge_processing_job_state': (PREDICATE, PREDICATE),
+    'knowledge_processing_attempts': (PREDICATE, PREDICATE),
+    'knowledge_processing_budget_reservations': (PREDICATE, PREDICATE),
+    'knowledge_index_run_builds': (PREDICATE, PREDICATE),
+    'knowledge_embedding_artifacts': (PREDICATE, PREDICATE),
+}
+
+
 def verify_policies(conn, table):
+    if table not in ORIGINAL_POLICY_MANIFEST:
+        raise RuntimeError("008 unreviewed policy relation: " + table)
+    expected_using, expected_check = ORIGINAL_POLICY_MANIFEST[table]
     flags = conn.execute(text('SELECT relrowsecurity,relforcerowsecurity FROM pg_class '
                               'WHERE oid=to_regclass(:table)'), {'table': 'public.' + table}).one()
     rows = conn.execute(text("SELECT policyname,roles,cmd,qual,with_check,permissive FROM pg_policies "
@@ -25,8 +49,8 @@ def verify_policies(conn, table):
         raise RuntimeError('008 exact forced policy inventory mismatch: ' + table)
     original = by_name[old]
     if (original['roles'] != ['public'] or original['cmd'] != 'ALL' or original['permissive'] != 'PERMISSIVE'
-        or _normalized_policy(original['qual']) != _normalized_policy(PREDICATE)
-        or _normalized_policy(original['with_check']) != _normalized_policy(PREDICATE)):
+        or _normalized_policy(original['qual']) != _normalized_policy(expected_using)
+        or _normalized_policy(original['with_check']) != _normalized_policy(expected_check)):
         raise RuntimeError('008 original permissive tenant policy changed: ' + table)
     worker = by_name['knowledge_worker_bound_v1']
     # PostgreSQL deparses a scalar subselect with an optional generated alias.
@@ -232,31 +256,111 @@ def verify_private_roles(conn):
         raise RuntimeError('008 private schema ownership changed')
 
 
+# (column, pg_catalog type name, atttypmod, attnotnull) in physical order.
+REGISTRY_NATIVE_COLUMNS = (
+    ('login_oid', 'oid', -1, True),
+    ('login_name', 'name', -1, True),
+    ('tenant_id', 'varchar', 68, True),
+    ('binding_generation', 'int8', -1, True),
+    ('predecessor_login_oid', 'oid', -1, False),
+    ('issue_reason', 'text', -1, True),
+    ('change_ref', 'varchar', 132, True),
+    ('created_at', 'timestamptz', -1, True),
+    ('created_by', 'name', -1, True),
+    ('valid_until', 'timestamptz', -1, True),
+    ('state', 'text', -1, True),
+    ('revoked_at', 'timestamptz', -1, False),
+    ('revoked_by', 'name', -1, False),
+    ('revoke_reason', 'text', -1, False),
+)
+
+
+def verify_registry_columns(conn):
+    """Check exact native identity; reflection maps NAME to generic VARCHAR.
+
+    Resolve the relation through its namespace OID, independent of search_path
+    and private-schema USAGE. Include dropped attributes to reject substitutions
+    and physical gaps rather than hiding them in a name-keyed dictionary.
+    """
+    rows = conn.execute(text(
+        "SELECT a.attnum,a.attname,tn.nspname,t.typname,t.typtype,"
+        "a.atttypmod,a.attnotnull,a.attisdropped "
+        "FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+        "JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid "
+        "LEFT JOIN pg_catalog.pg_type t ON t.oid=a.atttypid "
+        "LEFT JOIN pg_catalog.pg_namespace tn ON tn.oid=t.typnamespace "
+        "WHERE n.nspname='knowledge_security' AND c.relname='worker_bindings' "
+        "AND c.relkind='r' AND a.attnum>0 ORDER BY a.attnum"
+    )).all()
+    expected = [(i, name, 'pg_catalog', native, 'b', typmod, notnull, False)
+                for i, (name, native, typmod, notnull)
+                in enumerate(REGISTRY_NATIVE_COLUMNS, 1)]
+    if [tuple(row) for row in rows] != expected:
+        raise RuntimeError('008 registry columns/types/nullability mismatch')
+
+
+def verify_registry_foreign_keys(conn):
+    """Require exact PG18 retention FKs, independent of deparser/search_path.
+
+    SQLAlchemy's ignore_search_path reflection can label a public target with
+    the source's private schema. Resolve both expected relation OIDs directly,
+    then compare native FK identities, ordered attributes and semantic flags.
+    Keep rows as a list: a set/dictionary would hide duplicate constraints.
+    """
+    registry_oid, tenants_oid = conn.execute(text(
+        "SELECT "
+        "(SELECT c.oid FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='knowledge_security' AND c.relname='worker_bindings' AND c.relkind='r'),"
+        "(SELECT c.oid FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relname='tenants' AND c.relkind='r')"
+    )).one()
+    if registry_oid is None or tenants_oid is None or registry_oid == tenants_oid:
+        raise RuntimeError('008 registry retention FK relation identity mismatch')
+    rows = conn.execute(text(
+        "SELECT k.conname,k.conrelid,sn.nspname,src.relname,src.relkind,"
+        "k.confrelid,rn.nspname,dst.relname,dst.relkind,"
+        "ARRAY(SELECT a.attname FROM pg_catalog.unnest(k.conkey) WITH ORDINALITY x(num,ord) "
+        "LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=k.conrelid "
+        "AND a.attnum=x.num AND a.attnum>0 AND NOT a.attisdropped ORDER BY x.ord),"
+        "ARRAY(SELECT a.attname FROM pg_catalog.unnest(k.confkey) WITH ORDINALITY x(num,ord) "
+        "LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=k.confrelid "
+        "AND a.attnum=x.num AND a.attnum>0 AND NOT a.attisdropped ORDER BY x.ord),"
+        "k.confupdtype,k.confdeltype,k.confmatchtype,k.condeferrable,k.condeferred,"
+        "k.convalidated,k.conenforced,k.conislocal,k.coninhcount,k.connoinherit,k.conparentid "
+        "FROM pg_catalog.pg_constraint k "
+        "JOIN pg_catalog.pg_class src ON src.oid=k.conrelid "
+        "JOIN pg_catalog.pg_namespace sn ON sn.oid=src.relnamespace "
+        "LEFT JOIN pg_catalog.pg_class dst ON dst.oid=k.confrelid "
+        "LEFT JOIN pg_catalog.pg_namespace rn ON rn.oid=dst.relnamespace "
+        "WHERE k.conrelid=CAST(:registry_oid AS oid) AND k.contype='f' ORDER BY k.conname"
+    ), {'registry_oid': registry_oid}).all()
+    # NO ACTION, SIMPLE, nondeferrable/immediate, validated/enforced, local,
+    # no inherited copies, NO INHERIT and no parent constraint (PG18).
+    semantics = ('a', 'a', 's', False, False, True, True, True, 0, True, 0)
+    expected = [
+        ('worker_bindings_tenant_id_fkey', registry_oid, 'knowledge_security', 'worker_bindings', 'r',
+         tenants_oid, 'public', 'tenants', 'r', ['tenant_id'], ['id'], *semantics),
+        ('worker_bindings_tenant_id_predecessor_login_oid_fkey', registry_oid,
+         'knowledge_security', 'worker_bindings', 'r', registry_oid, 'knowledge_security',
+         'worker_bindings', 'r', ['tenant_id', 'predecessor_login_oid'], ['tenant_id', 'login_oid'],
+         *semantics),
+    ]
+    if [tuple(row) for row in rows] != expected:
+        raise RuntimeError('008 registry retention FK mismatch')
+
+
 def verify_registry(conn):
     inspector = inspect(conn)
-    expected = {
-        'login_oid': ('OID',False), 'login_name': ('NAME',False), 'tenant_id': ('VARCHAR(64)',False),
-        'binding_generation': ('BIGINT',False), 'predecessor_login_oid': ('OID',True),
-        'issue_reason': ('TEXT',False), 'change_ref': ('VARCHAR(128)',False),
-        'created_at': ('TIMESTAMP WITH TIME ZONE',False), 'created_by': ('NAME',False),
-        'valid_until': ('TIMESTAMP WITH TIME ZONE',False), 'state': ('TEXT',False),
-        'revoked_at': ('TIMESTAMP WITH TIME ZONE',True), 'revoked_by': ('NAME',True), 'revoke_reason': ('TEXT',True),
-    }
-    columns = {r['name']: (r['type'].compile(dialect=conn.dialect),r['nullable'])
-               for r in inspector.get_columns('worker_bindings', schema='knowledge_security')}
-    if columns != expected:
-        raise RuntimeError('008 registry columns/types/nullability mismatch')
+    verify_registry_columns(conn)
     if inspector.get_pk_constraint('worker_bindings', schema='knowledge_security')['constrained_columns'] != ['login_oid']:
         raise RuntimeError('008 registry primary key mismatch')
     unique = {tuple(r['column_names']) for r in inspector.get_unique_constraints('worker_bindings', schema='knowledge_security')}
     if unique != {('login_name',),('tenant_id','login_oid'),('tenant_id','binding_generation')}:
         raise RuntimeError('008 registry uniqueness mismatch')
-    fks = inspector.get_foreign_keys('worker_bindings', schema='knowledge_security', postgresql_ignore_search_path=True)
-    expected_fk = {('public','tenants',('tenant_id',),('id',)),
-                   ('knowledge_security','worker_bindings',('tenant_id','predecessor_login_oid'),('tenant_id','login_oid'))}
-    actual_fk = {(r['referred_schema'] or 'knowledge_security',r['referred_table'],tuple(r['constrained_columns']),tuple(r['referred_columns'])) for r in fks}
-    if actual_fk != expected_fk or any(r.get('options',{}).get(k,'NO ACTION') != 'NO ACTION' for r in fks for k in ('ondelete','onupdate')):
-        raise RuntimeError('008 registry retention FK mismatch')
+    verify_registry_foreign_keys(conn)
     indexes = inspector.get_indexes('worker_bindings', schema='knowledge_security')
     if not any(r['name']=='ix_worker_bindings_tenant_state' and r['column_names']==['tenant_id','state'] and not r['unique'] for r in indexes):
         raise RuntimeError('008 registry tenant/state index mismatch')
@@ -340,6 +444,8 @@ def verify_functions(conn):
 def verify_worker_security(conn):
     """Database-local verification only. This never certifies cluster/HBA readiness."""
     require_postgresql(conn)
+    # Standalone callers must register canonical FK parents and candidate keys.
+    import db.models  # noqa: F401
     verify_legacy_006(conn)
     verify_legacy_007(conn)
     for table in WORKER_COLUMNS:
