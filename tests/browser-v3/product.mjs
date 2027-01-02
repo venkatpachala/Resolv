@@ -674,6 +674,30 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal(sent.status(), 200);
     await help.getByText(/Your contact details are saved/).waitFor();
 
+    // A photo for the team: wrong type refused before sending, a lost connection keeps the form, then saved.
+    await help.getByRole("button", { name: "Add a photo" }).click();
+    const picker = help.getByLabel("Photo");
+    const sendPhoto = help.getByRole("button", { name: "Send photo" });
+    const photos = [];
+    help.on("request", (request) => { if (request.url().endsWith("/evidence")) photos.push(request.url()); });
+    await sendPhoto.click();
+    await help.getByText("Choose a photo first.").waitFor();
+    await picker.setInputFiles({ name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("synthetic") });
+    await sendPhoto.click();
+    await help.getByText("Only PNG and JPEG photos can be sent.").waitFor();
+    assert.equal(photos.length, 0);
+    await picker.setInputFiles({ name: "parcel.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a00000000", "hex") });
+    await second.route("**/evidence", (route) => route.abort(), { times: 1 });
+    await sendPhoto.click();
+    await help.getByText("Check your connection and try again.").waitFor();
+    const photoSaved = help.waitForResponse((response) => response.url().endsWith("/evidence"));
+    await sendPhoto.click();
+    assert.equal((await photoSaved).status(), 200);
+    await help.getByText("The team can't see it in their inbox yet").waitFor();
+    await help.getByRole("button", { name: "Add another photo" }).waitFor();
+    assert.equal(await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await help.screenshot({ path: resolve(evidence, "widget-photo.png") });
+
     // The same form on a shop on another origin: dismissed, resumed, refused and sent once.
     const shop = await shopServer();
     try {
