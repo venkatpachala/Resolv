@@ -89,8 +89,20 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
       await button("Send").click();
       await text("From: Return policy");
       await fits();
+      // A new conversation resets the session on the server; a lost connection leaves the old one on screen.
+      await context.setOffline(true);
       await button("New conversation").click();
-      assert.equal(await page.locator(".test-chat .msg").count(), 0);
+      await text("We couldn't reach the server.");
+      assert.notEqual(await page.locator(".test-chat .msg").count(), 0);
+      await context.setOffline(false);
+      const reset = page.waitForResponse((response) => response.url().endsWith("/reset"));
+      await button("New conversation").click();
+      const answer = await reset;
+      assert.equal(answer.status(), 200);
+      const old = new URL(answer.url()).pathname.split("/").at(-2);
+      assert.notEqual((await answer.json()).session_id, old);
+      await page.waitForFunction(() => !document.querySelector(".test-chat .msg"));
+      assert.equal((await context.request.get(`${base}/v1/desk/test/sessions/${old}/evidence`)).status(), 404);
       await button("Run check").click();
       await page.locator(".checklist li").first().waitFor({ timeout: 60_000 });
       await shot("test");

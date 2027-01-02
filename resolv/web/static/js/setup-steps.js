@@ -87,11 +87,28 @@
         listening.start();
       });
     }
-    document.querySelector("[data-test-new]").addEventListener("click", function () {
-      if (busy) return;
-      session = null;
-      say(problem, "");
+    // A new conversation ends the old test session on the server. The screen only clears once it has.
+    var fresh = document.querySelector("[data-test-new]");
+    var clear = function () {
       Array.prototype.forEach.call(log.querySelectorAll(".msg"), function (row) { row.remove(); });
+    };
+    fresh.addEventListener("click", function () {
+      if (busy) return;
+      say(problem, "");
+      if (!session) return clear();
+      busy = fresh.disabled = send.disabled = true;
+      api("POST", "/v1/desk/test/sessions/" + encodeURIComponent(session) + "/reset").then(function (data) {
+        session = data.session_id;
+        clear();
+      }).catch(function (error) {
+        if (error.status === 404) {
+          session = null;
+          return clear();
+        }
+        say(problem, error.message);
+      }).then(function () {
+        busy = fresh.disabled = send.disabled = false;
+      });
     });
     if (accept) accept.addEventListener("click", function () {
       accept.disabled = true;
