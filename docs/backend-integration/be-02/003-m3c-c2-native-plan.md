@@ -1,5 +1,11 @@
 # M3-C C2 — isolated native provisioning and execution plan
 
+**Historical proposal, superseded for execution.** The owner requested evaluation
+of namespace-local clients; [the explicit decision](003-m3c-c2-namespace-decision.md)
+selects that arrangement without a host proxy. Use only the new
+[review-pending executable runbook](003-m3c-c2-native-runbook.md) after separate
+authorization. The original proposal below is retained as provenance.
+
 Status: **PROPOSED FOR OWNER REVIEW; NOT EXECUTED**. 2027-01-02.
 No namespace, OS account, role, database, credential, proxy or PostgreSQL service
 has been provisioned. No native C2 test/harness is advertised as runnable yet.
