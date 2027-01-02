@@ -1,7 +1,7 @@
 {% extends "_console.html" %}
 {% from "_ui.html" import ic %}
 {% macro reveal(id, secret, label) %}
-<p class="field-msg"><b>Shown once.</b> Copy this {{ label }} now and keep it somewhere safe.</p>
+<p class="field-msg"><span style="min-width:0;overflow-wrap:anywhere"><b>Shown once.</b> Copy this {{ label }} now and keep it somewhere safe.</span></p>
 <div class="code"><pre id="{{ id }}">{{ secret }}</pre><button class="copy" type="button" data-copy-from="{{ id }}">Copy</button></div>
 {% endmacro %}
 {% block main %}
@@ -38,7 +38,7 @@
 
     <h3>Live key</h3>
     {% if live_secret %}{{ reveal("live-key", live_secret, "live key") }}{% else %}<p class="field-msg">{{ "Starts with " ~ live_prefix ~ "…" if live_prefix else "Not created." }}</p>{% endif %}
-    {% if not sandbox_passed %}<p class="field-msg">Available after the <a class="btn-link" href="/app/sandbox">check on the Test page</a> passes.</p>
+    {% if not sandbox_passed %}<p class="field-msg"><span style="min-width:0;overflow-wrap:anywhere">Available after the <a class="btn-link" href="/app/sandbox">check on the Test page</a> passes.</span></p>
     {% elif not live_prefix %}<form method="post" action="/app/install/live-key" data-once><input type="hidden" name="_csrf" value="{{ csrf_proof }}"><button class="btn btn-outline btn-sm" type="submit">Create live key</button></form>
     <p class="field-msg">A live key still uses test tools. Refunds and order checks stay off.</p>{% endif %}
 
@@ -55,7 +55,7 @@
       <div class="btn-row"><button class="btn btn-outline btn-sm" type="submit">Save address</button></div></form>
   </div>
 
-  <p class="field-msg">Turning on live tools and deleting your data are handled by Resolv. <a class="btn-link" href="/support">Contact support</a>.</p>
+  <p class="field-msg"><span style="min-width:0;overflow-wrap:anywhere">Turning on live tools and deleting your data are handled by Resolv. <a class="btn-link" href="/support">Contact support</a>.</span></p>
 </div>
 
 <dialog class="dialog" id="pause-chat" aria-labelledby="pause-title"><h3 id="pause-title">Pause the chat?</h3><p>Shoppers stop getting answers until you resume it.</p>
