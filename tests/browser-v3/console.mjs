@@ -86,8 +86,20 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
       await button("Send").click();
       await text("From: Return policy");
       await fits();
+      // A new conversation resets the session on the server; a lost connection leaves the old one on screen.
+      await context.setOffline(true);
       await button("New conversation").click();
-      assert.equal(await page.locator(".test-chat .msg").count(), 0);
+      await text("We couldn't reach the server.");
+      assert.notEqual(await page.locator(".test-chat .msg").count(), 0);
+      await context.setOffline(false);
+      const reset = page.waitForResponse((response) => response.url().endsWith("/reset"));
+      await button("New conversation").click();
+      const answer = await reset;
+      assert.equal(answer.status(), 200);
+      const old = new URL(answer.url()).pathname.split("/").at(-2);
+      assert.notEqual((await answer.json()).session_id, old);
+      await page.waitForFunction(() => !document.querySelector(".test-chat .msg"));
+      assert.equal((await context.request.get(`${base}/v1/desk/test/sessions/${old}/evidence`)).status(), 404);
       await button("Run check").click();
       await page.locator(".checklist li").first().waitFor({ timeout: 60_000 });
       await shot("test");
@@ -106,6 +118,12 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
       await page.locator('form[action="/app/connections/stripe"]').getByRole("button", { name: "Save" }).click();
       await text("Token ending 4242.");
       assert.equal((await page.content()).includes(secret), false);
+      // A saved token is never shown as a working connection, and nothing is switched on by it.
+      await text("Saved, not verified");
+      await text("A saved token isn't a qualified connection.");
+      assert.equal(await page.getByText(/^(Live|Connected)$|Live tools are on/).count(), 0);
+      const activation = await (await context.request.get(base + "/v1/desk/order-check-requests")).json();
+      assert.ok(activation.items.every((item) => item.enabled === false));
       await button("Check saved Stripe token").click();
       await page.getByRole("status").first().waitFor();
       await page.getByLabel("Store address").fill("not-a-shop.example");
