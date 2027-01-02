@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 
-FILES = ('evaluation/c2_operator.py','evaluation/c2_native_support.py',
+FILES = ('evaluation/c2_operator.py','evaluation/c2_native_support.py','evaluation/c2_control_access.py',
          'db/__init__.py','db/knowledge_worker_security.py','db/knowledge_worker_attestation.py')
 
 

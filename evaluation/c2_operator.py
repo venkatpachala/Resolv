@@ -5,6 +5,7 @@ The only subprocess actions are fixed qualification phases; no arbitrary SQL or
 command argument is accepted. Native operations require a later owner decision.
 """
 import argparse
+import ctypes.util
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -39,7 +40,7 @@ def preflight():
     vector = Path('/usr/share/postgresql/18/extension/vector.control')
     names = run(['/usr/sbin/ip','netns','list'], capture_output=True, text=True).stdout
     listeners = run(['/usr/bin/ss','-ltnH'], capture_output=True, text=True).stdout
-    return {'tools': tools, 'vector_control_present': vector.is_file(),
+    return {'tools': tools, 'posix_acl_library': ctypes.util.find_library('acl'), 'vector_control_present': vector.is_file(),
             'postgres_version': run([BIN+'postgres','--version'], capture_output=True,text=True).stdout.strip(),
             'namespace_collision': any(line.split()[0]==NAMESPACE for line in names.splitlines()),
             'path_collisions': [x for x in (PGDATA,CONTROL) if Path(x).exists()],
@@ -69,19 +70,19 @@ def namespace_command(user, command):
 
 def create():
     info=preflight()
-    require(all(info['tools'].values()) and info['vector_control_present'])
+    require(all(info['tools'].values()) and info['vector_control_present'] and info['posix_acl_library'])
     require('18.7' in info['postgres_version'])
     require(not info['namespace_collision'] and not info['path_collisions'], 'C2 resource collision')
     initial=os.stat('/proc/1/ns/net'); current=os.stat('/proc/self/ns/net')
     require((current.st_dev,current.st_ino)==(initial.st_dev,initial.st_ino),
             'Create must start from the host operator namespace')
-    # Only entirely new paths. No host cluster service manager is involved.
-    Path(PGDATA).mkdir(mode=0o700)
-    account=pwd.getpwnam('postgres'); os.chown(PGDATA,account.pw_uid,account.pw_gid)
-    Path(CONTROL).mkdir(mode=0o755)
-    Path(SOCKET).mkdir(mode=0o755); os.chown(SOCKET,account.pw_uid,account.pw_gid)
-    Path(CONTROL+'/evidence').mkdir(mode=0o700)
-    os.chown(CONTROL+'/evidence',account.pw_uid,account.pw_gid)
+    # New-inode modes/ACLs are explicit, not filtered by an inherited umask.
+    from evaluation.c2_control_access import private_directory,configure_new
+    account=pwd.getpwnam('postgres')
+    private_directory(PGDATA,account.pw_uid,account.pw_gid)
+    private_directory(CONTROL,0,0)
+    private_directory(SOCKET,account.pw_uid,account.pw_gid)
+    private_directory(CONTROL+'/evidence',account.pw_uid,account.pw_gid)
     run(['/usr/sbin/ip','netns','add',NAMESPACE])
     run(['/usr/sbin/ip','-n',NAMESPACE,'link','set','lo','up'])
     run(['/usr/sbin/runuser','-u','postgres','--',BIN+'initdb','-D',PGDATA,
@@ -107,7 +108,8 @@ def create():
                pgdata=PGDATA,socket=SOCKET,data_device=data.st_dev,data_inode=data.st_ino,
                system_identifier=pin,source_commit=capsule_guard()['revision'],
                host_before=info)
-    write_private(RECEIPT,value); os.chmod(RECEIPT,0o444)
+    write_private(RECEIPT,value); os.chmod(RECEIPT,0o400)
+    configure_new(pin,value['source_commit'])
     print(json.dumps(value,sort_keys=True))
 
 

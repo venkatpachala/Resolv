@@ -101,7 +101,7 @@ def test_inventory_compares_every_definition_not_just_named_presence():
 def test_provisioning_collision_aborts_before_any_mutating_command(monkeypatch,collision):
     from evaluation import c2_operator as operator
     monkeypatch.setattr(operator,'preflight',lambda:dict(tools={'ip':'/usr/sbin/ip'},
-        vector_control_present=True,postgres_version='18.7',namespace_collision=collision=='namespace',
+        vector_control_present=True,posix_acl_library='libacl.so.1',postgres_version='18.7',namespace_collision=collision=='namespace',
         path_collisions=['existing'] if collision=='paths' else []))
     monkeypatch.setattr(operator,'run',lambda *a,**kw:pytest.fail('mutation after collision'))
     with pytest.raises(RuntimeError):operator.create()
