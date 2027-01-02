@@ -100,6 +100,21 @@ class WorkerSessionFactory:
         # Refuse libpq environment overrides rather than inspecting/printing or
         # changing them. Explicit password/passfile avoids implicit pgpass lookup.
         _require(not any(name.startswith('PG') for name in os.environ))
+        p = self._target.profile
+        if p.transport == 'namespace-loopback-tcp-scram':
+            # Filesystem namespace identity, not a privileged DB callback. Fail
+            # before secret resolution; never dial host 55433 by accident.
+            failed = False
+            try:
+                current = os.stat('/proc/self/ns/net')
+                named = os.stat('/run/netns/resolv_c2')
+                expected = (p.namespace_device, p.namespace_inode)
+                failed = ((current.st_dev,current.st_ino) != expected or
+                          (named.st_dev,named.st_ino) != expected or
+                          (p.host_namespace_device,p.host_namespace_inode) == expected or named.st_uid != 0)
+            except OSError:
+                failed = True
+            _require(not failed, WorkerErrorCode.AUTHORITY_MISMATCH)
         credential = password = None
         failure = None
         connection = None

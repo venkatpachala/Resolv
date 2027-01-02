@@ -171,6 +171,11 @@ class ReviewedLocalWorkerProfile:
     host: str = "127.0.0.1"
     port: int = 55434
     server_port: int = 55433
+    namespace_name: str | None = None
+    namespace_device: int | None = None
+    namespace_inode: int | None = None
+    host_namespace_device: int | None = None
+    host_namespace_inode: int | None = None
 
     def __post_init__(self):
         _uuid(self.profile_id)
@@ -187,10 +192,24 @@ class ReviewedLocalWorkerProfile:
                     "resolv_be02_m3_upgrade": "resolv_m3u_"}
         _require(type(self.home_database) is str and self.home_database in prefixes)
         _require(self.login_name.startswith(prefixes[self.home_database]))
-        _require(type(self.transport) is str and self.transport == "loopback-tcp-scram")
+        _require(type(self.transport) is str and self.transport in
+                 ("loopback-tcp-scram", "namespace-loopback-tcp-scram"))
         _require(type(self.host) is str and self.host == "127.0.0.1")
-        _integer(self.port, 55434, 55434)
         _integer(self.server_port, 55433, 55433)
+        if self.transport == "namespace-loopback-tcp-scram":
+            _integer(self.port, 55433, 55433)
+            _require(type(self.namespace_name) is str and self.namespace_name == "resolv_c2")
+            _integer(self.namespace_device, 1, 2**64-1)
+            _integer(self.namespace_inode, 1, 2**64-1)
+            _integer(self.host_namespace_device, 1, 2**64-1)
+            _integer(self.host_namespace_inode, 1, 2**64-1)
+            _require((self.namespace_device,self.namespace_inode) !=
+                     (self.host_namespace_device,self.host_namespace_inode))
+        else:
+            _integer(self.port, 55434, 55434)
+            _require(self.namespace_name is None and self.namespace_device is None and
+                     self.namespace_inode is None and self.host_namespace_device is None and
+                     self.host_namespace_inode is None)
 
 
 @dataclass(frozen=True, slots=True)
