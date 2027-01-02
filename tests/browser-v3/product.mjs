@@ -4,8 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { test } from "node:test";
-import { chromium } from "playwright";
-import { fixtureAccess } from "./fixture.mjs";
+import { fixtureAccess, launch } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 const evidence = resolve(process.env.E2E_EVIDENCE_DIR || "../../artifacts/browser-v3");
@@ -172,7 +171,7 @@ async function storefront(browser, { tenant, merchant, question, errors }) {
 }
 
 test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 }, async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   const events = [];
   const errors = [];
   mkdirSync(evidence, { recursive: true });

@@ -1,13 +1,12 @@
 ﻿import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { chromium } from "playwright";
-import { fixtureAccess } from "./fixture.mjs";
+import { fixtureAccess, launch } from "./fixture.mjs";
 
 const base = process.env.E2E_BASE_URL || "http://127.0.0.1:18080";
 
 test("V3 a live merchant who changes a policy is told to test again and can turn the chat off", { timeout: 90_000 }, async () => {
-  const browser = await chromium.launch();
+  const browser = await launch();
   try {
     const context = await browser.newContext();
     const email = randomUUID() + "@example.test";
