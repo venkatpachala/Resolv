@@ -12,7 +12,7 @@ const engines = { chromium, firefox, webkit };
 const engine = process.env.E2E_BROWSER || "chromium";
 
 for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mobile", { width: 375, height: 812 }]]) {
-  test(`console: Test, Install, keys and pause (${engine}, ${label})`, { timeout: 120_000 }, async () => {
+  test(`console: Test, Install, keys, pause and connections (${engine}, ${label})`, { timeout: 120_000 }, async () => {
     const browser = await engines[engine].launch();
     mkdirSync(evidence, { recursive: true });
     const errors = [];
@@ -122,6 +122,35 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
       await button("Run check").click();
       await page.locator(".checklist li").first().waitFor({ timeout: 60_000 });
       await shot("test");
+      // Settings: order checks are requested once, a saved token is never shown again.
+      await page.goto(base + "/app/connections");
+      await page.getByRole("heading", { name: "Settings" }).waitFor();
+      await context.setOffline(true);
+      await button("Request order checks").click();
+      await text("We couldn't reach the server.");
+      await context.setOffline(false);
+      await button("Request order checks").click();
+      await text("Resolv is reviewing your request.");
+      assert.equal(await button("Request order checks").count(), 0);
+      const secret = "sk_test_synthetic_never_shown_4242";
+      await page.getByLabel("Stripe token").fill(secret);
+      await page.locator('form[action="/app/connections/stripe"]').getByRole("button", { name: "Save" }).click();
+      await text("Token ending 4242.");
+      assert.equal((await page.content()).includes(secret), false);
+      // A saved token is never shown as a working connection, and nothing is switched on by it.
+      await text("Saved, not verified");
+      await text("A saved token isn't a qualified connection.");
+      assert.equal(await page.getByText(/^(Live|Connected)$|Live tools are on/).count(), 0);
+      const activation = await (await context.request.get(base + "/v1/desk/order-check-requests")).json();
+      assert.ok(activation.items.every((item) => item.enabled === false));
+      await button("Check saved Stripe token").click();
+      await page.getByRole("status").first().waitFor();
+      await page.getByLabel("Store address").fill("not-a-shop.example");
+      await page.getByLabel("Shopify token").fill("synthetic");
+      await page.locator('form[action="/app/connections/shopify"]').getByRole("button", { name: "Save" }).click();
+      await text("use the store's canonical .myshopify.com domain");
+      await fits();
+      await shot("connections");
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
