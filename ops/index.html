@@ -1,99 +1,135 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <title>Refund approvals</title>
-  <style>
-    body { font-family: sans-serif; margin: 2rem; color: #1b1b1b; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border-bottom: 1px solid #ddd; text-align: left; padding: 0.5rem; }
-    button { margin-right: 0.4rem; }
-    #note { width: 100%; max-width: 32rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Operations · Resolv</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/_resolv/static/css/tokens.css">
+<link rel="stylesheet" href="/_resolv/static/css/base.css">
+<link rel="stylesheet" href="/_resolv/static/css/actions.css">
+<link rel="stylesheet" href="/_resolv/static/css/inputs.css">
+<link rel="stylesheet" href="/_resolv/static/css/cards.css">
+<link rel="stylesheet" href="/_resolv/static/css/feedback.css">
+<style>
+  [hidden] { display: none !important; }
+  body { background: var(--canvas); }
+  main { max-width: 760px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-8); display: grid; gap: var(--space-5); }
+  header { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: space-between; align-items: center; }
+  h1 { font-size: var(--t-h2); }
+  .who { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; font-size: var(--t-small); color: var(--muted); overflow-wrap: anywhere; }
+  main, .card, #refunds, form, fieldset, #signed-in { grid-template-columns: minmax(0, 1fr); }
+  form, fieldset, #signed-in, #refunds { display: grid; gap: var(--space-4); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { font: 500 var(--t-small)/1.3 var(--font-sans); color: var(--ink); padding: 0 0 var(--space-2); }
+  .control { width: 100%; max-width: 100%; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .msg { font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+  .msg:empty { display: none; }
+  .msg.is-error { font-weight: 600; }
+  .hint { font-size: var(--t-small); color: var(--muted); }
+  .scroll { overflow-x: auto; min-width: 0; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12.5px/1.6 var(--font-mono); }
+  dialog { border: 0; padding: 0; background: transparent; max-width: calc(100vw - 32px); margin: auto; }
+  dialog::backdrop { background: var(--scrim); }
+</style>
 </head>
 <body>
-  <h1>Pending refunds</h1>
-  <form id="login">
-    <input id="user" placeholder="user" autocomplete="username" />
-    <input id="password" placeholder="password" type="password" autocomplete="current-password" />
-    <button type="submit">Sign in</button>
-  </form>
-  <p id="status"></p>
-  <label>Reject note <input id="note" /></label>
-  <table>
-    <thead>
-      <tr><th>Amount</th><th>Order</th><th>Reason</th><th>Policy</th><th>Photos</th><th></th></tr>
-    </thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <h2>Timeline</h2>
-  <pre id="timeline"></pre>
-  <script>
-    const status = document.getElementById("status");
-    function taskId(item) { return item.task_id || item.id; }
-    async function openTimeline(caseId) {
-      const response = await fetch("/v1/cases/" + caseId + "/timeline", {
-        credentials: "include",
-        headers: { "X-Tenant-Id": "zepto" }
-      });
-      const body = await response.json();
-      const lines = (body.items || []).map(function (item) {
-        const data = item.data || {};
-        if (item.kind === "message") return item.kind + " " + (data.role || "") + " " + (data.text || "");
-        if (item.kind === "step") return item.kind + " " + (data.step_name || item.title) + " " + (data.status || "") + " attempt " + (data.attempt ?? "");
-        return item.kind + " " + (item.title || "");
-      });
-      document.getElementById("timeline").textContent = response.ok ? lines.join("\n") : (body.detail || "timeline unavailable");
-    }
-    async function load() {
-      const response = await fetch("/v1/approvals?status=pending", { credentials: "include", headers: { "X-Tenant-Id": "zepto" } });
-      if (!response.ok) { status.textContent = "Sign in required"; return; }
-      const body = await response.json();
-      const rows = document.getElementById("rows");
-      rows.innerHTML = "";
-      for (const item of body.approvals || []) {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${item.amount ?? ""}</td><td>${item.order_id ?? ""}</td><td>${item.reason ?? ""}</td><td>${item.policy_version ?? ""}</td><td>${item.photos_received ? "yes" : "no"}</td>`;
-        tr.onclick = () => openTimeline(item.case_id);
-        const approve = document.createElement("button");
-        approve.textContent = "Approve";
-        approve.onclick = (event) => { event.stopPropagation(); decide(taskId(item), "approve"); };
-        const reject = document.createElement("button");
-        reject.textContent = "Reject";
-        reject.onclick = (event) => { event.stopPropagation(); decide(taskId(item), "reject"); };
-        const cell = document.createElement("td");
-        cell.append(approve, reject);
-        tr.append(cell);
-        rows.append(tr);
-      }
-    }
-    async function decide(id, action) {
-      const note = document.getElementById("note").value.trim();
-      if (action === "reject" && !note) {
-        status.textContent = "Reject requires a note";
-        return;
-      }
-      const response = await fetch(`/v1/approvals/${id}/${action}`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "X-Tenant-Id": "zepto" },
-        body: JSON.stringify({ note })
-      });
-      const body = await response.json();
-      status.textContent = response.ok ? (body.workflow_status || "updated") : (body.detail || "already decided");
-      load();
-    }
-    document.getElementById("login").onsubmit = async (event) => {
-      event.preventDefault();
-      const response = await fetch("/v1/ops/login", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: document.getElementById("user").value, password: document.getElementById("password").value })
-      });
-      status.textContent = response.ok ? "signed in" : "login failed";
-      if (response.ok) load();
-    };
-  </script>
+<main>
+  <header>
+    <h1>Operations</h1>
+    <div class="who" id="who" hidden><span id="actor"></span><button class="btn btn-outline btn-sm" type="button" id="logout">Log out</button></div>
+  </header>
+  <noscript><p class="msg">This page needs JavaScript.</p></noscript>
+  <p class="msg" id="page-msg" role="status"></p>
+
+  <section class="card" id="signed-out" hidden>
+    <h2 class="card-title">Log in</h2>
+    <form id="login">
+      <div class="field"><label class="field-label" for="user">Username</label>
+        <input class="control" id="user" autocomplete="username" maxlength="128" required></div>
+      <div class="field"><label class="field-label" for="password">Password</label>
+        <input class="control" id="password" type="password" autocomplete="current-password" maxlength="256" required></div>
+      <div class="actions"><button class="btn btn-primary" type="submit">Log in</button></div>
+      <p class="msg is-error" id="login-msg" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="signed-in" hidden>
+    <section class="card">
+      <h2 class="card-title">Brand</h2>
+      <div class="field"><label class="field-label" for="brand">Brand ID</label>
+        <input class="control" id="brand" maxlength="64" autocomplete="off" spellcheck="false" required>
+        <p class="field-msg">There is no brand list for operations yet. Copy the ID from the support request. Everything below applies to this brand.</p></div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Pause or resume</h2>
+      <form id="pause">
+        <div class="field"><label class="field-label" for="pause-reason">Reason</label>
+          <select class="control" id="pause-reason" required></select></div>
+        <div class="actions">
+          <button class="btn btn-danger" type="submit" value="pause">Pause brand</button>
+          <button class="btn btn-outline" type="submit" value="resume">Resume brand</button>
+        </div>
+        <p class="hint">The current pause state can’t be read before you act. The result is shown after each action.</p>
+        <p class="msg" id="pause-msg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Order-check request</h2>
+      <form id="decision">
+        <div class="field"><label class="field-label" for="request">Request ID</label>
+          <input class="control" id="request" maxlength="128" autocomplete="off" spellcheck="false" required></div>
+        <div class="field"><label class="field-label" for="decision-status">Decision</label>
+          <select class="control" id="decision-status" required>
+            <option value="">Choose…</option>
+            <option value="APPROVED">Approve</option>
+            <option value="DECLINED">Decline</option>
+            <option value="CANCELLED">Cancel</option>
+          </select></div>
+        <div class="field"><label class="field-label" for="decision-reason">Reason</label>
+          <select class="control" id="decision-reason" required></select></div>
+        <fieldset id="checklist">
+          <legend>Approval needs all three</legend>
+          <label class="check"><input type="checkbox" name="owner_contact_verified"> <span>I verified the owner’s contact</span></label>
+          <label class="check"><input type="checkbox" name="scope_reviewed"> <span>I reviewed the requested scope</span></label>
+          <label class="check"><input type="checkbox" name="provider_remains_disabled"> <span>The provider stays disabled</span></label>
+        </fieldset>
+        <div class="actions"><button class="btn btn-primary" type="submit">Record decision</button></div>
+        <p class="msg" id="decision-msg" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Pending refunds</h2>
+      <div class="actions"><button class="btn btn-outline" type="button" id="load-refunds">Show pending refunds</button></div>
+      <p class="msg" id="refund-msg" role="status"></p>
+      <div id="refunds" hidden>
+        <div class="field"><label class="field-label" for="note">Reject note</label>
+          <input class="control" id="note" maxlength="500"></div>
+        <div class="scroll"><table class="table">
+          <thead><tr><th>Amount</th><th>Order</th><th>Reason</th><th>Policy</th><th>Photos</th><th>Actions</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <pre id="timeline"></pre>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <div class="dialog">
+    <h3 id="confirm-title"></h3>
+    <p id="confirm-text"></p>
+    <div class="actions">
+      <button class="btn btn-outline" type="button" id="confirm-no" autofocus>Cancel</button>
+      <button class="btn btn-primary" type="button" id="confirm-yes"></button>
+    </div>
+  </div>
+</dialog>
+<script src="/_resolv/static/js/ops.js"></script>
 </body>
 </html>
