@@ -551,18 +551,24 @@ def knowledge_sample(request: Request):
 
 @router.get("/app/connections", response_class=HTMLResponse)
 def connections_page(request: Request):
+    from controlplane.tenant_context import use_tenant
+    from gateway.routers.onboarding import _read
+    from gateway.routers.release import order_check_status
+
     tenant = _require(request)
     row = tenant_record(tenant)
-    return _render(
-        request,
-        "connections.html",
-        section="connections",
+    with use_tenant(tenant):
+        requests = order_check_status(request)["items"]
+    return _console(
+        request, tenant, "connections.html", "connections",
         cards=list_cards(
             tenant,
             sandbox_passed=bool(row and row.sandbox_passed_at),
             live_enabled=bool(row and row.live_enabled_at),
         ),
         check=request.query_params.get("check"),
+        support_email=_read(tenant)[0].get("support_email"),
+        order_request=requests[0] if requests else None,
     )
 
 
