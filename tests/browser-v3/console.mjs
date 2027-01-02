@@ -78,6 +78,12 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
         headers: { Origin: base, "X-CSRF-Token": proof },
         data: { title: "Return policy", category: "returns", text: "Returns are accepted within seven days of delivery." },
       })).status(), 200);
+      // The passages come from the evidence endpoint. Its answer is set here so both outcomes are shown.
+      let passages = [{ chunk_id: "c0", clause: null, page: null, excerpt: "Returns are accepted within seven days of delivery." }];
+      await page.route("**/v1/desk/test/sessions/*/evidence", async (route) => {
+        assert.equal((await route.fetch()).status(), 200);
+        await route.fulfill({ json: { items: [{ interaction_id: randomUUID(), citations: ["Return policy"], chunks: passages }] } });
+      });
       await page.goto(base + "/app/sandbox");
       await page.getByRole("heading", { name: "Test the bot" }).waitFor();
       await context.setOffline(true);
@@ -89,6 +95,16 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
       await button("Send").click();
       await text("From: Return policy");
       await fits();
+      // The answer can be checked against the text it was built from.
+      const retrieved = page.locator(".test-chat details").first();
+      await retrieved.locator("summary").click();
+      await retrieved.getByText("within seven days of delivery").waitFor();
+      await fits();
+      passages = [];
+      await page.getByLabel("Question").fill("How many days do I have to return?");
+      await button("Send").click();
+      await text("The passage behind this answer isn't available.");
+
       // A new conversation resets the session on the server; a lost connection leaves the old one on screen.
       await context.setOffline(true);
       await button("New conversation").click();
