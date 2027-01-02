@@ -98,36 +98,29 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
       await yes("Record decision");
       await text("Request already decided.");
 
-      // This fixture refuses legacy headers, so the staff refund endpoints turn an ops session away.
-      await page.getByRole("button", { name: "Show pending refunds" }).click();
-      await text("doesn't let an operations session handle refunds");
-      await text("Signed in as " + user);
+      // Refunds are the merchant's to decide: operations has no control for them.
+      assert.equal(await page.getByText(/refund/i).count(), 0);
 
-      // Where a server does allow refunds, the answer is stubbed: hostile text stays text, a
-      // rejection needs a note, and nothing is sent until the confirm button is pressed.
-      const decisions = [];
-      await page.route("**/v1/approvals**", (route) => {
-        const request = route.request();
-        if (request.method() === "POST") {
-          decisions.push({ url: new URL(request.url()).pathname, tenant: request.headers()["x-tenant-id"] });
-          return route.fulfill({ json: { workflow_status: "rejected" } });
-        }
-        return route.fulfill({ json: { approvals: decisions.length ? [] : [{ task_id: "t1", case_id: "c1", amount: 12, order_id: "A1",
-          reason: '<img src=x onerror="window.injected=1">', policy_version: "v1", photos_received: false }] } });
-      });
-      await page.getByRole("button", { name: "Show pending refunds" }).click();
-      await text("<img src=x");
-      assert.equal(await page.evaluate(() => window.injected), undefined);
-      await fits();
-      await page.getByRole("button", { name: "Reject", exact: true }).click();
-      await text("Write a note before rejecting.");
-      await page.getByLabel("Reject note").fill("not eligible");
-      await page.getByRole("button", { name: "Reject", exact: true }).click();
-      assert.equal(decisions.length, 0);
-      await yes("Reject refund");
-      await text("Result: rejected.");
-      assert.deepEqual(decisions, [{ url: "/v1/approvals/t1/reject", tenant: merchant.tenant }]);
-      await page.unroute("**/v1/approvals**");
+      // An answer for a brand that is no longer on screen is not shown against the next one.
+      for (const status of [200, 404]) {
+        await page.getByLabel("Brand ID").fill(merchant.tenant);
+        let release;
+        const held = new Promise((resolve) => { release = resolve; });
+        await page.route("**/pause", async (route) => {
+          await held;
+          await route.fulfill({ status, json: status === 200 ? { paused: true } : { detail: "brand not found" } });
+        });
+        await page.getByRole("button", { name: "Pause brand" }).click();
+        await yes("Pause brand");
+        await page.getByLabel("Brand ID").fill("another-brand");
+        const answered = page.waitForResponse("**/pause");
+        release();
+        await answered;
+        await page.getByRole("button", { name: "Pause brand", disabled: false }).waitFor();
+        assert.equal(await page.locator("#pause-msg").textContent(), "");
+        await page.unroute("**/pause");
+      }
+      await page.getByLabel("Brand ID").fill(merchant.tenant);
 
       await context.setOffline(true);
       await page.getByRole("button", { name: "Pause brand" }).click();
@@ -156,3 +149,49 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
     }
   });
 }
+
+test(`ops page: a merchant and an operator signed in to one browser keep their own sessions (${engine})`, { timeout: 120_000 }, async () => {
+  const browser = await engines[engine].launch();
+  try {
+    const { context, call } = await merchantWithRequest(browser);
+    const merchant = await context.newPage();
+    await merchant.goto(base + "/app/connections");
+    const ops = await context.newPage();
+    await ops.goto(base + "/ops");
+    await ops.getByLabel("Username").fill(user);
+    await ops.getByLabel("Password").fill(password);
+    await ops.getByRole("button", { name: "Log in" }).click();
+    await ops.getByText("Signed in as " + user).waitFor();
+
+    // The merchant page, open since before the operator signed in, can still change things.
+    await merchant.goto(base + "/app/account");
+    assert.equal(new URL(merchant.url()).pathname, "/app/account");
+    await call("post", "/v1/desk/order-check-requests");
+
+    // Logging the operator out leaves the merchant signed in.
+    await ops.getByRole("button", { name: "Log out" }).click();
+    await ops.getByText("You're logged out.").waitFor();
+    await merchant.reload();
+    assert.equal(new URL(merchant.url()).pathname, "/app/account");
+    await call("post", "/v1/desk/order-check-requests");
+
+    // And a merchant logging out leaves a new operator session alone.
+    await ops.getByLabel("Username").fill(user);
+    await ops.getByLabel("Password").fill(password);
+    await ops.getByRole("button", { name: "Log in" }).click();
+    await ops.getByText("Signed in as " + user).waitFor();
+    await merchant.goto(base + "/app/account");
+    await merchant.locator(".section").getByRole("button", { name: "Log out", exact: true }).click();
+    await merchant.getByRole("dialog").getByRole("button", { name: "Log out", exact: true }).click();
+    await merchant.waitForURL((url) => url.pathname !== "/app/account");
+    await ops.reload();
+    await ops.getByText("Signed in as " + user).waitFor();
+    await ops.getByLabel("Brand ID").fill("no-such-brand");
+    await ops.locator("#pause-reason").selectOption("security_review");
+    await ops.getByRole("button", { name: "Pause brand" }).click();
+    await ops.locator("#confirm").getByRole("button", { name: "Pause brand" }).click();
+    await ops.getByText("Brand not found.").waitFor();
+  } finally {
+    await browser.close();
+  }
+});
