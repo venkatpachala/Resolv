@@ -674,6 +674,57 @@ test("V3 landing and canonical merchant-to-shopper journey", { timeout: 240_000 
     assert.equal(sent.status(), 200);
     await help.getByText(/Your contact details are saved/).waitFor();
 
+    // A photo for the team: wrong type refused before sending, a lost connection keeps the form, then saved.
+    await help.getByRole("button", { name: "Add a photo" }).click();
+    const picker = help.getByLabel("Photo");
+    const sendPhoto = help.getByRole("button", { name: "Send photo" });
+    const photos = [];
+    help.on("request", (request) => { if (request.url().endsWith("/evidence")) photos.push(request.url()); });
+    await sendPhoto.click();
+    await help.getByText("Choose a photo first.").waitFor();
+    await picker.setInputFiles({ name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("synthetic") });
+    await sendPhoto.click();
+    await help.getByText("Only PNG and JPEG photos can be sent.").waitFor();
+    assert.equal(photos.length, 0);
+    await picker.setInputFiles({ name: "parcel.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a00000000", "hex") });
+    await second.route("**/evidence", (route) => route.abort(), { times: 1 });
+    await sendPhoto.click();
+    await help.getByText("Check your connection and try again.").waitFor();
+    const photoSaved = help.waitForResponse((response) => response.url().endsWith("/evidence"));
+    await sendPhoto.click();
+    assert.equal((await photoSaved).status(), 200);
+    await help.getByText("The team can't see it in their inbox yet").waitFor();
+    await help.getByRole("button", { name: "Add another photo" }).waitFor();
+    assert.equal(await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await help.screenshot({ path: resolve(evidence, "widget-photo.png") });
+
+    // Verification is off for this brand, so nothing offers it. With the server's flag on and synthetic
+    // answers, a wrong code is refused, the right one verifies, and the offer goes away.
+    assert.equal(await help.getByRole("button", { name: "Verify your order" }).count(), 0);
+    await help.route(`**/w/${me.tenant_id}`, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace("<body ", '<body data-verify="on" ') });
+    });
+    await help.route("**/v1/customer/verification**", (route) => {
+      const body = route.request().postDataJSON();
+      if (body.order_id) return route.fulfill({ json: { challenge_id: "synthetic", message: "If the order has a registered email, a code will be sent there." } });
+      return route.fulfill(body.code === "123456" ? { json: { verified: true } } : { status: 400, json: { detail: "code is invalid or expired" } });
+    });
+    await help.reload();
+    await help.getByRole("button", { name: "Verify your order" }).click();
+    await help.getByLabel("Order number").fill("A-100");
+    await help.getByRole("button", { name: "Send code" }).click();
+    await help.getByLabel("6-digit code").fill("000000");
+    await help.getByRole("button", { name: "Confirm" }).click();
+    await help.getByText("That code is wrong or has expired.").waitFor();
+    await help.getByLabel("6-digit code").fill("123456");
+    await help.getByRole("button", { name: "Confirm" }).click();
+    await help.getByText("Your order is verified for this conversation.").waitFor();
+    assert.equal(await help.getByRole("button", { name: "Verify your order" }).count(), 0);
+    assert.equal(await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await help.screenshot({ path: resolve(evidence, "widget-verified.png") });
+    await help.unrouteAll();
+
     // The same form on a shop on another origin: dismissed, resumed, refused and sent once.
     const shop = await shopServer();
     try {

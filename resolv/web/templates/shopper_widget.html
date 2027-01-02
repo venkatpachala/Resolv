@@ -7,7 +7,7 @@
 <title>Support chat</title>
 {% for sheet in ["tokens", "base", "actions", "inputs", "chat", "widget"] %}<link rel="stylesheet" href="/_resolv/static/css/{{ sheet }}.css?v={{ assets }}">
 {% endfor %}</head>
-<body data-tenant="{{ tenant }}">
+<body data-tenant="{{ tenant }}"{% if verify %} data-verify="on"{% endif %}>
 {% set mark %}<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M16 3C8.8 3 3 8.4 3 15c0 3.4 1.5 6.4 4 8.6V29.5l5.9-3.4c1 .2 2 .3 3.1.3 7.2 0 13-5.4 13-12S23.2 3 16 3Zm-6 12.3 2.2-2.2 2.7 2.7 6-6 2.2 2.2-8.2 8.2Z"/></svg>{% endset %}
 
 <div class="dock" id="dock" hidden>

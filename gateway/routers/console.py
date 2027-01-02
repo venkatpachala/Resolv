@@ -754,4 +754,11 @@ def widget_page(request: Request, tenant: str):
     from controlplane.keys import tenant_record
     if tenant_record(tenant) is None:
         raise HTTPException(404, "brand is unavailable")
-    return owner_ui.render(request, "shopper_widget.html", tenant=tenant)
+    return owner_ui.render(request, "shopper_widget.html", tenant=tenant, verify=_can_verify(tenant))
+
+
+def _can_verify(tenant: str) -> bool:
+    """Whether the chat offers order verification: the same gates POST /v1/customer/verification applies."""
+    from controlplane.keys import tenant_tools_live
+    from controlplane.settings import production
+    return not production() and bool(os.getenv("SMTP_HOST")) and tenant_tools_live(tenant, key_mode="live")
